@@ -20,18 +20,19 @@ source_of_truth:
 |---|---|---|---|---|
 | governance | [.memory-bank/constitution.md](constitution.md) | active | Top governing policy. | /constitution |
 | guide | [.memory-bank/guides/design.md](guides/design.md) | active | Visual hierarchy, proportions and accessibility. | Project design decisions |
-| invariants | [.memory-bank/invariants.md](invariants.md) | planned | Global MUST/NEVER rules when evidence exists. | /spec-init or initial /spec-design; post-acceptance /spec-redesign |
-| glossary | [.memory-bank/glossary.md](glossary.md) | planned | Shared vocabulary. | /spec-init or initial /spec-design; post-acceptance /spec-redesign |
+| invariants | [.memory-bank/invariants.md](invariants.md) | active | Сохранность истории, родство, права на правку и доступ в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
+| glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
+| foundation | [.memory-bank/foundation.md](foundation.md) | draft | Минимальная работающая основа для разработки функций V1. | /spec-design |
 | contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | draft | Canonical accepted module/change-unit dependency graph and boundary contracts. | initial /spec-design, post-acceptance /spec-redesign, or /feature-to-tasks |
 | testing | [.memory-bank/testing/strategy.md](testing/strategy.md) | active | Framework baseline testing policy. | explicit project-level user decision |
 
 ## Planned Specs
 | Area | Expected path | Needed by | Notes |
 |---|---|---|---|
-| user_scenarios | .memory-bank/user-scenarios.md | /prd-to-features, /spec-design | Create only when scenario evidence exists or gaps must be explicit. |
-| core_domain | .memory-bank/domains/core-domain.md | /prd-to-features, /spec-design | Create only when domain model affects decomposition or shared design. |
+| user_scenarios | .memory-bank/user-scenarios.md | /spec-design | Отдельный документ нужен только для сценариев за пределами [пилота V1](prd.md#как-проверить-замысел), влияющих на проектирование. |
+| core_domain | .memory-bank/domains/core-domain.md | /spec-design | При необходимости описать общую модель подробнее [словаря V1](glossary.md). |
 | module_dependency_graph | .memory-bank/contracts/boundary-map.md | /spec-design, /feature-to-tasks | Establish accepted architecture units first, then register concrete modules, allowed dependency edges, and exact contract blocks before task handoff. |
-| lifecycle_hints | .memory-bank/states/lifecycle-map.md | /prd-to-features, /spec-design | Create only when lifecycles affect feature boundaries. |
+| lifecycle_hints | .memory-bank/states/lifecycle-map.md | /spec-design | Для общих переходов, если потребуется детализация сверх правил [PRD V1](prd.md). |
 | system_architecture | .memory-bank/architecture/system-architecture.md | /spec-design | Candidate architecture hub; fill only when selected or needed by /spec-design. |
 | interface_contract_specs | .memory-bank/contracts/*, .memory-bank/testing/*, and .memory-bank/runbooks/* | /spec-design, /foundation-to-tasks, /feature-to-tasks | Generate/update Interface Specification and only applicable Component/API/Event/Data contracts, protocol/agent/tool I/O, boundary compatibility, evidence/redaction, safety/security, testing, runbook, or verification contracts. Data Contract defines payloads crossing a boundary. |
 | data_specs | .memory-bank/domains/* and .memory-bank/states/* | /spec-design, /feature-to-tasks | Generate/update Data Specification for internal models, DB schemas, storage/persistence/migrations, internal data formats, validation/serialization rules, lifecycle, retention, seed, or runtime data paths. |
@@ -39,7 +40,7 @@ source_of_truth:
 | subject_feature_concerns | .memory-bank/contracts/*, .memory-bank/domains/*, .memory-bank/states/*, .memory-bank/testing/*, .memory-bank/runbooks/*, or .memory-bank/guides/* | /feature-to-tasks | Discover existing canonical specs first; create only missing subject-based concerns and link exact paths from features/tasks. |
 
 ## Broken / Missing Links
-- TBD
+- В реестре нет известных разорванных ссылок.
 
 ## Update Rules
 - Keep this file as index/registry only: types, canonical paths, statuses,

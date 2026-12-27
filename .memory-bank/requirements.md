@@ -1,20 +1,191 @@
 ---
-description: Требования (REQ-IDs) + traceability matrix (RTM).
+description: "RODNIK V1. Требования к запуску и связи с эпиками, функциями и проверками."
 status: draft
 ---
-# Requirements
+# Требования RODNIK V1
 
-## Status model
-- Document `status`: `draft|active|deprecated|archived`
-- RTM `Lifecycle`: `planned|implemented|verified`
+[Продукт](product.md) описывает результат для семьи. [PRD V1](prd.md) задаёт поведение и границы запуска, [конституция](constitution.md) и [инварианты](invariants.md) — обязательные ограничения. В [таблице проверок](#traceability-rtm) каждое требование связано с критериями приёмки.
 
 ## REQ list
-- (fill from PRD; do not invent requirements without evidence)
+
+### Дерево и родство
+
+[EP-001 · Дерево и родство](epics/EP-001-family-tree.md) объединяет функции этого раздела.
+
+- **REQ-001**. После регистрации человек начинает дерево с себя и одного родственника, раскрывает ветви, находит карточку по имени или его варианту и может связать уже добавленных людей. [PRD](prd.md#первый-вход).
+- **REQ-002**. Персональное одноразовое приглашение даёт родственнику с 14 лет управление выбранной карточкой после регистрации и «Это я». Отправитель может отозвать неиспользованную ссылку. [PRD](prd.md#приглашение-в-дерево).
+- **REQ-003**. Семья указывает непосредственные связи при неполных сведениях, разных браках и усыновлении. Статус каждого брака, родители ребёнка и видимость ветвей независимы. [PRD](prd.md#семейные-связи).
+- **REQ-004**. Для себя и родственника или любой пары из дерева видны один из кратчайших путей, название родства и пояснение с учётом предположительных и недостающих сведений. [PRD](prd.md#определение-родства).
+
+### Карточки и семейный архив
+
+[EP-002 · Карточки и семейный архив](epics/EP-002-personal-archive.md) объединяет функции этого раздела.
+
+- **REQ-005**. Семья вручную заполняет карточку по частям, включая варианты имени, неполные даты, фото и биографические сведения. При просмотре пустые разделы скрыты. [PRD](prd.md#карточка-человека).
+- **REQ-006**. В карточке можно собрать документы, ссылки и пояснения к сведениям без заполнения соответствующих полей. [PRD](prd.md#источники-сведений).
+- **REQ-007**. Каждый родственник может оставить собственный рассказ о себе или близком с указанием авторства, фотографиями и голосом с краткой подписью. [PRD](prd.md#семейные-воспоминания).
+- **REQ-008**. Семья повторно использует названия мест и организаций в дереве и видит совпадения у двух людей по четырём направлениям с учётом известных периодов. [PRD](prd.md#пересечения-биографий).
+
+### Кто ведёт карточку
+
+[EP-003 · Кто ведёт карточку](epics/EP-003-card-stewardship.md) объединяет функции этого раздела.
+
+- **REQ-009**. Личные сведения и биографию меняет владелец. Для семейного ведения учитываются возраст ребёнка, зарегистрированные родители и правила поколений. [PRD](prd.md#редактирование-карточек).
+- **REQ-010**. Автор применяет правку сразу или получает одно одобрение с нужной стороны семьи с учётом поколений и активности за 60 дней. В ожидании и при отказе сохраняется прежнее значение. [PRD](prd.md#правила-поколений).
+- **REQ-011**. Семья видит автора, время, значения до и после правки и при необходимости того, кто её одобрил. Ручное исправление тоже остаётся в журнале. [PRD](prd.md#история-изменений).
+- **REQ-012**. Три разных совершеннолетних родственника возвращают ведение карточки семье, подтвердив смерть владельца. Владелец может снять ошибочную отметку. [PRD](prd.md#подтверждение-смерти-владельца).
+- **REQ-013**. Человек видит последствия, выбирает, что удалить из своего вклада, и теряет вход через удалённый аккаунт. Чужие сообщения под удалённой фотографией сохраняются на прежних условиях. Карточку снова ведёт семья, даже если ушёл создатель дерева. [PRD](prd.md#удаление-аккаунта).
+
+### События, альбомы и хроника
+
+[EP-004 · События, альбомы и хроника](epics/EP-004-family-events.md) объединяет функции этого раздела.
+
+- **REQ-014**. Личный таймлайн показывает события с учётом неполных дат, личной значимости и двух режимов отображения. [PRD](prd.md#таймлайн-жизни).
+- **REQ-015**. Присутствие в событии и включение в личную историю требуют отдельных решений. Для карточек, которые ведёт семья, действуют права на правку. [PRD](prd.md#подтверждение-участия).
+- **REQ-016**. Каждый участник добавляет свои материалы. С первым вкладом второго автора появляется общий альбом с просмотром по авторам. [PRD](prd.md#массовое-событие-и-общий-альбом).
+- **REQ-017**. Только создатели управляют общим статусом и видимостью события. С первой записи материалы доступны участникам, а всей семье — при включённой отметке «Видно всему роду». [PRD](prd.md#доступ-к-семейному-архиву).
+- **REQ-018**. Каждое массовое событие автоматически появляется в хронике рода один раз независимо от личных таймлайнов, значимости и видимости альбома. [PRD](prd.md#семейная-хроника).
+
+### Голосовые интервью
+
+[EP-005 · Голосовые интервью](epics/EP-005-voice-interviews.md) объединяет функции этого раздела.
+
+- **REQ-019**. Старший родственник без посторонней помощи и регистрации в RODNIK открывает на телефоне конкретное интервью и отправляет голосовой ответ. Успех проверяют и на сайте, и в Telegram. [PRD](prd.md#рассказ-о-себе-по-ссылке).
+- **REQ-020**. Агент задаёт по одному короткому вопросу с учётом ответа и пауз, уважает отказ от темы и даёт рассказчику продолжить в своём темпе. [PRD](prd.md#как-агент-ведёт-интервью).
+- **REQ-021**. Одна беседа остаётся в одном событии. Родные с доступом к записи сразу слышат каждый отправленный оригинал независимо от появления подписи и завершения интервью. [PRD](prd.md#интервью-в-карточке-события).
+- **REQ-022**. Бот Telegram напоминает о паузе через 12 часов и при молчании ещё через 24 часа, учитывает назначенное время и прекращает напоминания при отказе, завершении или двух сообщениях без ответа. [PRD](prd.md#напоминания-в-telegram).
+
+### Семейная переписка
+
+[EP-006 · Семейная переписка](epics/EP-006-family-conversations.md) объединяет функции этого раздела.
+
+- **REQ-023**. В каждом разговоре сохраняются текст, автор, время, порядок и связь с исходным местом. Автор может удалить своё сообщение. Переписка продолжается между посещениями. [PRD](prd.md#как-работает-переписка).
+- **REQ-024**. Чтение и отправка сообщений в дереве, событии и под фотографией зависят от текущих прав в соответствующем месте, включая доступ к уже отправленным сообщениям. [PRD](prd.md#чаты).
+
+### Общие условия приёмки
+
+- **REQ-025**. После изменения заполненного дерева сохранённые данные, авторство, связи людей и привязки к событиям остаются целыми. При намеренном удалении исчезает только выбранный вклад в пределах прав автора. [Сохранность](constitution.md#сохранность-данных) и [удаление](prd.md#удаление-аккаунта).
+- **REQ-026**. У одного человека одинаковые права при любом пути к сведениям. Только семья видит дерево и архив. Ссылка на интервью даёт доступ исключительно к этой беседе. Для события действуют его ограничения. [Доступ к архиву](prd.md#доступ-к-семейному-архиву) и [переписке](prd.md#чаты).
+- **REQ-027**. Интерфейс, приглашения, вопросы, напоминания и подписи в V1 на русском. Имена, названия, рассказы и сообщения сохраняют исходное написание независимо от языка интерфейса. [PRD](prd.md#язык-первой-версии).
+- **REQ-028**. Дерево и архив бесплатны на старте и открываются в браузере без установки. В четырёх сценариях пилота сохранённые сведения и права на телефоне и компьютере совпадают. [Границы запуска](prd.md#границы-первой-версии) и [пилот](prd.md#как-проверить-замысел).
 
 ## Out of scope
-- ...
+
+К запуску относятся только правила V1. Отложенные возможности не служат условиями приёмки. Изменения объёма согласуем через `/write-prd`.
+
+- [Границы первой версии](prd.md#границы-первой-версии) исключают платежи и смену условий записи голоса, личные переписки, отдельные группы, вложения и реакции в чатах, отметки о прочтении, ленту, календарь, памятные страницы, массовый импорт и экспорт, книги, карту переездов, восстановление фотографий и создание видеороликов.
+- [Правила после появления подписки](prd.md#хранение-голоса) относятся к будущим ответам. Бесплатный доступ к ранее сохранённым оригиналам с соблюдением прав обязателен уже в V1.
+- [V2](product_v2.md) отдельно охватывает переключение языка, все пути родства, две родословные, объединение деревьев, расширенный родительский контроль, серые списки, архивирование переписки, восстановление версий, спорные факты, распознавание и импорт данных, автозаполнение, разбиение интервью, послания и поиск совпадений за пределами семьи. В V1 сохраняем исходные тексты и связь сообщений с разговорами для [смены языка](prd.md#язык-первой-версии) и [будущего архива](prd.md#переход-к-v2).
 
 ## Traceability (RTM)
+
+В столбце Test приведены ссылки на критерии и способы проверки. Состояние planned означает, что реализация и проверка ещё предстоят.
+
 | REQ | Epic | Feature | Test | Lifecycle |
 |---|---|---|---|---|
-| REQ-XXX | EP-XXX | FT-XXX | test:... | planned |
+| REQ-001 | [EP-001](epics/EP-001-family-tree.md) | [FT-001](features/FT-001-first-family-tree.md) | [FT-001-AC-001](features/FT-001-first-family-tree.md#ft-001-ac-001), [FT-001-AC-002](features/FT-001-first-family-tree.md#ft-001-ac-002), [FT-001-AC-003](features/FT-001-first-family-tree.md#ft-001-ac-003) | planned |
+| REQ-002 | [EP-001](epics/EP-001-family-tree.md) | [FT-002](features/FT-002-tree-invitation.md) | [FT-002-AC-001](features/FT-002-tree-invitation.md#ft-002-ac-001), [FT-002-AC-002](features/FT-002-tree-invitation.md#ft-002-ac-002), [FT-002-AC-003](features/FT-002-tree-invitation.md#ft-002-ac-003) | planned |
+| REQ-003 | [EP-001](epics/EP-001-family-tree.md) | [FT-001](features/FT-001-first-family-tree.md) | [FT-001-AC-002](features/FT-001-first-family-tree.md#ft-001-ac-002) | planned |
+| REQ-003 | [EP-001](epics/EP-001-family-tree.md) | [FT-003](features/FT-003-family-relationships.md) | [FT-003-AC-001](features/FT-003-family-relationships.md#ft-003-ac-001), [FT-003-AC-002](features/FT-003-family-relationships.md#ft-003-ac-002), [FT-003-AC-003](features/FT-003-family-relationships.md#ft-003-ac-003) | planned |
+| REQ-004 | [EP-001](epics/EP-001-family-tree.md) | [FT-003](features/FT-003-family-relationships.md) | [FT-003-AC-003](features/FT-003-family-relationships.md#ft-003-ac-003) | planned |
+| REQ-004 | [EP-001](epics/EP-001-family-tree.md) | [FT-004](features/FT-004-kinship-path.md) | [FT-004-AC-001](features/FT-004-kinship-path.md#ft-004-ac-001), [FT-004-AC-002](features/FT-004-kinship-path.md#ft-004-ac-002) | planned |
+| REQ-005 | [EP-002](epics/EP-002-personal-archive.md) | [FT-005](features/FT-005-person-profile.md) | [FT-005-AC-001](features/FT-005-person-profile.md#ft-005-ac-001), [FT-005-AC-002](features/FT-005-person-profile.md#ft-005-ac-002), [FT-005-AC-003](features/FT-005-person-profile.md#ft-005-ac-003) | planned |
+| REQ-006 | [EP-002](epics/EP-002-personal-archive.md) | [FT-006](features/FT-006-profile-sources.md) | [FT-006-AC-001](features/FT-006-profile-sources.md#ft-006-ac-001) | planned |
+| REQ-007 | [EP-002](epics/EP-002-personal-archive.md) | [FT-007](features/FT-007-family-memories.md) | [FT-007-AC-001](features/FT-007-family-memories.md#ft-007-ac-001), [FT-007-AC-002](features/FT-007-family-memories.md#ft-007-ac-002) | planned |
+| REQ-008 | [EP-002](epics/EP-002-personal-archive.md) | [FT-005](features/FT-005-person-profile.md) | [FT-005-AC-002](features/FT-005-person-profile.md#ft-005-ac-002) | planned |
+| REQ-008 | [EP-002](epics/EP-002-personal-archive.md) | [FT-008](features/FT-008-biography-overlap.md) | [FT-008-AC-001](features/FT-008-biography-overlap.md#ft-008-ac-001), [FT-008-AC-002](features/FT-008-biography-overlap.md#ft-008-ac-002) | planned |
+| REQ-009 | [EP-001](epics/EP-001-family-tree.md) | [FT-002](features/FT-002-tree-invitation.md) | [FT-002-AC-001](features/FT-002-tree-invitation.md#ft-002-ac-001), [FT-002-AC-003](features/FT-002-tree-invitation.md#ft-002-ac-003) | planned |
+| REQ-009 | [EP-002](epics/EP-002-personal-archive.md) | [FT-007](features/FT-007-family-memories.md) | [FT-007-AC-001](features/FT-007-family-memories.md#ft-007-ac-001) | planned |
+| REQ-009 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-009](features/FT-009-profile-editing.md) | [FT-009-AC-001](features/FT-009-profile-editing.md#ft-009-ac-001), [FT-009-AC-002](features/FT-009-profile-editing.md#ft-009-ac-002), [FT-009-AC-003](features/FT-009-profile-editing.md#ft-009-ac-003) | planned |
+| REQ-009 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-010](features/FT-010-profile-history.md) | [FT-010-AC-002](features/FT-010-profile-history.md#ft-010-ac-002) | planned |
+| REQ-009 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-011](features/FT-011-death-confirmation.md) | [FT-011-AC-001](features/FT-011-death-confirmation.md#ft-011-ac-001), [FT-011-AC-002](features/FT-011-death-confirmation.md#ft-011-ac-002) | planned |
+| REQ-009 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-012](features/FT-012-account-deletion.md) | [FT-012-AC-002](features/FT-012-account-deletion.md#ft-012-ac-002) | planned |
+| REQ-009 | [EP-004](epics/EP-004-family-events.md) | [FT-014](features/FT-014-event-participation.md) | [FT-014-AC-003](features/FT-014-event-participation.md#ft-014-ac-003) | planned |
+| REQ-010 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-009](features/FT-009-profile-editing.md) | [FT-009-AC-003](features/FT-009-profile-editing.md#ft-009-ac-003), [FT-009-AC-004](features/FT-009-profile-editing.md#ft-009-ac-004) | planned |
+| REQ-010 | [EP-004](epics/EP-004-family-events.md) | [FT-014](features/FT-014-event-participation.md) | [FT-014-AC-003](features/FT-014-event-participation.md#ft-014-ac-003) | planned |
+| REQ-011 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-010](features/FT-010-profile-history.md) | [FT-010-AC-001](features/FT-010-profile-history.md#ft-010-ac-001), [FT-010-AC-002](features/FT-010-profile-history.md#ft-010-ac-002) | planned |
+| REQ-012 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-011](features/FT-011-death-confirmation.md) | [FT-011-AC-001](features/FT-011-death-confirmation.md#ft-011-ac-001), [FT-011-AC-002](features/FT-011-death-confirmation.md#ft-011-ac-002) | planned |
+| REQ-013 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-012](features/FT-012-account-deletion.md) | [FT-012-AC-001](features/FT-012-account-deletion.md#ft-012-ac-001), [FT-012-AC-002](features/FT-012-account-deletion.md#ft-012-ac-002) | planned |
+| REQ-013 | [EP-006](epics/EP-006-family-conversations.md) | [FT-024](features/FT-024-photo-discussion.md) | [FT-024-AC-003](features/FT-024-photo-discussion.md#ft-024-ac-003) | planned |
+| REQ-014 | [EP-004](epics/EP-004-family-events.md) | [FT-013](features/FT-013-personal-timeline.md) | [FT-013-AC-001](features/FT-013-personal-timeline.md#ft-013-ac-001), [FT-013-AC-002](features/FT-013-personal-timeline.md#ft-013-ac-002), [FT-013-AC-003](features/FT-013-personal-timeline.md#ft-013-ac-003) | planned |
+| REQ-014 | [EP-004](epics/EP-004-family-events.md) | [FT-014](features/FT-014-event-participation.md) | [FT-014-AC-001](features/FT-014-event-participation.md#ft-014-ac-001) | planned |
+| REQ-014 | [EP-004](epics/EP-004-family-events.md) | [FT-015](features/FT-015-shared-event-album.md) | [FT-015-AC-003](features/FT-015-shared-event-album.md#ft-015-ac-003) | planned |
+| REQ-015 | [EP-004](epics/EP-004-family-events.md) | [FT-014](features/FT-014-event-participation.md) | [FT-014-AC-001](features/FT-014-event-participation.md#ft-014-ac-001), [FT-014-AC-002](features/FT-014-event-participation.md#ft-014-ac-002), [FT-014-AC-003](features/FT-014-event-participation.md#ft-014-ac-003) | planned |
+| REQ-016 | [EP-004](epics/EP-004-family-events.md) | [FT-014](features/FT-014-event-participation.md) | [FT-014-AC-002](features/FT-014-event-participation.md#ft-014-ac-002) | planned |
+| REQ-016 | [EP-004](epics/EP-004-family-events.md) | [FT-015](features/FT-015-shared-event-album.md) | [FT-015-AC-001](features/FT-015-shared-event-album.md#ft-015-ac-001), [FT-015-AC-002](features/FT-015-shared-event-album.md#ft-015-ac-002), [FT-015-AC-003](features/FT-015-shared-event-album.md#ft-015-ac-003) | planned |
+| REQ-016 | [EP-004](epics/EP-004-family-events.md) | [FT-016](features/FT-016-event-visibility.md) | [FT-016-AC-002](features/FT-016-event-visibility.md#ft-016-ac-002) | planned |
+| REQ-016 | [EP-004](epics/EP-004-family-events.md) | [FT-017](features/FT-017-family-chronicle.md) | [FT-017-AC-001](features/FT-017-family-chronicle.md#ft-017-ac-001) | planned |
+| REQ-016 | [EP-006](epics/EP-006-family-conversations.md) | [FT-023](features/FT-023-event-chat.md) | [FT-023-AC-002](features/FT-023-event-chat.md#ft-023-ac-002) | planned |
+| REQ-016 | [EP-006](epics/EP-006-family-conversations.md) | [FT-024](features/FT-024-photo-discussion.md) | [FT-024-AC-002](features/FT-024-photo-discussion.md#ft-024-ac-002) | planned |
+| REQ-017 | [EP-004](epics/EP-004-family-events.md) | [FT-013](features/FT-013-personal-timeline.md) | [FT-013-AC-002](features/FT-013-personal-timeline.md#ft-013-ac-002) | planned |
+| REQ-017 | [EP-004](epics/EP-004-family-events.md) | [FT-015](features/FT-015-shared-event-album.md) | [FT-015-AC-001](features/FT-015-shared-event-album.md#ft-015-ac-001) | planned |
+| REQ-017 | [EP-004](epics/EP-004-family-events.md) | [FT-016](features/FT-016-event-visibility.md) | [FT-016-AC-001](features/FT-016-event-visibility.md#ft-016-ac-001), [FT-016-AC-002](features/FT-016-event-visibility.md#ft-016-ac-002), [FT-016-AC-003](features/FT-016-event-visibility.md#ft-016-ac-003), [FT-016-AC-004](features/FT-016-event-visibility.md#ft-016-ac-004) | planned |
+| REQ-017 | [EP-004](epics/EP-004-family-events.md) | [FT-017](features/FT-017-family-chronicle.md) | [FT-017-AC-002](features/FT-017-family-chronicle.md#ft-017-ac-002) | planned |
+| REQ-017 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-018](features/FT-018-interview-invitation.md) | [FT-018-AC-002](features/FT-018-interview-invitation.md#ft-018-ac-002) | planned |
+| REQ-017 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-020](features/FT-020-interview-recordings.md) | [FT-020-AC-003](features/FT-020-interview-recordings.md#ft-020-ac-003) | planned |
+| REQ-018 | [EP-004](epics/EP-004-family-events.md) | [FT-015](features/FT-015-shared-event-album.md) | [FT-015-AC-002](features/FT-015-shared-event-album.md#ft-015-ac-002) | planned |
+| REQ-018 | [EP-004](epics/EP-004-family-events.md) | [FT-017](features/FT-017-family-chronicle.md) | [FT-017-AC-001](features/FT-017-family-chronicle.md#ft-017-ac-001), [FT-017-AC-002](features/FT-017-family-chronicle.md#ft-017-ac-002) | planned |
+| REQ-019 | [EP-004](epics/EP-004-family-events.md) | [FT-016](features/FT-016-event-visibility.md) | [FT-016-AC-003](features/FT-016-event-visibility.md#ft-016-ac-003) | planned |
+| REQ-019 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-018](features/FT-018-interview-invitation.md) | [FT-018-AC-001](features/FT-018-interview-invitation.md#ft-018-ac-001), [FT-018-AC-002](features/FT-018-interview-invitation.md#ft-018-ac-002), [FT-018-AC-003](features/FT-018-interview-invitation.md#ft-018-ac-003) | planned |
+| REQ-019 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-019](features/FT-019-guided-interview.md) | [FT-019-AC-002](features/FT-019-guided-interview.md#ft-019-ac-002) | planned |
+| REQ-020 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-019](features/FT-019-guided-interview.md) | [FT-019-AC-001](features/FT-019-guided-interview.md#ft-019-ac-001), [FT-019-AC-002](features/FT-019-guided-interview.md#ft-019-ac-002) | planned |
+| REQ-020 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-021](features/FT-021-telegram-reminders.md) | [FT-021-AC-002](features/FT-021-telegram-reminders.md#ft-021-ac-002) | planned |
+| REQ-021 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-018](features/FT-018-interview-invitation.md) | [FT-018-AC-003](features/FT-018-interview-invitation.md#ft-018-ac-003) | planned |
+| REQ-021 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-020](features/FT-020-interview-recordings.md) | [FT-020-AC-001](features/FT-020-interview-recordings.md#ft-020-ac-001), [FT-020-AC-002](features/FT-020-interview-recordings.md#ft-020-ac-002), [FT-020-AC-003](features/FT-020-interview-recordings.md#ft-020-ac-003) | planned |
+| REQ-022 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-021](features/FT-021-telegram-reminders.md) | [FT-021-AC-001](features/FT-021-telegram-reminders.md#ft-021-ac-001), [FT-021-AC-002](features/FT-021-telegram-reminders.md#ft-021-ac-002) | planned |
+| REQ-023 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-012](features/FT-012-account-deletion.md) | [FT-012-AC-001](features/FT-012-account-deletion.md#ft-012-ac-001) | planned |
+| REQ-023 | [EP-006](epics/EP-006-family-conversations.md) | [FT-022](features/FT-022-tree-chat.md) | [FT-022-AC-001](features/FT-022-tree-chat.md#ft-022-ac-001), [FT-022-AC-002](features/FT-022-tree-chat.md#ft-022-ac-002) | planned |
+| REQ-023 | [EP-006](epics/EP-006-family-conversations.md) | [FT-023](features/FT-023-event-chat.md) | [FT-023-AC-001](features/FT-023-event-chat.md#ft-023-ac-001), [FT-023-AC-002](features/FT-023-event-chat.md#ft-023-ac-002) | planned |
+| REQ-023 | [EP-006](epics/EP-006-family-conversations.md) | [FT-024](features/FT-024-photo-discussion.md) | [FT-024-AC-001](features/FT-024-photo-discussion.md#ft-024-ac-001), [FT-024-AC-002](features/FT-024-photo-discussion.md#ft-024-ac-002), [FT-024-AC-003](features/FT-024-photo-discussion.md#ft-024-ac-003) | planned |
+| REQ-024 | [EP-006](epics/EP-006-family-conversations.md) | [FT-022](features/FT-022-tree-chat.md) | [FT-022-AC-001](features/FT-022-tree-chat.md#ft-022-ac-001) | planned |
+| REQ-024 | [EP-006](epics/EP-006-family-conversations.md) | [FT-023](features/FT-023-event-chat.md) | [FT-023-AC-001](features/FT-023-event-chat.md#ft-023-ac-001) | planned |
+| REQ-024 | [EP-006](epics/EP-006-family-conversations.md) | [FT-024](features/FT-024-photo-discussion.md) | [FT-024-AC-001](features/FT-024-photo-discussion.md#ft-024-ac-001), [FT-024-AC-003](features/FT-024-photo-discussion.md#ft-024-ac-003) | planned |
+| REQ-025 | [EP-001](epics/EP-001-family-tree.md) | [FT-001](features/FT-001-first-family-tree.md) | [FT-001-AC-002](features/FT-001-first-family-tree.md#ft-001-ac-002) | planned |
+| REQ-025 | [EP-001](epics/EP-001-family-tree.md) | [FT-002](features/FT-002-tree-invitation.md) | [FT-002-AC-001](features/FT-002-tree-invitation.md#ft-002-ac-001), [FT-002-AC-002](features/FT-002-tree-invitation.md#ft-002-ac-002) | planned |
+| REQ-025 | [EP-001](epics/EP-001-family-tree.md) | [FT-003](features/FT-003-family-relationships.md) | [FT-003-AC-002](features/FT-003-family-relationships.md#ft-003-ac-002) | planned |
+| REQ-025 | [EP-002](epics/EP-002-personal-archive.md) | [FT-005](features/FT-005-person-profile.md) | [FT-005-AC-003](features/FT-005-person-profile.md#ft-005-ac-003) | planned |
+| REQ-025 | [EP-002](epics/EP-002-personal-archive.md) | [FT-007](features/FT-007-family-memories.md) | [FT-007-AC-001](features/FT-007-family-memories.md#ft-007-ac-001) | planned |
+| REQ-025 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-009](features/FT-009-profile-editing.md) | [FT-009-AC-002](features/FT-009-profile-editing.md#ft-009-ac-002), [FT-009-AC-004](features/FT-009-profile-editing.md#ft-009-ac-004) | planned |
+| REQ-025 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-010](features/FT-010-profile-history.md) | [FT-010-AC-001](features/FT-010-profile-history.md#ft-010-ac-001), [FT-010-AC-002](features/FT-010-profile-history.md#ft-010-ac-002) | planned |
+| REQ-025 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-011](features/FT-011-death-confirmation.md) | [FT-011-AC-002](features/FT-011-death-confirmation.md#ft-011-ac-002) | planned |
+| REQ-025 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-012](features/FT-012-account-deletion.md) | [FT-012-AC-001](features/FT-012-account-deletion.md#ft-012-ac-001), [FT-012-AC-002](features/FT-012-account-deletion.md#ft-012-ac-002) | planned |
+| REQ-025 | [EP-004](epics/EP-004-family-events.md) | [FT-013](features/FT-013-personal-timeline.md) | [FT-013-AC-001](features/FT-013-personal-timeline.md#ft-013-ac-001) | planned |
+| REQ-025 | [EP-004](epics/EP-004-family-events.md) | [FT-014](features/FT-014-event-participation.md) | [FT-014-AC-003](features/FT-014-event-participation.md#ft-014-ac-003) | planned |
+| REQ-025 | [EP-004](epics/EP-004-family-events.md) | [FT-015](features/FT-015-shared-event-album.md) | [FT-015-AC-001](features/FT-015-shared-event-album.md#ft-015-ac-001), [FT-015-AC-003](features/FT-015-shared-event-album.md#ft-015-ac-003) | planned |
+| REQ-025 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-018](features/FT-018-interview-invitation.md) | [FT-018-AC-003](features/FT-018-interview-invitation.md#ft-018-ac-003) | planned |
+| REQ-025 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-020](features/FT-020-interview-recordings.md) | [FT-020-AC-001](features/FT-020-interview-recordings.md#ft-020-ac-001), [FT-020-AC-002](features/FT-020-interview-recordings.md#ft-020-ac-002) | planned |
+| REQ-025 | [EP-006](epics/EP-006-family-conversations.md) | [FT-022](features/FT-022-tree-chat.md) | [FT-022-AC-002](features/FT-022-tree-chat.md#ft-022-ac-002) | planned |
+| REQ-025 | [EP-006](epics/EP-006-family-conversations.md) | [FT-023](features/FT-023-event-chat.md) | [FT-023-AC-002](features/FT-023-event-chat.md#ft-023-ac-002) | planned |
+| REQ-025 | [EP-006](epics/EP-006-family-conversations.md) | [FT-024](features/FT-024-photo-discussion.md) | [FT-024-AC-002](features/FT-024-photo-discussion.md#ft-024-ac-002), [FT-024-AC-003](features/FT-024-photo-discussion.md#ft-024-ac-003) | planned |
+| REQ-026 | [EP-001](epics/EP-001-family-tree.md) | [FT-001](features/FT-001-first-family-tree.md) | [FT-001-AC-003](features/FT-001-first-family-tree.md#ft-001-ac-003) | planned |
+| REQ-026 | [EP-001](epics/EP-001-family-tree.md) | [FT-002](features/FT-002-tree-invitation.md) | [FT-002-AC-002](features/FT-002-tree-invitation.md#ft-002-ac-002), [FT-002-AC-003](features/FT-002-tree-invitation.md#ft-002-ac-003) | planned |
+| REQ-026 | [EP-001](epics/EP-001-family-tree.md) | [FT-003](features/FT-003-family-relationships.md) | [FT-003-AC-002](features/FT-003-family-relationships.md#ft-003-ac-002) | planned |
+| REQ-026 | [EP-001](epics/EP-001-family-tree.md) | [FT-004](features/FT-004-kinship-path.md) | [FT-004-AC-001](features/FT-004-kinship-path.md#ft-004-ac-001) | planned |
+| REQ-026 | [EP-002](epics/EP-002-personal-archive.md) | [FT-006](features/FT-006-profile-sources.md) | [FT-006-AC-001](features/FT-006-profile-sources.md#ft-006-ac-001) | planned |
+| REQ-026 | [EP-002](epics/EP-002-personal-archive.md) | [FT-007](features/FT-007-family-memories.md) | [FT-007-AC-002](features/FT-007-family-memories.md#ft-007-ac-002) | planned |
+| REQ-026 | [EP-002](epics/EP-002-personal-archive.md) | [FT-008](features/FT-008-biography-overlap.md) | [FT-008-AC-001](features/FT-008-biography-overlap.md#ft-008-ac-001) | planned |
+| REQ-026 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-009](features/FT-009-profile-editing.md) | [FT-009-AC-001](features/FT-009-profile-editing.md#ft-009-ac-001) | planned |
+| REQ-026 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-011](features/FT-011-death-confirmation.md) | [FT-011-AC-001](features/FT-011-death-confirmation.md#ft-011-ac-001) | planned |
+| REQ-026 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-012](features/FT-012-account-deletion.md) | [FT-012-AC-002](features/FT-012-account-deletion.md#ft-012-ac-002) | planned |
+| REQ-026 | [EP-004](epics/EP-004-family-events.md) | [FT-016](features/FT-016-event-visibility.md) | [FT-016-AC-001](features/FT-016-event-visibility.md#ft-016-ac-001), [FT-016-AC-002](features/FT-016-event-visibility.md#ft-016-ac-002), [FT-016-AC-003](features/FT-016-event-visibility.md#ft-016-ac-003), [FT-016-AC-004](features/FT-016-event-visibility.md#ft-016-ac-004) | planned |
+| REQ-026 | [EP-004](epics/EP-004-family-events.md) | [FT-017](features/FT-017-family-chronicle.md) | [FT-017-AC-002](features/FT-017-family-chronicle.md#ft-017-ac-002) | planned |
+| REQ-026 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-018](features/FT-018-interview-invitation.md) | [FT-018-AC-001](features/FT-018-interview-invitation.md#ft-018-ac-001) | planned |
+| REQ-026 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-020](features/FT-020-interview-recordings.md) | [FT-020-AC-003](features/FT-020-interview-recordings.md#ft-020-ac-003) | planned |
+| REQ-026 | [EP-006](epics/EP-006-family-conversations.md) | [FT-022](features/FT-022-tree-chat.md) | [FT-022-AC-001](features/FT-022-tree-chat.md#ft-022-ac-001) | planned |
+| REQ-026 | [EP-006](epics/EP-006-family-conversations.md) | [FT-023](features/FT-023-event-chat.md) | [FT-023-AC-001](features/FT-023-event-chat.md#ft-023-ac-001) | planned |
+| REQ-026 | [EP-006](epics/EP-006-family-conversations.md) | [FT-024](features/FT-024-photo-discussion.md) | [FT-024-AC-001](features/FT-024-photo-discussion.md#ft-024-ac-001), [FT-024-AC-003](features/FT-024-photo-discussion.md#ft-024-ac-003) | planned |
+| REQ-027 | [EP-001](epics/EP-001-family-tree.md) | [FT-001](features/FT-001-first-family-tree.md) | [FT-001-AC-003](features/FT-001-first-family-tree.md#ft-001-ac-003) | planned |
+| REQ-027 | [EP-001](epics/EP-001-family-tree.md) | [FT-002](features/FT-002-tree-invitation.md) | [FT-002-AC-001](features/FT-002-tree-invitation.md#ft-002-ac-001) | planned |
+| REQ-027 | [EP-002](epics/EP-002-personal-archive.md) | [FT-005](features/FT-005-person-profile.md) | [FT-005-AC-001](features/FT-005-person-profile.md#ft-005-ac-001) | planned |
+| REQ-027 | [EP-002](epics/EP-002-personal-archive.md) | [FT-007](features/FT-007-family-memories.md) | [FT-007-AC-001](features/FT-007-family-memories.md#ft-007-ac-001), [FT-007-AC-002](features/FT-007-family-memories.md#ft-007-ac-002) | planned |
+| REQ-027 | [EP-002](epics/EP-002-personal-archive.md) | [FT-008](features/FT-008-biography-overlap.md) | [FT-008-AC-001](features/FT-008-biography-overlap.md#ft-008-ac-001) | planned |
+| REQ-027 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-018](features/FT-018-interview-invitation.md) | [FT-018-AC-001](features/FT-018-interview-invitation.md#ft-018-ac-001), [FT-018-AC-002](features/FT-018-interview-invitation.md#ft-018-ac-002) | planned |
+| REQ-027 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-019](features/FT-019-guided-interview.md) | [FT-019-AC-001](features/FT-019-guided-interview.md#ft-019-ac-001) | planned |
+| REQ-027 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-020](features/FT-020-interview-recordings.md) | [FT-020-AC-001](features/FT-020-interview-recordings.md#ft-020-ac-001) | planned |
+| REQ-027 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-021](features/FT-021-telegram-reminders.md) | [FT-021-AC-001](features/FT-021-telegram-reminders.md#ft-021-ac-001) | planned |
+| REQ-027 | [EP-006](epics/EP-006-family-conversations.md) | [FT-022](features/FT-022-tree-chat.md) | [FT-022-AC-001](features/FT-022-tree-chat.md#ft-022-ac-001) | planned |
+| REQ-028 | [EP-001](epics/EP-001-family-tree.md) | [FT-001](features/FT-001-first-family-tree.md) | [FT-001-AC-001](features/FT-001-first-family-tree.md#ft-001-ac-001) | planned |
+| REQ-028 | [EP-002](epics/EP-002-personal-archive.md) | [FT-005](features/FT-005-person-profile.md) | [FT-005-AC-003](features/FT-005-person-profile.md#ft-005-ac-003) | planned |
+| REQ-028 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-018](features/FT-018-interview-invitation.md) | [FT-018-AC-001](features/FT-018-interview-invitation.md#ft-018-ac-001) | planned |
+| REQ-028 | [EP-005](epics/EP-005-voice-interviews.md) | [FT-020](features/FT-020-interview-recordings.md) | [FT-020-AC-002](features/FT-020-interview-recordings.md#ft-020-ac-002), [FT-020-AC-003](features/FT-020-interview-recordings.md#ft-020-ac-003) | planned |
+| REQ-028 | [EP-006](epics/EP-006-family-conversations.md) | [FT-022](features/FT-022-tree-chat.md) | [FT-022-AC-002](features/FT-022-tree-chat.md#ft-022-ac-002) | planned |

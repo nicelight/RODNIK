@@ -1,61 +1,84 @@
 ---
-description: Pre-PRD spec framing and global SDD backbone state.
+description: "Основания для декомпозиции RODNIK V1, вопросы проектирования и готовность архитектуры."
 status: active
 ---
 # SDD Spec Backbone
 
 ## Pre-PRD Spec Status
-- Status: blocked
-- Last updated: 2026-12-27
-- Notes: Run /spec-init after /write-prd to determine whether PRD decomposition is safe.
+- Status: ready_for_prd
+- Last updated: 2026-12-28
+- Notes: [Бриф](analysis/brief.md#decision) и [PRD V1](prd.md#unresolved-blockers) позволяют выделить требования, эпики и функции. [Открытые вопросы V2](prd_v2.md#unresolved-blockers) относятся к следующей версии.
 
 ## Decomposition Inputs
-- User scenarios: not_started
-- Domain model: not_started
-- Constraints: not_started
-- Non-goals: not_started
-- Risks: not_started
-- Boundary hints: not_started
-- Lifecycle hints: not_started
+- User scenarios: [Четыре сценария пилота](prd.md#как-проверить-замысел) охватывают первую связь, совместную работу над карточкой, голос старшего родственника и переписку. [Пример с новосельем](product.md#как-это-выглядит-в-семье) связывает личную историю, хронику и доступ к альбому.
+- Domain model: [Словарь](glossary.md) разделяет человека и аккаунт, владельца и автора, создателя и участника события, рассказ и сообщение. [Инварианты](invariants.md) связывают эти роли с сохранностью истории и правами.
+- Constraints: [Сохранность данных](constitution.md#сохранность-данных), одинаковые права на телефоне и компьютере, [браузер без установки](prd.md#первый-вход), интервью также в Telegram. [Русский интерфейс](prd.md#язык-первой-версии) сохраняет написание семейных материалов. Для старшего родственника важен самостоятельный голосовой ответ. Пять минут до первой связи — ориентир наблюдения.
+- Non-goals: [Границы запуска](prd.md#границы-первой-версии) исключают платежи, личные чаты, группы, календарь, массовый импорт и экспорт. [V2](product_v2.md) отдельно развивает языки интерфейса, объединение деревьев, восстановление версий, обработку интервью и архив сообщений.
+- Risks: при смене владельца или удалении аккаунта можно потерять связи и авторство, при повторном показе снимка или обсуждения — раскрыть закрытый материал. При сбое обработки голоса под угрозой оригинал. Ожидаемые результаты задают [правила сохранности и видимости](invariants.md) и [проверки на заполненном дереве](prd.md#как-проверить-замысел).
+- Boundary hints: для родства и согласования правок нужны одни и те же семейные связи. Карточка и хроника показывают событие с его текущими правами. Обсуждение следует доступу к месту разговора. Сайт и бот ведут интервью по одним правилам. Это ориентиры для группировки поведения, состав модулей пока открыт.
+- Lifecycle hints: [Приглашение](prd.md#приглашение-в-дерево) и [управление карточкой](prd.md#редактирование-карточек), [событие](prd.md#таймлайн-жизни) и [интервью](prd.md#интервью-в-карточке-события) меняются независимо в указанных ниже пределах.
+
+| Что меняется | Что важно сохранить при разделении функций |
+|---|---|
+| Приглашение и карточка | Отзыв и использование закрывают ссылку. «Это я» сохраняет карточку. [Возраст ребёнка](prd.md#карточка-ребёнка), [три подтверждения смерти и их отмена владельцем](prd.md#подтверждение-смерти-владельца), [удаление аккаунта](prd.md#удаление-аккаунта) влияют на управление по разным причинам. |
+| Правка | [Запрос](prd.md#правила-поколений) можно перенаправить. До решения или при отказе остаётся прежнее значение. После применения видны изменение, автор и при необходимости одобривший его родственник в [журнале](prd.md#история-изменений). |
+| Событие | [Участие и личный таймлайн](prd.md#подтверждение-участия) независимы от появления [альбома и хроники](prd.md#семейная-хроника). Статус события у создателей и [видимость материалов](prd.md#доступ-к-семейному-архиву) могут различаться. При смене доступа меняется и видимость [переписки](prd.md#чаты). |
+| Интервью | [Отправка ответа](prd.md#рассказ-о-себе-по-ссылке) сохраняет запись до появления подписи и завершения беседы. Пауза сохраняет контекст. [Напоминания](prd.md#напоминания-в-telegram) относятся к Telegram. |
 
 ## Open Design Questions
-- TBD
+Первый вопрос владельцу проекта в `/spec-design` касается устройства приложения для [функций V1](requirements.md#traceability-rtm). Подходит ли одно развёртываемое приложение для сайта, Telegram и фоновой работы с общей базой и пятью модулями, каждый из которых меняет только собственные данные?
+
+Предложение для обсуждения. Модули вызывают операции друг друга через узкие интерфейсы. Границы пока не утверждены.
+
+| Модуль | За что отвечает | На чём проверить границу |
+|---|---|---|
+| Доступ | Аккаунты, участие в дереве и единая проверка прав на основе сведений о человеке и событии | [Приглашение на беседу не открывает дерево](features/FT-018-interview-invitation.md#ft-018-ac-001) |
+| Дерево | Родство, карточки, их содержимое, авторство, согласование и история правок | [Смена ответственного за правку](features/FT-009-profile-editing.md#ft-009-ac-004) |
+| События | События и их материалы, состав участников, видимость, личные таймлайны и хроника | [Первый материал второго автора](features/FT-017-family-chronicle.md#ft-017-ac-001) |
+| Интервью | Беседа, вопросы, связь ответов с событием, подписи и напоминания | [Оригинал доступен до подписи](features/FT-020-interview-recordings.md#ft-020-ac-002) |
+| Чаты | Исходные разговоры и сообщения с авторством | [Сохранность реплик после удаления фотографии](features/FT-024-photo-discussion.md#ft-024-ac-003) |
+
+Другие вопросы проектирования остаются открытыми.
+
+- Где хранить связи, правки, авторство и оригиналы материалов и как подтверждать их сохранность после изменений?
+- Как проверять права во всех точках доступа, включая два разных вида ссылок, Telegram, фотографии и переписку?
+- Как связать сохранение ответа, обработку речи и напоминания при паузе или сбое? Какие данные понадобятся внешним сервисам?
+- Какую среду запуска выбрать для пилота и какой [минимум требуется до разработки функций](foundation.md)?
 
 ## Backbone Area Matrix
 | Area | Status | Authoritative source | Notes |
 |---|---|---|---|
-| architecture_style | blocked | - | Decide in /spec-design after /prd-to-features. |
-| source_of_truth | blocked | - | Decide in /spec-design after /prd-to-features. |
-| module_boundaries | blocked | .memory-bank/contracts/boundary-map.md | Accept parent architecture units in /spec-design; reconcile concrete modules, edges, and contracts in /feature-to-tasks. |
-| user_scenarios | blocked | .memory-bank/user-scenarios.md | Create/review when scenarios affect decomposition or architecture. |
-| constraints | blocked | - | Capture in /spec-init and refine in /spec-design. |
-| non_goals | blocked | - | Capture in /spec-init and refine in /spec-design. |
-| domain_model | blocked | .memory-bank/domains/core-domain.md | Create only when domain model affects decomposition or shared design. |
-| data_flow | blocked | - | Decide in /spec-design after /prd-to-features. |
-| storage | blocked | - | Decide in /spec-design after /prd-to-features. |
-| api_contracts | blocked | - | Decide authoritative/needed/not_applicable/blocked in /spec-design. |
-| event_message_contracts | blocked | - | Decide authoritative/needed/not_applicable/blocked in /spec-design. |
-| agent_io_contracts | blocked | - | Decide authoritative/needed/not_applicable/blocked in /spec-design. |
-| security_safety | blocked | - | Decide in /spec-design after /prd-to-features. |
-| deployment | blocked | - | Decide in /spec-design after /prd-to-features. |
-| risks | blocked | - | Capture in /spec-init and refine in /spec-design. |
-| open_questions | blocked | - | Resolve or keep blocked. |
+| architecture_style | blocked | — | Владелец проекта рассматривает [предложение для V1](#open-design-questions). |
+| source_of_truth | blocked | — | Определить, кто отвечает за каждое изменение данных. |
+| module_boundaries | blocked | [Карта границ](contracts/boundary-map.md) | До принятия решения модули и связи в карте не зафиксированы. |
+| user_scenarios | authoritative | [Пилот](prd.md#как-проверить-замысел) | Сценарии V1 и условия проверки. |
+| constraints | authoritative | [Конституция](constitution.md), [инварианты](invariants.md) | Сохранность, доступ, удобство для семьи и KISS. |
+| non_goals | authoritative | [Границы запуска](prd.md#границы-первой-версии) | Учитываем только согласованные требования V1. |
+| domain_model | blocked | [Словарь](glossary.md) | Понятия V1 определены. Общая модель данных и ответственность за изменения требуют проектирования. |
+| data_flow | blocked | — | Связать приём ответа с сохранением оригинала, доступом слушателей и подготовкой подписи. |
+| storage | blocked | — | Выбрать хранение семейных данных и файлов и способ проверки их сохранности. |
+| api_contracts | blocked | — | Уточнить границы сайта и Telegram после выбора архитектуры. |
+| event_message_contracts | blocked | — | Определить, нужны ли отдельные контракты для обмена сообщениями между частями приложения. |
+| agent_io_contracts | blocked | — | Уточнить данные для обработки речи, контекст беседы и поведение при сбое. |
+| security_safety | blocked | [Доступ к архиву](prd.md#доступ-к-семейному-архиву) | Выбрать способы входа, проверки прав и ограничения доступа внешних сервисов. |
+| deployment | blocked | — | Определить среду запуска пилота. |
+| risks | authoritative | [Инварианты](invariants.md), [пилот](prd.md#как-проверить-замысел) | Продуктовые риски V1. Технические меры предстоит выбрать в /spec-design. |
+| open_questions | blocked | [Вопросы проектирования](#open-design-questions) | До принятия архитектурных решений. |
 
 ## Handoff To /prd-to-features
-- Ready: no
-- Required reads: .memory-bank/prd.md, .memory-bank/spec-index.md, this file, and linked pre-PRD specs.
-- Stop conditions: Pre-PRD Spec Status is missing, stale, or blocked.
+- Ready: yes
+- Required reads: [Конституция](constitution.md), [продукт](product.md), [PRD V1](prd.md), [реестр спецификаций](spec-index.md), [словарь](glossary.md), [инварианты](invariants.md) и [основания декомпозиции](#decomposition-inputs).
+- Stop conditions: повторно сверить основания при изменении границ V1, прав, жизненных циклов или критериев приёмки. При неясном продуктовом решении вернуть затронутый вопрос в `/write-prd`.
 
 ## Handoff To /spec-design
-- Downstream readiness requires an accepted global backbone and Foundation decision.
-- Backbone areas to revisit: all
-- Candidate specs: see .memory-bank/spec-index.md Planned Specs.
+- Global Backbone Status: blocked до решения владельца о структуре приложения.
+- Downstream readiness: для планирования задач нужны принятая архитектура и [решение о Foundation](foundation.md).
+- Backbone areas to revisit: продолжить с [вопроса о составе приложения](#open-design-questions) для [плана V1](requirements.md), затем закрыть оставшиеся области матрицы.
+- Candidate specs: [реестр и возможные спецификации](spec-index.md#planned-specs).
 
 ## Global Backbone Status
 - Status: blocked
 - Planning Revision: 0
 - Mode: pending
 - Architecture artifact strategy: pending
-- Not applicable areas:
-  - TBD
-- Notes: The initial global architecture scaffold is pending.
+- Notes: Архитектура и необходимость Foundation пока не определены.

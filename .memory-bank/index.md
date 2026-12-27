@@ -15,19 +15,18 @@ status: active
 - [Продуктовое интервью RODNIK](analysis/index.md) — итоги интервью по V1 и вопросы к V2.
 - [RODNIK V1](product.md) — семейное дерево и архив. [PRD V1](prd.md) — [первый вход](prd.md#первый-вход), [карточка](prd.md#карточка-человека), [история изменений](prd.md#история-изменений), [хроника](prd.md#семейная-хроника), [доступ](prd.md#доступ-к-семейному-архиву), [чаты](prd.md#чаты), [интервью](prd.md#интервью-в-карточке-события) и [границы запуска](prd.md#границы-первой-версии).
 - [RODNIK V2](product_v2.md) — развитие дерева и архива. [PRD V2](prd_v2.md) — [архив сообщений](prd_v2.md#архив-сообщений), [восстановление карточки](prd_v2.md#восстановление-карточки), [документы и фотографии](prd_v2.md#документы-и-фотографии), [разбиение интервью](prd_v2.md#разбиение-интервью-на-события), [объединение деревьев](prd_v2.md#поиск-карточек-и-объединение-деревьев), [послания](prd_v2.md#послания-потомкам) и [серые списки](prd_v2.md#персональные-серые-списки).
-- [.memory-bank/requirements.md](requirements.md): Требования + RTM.
-- [.memory-bank/epics/](epics/): Эпики (C4 L2).
-- [.memory-bank/features/](features/): Фичи (C4 L3).
+- [Требования V1](requirements.md) — [общие условия приёмки](requirements.md#общие-условия-приёмки), [границы запуска](requirements.md#out-of-scope) и [связь требований с проверками](requirements.md#traceability-rtm).
+- [Эпики V1](epics/) — [дерево и родство](epics/EP-001-family-tree.md), [карточки и архив](epics/EP-002-personal-archive.md), [управление карточкой](epics/EP-003-card-stewardship.md), [события и хроника](epics/EP-004-family-events.md), [интервью](epics/EP-005-voice-interviews.md), [переписка](epics/EP-006-family-conversations.md).
+- [Функции V1](features/) — ожидаемый результат для семьи, критерии приёмки и способы проверки.
 - [.memory-bank/behavior-specs/](behavior-specs/): Optional JSON behavior examples linked from feature docs and task `source_artifacts`.
 - [.memory-bank/tasks/index.json](tasks/index.json): Authoritative JSON task record index.
 - [.memory-bank/schemas/task.schema.json](schemas/task.schema.json): JSON schema for task records.
 - [.memory-bank/workflows/index.md](workflows/index.md): Workflow router and shared SDD/execution policies.
 
 - [.memory-bank/spec-index.md](spec-index.md): Pure SDD spec registry and planned-spec index.
-- [.memory-bank/spec-backbone.md](spec-backbone.md): Pre-PRD framing plus initial `/spec-design` and post-acceptance `/spec-redesign` state.
-- `.memory-bank/user-scenarios.md`: optional user scenarios and architecture implications when created by `/spec-init` or `/spec-design`.
-- [.memory-bank/glossary.md](glossary.md): Общий словарь терминов и доменных значений.
-- [.memory-bank/invariants.md](invariants.md): Глобальные MUST/NEVER правила.
+- [Основания декомпозиции V1](spec-backbone.md#decomposition-inputs) — [сценарии пилота](prd.md#как-проверить-замысел), [вопросы проектирования](spec-backbone.md#open-design-questions) и [готовность архитектуры](spec-backbone.md#global-backbone-status).
+- [Словарь RODNIK](glossary.md) — люди и родство, события и архив, беседы и переписка.
+- [Инварианты V1](invariants.md) — сохранность истории, авторство, права на правку и доступ к материалам.
 - [.memory-bank/architecture/](architecture/): Duo + boundaries (WHAT/WHY).
 - [.memory-bank/guides/](guides/): Valid HOW docs для использования, запуска и troubleshooting.
 - [.memory-bank/adrs/](adrs/): ADR решения.
