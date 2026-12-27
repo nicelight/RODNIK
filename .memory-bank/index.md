@@ -12,7 +12,8 @@ status: active
 - [.memory-bank/roles/executor.md](roles/executor.md): Executor role contract.
 - [.memory-bank/roles/judge.md](roles/judge.md): Judge supervisory role contract.
 - [Продуктовое интервью RODNIK](analysis/index.md) — бриф и открытые вопросы о составе версий.
-- [.memory-bank/product.md](product.md): Продукт (C4 L1).
+- [RODNIK V1](product.md) — назначение первой версии и её аудитория. [PRD V1](prd.md) — дерево, [семейная хроника](prd.md#семейная-хроника), интервью и открытые вопросы.
+- [RODNIK V2](product_v2.md) — развитие дерева и архива. [PRD V2](prd_v2.md) — послания потомкам, все пути родства и спорные сведения.
 - [.memory-bank/requirements.md](requirements.md): Требования + RTM.
 - [.memory-bank/epics/](epics/): Эпики (C4 L2).
 - [.memory-bank/features/](features/): Фичи (C4 L3).
