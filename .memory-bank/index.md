@@ -6,14 +6,15 @@ status: active
 
 ## Навигация
 
-- [.memory-bank/constitution.md](constitution.md): Project Constitution — top governing policy for agents.
+- [Конституция RODNIK](constitution.md) — сохранность данных, KISS, допустимые ошибки, самостоятельность агентов и критерии готовности.
+- [Дизайн RODNIK](guides/design.md) — золотое сечение, визуальная иерархия и примеры для интерфейса и семейных материалов.
 - [.memory-bank/mbb/index.md](mbb/index.md): Правила ведения Memory Bank (MBB).
 - [.memory-bank/roles/orchestrator.md](roles/orchestrator.md): Orchestrator role contract.
 - [.memory-bank/roles/executor.md](roles/executor.md): Executor role contract.
 - [.memory-bank/roles/judge.md](roles/judge.md): Judge supervisory role contract.
-- [Продуктовое интервью RODNIK](analysis/index.md) — бриф и открытые вопросы о составе версий.
-- [RODNIK V1](product.md) — назначение первой версии и её аудитория. [PRD V1](prd.md) — дерево, [семейная хроника](prd.md#семейная-хроника), интервью и открытые вопросы.
-- [RODNIK V2](product_v2.md) — развитие дерева и архива. [PRD V2](prd_v2.md) — послания потомкам, все пути родства и спорные сведения.
+- [Продуктовое интервью RODNIK](analysis/index.md) — итоги интервью по V1 и вопросы к V2.
+- [RODNIK V1](product.md) — семейное дерево и архив. [PRD V1](prd.md) — [первый вход](prd.md#первый-вход), [карточка](prd.md#карточка-человека), [история изменений](prd.md#история-изменений), [хроника](prd.md#семейная-хроника), [доступ](prd.md#доступ-к-семейному-архиву), [чаты](prd.md#чаты), [интервью](prd.md#интервью-в-карточке-события) и [границы запуска](prd.md#границы-первой-версии).
+- [RODNIK V2](product_v2.md) — развитие дерева и архива. [PRD V2](prd_v2.md) — [архив сообщений](prd_v2.md#архив-сообщений), [восстановление карточки](prd_v2.md#восстановление-карточки), [документы и фотографии](prd_v2.md#документы-и-фотографии), [разбиение интервью](prd_v2.md#разбиение-интервью-на-события), [объединение деревьев](prd_v2.md#поиск-карточек-и-объединение-деревьев), [послания](prd_v2.md#послания-потомкам) и [серые списки](prd_v2.md#персональные-серые-списки).
 - [.memory-bank/requirements.md](requirements.md): Требования + RTM.
 - [.memory-bank/epics/](epics/): Эпики (C4 L2).
 - [.memory-bank/features/](features/): Фичи (C4 L3).

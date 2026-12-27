@@ -1,75 +1,54 @@
 ---
-description: Project Constitution — governing principles for AI-first development.
+description: "Конституция RODNIK. Сохранность семейной истории, KISS, полномочия агентов и критерии готовности."
 status: active
-version: 1
-project_principles: framework-default
-ratified: null
-last_updated: 2026-12-27
+version: 2
+project_principles: ratified
+ratified: 2026-12-28
+last_updated: 2026-12-28
 ---
-# Project Constitution
+# Конституция RODNIK
 
-## Purpose
+RODNIK помогает семье узнать свою историю и передать её следующим поколениям. При выборе решения учитываем пользу для родных, сохранность собранных материалов и цену дальнейшего сопровождения.
 
-This Constitution defines the non-negotiable principles that guide AI agents when planning, implementing, verifying, and synchronizing project work.
+## Сохранность данных
 
-## Core Principles
+Непреднамеренная потеря или порча уже сохранённых данных недопустима. Если изменение создаёт обоснованный риск такой потери, приостанавливаем его, пока не сможем показать, что данные сохранятся. Это касается и связей между людьми, авторства и привязки материалов к событиям.
 
-### 0. Project Principles Status
+Соблюдаем согласованные [права доступа](prd.md#доступ-к-семейному-архиву) и [правила удаления](prd.md#удаление-аккаунта). Намеренное удаление должно затрагивать только выбранные данные в пределах прав пользователя.
 
-Framework defaults apply until changed by accepted project policy. For
-`project_principles: ratified|partial` record `ratified: YYYY-MM-DD`.
-For unratified defaults, including an explicit interview skip (`skipped`),
-keep `ratified: null`. Skipping an interview preserves accepted principles.
+## KISS и цена сложности
 
-### I. AI-First Spec-Driven Development
+Выбираем простейшее решение, которое выполняет задачу и соблюдает обязательные ограничения. Сначала ищем, что можно упростить, убрать или использовать повторно.
 
-Derive implementation from explicit product, requirements, features, design,
-indexed tasks and applicable workflow rules. Do not invent scope. Apply
-`.memory-bank/workflows/execute-loop.md#workflow-discretion`. General autonomy
-never resolves a material architectural fork without a concrete prior decision.
+Усложнять решение стоит, только когда польза для семьи или предотвращённый ущерб оправдывают затраты на разработку, проверку и сопровождение. Планы следующих версий учитываем там, где они влияют на сегодняшний выбор. Будущие функции заранее не реализуем.
 
-### II. Memory Bank Is Durable Project Knowledge
+## Допустимые ошибки
 
-Keep durable decisions, changed contracts, links and essential resume state
-current at their owners. Chat is temporary. Avoid copying operational logs into
-`.memory-bank/`.
+Исправление бага, который не ведёт к потере сохранённых данных, можно отложить. Учитываем, как часто ошибка возникает, насколько мешает семье и чего стоит исправление. Известное ограничение сообщаем явно. Если ошибка нарушает критерий приёмки, соответствующая задача остаётся открытой.
 
-### III. Schema-Backed Task Execution
+## Удобство для семьи
 
-Tasks MUST use the current schema-backed JSON task record model. If the framework uses `tier: T0|T1|T2|T3`, agents MUST route execution and verification through that tier model.
+Убираем лишние шаги. Например, пожилой родственник должен самостоятельно [открыть приглашение и ответить голосом](prd.md#как-проверить-замысел) с телефона. В [дизайне RODNIK](guides/design.md) удобство, читаемость и доступность важнее точного соблюдения пропорций.
 
-### IV. Minimal Verifiable Change
+## Самостоятельность агентов
 
-Prefer the smallest change that satisfies the task and a proportionate check.
+В пределах поручения агент самостоятельно выбирает детали и способы работы. При существенном архитектурном выборе без принятого решения останавливает затронутую часть и обращается к владельцу проекта. Так же поступает, если для изменения объёма, условий доступа или необратимого действия не хватает полномочий. [Границы решений](workflows/execute-loop.md#operator-decision-boundary) действуют и при автономной работе.
 
-### V. Evidence Before Done
+## Когда работа готова
 
-Close only achieved work with sufficient factual support. For outstanding
-material verification gaps, closure needs explicit operator acceptance of
-the result and residual risk under
-`.memory-bank/workflows/tier-policy.md#closure-authority`. Report incomplete
-verification honestly. Skipping a check grants no acceptance or pass.
+Результат соответствует критериям приёмки и подтверждён проверками. Выбираем [самую простую достаточную проверку](testing/strategy.md#risk-based-checks) с учётом риска и [требований уровня задачи](workflows/tier-policy.md#tier-obligations).
 
-### VI. No Legacy Fallback and No Speculation
+Пробелы в проверке указываем явно. Пропуск проверки не означает успеха. При существенном пробеле только владелец может явно принять конкретный результат и остаточный риск по [правилам завершения](workflows/tier-policy.md#closure-authority). Это не отменяет проваленную проверку или подтверждённый дефект.
 
-Do not rely on deprecated task formats or obsolete risk models. Keep material
-unresolved choices visible as blockers. Distinguish assumptions from facts.
+## Правила работы с проектом
 
-### VII. Context Discipline
+- Следуем [процессу DevRails](workflows/execute-loop.md#workflow-discretion). Реализуем только согласованный объём по требованиям, спецификациям и задачам. Отделяем факты от предположений, явно отмечаем нерешённые существенные вопросы.
+- Ведём задачи в [реестре](tasks/index.json) по действующей [схеме JSON](schemas/task.schema.json). Для выполнения и проверки применяем уровни `T0|T1|T2|T3`. Устаревшие форматы и параллельные шкалы риска не используем.
+- Читаем достаточный минимум контекста. Для T2, T3 и сквозных изменений обязательны применимые спецификации и правила. Состояние задачи обновляем сразу.
+- Долгосрочные решения храним в [Memory Bank](mbb/index.md). [Синхронизируем](workflows/mb-sync.md) затронутые документы и ссылки. Рабочие журналы ведём отдельно.
 
-Agents SHOULD read the smallest sufficient context for the task. Higher-tier or cross-cutting tasks MUST read relevant normative docs such as invariants, contracts, states, testing, and workflow policies.
+## Управление конституцией
 
-### VIII. Synchronization
+Конституция имеет приоритет над планами и привычным порядком работы. Остальные правила и спецификации уточняют её. Предметные детали остаются в профильных документах. При изменении принципов указываем основание и согласуем затронутые документы.
 
-Record authoritative task state immediately. Reconcile affected relationships
-when needed under `.memory-bank/workflows/mb-sync.md`. Unchanged knowledge
-or navigation needs no rewrite.
-
-## Governance
-
-- Constitution has precedence over workflow habits and generated plans.
-- MBB, spec-index, spec-backbone, invariants, contracts, states, testing, and workflow docs refine this Constitution; they must not contradict it.
-- Amendments must include rationale and update affected docs if needed.
-- Constitution should stay short. Put concrete project rules into `invariants.md`, `contracts/*`, `states/*`, or workflow policy docs.
-
-**Version**: 1 | **Ratified**: not ratified | **Last updated**: 2026-12-27
+По решению владельца от 28 декабря 2026 года сохранность уже собранной истории важнее устранения каждого бага. Для остальных решений сложность должна окупаться пользой. Medium служит общим ориентиром и сам по себе не вводит дополнительных требований.

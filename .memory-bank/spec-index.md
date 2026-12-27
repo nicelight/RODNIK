@@ -1,7 +1,7 @@
 ---
 description: Pure SDD spec registry and planned-spec index.
 status: active
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 source_of_truth:
   - .memory-bank/spec-index.md
 ---
@@ -19,6 +19,7 @@ source_of_truth:
 | Type | Path | Status | Scope | Change route |
 |---|---|---|---|---|
 | governance | [.memory-bank/constitution.md](constitution.md) | active | Top governing policy. | /constitution |
+| guide | [.memory-bank/guides/design.md](guides/design.md) | active | Visual hierarchy, proportions and accessibility. | Project design decisions |
 | invariants | [.memory-bank/invariants.md](invariants.md) | planned | Global MUST/NEVER rules when evidence exists. | /spec-init or initial /spec-design; post-acceptance /spec-redesign |
 | glossary | [.memory-bank/glossary.md](glossary.md) | planned | Shared vocabulary. | /spec-init or initial /spec-design; post-acceptance /spec-redesign |
 | contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | draft | Canonical accepted module/change-unit dependency graph and boundary contracts. | initial /spec-design, post-acceptance /spec-redesign, or /feature-to-tasks |
