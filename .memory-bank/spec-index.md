@@ -19,11 +19,14 @@ source_of_truth:
 | Type | Path | Status | Scope | Change route |
 |---|---|---|---|---|
 | governance | [.memory-bank/constitution.md](constitution.md) | active | Top governing policy. | /constitution |
+| architecture | [.memory-bank/architecture/system-architecture.md](architecture/system-architecture.md) | draft | Решения об архитектуре V1, границы бэкенда на Go и примеры сквозных операций. | /spec-design |
+| architecture | [.memory-bank/architecture/frontend-architecture.md](architecture/frontend-architecture.md) | active | Браузерный клиент на Vue 3, вертикальные срезы, владение состоянием и проверки. | /spec-design |
 | guide | [.memory-bank/guides/design.md](guides/design.md) | active | Visual hierarchy, proportions and accessibility. | Project design decisions |
 | invariants | [.memory-bank/invariants.md](invariants.md) | active | Сохранность истории, родство, права на правку и доступ в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | foundation | [.memory-bank/foundation.md](foundation.md) | draft | Минимальная работающая основа для разработки функций V1. | /spec-design |
-| contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | draft | Canonical accepted module/change-unit dependency graph and boundary contracts. | initial /spec-design, post-acceptance /spec-redesign, or /feature-to-tasks |
+| contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | draft | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
+| contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
 | testing | [.memory-bank/testing/strategy.md](testing/strategy.md) | active | Framework baseline testing policy. | explicit project-level user decision |
 
 ## Planned Specs
@@ -33,7 +36,6 @@ source_of_truth:
 | core_domain | .memory-bank/domains/core-domain.md | /spec-design | При необходимости описать общую модель подробнее [словаря V1](glossary.md). |
 | module_dependency_graph | .memory-bank/contracts/boundary-map.md | /spec-design, /feature-to-tasks | Establish accepted architecture units first, then register concrete modules, allowed dependency edges, and exact contract blocks before task handoff. |
 | lifecycle_hints | .memory-bank/states/lifecycle-map.md | /spec-design | Для общих переходов, если потребуется детализация сверх правил [PRD V1](prd.md). |
-| system_architecture | .memory-bank/architecture/system-architecture.md | /spec-design | Candidate architecture hub; fill only when selected or needed by /spec-design. |
 | interface_contract_specs | .memory-bank/contracts/*, .memory-bank/testing/*, and .memory-bank/runbooks/* | /spec-design, /foundation-to-tasks, /feature-to-tasks | Generate/update Interface Specification and only applicable Component/API/Event/Data contracts, protocol/agent/tool I/O, boundary compatibility, evidence/redaction, safety/security, testing, runbook, or verification contracts. Data Contract defines payloads crossing a boundary. |
 | data_specs | .memory-bank/domains/* and .memory-bank/states/* | /spec-design, /feature-to-tasks | Generate/update Data Specification for internal models, DB schemas, storage/persistence/migrations, internal data formats, validation/serialization rules, lifecycle, retention, seed, or runtime data paths. |
 | foundation_substrate_specs | .memory-bank/architecture/*, .memory-bank/contracts/*, .memory-bank/domains/*, .memory-bank/states/*, .memory-bank/testing/*, .memory-bank/runbooks/* | /foundation-to-tasks | Apply Architecture, Interfaces/Contracts, and Data lenses to the walking-skeleton proof path. Generate only applicable subject-based substrate contracts/specs. Product-level detail reuses or extends those paths later. |
