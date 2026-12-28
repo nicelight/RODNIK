@@ -26,11 +26,12 @@ status: active
 | Интервью | [Отправка ответа](prd.md#рассказ-о-себе-по-ссылке) сохраняет запись до появления подписи и завершения беседы. Пауза сохраняет контекст. [Напоминания](prd.md#напоминания-в-telegram) относятся к Telegram. |
 
 ## Open Design Questions
-Для [модульного монолита](architecture/system-architecture.md#ad-001) приняты [фронтенд на Vue 3](architecture/system-architecture.md#ad-002), [пять серверных модулей, общая транзакционная БД и закрытое хранение оригиналов](architecture/system-architecture.md#ad-003), [бэкенд на Go](architecture/system-architecture.md#ad-004). Согласованы [прямая выдача файлов](architecture/system-architecture.md#ad-005) и [прямые вызовы Go с общей транзакцией](architecture/system-architecture.md#ad-006). Следующий выбор в `/spec-design` — СУБД и инструменты доступа к ней.
+Для [модульного монолита](architecture/system-architecture.md#ad-001) приняты [фронтенд на Vue 3](architecture/system-architecture.md#ad-002), [пять серверных модулей, общая транзакционная БД и закрытое хранение оригиналов](architecture/system-architecture.md#ad-003), [бэкенд на Go](architecture/system-architecture.md#ad-004). Согласованы [прямая выдача файлов](architecture/system-architecture.md#ad-005) и [прямые вызовы Go с общей транзакцией](architecture/system-architecture.md#ad-006). Утверждены [PostgreSQL, pgx, sqlc, Goose и вычисление родства на Go](architecture/system-architecture.md#ad-007) и [HTTP API между Go и Vue](architecture/system-architecture.md#ad-008).
 
-- Какой драйвер, миграции и способ запуска тестовой БД позволят агенту [проверить изменение](architecture/system-architecture.md#как-проверить-удобство-для-агента) без внешних сервисов?
+- Как подключить [HTTP API сайта](contracts/http-api.md) к операциям Go? Как оформить входящие обращения из Telegram к тем же операциям?
+- Как запускать изолированный PostgreSQL и [проверять изменения](architecture/system-architecture.md#как-проверить-удобство-для-агента) на заполненной базе без действующих внешних сервисов?
 - Как организовать обработку речи и напоминания с учётом [повтора отправки](contracts/boundary-map.md#повтор-голосового-ответа) и перезапуска приложения? Какие данные понадобятся внешним сервисам?
-- Как оформить HTTP-контракты, срок действия [разрешения на получение файла](contracts/resource-access.md#выдача-файла), контроль актуальности при одобрении правки и [проверку прав](contracts/resource-access.md) на сайте и в Telegram?
+- Как установить личность и границы [полномочий](contracts/resource-access.md) при входе на сайт и через Telegram? На какой срок выдавать [разрешение на получение файла](contracts/resource-access.md#выдача-файла)?
 - Какую среду запуска выбрать для пилота и какой [минимум требуется до разработки функций](foundation.md)?
 
 Отдельный вопрос для канала Telegram из [заметки об ограничениях платформы](../docs/tgMiniApp-requirements.md) касается и бота. До утверждения обработки голоса нужно сверить [начало интервью](prd.md#рассказ-о-себе-по-ссылке) и [удаление данных](prd.md#удаление-аккаунта) с [условиями для ботов, §§ 4.2–4.3](https://telegram.org/tos/bot-developers) и [ограничениями на использование контента для AI](https://telegram.org/tos/content-licensing). Открыты вопросы согласия на обработку, его отзыва и сохранения материалов. Если потребуется изменить поведение V1, решение принадлежит владельцу продукта через `/write-prd`. Решение о Telegram Mini App остаётся открытым.
@@ -44,10 +45,10 @@ status: active
 | user_scenarios | authoritative | [Пилот](prd.md#как-проверить-замысел) | Сценарии V1 и условия проверки. |
 | constraints | authoritative | [Конституция](constitution.md), [инварианты](invariants.md), [цель архитектуры](architecture/system-architecture.md) | Сохранность, доступ, удобство для семьи, KISS и разработка силами агентов. |
 | non_goals | authoritative | [Границы запуска](prd.md#границы-первой-версии) | Учитываем только согласованные требования V1. |
-| domain_model | blocked | [Словарь](glossary.md) | Понятия и владельцы определены. Уточнить модель связей записей и идентичность автора после удаления аккаунта. |
+| domain_model | blocked | [Словарь](glossary.md), [граф родства](architecture/system-architecture.md#граф-родства) | Принцип хранения непосредственных связей определён. Уточнить модель идентичности автора и привязки материалов при удалении аккаунта. |
 | data_flow | blocked | [Совместные операции](architecture/system-architecture.md#data-flow), [повторы](contracts/boundary-map.md#повтор-голосового-ответа), [очистка](contracts/boundary-map.md#очистка-файлов) | Согласованы общая транзакция, идентификатор отправки и запись поручения на очистку в БД. Остаются обработка голоса и напоминания при сбоях. |
-| storage | blocked | [AD-003](architecture/system-architecture.md#ad-003) | Выбрать СУБД, миграции, размещение закрытых оригиналов и способ проверки восстановления. |
-| api_contracts | blocked | — | Согласовать внешний контракт бэкенда и границы адаптеров сайта и Telegram. |
+| storage | blocked | [AD-003](architecture/system-architecture.md#ad-003), [AD-007](architecture/system-architecture.md#ad-007) | PostgreSQL, pgx, sqlc и Goose утверждены. Остались размещение закрытых оригиналов и проверка восстановления архива. |
+| api_contracts | blocked | [AD-008](architecture/system-architecture.md#ad-008), [HTTP API](contracts/http-api.md) | Согласованы REST по HTTPS, OpenAPI и проверка ревизии всей карточки. Остаются подключение обработчиков сайта и контракт Telegram. |
 | event_message_contracts | blocked | — | Определить, нужны ли отдельные контракты для обмена сообщениями между частями приложения. |
 | agent_io_contracts | blocked | — | Уточнить данные для обработки речи, контекст беседы и поведение при сбое. |
 | security_safety | blocked | [Полномочия](contracts/resource-access.md), [AD-005](architecture/system-architecture.md#ad-005) | Уточнить способы входа, срок действия выданного разрешения на файл и ограничения внешних сервисов. |
@@ -61,9 +62,9 @@ status: active
 - Stop conditions: повторно сверить основания при изменении границ V1, прав, жизненных циклов или критериев приёмки. При неясном продуктовом решении вернуть затронутый вопрос в `/write-prd`.
 
 ## Handoff To /spec-design
-- Global Backbone Status: blocked до согласования границ, данных и условий запуска.
+- Global Backbone Status: blocked до согласования оставшихся контрактов, хранения оригиналов и условий запуска.
 - Downstream readiness: для планирования задач нужны принятая архитектура и [решение о Foundation](foundation.md).
-- Backbone areas to revisit: продолжить с [СУБД и работы с данными](#open-design-questions) для [плана V1](requirements.md).
+- Backbone areas to revisit: продолжить с [подключения HTTP API к операциям Go](#open-design-questions) для [плана V1](requirements.md).
 - Candidate specs: [реестр и возможные спецификации](spec-index.md#planned-specs).
 
 ## Global Backbone Status
@@ -71,4 +72,4 @@ status: active
 - Planning Revision: 0
 - Mode: pending
 - Architecture artifact strategy: split-core-docs
-- Notes: Приняты [AD-001–AD-006](architecture/system-architecture.md#architecture-spine). Детали серверного стека, контракты, запуск и решение о Foundation остаются открытыми.
+- Notes: Приняты [AD-001–AD-008](architecture/system-architecture.md#architecture-spine). Открытые вопросы включают вход на сайт, Telegram, работу с файлами и внешними сервисами, запуск и решение о Foundation.

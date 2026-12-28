@@ -8,7 +8,7 @@ source_of_truth:
 ---
 # Полномочия и доступ к семейным материалам
 
-Общие условия [межмодульных обращений](boundary-map.md#dependency-graph) по [AD-003](../architecture/system-architecture.md#ad-003). Способ входа, форматы ссылок и внешний API остаются [в проектировании](../spec-backbone.md#open-design-questions).
+Общие условия [межмодульных обращений](boundary-map.md#dependency-graph) по [AD-003](../architecture/system-architecture.md#ad-003) действуют для каждой операции [HTTP API сайта](http-api.md). Способ входа и форматы ссылок остаются [в проектировании](../spec-backbone.md#open-design-questions).
 
 ## Полномочия на действие
 
