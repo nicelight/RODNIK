@@ -14,34 +14,46 @@
 #links .bright { stroke:var(--accent); filter:drop-shadow(0 0 4px var(--lit)) }
 #links circle.bright { fill:var(--accent) }
 .person {
-  pointer-events:auto; position:absolute; transform:translate(-50%,-50%);
-  border-radius:50%; padding:0; min-height:0; min-width:0; color:var(--ink);
+  pointer-events:auto; position:absolute; transform:translate(-50%,calc(var(--diameter) / -2));
+  flex-direction:column; width:max-content; gap:4px; padding:0; min-height:0; min-width:0;
+  color:var(--ink); cursor:grab; transition:none;
+}
+.person .frame,.person.group {
+  width:var(--diameter); height:var(--diameter); border-radius:50%;
   background:var(--surface); border:2px solid #f0ede2;
-  box-shadow:0 3px 12px #03101dbd; cursor:grab;
+  box-shadow:0 3px 12px #03101dbd;
   transition:border-color .15s,box-shadow .15s;
 }
-.person::before { content:""; position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); min-width:44px; min-height:44px; border-radius:50% }
 .person .photo { transition:scale .4s; display:grid; place-items:center; font:500 1.4em var(--title) }
-.person .frame { width:100%;height:100%; border-radius:50%;overflow:hidden }
-.person.lock { cursor:pointer; padding:3px; border-color:var(--accent); box-shadow:var(--halo),0 0 2px #0b141c,0 5px 21px #04121fe0 }
-.person.lock .frame { border:1px solid var(--accent) }
+.person .frame { overflow:hidden }
+.person.lock { cursor:pointer }
+.person.lock .frame { padding:3px; border-color:var(--accent); box-shadow:var(--halo),0 0 2px #0b141c,0 5px 21px #04121fe0 }
+.person.lock .photo { border:1px solid var(--accent) }
+/* Делим общую область поровну, чтобы выбор одного лица не закрывал другое. */
+.person.lock:has(+ .lock),.person.lock + .lock { pointer-events:none }
+.person.lock .name,.person.lock .frame { pointer-events:auto }
+.person.lock:has(+ .lock) .frame { clip-path:inset(-50% calc(var(--half-overlap) - .5px) -50% -50%) }
+.person.lock + .lock .frame { clip-path:inset(-50% -50% -50% calc(var(--half-overlap) - .5px)) }
 /* В этом вымышленном альбоме разворачиваем взгляды пары друг к другу. */
 .person.lock:not(.initial) .photo { transform:scaleX(-1) }
-.person[aria-pressed=true], .person:focus-visible {
-  z-index:3; outline:2px solid var(--accent);outline-offset:4px;
+.person[aria-pressed=true], .person:focus-visible { z-index:3 }
+.person:not(.group):focus-visible { outline:none }
+.person[aria-pressed=true] .frame,.person:focus-visible .frame {
+  outline:2px solid var(--accent);outline-offset:4px;
   box-shadow:var(--halo); border-color:var(--accent)
 }
 .person[aria-pressed=true] .name { color:var(--accent) }
-.person.drag { cursor:grabbing; z-index:4; box-shadow:var(--halo) }
+.person.drag { cursor:grabbing; z-index:4 }
+.person.drag .frame { box-shadow:var(--halo) }
 .person .name {
-  position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%);
-  font:500 1em/1.25 var(--title); white-space:nowrap; pointer-events:none;
+  position:relative; isolation:isolate;
+  font:500 1em/1.25 var(--title); white-space:nowrap;
   text-shadow:0 2px 3px #021322,0 0 5px #021322,0 0 10px #021322,0 0 16px #021322;
 }
-.person.lock .name { margin-left:var(--label-offset) }
-.name::before { content:""; position:absolute; inset:-3px -14px; background:radial-gradient(ellipse,#041523c9,transparent 72%); z-index:-1 }
+.person.lock .name { translate:var(--label-offset) 0 }
+.name::before { content:""; position:absolute; inset:-3px -14px; background:radial-gradient(ellipse,#041523c9,transparent 72%); z-index:-1; pointer-events:none }
 .initial .photo { background:#193849 }
-.group { border-color:var(--accent); color:var(--accent); background:#0b202e; font-size:17px; cursor:pointer }
+.person.group { border-color:var(--accent); color:var(--accent); background:#0b202e; font-size:17px; cursor:pointer }
 .group .photo { position:absolute; border:1px solid #ede6d4; width:90%;height:90%; z-index:-1 }
 .group .photo:first-child { left:-95% }
 .group .photo:nth-child(2) { left:-48% }
@@ -64,21 +76,24 @@ dialog input { width:100%; min-height:48px; padding:8px 13px; border:1px solid v
 #results span { color:var(--muted);font-weight:400 }
 @media (hover:hover) and (pointer:fine) {
   .person:hover .photo { scale:1.025; transition-duration:.6s }
-  .person:hover { border-color:var(--accent); box-shadow:var(--halo) }
+  .person:hover .frame,.person.group:hover { border-color:var(--accent); box-shadow:var(--halo) }
 }
 @container (width < 700px) {
   .tools { padding:8px 16px max(16px,env(safe-area-inset-bottom)) }
   #reset-scene { padding:0 11px }
-  #relation:not(:empty) { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); width:max-content; max-width:94%; font-size:15px }
-  .person.lock { padding:2px }
+  #relation:not(:empty) { max-width:calc(100% - 60px); line-height:1.25; font-size:15px }
+  .tools:has(#relation:not(:empty)) .zoom { display:none }
+  .tools:has(#relation:not(:empty)) #reset-scene span { display:none }
+  .tools:has(#relation:not(:empty)) #reset-scene { padding:0 }
+  .person.lock .frame { padding:2px }
 }
 @container (height < 610px) {
   .tools { padding:3px 10px 5px }
-  .person .name { top:calc(100% + 3px) }
+  .person { gap:1px }
   #reset-scene span { display:none }
   #reset-scene { padding:0 }
 }
 @container (height < 375px) {
   .tools { display:none }
-  .person.lock { padding:1px }
+  .person.lock .frame { padding:1px }
 }

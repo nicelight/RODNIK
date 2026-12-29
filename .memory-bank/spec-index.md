@@ -21,7 +21,7 @@ source_of_truth:
 | governance | [.memory-bank/constitution.md](constitution.md) | active | Top governing policy. | /constitution |
 | architecture | [.memory-bank/architecture/system-architecture.md](architecture/system-architecture.md) | active | Архитектура V1, Go, PostgreSQL, граф родства и сквозные операции. | /spec-design |
 | architecture | [.memory-bank/architecture/frontend-architecture.md](architecture/frontend-architecture.md) | active | Общий клиент Vue 3 для сайта и Telegram Mini App, вертикальные срезы, владение состоянием и проверки. | /spec-design |
-| guide | [.memory-bank/guides/design.md](guides/design.md) | active | Visual hierarchy, proportions and accessibility. | Project design decisions |
+| guide | [.memory-bank/guides/design.md](guides/design.md) | active | Образ дерева жизни, выбор оформления, навигация, пропорции и доступность. | Project design decisions |
 | invariants | [.memory-bank/invariants.md](invariants.md) | active | Сохранность истории, родство, права на правку и доступ в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | foundation | [.memory-bank/foundation.md](foundation.md) | active | Сквозная проверка Vue, Go и PostgreSQL до первой функции. | /spec-design |

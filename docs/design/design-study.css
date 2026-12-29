@@ -66,6 +66,7 @@ header {
   padding:max(env(safe-area-inset-top),clamp(13px,2.8cqh,34px)) var(--gutter) 0;
   flex-shrink:0; z-index:2;
 }
+header:empty::before { content:""; height:54px }
 .brand { justify-self:start; gap:13px; font:500 23px/1 Album,serif; letter-spacing:.19em }
 nav,.zoom,#reset-scene,#tune {
   background:#051828c9; border:1px solid var(--edge); border-radius:40px;
@@ -155,6 +156,7 @@ input[type=checkbox] { width:19px;height:19px;margin:0 }
   nav { font-size:16px }
 }
 @container (width < 625px) {
+  header:empty::before { height:111px }
   header { grid-template-columns:1fr auto; row-gap:13px; padding-inline:18px }
   nav { grid-column:1/-1;grid-row:2; justify-self:center; font-size:16px }
   nav a { padding:0 17px }
@@ -163,11 +165,15 @@ input[type=checkbox] { width:19px;height:19px;margin:0 }
   .preview > header { padding-top:max(10px,env(safe-area-inset-top)) }
 }
 @container (height < 600px) {
+  header:empty::before { height:50px }
   .preview > header { padding-top:6px; row-gap:3px }
   .brand { font-size:17px;gap:6px }
   .brand img { width:28px;height:30px }
   nav { padding:2px;font-size:15px }
   nav a { padding:0 12px }
+}
+@container (width < 625px) and (height < 600px) {
+  header:empty::before { height:97px }
 }
 @media (max-width:960px) and (orientation:portrait), (max-width:650px) {
   body { flex-direction:column }
@@ -186,6 +192,7 @@ input[type=checkbox] { width:19px;height:19px;margin:0 }
   .editing nav a { padding:0 9px }
 }
 @media (max-height:500px) and (orientation:landscape) {
+  header:empty::before { height:50px }
   #panel { width: min(43vw,340px); height:100%; min-height:0 }
   body { flex-direction:row }
   .bar,.footer { padding:2px 10px }

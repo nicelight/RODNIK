@@ -52,7 +52,7 @@ function render(options) {
 }
 
 const fields = {
-  palette: ['Оттенок', ['Мёд', 'Вода', 'Листва']],
+  palette: ['Оттенок · по умолчанию «Мёд»', ['Мёд', 'Вода', 'Листва']],
   light: ['Яркость пейзажа', '%'],
   type: ['Имена и заголовки', ['С засечками', 'Без засечек']],
   text: ['Размер текста', ' px'],
@@ -86,6 +86,7 @@ panel.innerHTML = `
       </label>
       <label><input type="checkbox" id="initials">Без фотографий</label>
       <label><input type="checkbox" id="backdrop">Только пейзаж</label>
+      <p>Нажмите на имя или фото, чтобы увидеть родство. Тяните любой портрет за пределами центра. Ctrl и колесо меняют его размер. «К центру» вернёт исходную раскладку.</p>
     </fieldset>` : ''}
     <p>Общие настройки действуют на обеих страницах. Вымышленные имена, снимки и рассказ служат примером.</p>
     <button id="download">Скачать параметры JSON</button>
@@ -124,7 +125,8 @@ function paint(message) {
     if (input.type === 'radio') input.checked = input.value === value
     else {
       input.value = value
-      input.previousElementSibling.textContent = (input.name === 'line' ? (value/10).toFixed(1).replace('.', ',') : value) + fields[input.name][1]
+      const golden = input.name === 'overlap' && value === baseline.overlap
+      input.previousElementSibling.textContent = (input.name === 'line' ? (value/10).toFixed(1).replace('.', ',') : value) + fields[input.name][1] + (golden ? ' · φ' : '')
     }
     input.disabled = comparing || saving
   }

@@ -18,6 +18,7 @@ let zoom = 1
 let selected = null
 let branch = null
 let drag = null
+let returnFrame = 0
 const offsets = new Map()
 const factors = new Map()
 const positions = new Map()
@@ -53,11 +54,14 @@ for (const side of [0,1]) {
 function choose(id) {
   if (selected === id) id = null
   selected = id
+  if (id !== null && zoom > 1) scale(1)
   if (id !== null && id >= 8 && id < 16) branch = id < 12 ? 0 : 1
   layout()
 }
 
 function layout() {
+  cancelAnimationFrame(returnFrame)
+  returnFrame = 0
   const w = scene.clientWidth, h = scene.clientHeight
   if (!w || !h) return
   const mobile = w < 720, short = h < 440
@@ -66,6 +70,7 @@ function layout() {
   const centreY = h * (short ? .435 : .405)
   const unit = Math.min(200, w * (mobile ? .286 : .167), h * (short ? .24 : .218)) * settings.size/100
   const gap = unit * (1 - settings.overlap/100)/2
+  scene.style.setProperty('--half-overlap', settings.overlap/2 + '%')
   const spread = Math.min(w * (mobile ? .133 : .062), unit * .70)
   const width = Math.min(w, h * 2.25)
   const side = width * (mobile ? .238 : .245)
@@ -80,9 +85,8 @@ function layout() {
     const node = nodes.get(id)
     node.style.left = px + 'px'
     node.style.top = py + 'px'
-    node.style.width = node.style.height = d + 'px'
+    node.style.setProperty('--diameter', d + 'px')
     node.style.fontSize = Math.max(14,font) + 'px'
-    node.classList.toggle('lock',fixed(id))
     if (fixed(id)) {
       const offset = pair() ? Math.max(0, centralText*1.68 + 6 - gap*zoom) : 0
       node.style.setProperty('--label-offset', (id === 0 ? -offset : offset) + 'px')
@@ -126,7 +130,10 @@ function layout() {
       }
     }
   }
-  for (const [id,node] of nodes) node.hidden = !positions.has(id)
+  for (const [id,node] of nodes) {
+    node.hidden = !positions.has(id)
+    node.classList.toggle('lock', !node.hidden && fixed(id))
+  }
   relation.textContent = selected === null || backdrop.checked ? '' : names[selected] + ' · ' + roles[selected]
   connect()
 }
@@ -179,6 +186,7 @@ function connect() {
 function startMove(e,id) {
   e.currentTarget.moved = false
   if (fixed(id) || !e.isPrimary || e.button !== 0) return
+  if (returnFrame) layout()
   const node = nodes.get(id)
   node.setPointerCapture(e.pointerId)
   drag = { id, node, start:positions.get(id), x:e.clientX, y:e.clientY, pointer:e.pointerId }
@@ -192,7 +200,11 @@ scene.onpointermove = e => {
   node.classList.add('drag')
   const x = Math.max(start.r, Math.min(scene.clientWidth-start.r, start.x+dx))
   const y = Math.max(start.r, Math.min(scene.clientHeight-start.r-26, start.y+dy))
-  positions.set(id,{...start,x,y})
+  place(id,x,y)
+}
+function place(id,x,y) {
+  const node = nodes.get(id)
+  positions.set(id,{...positions.get(id),x,y})
   node.style.left = x + 'px'
   node.style.top = y + 'px'
   connect()
@@ -208,6 +220,21 @@ scene.onpointerup = scene.onpointercancel = e => {
   if (e.type === 'pointerup' && !hit) {
     const old = offsets.get(id) ?? {x:0,y:0}
     offsets.set(id,{x:old.x+(p.x-start.x)/zoom/scene.clientWidth, y:old.y+(p.y-start.y)/zoom/scene.clientHeight})
+  } else if (hit && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const from = performance.now()
+    function settle(now) {
+      const t = Math.max(0, (now-from)/2000)
+      if (t >= 1) {
+        returnFrame = 0
+        layout()
+        return
+      }
+      const displacement = Math.exp(-7*t) * (Math.cos(17*t) + .41*Math.sin(17*t))
+      place(id,start.x+(p.x-start.x)*displacement,start.y+(p.y-start.y)*displacement)
+      returnFrame = requestAnimationFrame(settle)
+    }
+    returnFrame = requestAnimationFrame(settle)
+    return
   }
   layout()
 }
@@ -271,4 +298,5 @@ document.querySelector('#find').onclick = () => { query.value = ''; matches(); s
 query.oninput = matches
 const person = new URLSearchParams(location.search).get('person')
 if (person === '4') selected = 4
+layout()
 new ResizeObserver(layout).observe(scene)
