@@ -1,0 +1,19 @@
+=== RUN   TestLocalServer
+=== RUN   TestLocalServer/local-only
+=== RUN   TestLocalServer/records
+    local_server_test.go:94: POST, GET and single DB row match after refusals: {b15fd905-7563-4dbf-8836-c833a6636449 пример 42}
+--- PASS: TestLocalServer (0.66s)
+    --- PASS: TestLocalServer/local-only (0.00s)
+    --- PASS: TestLocalServer/records (0.00s)
+PASS
+ok  	rodnik/cmd/rodnik	0.665s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+=== RUN   TestIsolation
+    test_cluster_test.go:43: unexpected PostgreSQL data_directory "/tmp/rodnik-760525734/data", expected "/tmp/rodnik-760525734/alias/data"
+    test_cluster_test.go:63: failure=false, cluster stopped and removed: /tmp/rodnik-760525734
+    test_cluster_test.go:43: unexpected PostgreSQL data_directory "/tmp/rodnik-3511407135/data", expected "/tmp/rodnik-3511407135/alias/data"
+    test_cluster_test.go:63: failure=true, cluster stopped and removed: /tmp/rodnik-3511407135
+--- PASS: TestIsolation (1.31s)
+PASS
+ok  	rodnik/internal/testpostgres	1.309s

@@ -1,0 +1,35 @@
+=== RUN   TestLocalServer
+=== RUN   TestLocalServer/local-only
+=== RUN   TestLocalServer/records
+    local_server_test.go:94: POST, GET and single DB row match after refusals: {6ba72469-2d2b-4d91-bff2-9f80fe6d5d35 пример 42}
+--- PASS: TestLocalServer (0.69s)
+    --- PASS: TestLocalServer/local-only (0.00s)
+    --- PASS: TestLocalServer/records (0.00s)
+PASS
+ok  	rodnik/cmd/rodnik	0.695s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+=== RUN   TestIsolation
+    test_cluster_test.go:43: unexpected PostgreSQL data_directory "/tmp/rodnik-2904105534/data", expected "/tmp/rodnik-2904105534/alias/data"
+    test_cluster_test.go:63: failure=false, cluster stopped and removed: /tmp/rodnik-2904105534
+    test_cluster_test.go:43: unexpected PostgreSQL data_directory "/tmp/rodnik-1335467899/data", expected "/tmp/rodnik-1335467899/alias/data"
+    test_cluster_test.go:63: failure=true, cluster stopped and removed: /tmp/rodnik-1335467899
+--- PASS: TestIsolation (1.37s)
+PASS
+ok  	rodnik/internal/testpostgres	1.373s
+postgres: private directory and socket only
+default: no listener, exit 1
+local: static OK http://127.0.0.1:38669
+alternate directory refused before serving
+HTTP 201 
+HTTP 400 
+HTTP 400 
+HTTP 400 
+HTTP 400 
+HTTP 403 
+HTTP 404 /no-such-id
+HTTP 200 /ae3b38dc-517e-46e8-962a-7314f2a2eb7b
+HTTP matches direct SQL including whitespace, only one row
+HTTP 400 
+OpenAPI exact key OK
+cleanup OK

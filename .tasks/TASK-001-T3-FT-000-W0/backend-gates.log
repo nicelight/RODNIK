@@ -1,0 +1,13 @@
++ go -C backend generate ./...
++ sha256sum -c .tasks/TASK-001-T3-FT-000-W0/generated.sha256
+backend/internal/localcheck/db.go: OK
+backend/internal/localcheck/models.go: OK
+backend/internal/localcheck/record_http.gen.go: OK
+backend/internal/localcheck/probe_records.sql.go: OK
++ go -C backend build -o rodnik ./cmd/rodnik
++ go -C backend test -count=1 ./...
+ok  	rodnik/cmd/rodnik	0.645s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.234s
++ go -C backend vet ./...

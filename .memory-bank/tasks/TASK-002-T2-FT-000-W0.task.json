@@ -1,0 +1,58 @@
+{
+  "id": "TASK-002-T2-FT-000-W0",
+  "title": "Сохранить запись из Vue и открыть её после перезапуска Go",
+  "status": "done",
+  "wave": "W0",
+  "feature": "FT-000",
+  "tier": "T2",
+  "reqs": [
+    "REQ-000"
+  ],
+  "depends_on": [
+    "TASK-001-T3-FT-000-W0"
+  ],
+  "purpose": "Убедиться, что экран получает сохранённые данные с сервера без состояния предыдущей вкладки.",
+  "success_outcome": "В новом контексте браузера Vue по одному id показывает тот же id и исходное значение из PostgreSQL после перезапуска Go.",
+  "normative_inputs": [
+    ".memory-bank/requirements.md#req-000",
+    ".memory-bank/foundation.md",
+    ".memory-bank/architecture/system-architecture.md",
+    ".memory-bank/architecture/frontend-architecture.md",
+    ".memory-bank/contracts/boundary-map.md",
+    ".memory-bank/contracts/http-api.md",
+    ".memory-bank/testing/postgresql-integration.md"
+  ],
+  "touched_files": [
+    "frontend/"
+  ],
+  "constraints": [
+    "Один локальный экран Vue 3, Composition API, TypeScript strict и Vite. Генерировать типы для Fetch через openapi-typescript из той же схемы, что и Go. Сохранить команду генерации, включить vue-tsc в сборку. При сбое показать ошибку.",
+    "Использовать готовую раздачу статики и изоляцию из TASK-001-T3-FT-000-W0. Не менять ограничения запуска, не добавлять продуктовые экраны и внешние сервисы."
+  ],
+  "gates": [
+    {
+      "name": "Сборка Vue",
+      "command": "npm --prefix frontend run build",
+      "required": true
+    },
+    {
+      "name": "Сборка Go",
+      "command": "go -C backend build -o rodnik ./cmd/rodnik",
+      "required": true
+    },
+    {
+      "name": "Playwright",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    ".memory-bank/requirements.md#чтение-на-экране — реализовать test:smoke на Playwright. Подготовить чистую БД с миграцией, запустить ./backend/rodnik, сохранить с экрана уникальную вымышленную строку и получить id. Закрыть контекст, остановить Go и запустить заново с той же БД. Передать новому контексту только id. Сверить видимые id и значение с первоначальными. В любом исходе завершить свои процессы и очистить окружение."
+  ],
+  "evidence_required": [
+    ".memory-bank/requirements.md#чтение-на-экране — отчёт Playwright с перезапуском и обеими парами (id, значение). RED, если экран не сохраняет или не возвращает исходную пару, GREEN при точном совпадении после нового GET."
+  ],
+  "verify": [
+    "VERDICT: PASS — сохранение и чтение той же пары из нового контекста после перезапуска Go. .protocols/TASK-002-T2-FT-000-W0/verification.md"
+  ]
+}

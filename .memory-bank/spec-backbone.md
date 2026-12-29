@@ -61,7 +61,7 @@ status: active
 
 ## Handoff To /spec-design
 - Global Backbone Status: complete.
-- Downstream readiness: следующий шаг — `/foundation-to-tasks` по [утверждённому объёму Foundation](foundation.md). К продуктовым функциям переходим после приёмки основы.
+- Downstream readiness: [Foundation](foundation.md#gate-anchors) прошёл приёмку. До разработки FT-001 предстоит согласовать дизайн приложения.
 - Candidate specs: [реестр спецификаций](spec-index.md#spec-registry).
 
 ## Global Backbone Status

@@ -1,0 +1,98 @@
++ go version
+go version go1.27.4 linux/amd64
++ node --version
+v22.22.1
++ npm --version
+9.2.0
++ pg_ctl --version
+pg_ctl (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
++ sqlc version
+v1.30.0
++ sha256sum backend/internal/localcheck/record_http.gen.go backend/internal/localcheck/db.go backend/internal/localcheck/models.go backend/internal/localcheck/probe_records.sql.go frontend/src/record-api.d.ts
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [41ms]
++ sha256sum --check .tasks/TASK-003-T2-FT-000-W0/generated.sha256
+backend/internal/localcheck/record_http.gen.go: OK
+backend/internal/localcheck/db.go: OK
+backend/internal/localcheck/models.go: OK
+backend/internal/localcheck/probe_records.sql.go: OK
+frontend/src/record-api.d.ts: OK
++ npm --prefix frontend run build
+
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.30 kB
+dist/assets/index-Cbbu28yd.css   0.79 kB │ gzip:  0.46 kB
+dist/assets/index-DAuPdNE3.js   67.57 kB │ gzip: 26.56 kB
+
+✓ built in 142ms
++ go -C backend build -o rodnik ./cmd/rodnik
++ go -C backend test -count=1 ./...
+ok  	rodnik/cmd/rodnik	0.663s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.256s
++ npm --prefix frontend run test:smoke
+
+> test:smoke
+> playwright test record-smoke.spec.ts --reporter=list
+
+
+Running 1 test using 1 worker
+
+(node:439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 574 http://127.0.0.1:34825 /tmp/rodnik-2410778801
+POST 201 {
+  id: '4a16af85-a086-40a9-a6d1-93774f57213f',
+  value: 'Проверка fb8120e3-05e6-45d4-9ab2-d321f80f35f0'
+}
+Go 574 SIGTERM
+Go 594 http://127.0.0.1:42353 /tmp/rodnik-2410778801
+GET 200 {
+  id: '4a16af85-a086-40a9-a6d1-93774f57213f',
+  value: 'Проверка fb8120e3-05e6-45d4-9ab2-d321f80f35f0'
+}
+Go 594 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-2410778801
+  ✓  1 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (1.1s)
+
+  1 passed (2.3s)
++ npm --prefix frontend run test:smoke
+
+> test:smoke
+> playwright test record-smoke.spec.ts --reporter=list
+
+
+Running 1 test using 1 worker
+
+(node:636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 775 http://127.0.0.1:45969 /tmp/rodnik-2149941651
+POST 201 {
+  id: 'b48741b4-f36d-4401-b972-54bb463e1536',
+  value: 'Проверка 90aa04ed-212c-4834-81e8-3266989eacb6'
+}
+Go 775 SIGTERM
+Go 795 http://127.0.0.1:41691 /tmp/rodnik-2149941651
+GET 200 {
+  id: 'b48741b4-f36d-4401-b972-54bb463e1536',
+  value: 'Проверка 90aa04ed-212c-4834-81e8-3266989eacb6'
+}
+Go 795 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-2149941651
+  ✓  1 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (1.2s)
+
+  1 passed (2.2s)

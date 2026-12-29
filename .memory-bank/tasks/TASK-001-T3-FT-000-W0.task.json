@@ -1,0 +1,62 @@
+{
+  "id": "TASK-001-T3-FT-000-W0",
+  "title": "Сохранить и прочитать тестовую запись через локальный API Go",
+  "status": "done",
+  "wave": "W0",
+  "feature": "FT-000",
+  "tier": "T3",
+  "reqs": [
+    "REQ-000"
+  ],
+  "depends_on": [],
+  "purpose": "Дать клиенту проверенный контракт записи и чтения на изолированном PostgreSQL.",
+  "success_outcome": "Go выдаёт id после фиксации записи и возвращает по нему исходное значение. Тестовые маршруты и статика доступны только в локальном режиме, а работа с БД ограничена своим прогоном.",
+  "normative_inputs": [
+    ".memory-bank/requirements.md#req-000",
+    ".memory-bank/foundation.md",
+    ".memory-bank/architecture/system-architecture.md",
+    ".memory-bank/contracts/boundary-map.md",
+    ".memory-bank/contracts/http-api.md",
+    ".memory-bank/testing/postgresql-integration.md"
+  ],
+  "touched_files": [
+    "backend/cmd/rodnik/",
+    "backend/"
+  ],
+  "constraints": [
+    "Один срез проверки без предметных модулей. В backend/cmd/rodnik/ подключить к net/http и http.ServeMux маршруты oapi-codegen (std-http-server) и локальную раздачу файлов сборки. Сборка и тесты Go работают без Vue.",
+    "Один OpenAPI 3.0 для обеих сторон. Реализовать только POST и GET из раздела «Тестовая запись». Оставить воспроизводимые команды генерации Go и sqlc.",
+    "Только вымышленные данные. Подготовку PostgreSQL, миграцию Goose и очистку сделать пригодными для повторного использования в smoke. Никаких внешних интеграций."
+  ],
+  "runtime_context": {
+    "stop_conditions": [
+      "Не подтверждён каталог данных текущего прогона — не выполнять миграции и запись. Не останавливать чужие процессы, не удалять каталог до остановки своего PostgreSQL."
+    ]
+  },
+  "gates": [
+    {
+      "name": "Сборка Go",
+      "command": "go -C backend build -o rodnik ./cmd/rodnik",
+      "required": true
+    },
+    {
+      "name": "Тесты Go",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    ".memory-bank/requirements.md#запись-через-go — после генерации и миграции проверить через сгенерированный маршрут POST, строку в БД и GET по выданному id. Сверить ответы на неверный ввод, отсутствие заголовка, неизвестный id и сбой БД с контрактом. При отказе убедиться, что записи не изменились.",
+    ".memory-bank/requirements.md#границы-проверки — проверить путь раздачи экрана на контрольном статическом файле и оба маршрута в явном локальном режиме и без него. Проверить адрес сервера, при отключённом режиме убедиться в отсутствии выдачи и записи.",
+    ".memory-bank/requirements.md#изоляция-прогона — проверить изоляцию по testing/postgresql-integration.md на штатном и аварийном завершении. Для отказа перед миграцией передать несовпадающий ожидаемый каталог своей временной БД. Проверить отсутствие изменений и очистку владельцем."
+  ],
+  "evidence_required": [
+    ".memory-bank/requirements.md#запись-через-go — в отчёте Go RED при расхождении статуса или данных, GREEN при совпадении ответов, строки и неизменности БД при отказах.",
+    ".memory-bank/requirements.md#границы-проверки — в отчёте запуска RED при доступе вне режима, нелокальном адресе или недоступности в режиме, GREEN при доступе только на loopback в режиме проверки.",
+    ".memory-bank/requirements.md#изоляция-прогона — в отчёте изоляции RED при миграции или записи вопреки несовпадению каталогов либо нарушении очистки, GREEN при отказе до изменений и очистке только своего экземпляра в обоих исходах."
+  ],
+  "verify": [
+    "VERDICT: PASS — API, локальный режим, изоляция и очистка. .protocols/TASK-001-T3-FT-000-W0/verification.md",
+    "SEMANTIC_VERDICT: semantic-pass — проверены блокировка таблицы и изоляция двух кластеров. .protocols/TASK-001-T3-FT-000-W0/red-verification.md"
+  ]
+}

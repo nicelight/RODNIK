@@ -1,0 +1,9 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/testpostgres/migrations
+    queries: internal/localcheck/probe_records.sql
+    gen:
+      go:
+        package: localcheck
+        out: internal/localcheck

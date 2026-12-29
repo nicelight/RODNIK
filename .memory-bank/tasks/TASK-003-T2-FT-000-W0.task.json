@@ -1,0 +1,68 @@
+{
+  "id": "TASK-003-T2-FT-000-W0",
+  "title": "Принять Foundation на двух чистых БД",
+  "status": "done",
+  "wave": "W0",
+  "feature": "FT-000",
+  "tier": "T2",
+  "reqs": [
+    "REQ-000"
+  ],
+  "depends_on": [
+    "TASK-001-T3-FT-000-W0",
+    "TASK-002-T2-FT-000-W0"
+  ],
+  "purpose": "Подтвердить воспроизводимость общего пути из текущих исходников перед планированием первой функции.",
+  "success_outcome": "Согласованные сборки и тесты проходят, два последовательных smoke-прогона успешны на независимых чистых БД. Блокирующих P0/P1 нет.",
+  "normative_inputs": [
+    ".memory-bank/requirements.md#req-000",
+    ".memory-bank/foundation.md",
+    ".memory-bank/architecture/system-architecture.md",
+    ".memory-bank/architecture/frontend-architecture.md",
+    ".memory-bank/contracts/http-api.md",
+    ".memory-bank/testing/postgresql-integration.md"
+  ],
+  "touched_files": [
+    ".tasks/TASK-003-T2-FT-000-W0/"
+  ],
+  "constraints": [
+    "Только интеграционная приёмка готовых результатов. Не менять приложение, тесты или контракты. Дефект вернуть владельцу соответствующего результата.",
+    "Использовать только изолированное окружение smoke, без семейных данных и внешних сервисов. Итоговый статус для перехода к продукту — только done."
+  ],
+  "gates": [
+    {
+      "name": "Сборка Vue",
+      "command": "npm --prefix frontend run build",
+      "required": true
+    },
+    {
+      "name": "Сборка Go",
+      "command": "go -C backend build -o rodnik ./cmd/rodnik",
+      "required": true
+    },
+    {
+      "name": "Тесты Go",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Playwright",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    },
+    {
+      "name": "Повтор Playwright на чистой БД",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    ".memory-bank/requirements.md#повторяемость — повторить генерацию Go и TypeScript из одного OpenAPI и генерацию sqlc по командам реализации. Из корня выполнить сборки и тесты в указанном порядке, включая два отдельных вызова test:smoke. Для каждого подтвердить чистый старт, совпадение пары внутри прогона после перезапуска и очистку. Сверить открытые дефекты с Foundation Exit Criteria."
+  ],
+  "evidence_required": [
+    ".memory-bank/requirements.md#повторяемость — сводный протокол приёмки с результатами сборок и тестов, отдельным исходом для каждой чистой БД и выводом по P0/P1. RED при невоспроизводимости, GREEN при двух успешных прогонах и выполнении условий выхода. Если первый полный цикл сразу GREEN, сохранить его без искусственного RED."
+  ],
+  "verify": [
+    "VERDICT: PASS — генерация, обе сборки, тесты Go и два smoke-прогона на разных чистых БД с очисткой прошли. Блокирующих P0/P1 нет. .protocols/TASK-003-T2-FT-000-W0/verification.md"
+  ]
+}

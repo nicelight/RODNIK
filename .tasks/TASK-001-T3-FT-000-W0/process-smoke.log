@@ -1,0 +1,5 @@
+Without -local-test: 2026/12/29 12:32:10 test server disabled: specify -local-test for a local check
+Test DB: /tmp/rodnik-2403203350
+Root launch http://127.0.0.1:43405 POST {'id': '7b303d2a-fae0-42de-b1f1-a3e0994ae317', 'value': 'sample'}
+Restart http://127.0.0.1:34163 local page + GET match
+testpostgres exited cleanly; directory removed

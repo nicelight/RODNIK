@@ -1,0 +1,72 @@
+openapi: 3.0.3
+info:
+  title: RODNIK
+  version: 0.1.0
+paths:
+  /_test/records:
+    post:
+      operationId: createRecord
+      parameters:
+        - in: header
+          name: X-Rodnik
+          required: true
+          schema:
+            type: string
+            enum: ["1"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [value]
+              properties:
+                value:
+                  type: string
+                  minLength: 1
+      responses:
+        '201':
+          $ref: '#/components/responses/RecordResult'
+        '400':
+          description: Неверный ввод
+        '403':
+          description: Требуется заголовок X-Rodnik
+        '500':
+          description: Ошибка сохранения
+  /_test/records/{id}:
+    get:
+      operationId: readRecord
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          $ref: '#/components/responses/RecordResult'
+        '404':
+          description: Запись не найдена
+        '500':
+          description: Ошибка чтения
+components:
+  responses:
+    RecordResult:
+      description: Сохранённая запись
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TestRecord'
+  schemas:
+    TestRecord:
+      type: object
+      required: [id, value]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        value:
+          type: string
+          minLength: 1

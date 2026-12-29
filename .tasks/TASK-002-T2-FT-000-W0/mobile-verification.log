@@ -1,0 +1,9 @@
+go /tmp/rodnik-1239888602
+Chromium 151.0.7922.34
+./backend/rodnik http://127.0.0.1:43593
+POST visible 7ebc026b-0a93-4bdf-9cb0-28daf5f9d040 Самарканд · 1798529805967
+./backend/rodnik http://127.0.0.1:33879
+GET visible 7ebc026b-0a93-4bdf-9cb0-28daf5f9d040 Самарканд · 1798529805967
+no horizontal overflow, fresh context OK
+absent record, no stale result: Запись не найдена. Проверьте ID.
+cleaned up

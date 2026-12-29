@@ -1,0 +1,39 @@
+
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.30 kB
+dist/assets/index-Cbbu28yd.css   0.79 kB │ gzip:  0.46 kB
+dist/assets/index-DAuPdNE3.js   67.57 kB │ gzip: 26.56 kB
+
+✓ built in 168ms
+
+> test:smoke
+> playwright test record-smoke.spec.ts --reporter=list
+
+
+Running 1 test using 1 worker
+
+(node:132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 266 http://127.0.0.1:35935 /tmp/rodnik-1384472531
+POST 201 {
+  id: 'dcb3ae31-5e22-490e-a4cc-053d4bcdd45b',
+  value: 'Проверка e31a3680-e1f5-42d2-9a34-81f1363b8f52'
+}
+Go 266 SIGTERM
+Go 286 http://127.0.0.1:46643 /tmp/rodnik-1384472531
+GET 200 {
+  id: 'dcb3ae31-5e22-490e-a4cc-053d4bcdd45b',
+  value: 'Проверка e31a3680-e1f5-42d2-9a34-81f1363b8f52'
+}
+Go 286 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-1384472531
+  ✓  1 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (1.2s)
+
+  1 passed (2.4s)

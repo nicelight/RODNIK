@@ -1,0 +1,62 @@
+
+> test:smoke
+> playwright test record-smoke.spec.ts --reporter=list
+
+
+Running 1 test using 1 worker
+
+(node:28) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 164 http://127.0.0.1:43481 /tmp/rodnik-426960306
+Go 164 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-426960306
+  ✘  1 record-smoke.spec.ts:47:1 › REQ-000 · Чтение на экране после перезапуска Go (6.0s)
+
+
+  1) record-smoke.spec.ts:47:1 › REQ-000 · Чтение на экране после перезапуска Go ───────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Тестовое значение')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByLabel('Тестовое значение')
+
+
+      54 |     await withServer(browser, directory, async page => {
+      55 |       const input = page.getByLabel('Тестовое значение')
+    > 56 |       await expect(input).toBeVisible()
+         |                           ^
+      57 |       await input.fill(value)
+      58 |       const [response] = await Promise.all([
+      59 |         page.waitForResponse('/_test/records'),
+        at check (/home/serg/Projects/RODNIK/frontend/record-smoke.spec.ts:56:27)
+        at withServer (/home/serg/Projects/RODNIK/frontend/record-smoke.spec.ts:28:13)
+        at /home/serg/Projects/RODNIK/frontend/record-smoke.spec.ts:54:5
+
+    Error Context: test-results/record-smoke-REQ-000-·-Чтение-на-экране-после-перезапуска-Go/error-context.md
+
+  1 failed
+    record-smoke.spec.ts:47:1 › REQ-000 · Чтение на экране после перезапуска Go ────────────────────
+
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByLabel('Тестовое значение')
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" with timeout 5000ms
+  - waiting for getByLabel('Тестовое значение')
+
+```
+
+```yaml
+- text: 404 page not found
+```

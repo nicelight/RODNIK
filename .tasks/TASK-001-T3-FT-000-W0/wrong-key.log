@@ -1,0 +1,9 @@
+=== RUN   TestLocalServer
+=== RUN   TestLocalServer/records
+    local_server_test.go:81: POST /_test/records: got 201, want 400
+    local_server_test.go:89: unexpected database contents: <nil>
+--- FAIL: TestLocalServer (0.62s)
+    --- FAIL: TestLocalServer/records (0.00s)
+FAIL
+FAIL	rodnik/cmd/rodnik	0.628s
+FAIL
