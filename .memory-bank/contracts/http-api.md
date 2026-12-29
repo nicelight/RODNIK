@@ -122,7 +122,7 @@ source_of_truth:
 
 | Операция | Успех |
 |---|---|
-| POST `/api/tree/invitations` с treeId и cardId | 201 с ID и токеном для формирования ссылки. |
+| POST `/api/tree/invitations` только с treeId и cardId | 201 с ID и токеном для формирования ссылки. |
 | GET `/api/access/invitations` с treeId и cardId | 200 со списком ID своих действующих приглашений для отзыва, без токенов. |
 | POST `/api/access/invitations/revoke` с ID | 204 после отзыва отправителем. |
 | POST `/api/tree/invitations/preview` с токеном | 200 с именем отправителя при наличии, ролями отправителя и получателя при известных данных и [временной ссылкой на миниатюру](resource-access.md#выдача-файла) при наличии. Без состава семьи, оригинала и сведений карточки получателя. |

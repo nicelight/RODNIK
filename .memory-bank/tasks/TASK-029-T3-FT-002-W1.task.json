@@ -1,0 +1,111 @@
+{
+  "id": "TASK-029-T3-FT-002-W1",
+  "title": "Скопировать одноразовое приглашение из карточки родственника",
+  "status": "ready",
+  "wave": "W1",
+  "feature": "FT-002",
+  "tier": "T3",
+  "reqs": [
+    "REQ-002",
+    "REQ-026",
+    "REQ-027"
+  ],
+  "depends_on": [
+    "TASK-016-T3-FT-001-W5"
+  ],
+  "purpose": "Позволить любому участнику семьи пригласить родного, даже если тот ещё не зарегистрирован.",
+  "success_outcome": "В выбранной или только что созданной карточке действие «Пригласить» сразу даёт русский текст со ссылкой. Данные получателя не нужны.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-005",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-008",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/http-api.md#ссылки-приглашений",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/architecture/frontend-architecture.md#приглашение-в-дерево",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/architecture/system-architecture.md#ad-006",
+    ".memory-bank/domains/family-tree.md#человек-и-карточка",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/contracts/http-api.md#операции-с-приглашением",
+    ".memory-bank/domains/account-access.md#приглашение-в-дерево",
+    ".memory-bank/prd.md#приглашение-в-дерево",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md#добавление-родных",
+    ".memory-bank/contracts/http-api.md#обработчики-go"
+  ],
+  "touched_files": [
+    "backend/tree/create_invitation.go",
+    "backend/access/issue_invitation.go",
+    "backend/access/issue_invitation.sql",
+    "backend/migrations/",
+    "backend/cmd/rodnik/create_invitation_test.go",
+    "frontend/src/tree/FamilyTree.vue",
+    "frontend/src/tree/InviteRelative.vue",
+    "frontend/invite-relative.spec.ts",
+    "frontend/package.json",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/record-api.d.ts",
+    "frontend/src/stage.ts"
+  ],
+  "constraints": [
+    "«Дерево» (backend/tree/) проверяет выбранную карточку и передаёт факты и транзакцию «Доступу» (backend/access/). Только он проверяет членство и свободную карточку, выпускает токен и сохраняет его отпечаток. В запросе только treeId и cardId. Существующие создание и поиск использовать без дублирования. Реальная отправка остаётся за пользователем.",
+    "Права проверяет «Доступ». HTTP и cmd/rodnik только передают данные и подключают зависимости. Запрещены запись в чужие таблицы и обратные вызовы из «Доступа» в «Дерево».",
+    "Общий OpenAPI, Fetch с X-Rodnik для POST, русские тексты в i18next. Не включать токены, cookie и полные ссылки в журналы и доказательства. Для проверок использовать только вымышленные контакты."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go, границы модулей и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Сайт и типы Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Сценарии сайта",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "Для каждого прогона заново поднять временный PostgreSQL с Goose, вымышленными данными и подменой Telegram. Повторить на чистой БД, остановить кластер и убрать каталог даже при сбое. Перечитать PostgreSQL через pgx/sqlc после перезапуска Go. Применить миграции с нуля и с заполненной предыдущей схемы, проверить повтор и сохранность данных.",
+    "Проверить HTTP через маршруты Go и экран в Playwright в мобильном и широком профилях. Включить новый сценарий в test:smoke. Проверить TestModuleImportsFT001AC013 без ослабления границ.",
+    "FT-002-AC-005 — В браузере участника, который не создавал дерево, выбрать готовую и добавить новую карточку. Сверить текст, фрагмент ссылки и POST с данными PostgreSQL. Проверить прямой запрос с чужой карточкой, занятой карточкой, без сеанса и после выхода. Миграции с нуля и поверх заполненной схемы."
+  ],
+  "evidence_required": [
+    "FT-002-AC-005 — RED: Нельзя получить ссылку без данных получателя, неверна цель или возможен выпуск без полномочий. GREEN: В обоих случаях есть русский текст и отдельная ссылка. В БД совпали отправитель, дерево и человек. Токен только во фрагменте ссылки, в БД только отпечаток. При отказах нет приглашений и изменений карточек. Артефакт — протокол Playwright и снимки строк до и после без токенов."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Выкладка, реальные аккаунты, рассылка приглашений, внешние сервисы и рабочие БД."
+    ]
+  }
+}

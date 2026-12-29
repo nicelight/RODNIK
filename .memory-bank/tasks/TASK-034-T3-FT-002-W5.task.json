@@ -1,0 +1,111 @@
+{
+  "id": "TASK-034-T3-FT-002-W5",
+  "title": "Находить в админке причину отказа по приглашению",
+  "status": "planned",
+  "wave": "W5",
+  "feature": "FT-002",
+  "tier": "T3",
+  "reqs": [
+    "REQ-043",
+    "REQ-045"
+  ],
+  "depends_on": [
+    "TASK-033-T3-FT-002-W4",
+    "TASK-026-T3-FT-001-W4"
+  ],
+  "purpose": "Помочь администратору отличить ошибку конкретного человека от похожих случаев.",
+  "success_outcome": "В служебном разделе администратор видит только журнал своего окружения и находит нужную попытку по времени, участнику и причине.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-012",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-008",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/http-api.md#ссылки-приглашений",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/architecture/frontend-architecture.md#приглашение-в-дерево",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/contracts/resource-access.md#служебный-доступ",
+    ".memory-bank/contracts/http-api.md#админка",
+    ".memory-bank/contracts/http-api.md#журнал-приглашений",
+    ".memory-bank/domains/account-access.md#журнал-приглашений",
+    ".memory-bank/prd.md#проблемы-с-приглашениями",
+    ".memory-bank/architecture/frontend-architecture.md#проблемы-с-приглашениями",
+    ".memory-bank/contracts/resource-access.md#вход-на-сайте-без-номера",
+    ".memory-bank/domains/account-access.md#вход-через-telegram",
+    ".memory-bank/contracts/http-api.md#обработчики-go"
+  ],
+  "touched_files": [
+    "backend/access/list_invitation_issues.go",
+    "backend/access/list_invitation_issues.sql",
+    "backend/access/admin_http.go",
+    "backend/access/list_invitation_issues_test.go",
+    "frontend/src/admin/InvitationIssues.vue",
+    "frontend/src/admin/AdminSignIn.vue",
+    "frontend/admin-invitation-issues.spec.ts",
+    "frontend/package.json",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/record-api.d.ts",
+    "frontend/src/stage.ts",
+    "backend/access/telegram_sign_in.go",
+    "backend/migrations/"
+  ],
+  "constraints": [
+    "Запрос ведёт «Доступ» в backend/access/. В frontend/src/admin/ использовать действующий служебный вход, скрыть список при выходе. Не открывать архив, содержимое карточек и токены. Использовать имя пользователя только при наличии в проверенных данных Telegram. Не раскрывать внутренний Telegram ID.",
+    "Права проверяет «Доступ». HTTP и cmd/rodnik только передают данные и подключают зависимости. Запрещены запись в чужие таблицы и обратные вызовы из «Доступа» в «Дерево».",
+    "Общий OpenAPI, Fetch с X-Rodnik для POST, русские тексты в i18next. Не включать токены, cookie и полные ссылки в журналы и доказательства. Для проверок использовать только вымышленные контакты."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go, границы модулей и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Сайт и типы Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Сценарии сайта",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "Для каждого прогона заново поднять временный PostgreSQL с Goose, вымышленными данными и подменой Telegram. Повторить на чистой БД, остановить кластер и убрать каталог даже при сбое. Перечитать PostgreSQL через pgx/sqlc после перезапуска Go. Применить миграции с нуля и с заполненной предыдущей схемы, проверить повтор и сохранность данных.",
+    "Проверить HTTP через маршруты Go и экран в Playwright в мобильном и широком профилях. Включить новый сценарий в test:smoke. Проверить TestModuleImportsFT001AC013 без ослабления границ.",
+    "FT-002-AC-012 — Два тестовых окружения с разными журналами, в первом больше 50 записей. Сопоставить вторую страницу и фильтры с БД. Повторить запрос после выхода и с обычным и чужим служебным сеансами. Сверить «Написать в Telegram» с известным именем участника без реальной отправки. Проверить отсутствие действия для неизвестного контакта."
+  ],
+  "evidence_required": [
+    "FT-002-AC-012 — RED: Нужный отказ не найти или данные раскрыты чужому сеансу. GREEN: Свой администратор находит точную причину в нужный момент. Выдача совпадает с выборкой. Действие ведёт к верному участнику и скрыто без имени пользователя. Остальные получают 401/403 без записей, после выхода экран пуст. Артефакт — снимок списка и таблица ответов по сеансам."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Выкладка, реальные аккаунты, рассылка приглашений, внешние сервисы и рабочие БД."
+    ]
+  }
+}
