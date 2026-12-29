@@ -587,6 +587,44 @@ paths:
                 properties:
                   code: {type: string, enum: [already_member]}
         '503': {description: Не удалось открыть приглашение}
+  /api/tree/invitations/accept:
+    post:
+      tags: [tree]
+      operationId: acceptInvitation
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                token: {type: string, minLength: 1, maxLength: 256}
+      responses:
+        '200':
+          description: Прежняя карточка и дерево после подтверждения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationAccepted'
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Приглашение недоступно или нет права}
+        '409':
+          description: У аккаунта уже есть дерево
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [already_member]}
+        '503': {description: Не удалось подтвердить сохранение}
+
   /api/tree/cards/{cardId}:
     patch:
       tags: [tree]
@@ -694,6 +732,13 @@ components:
           type: string
           minLength: 1
 
+    InvitationAccepted:
+      type: object
+      additionalProperties: false
+      required: [treeId, cardId]
+      properties:
+        treeId: {type: string}
+        cardId: {type: string}
     InvitationPreview:
       type: object
       additionalProperties: false

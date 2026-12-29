@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from 'i18next'
-import type { components } from '../record-api'
+import type { components, operations } from '../record-api'
 const props = defineProps<{ token: string }>()
-const emit = defineEmits<{ close: []; expired: [] }>()
+const emit = defineEmits<{ close: []; expired: []; accepted: [] }>()
 const preview = ref<components['schemas']['InvitationPreview']>()
 const error = ref('')
 const busy = ref(false)
+const uncertain = ref(false)
 let active = true
 onBeforeUnmount(() => { active = false; preview.value = undefined })
 const male = new Set(['father','son','grandfather','grandson','brother','husband'])
@@ -45,6 +46,53 @@ async function load() {
     if (active) error.value = t('invitationRetry')
   } finally { busy.value = false }
 }
+// A lost accept response is not a reason to replay the mutation. Verify
+// membership through the ordinary session-scoped tree read first.
+async function checkMembership() {
+  uncertain.value = true
+  preview.value = undefined
+  try {
+    const response = await fetch('/api/tree', { cache: 'no-store' })
+    if (!active) return
+    if (response.status === 401) return emit('expired')
+    if (response.status !== 200) throw new Error()
+    const data: operations['readTree']['responses'][200]['content']['application/json'] = await response.json()
+    if (!active) return
+    uncertain.value = false
+    if (data.tree) return emit('accepted')
+    error.value = t('invitationAcceptRetry')
+  } catch {
+    if (active) error.value = t('invitationCheckRetry')
+  }
+}
+async function checkAgain() {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try { await checkMembership() } finally { busy.value = false }
+}
+async function accept() {
+  if (busy.value || !preview.value || uncertain.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    const body: operations['acceptInvitation']['requestBody']['content']['application/json'] = { token: props.token }
+    const response = await fetch('/api/tree/invitations/accept', {
+      method: 'POST', cache: 'no-store',
+      headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (!active) return
+    if (response.status === 200) return emit('accepted')
+    if (response.status === 401) return emit('expired')
+    preview.value = undefined
+    if (response.status === 409) error.value = t('invitationAlreadyMember')
+    else if (response.status === 400 || response.status === 403) error.value = t('invitationInvalid')
+    else await checkMembership()
+  } catch {
+    if (active) await checkMembership()
+  } finally { busy.value = false }
+}
 onMounted(load)
 </script>
 <template>
@@ -55,11 +103,13 @@ onMounted(load)
         <span v-else aria-hidden="true"></span>
       </div>
       <p>{{ question }}</p>
+      <button :disabled="busy" type="button" @click="accept">{{ t('invitationAccept') }}</button>
     </template>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <p v-else>{{ t('waiting') }}</p>
-    <button v-if="error === t('invitationRetry')" type="button" @click="load">{{ t('retry') }}</button>
-    <button type="button" @click="emit('close')">{{ t('invitationClosed') }}</button>
+    <button v-if="uncertain && error" :disabled="busy" type="button" @click="checkAgain">{{ t('invitationCheck') }}</button>
+    <button v-else-if="error === t('invitationRetry') || error === t('invitationAcceptRetry')" :disabled="busy" type="button" @click="load">{{ t('retry') }}</button>
+    <button :disabled="busy && !!preview" type="button" @click="emit('close')">{{ t('invitationClosed') }}</button>
   </article>
 </template>
 <style scoped>

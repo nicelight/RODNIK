@@ -149,7 +149,7 @@ onMounted(prepare)
       <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
     </template>
     <template v-else-if="screen === 'account'">
-      <TreeInvitation v-if="invitationToken" :token="invitationToken" @close="discardInvitation" @expired="discardInvitation(); prepare()" />
+      <TreeInvitation v-if="invitationToken" :token="invitationToken" @close="discardInvitation" @accepted="discardInvitation" @expired="discardInvitation(); prepare()" />
       <FamilyTree v-else @expired="prepare" />
       <button class="secondary" @click="logout">{{ t('signOut') }}</button>
     </template>

@@ -42,6 +42,11 @@ const (
 	CreateInvitationParamsXRodnikN1 CreateInvitationParamsXRodnik = "1"
 )
 
+// Defines values for AcceptInvitationParamsXRodnik.
+const (
+	AcceptInvitationParamsXRodnikN1 AcceptInvitationParamsXRodnik = "1"
+)
+
 // Defines values for PreviewInvitationParamsXRodnik.
 const (
 	PreviewInvitationParamsXRodnikN1 PreviewInvitationParamsXRodnik = "1"
@@ -54,7 +59,7 @@ const (
 
 // Defines values for AddParentParamsXRodnik.
 const (
-	AddParentParamsXRodnikN1 AddParentParamsXRodnik = "1"
+	N1 AddParentParamsXRodnik = "1"
 )
 
 // FamilyCard defines model for FamilyCard.
@@ -75,6 +80,12 @@ type FamilyTree struct {
 	Marriages []Marriage   `json:"marriages"`
 	PersonId  string       `json:"personId"`
 	TreeId    string       `json:"treeId"`
+}
+
+// InvitationAccepted defines model for InvitationAccepted.
+type InvitationAccepted struct {
+	CardId string `json:"cardId"`
+	TreeId string `json:"treeId"`
 }
 
 // InvitationIssued defines model for InvitationIssued.
@@ -192,6 +203,19 @@ type CreateInvitationParams struct {
 // CreateInvitationParamsXRodnik defines parameters for CreateInvitation.
 type CreateInvitationParamsXRodnik string
 
+// AcceptInvitationJSONBody defines parameters for AcceptInvitation.
+type AcceptInvitationJSONBody struct {
+	Token string `json:"token"`
+}
+
+// AcceptInvitationParams defines parameters for AcceptInvitation.
+type AcceptInvitationParams struct {
+	XRodnik AcceptInvitationParamsXRodnik `json:"X-Rodnik"`
+}
+
+// AcceptInvitationParamsXRodnik defines parameters for AcceptInvitation.
+type AcceptInvitationParamsXRodnik string
+
 // PreviewInvitationJSONBody defines parameters for PreviewInvitation.
 type PreviewInvitationJSONBody struct {
 	Token string `json:"token"`
@@ -256,6 +280,9 @@ type UpdatePersonNameJSONRequestBody UpdatePersonNameJSONBody
 // CreateInvitationJSONRequestBody defines body for CreateInvitation for application/json ContentType.
 type CreateInvitationJSONRequestBody CreateInvitationJSONBody
 
+// AcceptInvitationJSONRequestBody defines body for AcceptInvitation for application/json ContentType.
+type AcceptInvitationJSONRequestBody AcceptInvitationJSONBody
+
 // PreviewInvitationJSONRequestBody defines body for PreviewInvitation for application/json ContentType.
 type PreviewInvitationJSONRequestBody PreviewInvitationJSONBody
 
@@ -282,6 +309,9 @@ type ServerInterface interface {
 
 	// (POST /api/tree/invitations)
 	CreateInvitation(w http.ResponseWriter, r *http.Request, params CreateInvitationParams)
+
+	// (POST /api/tree/invitations/accept)
+	AcceptInvitation(w http.ResponseWriter, r *http.Request, params AcceptInvitationParams)
 
 	// (POST /api/tree/invitations/preview)
 	PreviewInvitation(w http.ResponseWriter, r *http.Request, params PreviewInvitationParams)
@@ -538,6 +568,56 @@ func (siw *ServerInterfaceWrapper) CreateInvitation(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateInvitation(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AcceptInvitation operation middleware
+func (siw *ServerInterfaceWrapper) AcceptInvitation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AcceptInvitationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik AcceptInvitationParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AcceptInvitation(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -877,6 +957,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/cards", wrapper.AddRelative)
 	m.HandleFunc("PATCH "+options.BaseURL+"/api/tree/cards/{cardId}", wrapper.UpdatePersonName)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations", wrapper.CreateInvitation)
+	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations/accept", wrapper.AcceptInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations/preview", wrapper.PreviewInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/links", wrapper.LinkRelatives)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/parents", wrapper.AddParent)

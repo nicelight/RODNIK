@@ -217,3 +217,18 @@ func (h site) PreviewInvitation(w http.ResponseWriter, r *http.Request, p Previe
 	result, err := h.service.PreviewInvitation(r.Context(), session(r), body)
 	reply(w, result, err)
 }
+
+func (h site) AcceptInvitation(w http.ResponseWriter, r *http.Request, p AcceptInvitationParams) {
+	w.Header().Set("Cache-Control", "no-store")
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body AcceptInvitationJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"token": &body.Token}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.AcceptInvitation(r.Context(), session(r), body)
+	reply(w, result, err)
+}
