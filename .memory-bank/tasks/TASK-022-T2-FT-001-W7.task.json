@@ -1,7 +1,7 @@
 {
   "id": "TASK-022-T2-FT-001-W7",
   "title": "Сохранить изгиб и толщину линий при всех движениях",
-  "status": "ready",
+  "status": "in_progress",
   "wave": "W7",
   "feature": "FT-001",
   "tier": "T2",
@@ -54,5 +54,8 @@
   "evidence_required": [
     "FT-001-AC-012 — RED: линия масштабируется, отстаёт, пропадает на экране или меняет концы. GREEN: снимки с поперечниками и запись движения подтверждают S-кривую, одни ID и постоянную толщину по настройке line во всех состояниях."
   ],
-  "verify": []
+  "verify": [
+    "VERDICT: FAIL\nПопытка 1, FT-001-AC-012 / REQ-042. Сборка, 15 Vitest и 22 Playwright прошли. При переносе группы из-за края в Pixel 5 линия Д1 → Али заканчивается в пустоте, В1 → Д1 отсутствует до прокрутки. Дважды воспроизведено. .protocols/TASK-022-T2-FT-001-W7/verification.md, .tasks/TASK-022-T2-FT-001-W7/verify-viewport.cjs, .tasks/TASK-022-T2-FT-001-W7/verify-viewport.jsonl",
+    "VERDICT: FAIL\nПопытка 2, FT-001-AC-012 / REQ-042. Возврат Д1 из-за границы исправлен. Сборка, 15 Vitest и 23 Playwright прошли. При смене ширины окна во время возврата группы остаются 6 портретов и 5 путей вместо 4 и 3, концы двух линий в 45 px от центра Али. Дважды воспроизведено. .protocols/TASK-022-T2-FT-001-W7/verification.md, .tasks/TASK-022-T2-FT-001-W7/verify2-turn.cjs, .tasks/TASK-022-T2-FT-001-W7/verify2-turn/data.jsonl"
+  ]
 }

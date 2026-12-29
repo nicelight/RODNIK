@@ -150,7 +150,15 @@ function readWindow() {
   }
 }
 // Фильтруем при прокрутке и раскрытии, без полного обхода дерева на каждом кадре жеста.
-const onScreen = computed(() => fragment.value && reactive(inViewport(toRaw(fragment.value), scroll.value, target.value?.personId)))
+const onScreen = computed(() => {
+  if (!fragment.value) return
+  const scene = toRaw(fragment.value)
+  const view = inViewport(scene, scroll.value, target.value?.personId)
+  // При смене раскладки кнопка с pointer capture должна остаться в DOM.
+  const captured = drag && scene.points.get(drag.id)
+  if (captured) view.people.add(captured)
+  return reactive(view)
+})
 
 const group = ref(new Set<string>())
 const picking = ref(false)
@@ -224,25 +232,48 @@ function endBox(event: PointerEvent) {
   hideBox()
 }
 
+// При движении проверяем границы только для изменившихся портретов и их связей.
+function moveInView(origins: Map<string, Point>, delta: Point, held = false) {
+  const scene = fragment.value
+  if (!scene) return
+  movePortraits(scene, origins, delta)
+  const view = onScreen.value
+  if (!view) return
+  for (const id of origins.keys()) {
+    const person = scene.points.get(id)
+    if (!person) continue
+    if (view.showsPerson(person)) view.people.add(person)
+    // Не снимаем с экрана захваченную группу до pointerup.
+    else if (!held) view.people.delete(person)
+    for (const edge of scene.incident.get(id) ?? []) {
+      if (view.showsPath(edge)) view.paths.add(edge)
+      else view.paths.delete(edge)
+    }
+  }
+}
+
 const zero = { x: 0, y: 0 }
-const returns = new Map<Map<string, Point>, number>()
-function returnPortraits(scene: ReturnType<typeof dragScene>, origins: Map<string, Point>, released: Point) {
+const returns = new Map<Map<string, Point>, { frame: number, delta: Point }>()
+function returnPortraits(origins: Map<string, Point>, released: Point) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    movePortraits(scene, origins, zero)
+    moveInView(origins, zero)
     return
   }
   const start = performance.now()
+  const motion = { frame: 0, delta: released }
   function tick() {
     const elapsed = performance.now() - start
-    movePortraits(scene, origins, returnPosition(zero, released, elapsed))
-    if (elapsed < returnDuration && origins.size) returns.set(origins, requestAnimationFrame(tick))
+    motion.delta = returnPosition(zero, released, elapsed)
+    moveInView(origins, motion.delta)
+    if (elapsed < returnDuration && origins.size) motion.frame = requestAnimationFrame(tick)
     else returns.delete(origins)
   }
-  returns.set(origins, requestAnimationFrame(tick))
+  motion.frame = requestAnimationFrame(tick)
+  returns.set(origins, motion)
 }
-onUnmounted(() => returns.forEach(frame => cancelAnimationFrame(frame)))
+onUnmounted(() => returns.forEach(({ frame }) => cancelAnimationFrame(frame)))
 
-let drag: { pointerId: number, origins: Map<string, Point>, down: Point, last: Point, moved: boolean } | undefined
+let drag: { id: string, pointerId: number, origins: Map<string, Point>, down: Point, last: Point, moved: boolean } | undefined
 let dragFrame = 0
 let suppressClick = false
 function startDrag(event: PointerEvent, id: string) {
@@ -251,15 +282,15 @@ function startDrag(event: PointerEvent, id: string) {
   suppressClick = false
   const down = { x: event.clientX, y: event.clientY }
   const origins = dragOrigins(toRaw(fragment.value), id, group.value)
-  drag = { pointerId: event.pointerId, origins, down, last: down, moved: false }
+  drag = { id, pointerId: event.pointerId, origins, down, last: down, moved: false }
   const button = event.currentTarget as HTMLElement
   button.setPointerCapture(event.pointerId)
 }
-function applyDrag() {
+function applyDrag(held = false) {
   dragFrame = 0
   if (!drag || !fragment.value || !drag.origins.size || !drag.moved) return
   const delta = dragPosition(zero, drag.down, drag.last, scale.value)
-  movePortraits(fragment.value, drag.origins, delta)
+  moveInView(drag.origins, delta, held)
   return delta
 }
 function trackDrag(event: PointerEvent) {
@@ -271,7 +302,7 @@ function trackDrag(event: PointerEvent) {
       for (const id of drag.origins.keys()) returning.delete(id)
     }
   }
-  if (event.type === 'pointermove' && drag.moved && drag.origins.size && !dragFrame) dragFrame = requestAnimationFrame(applyDrag)
+  if (event.type === 'pointermove' && drag.moved && drag.origins.size && !dragFrame) dragFrame = requestAnimationFrame(() => applyDrag(true))
 }
 function endDrag(event: PointerEvent) {
   if (!drag || drag.pointerId !== event.pointerId) return
@@ -287,7 +318,7 @@ function endDrag(event: PointerEvent) {
     const scene = fragment.value
     const { origins } = drag
     if (delta && scene && overlapsNeighbor(toRaw(scene), origins, toRaw(sizes.value))) {
-      returnPortraits(scene, origins, delta)
+      returnPortraits(origins, delta)
     } else if (delta && scene) {
       let nextWidth = scene.width
       for (const id of origins.keys()) {
@@ -305,7 +336,7 @@ function endDrag(event: PointerEvent) {
       }
     }
   } else if (fragment.value && drag.moved) {
-    movePortraits(fragment.value, drag.origins, zero)
+    moveInView(drag.origins, zero)
   }
   suppressClick = drag.moved
   drag = undefined
@@ -325,7 +356,21 @@ async function focusPerson(id: string, focus = true) {
     button?.scrollIntoView({ block: 'center', inline: 'nearest' })
   }
 }
-watch(fragment, () => {
+watch(fragment, scene => {
+  // При смене ширины меняются базовые позиции. Ручные уже учтены в dragScene.
+  // Переносим только общее смещение, сохраняя время начала возврата.
+  if (scene) {
+    const restore = (origins: Map<string, Point>, delta: Point) => {
+      for (const id of origins.keys()) {
+        const p = scene.points.get(id)
+        if (!p || p.central) origins.delete(id)
+        else origins.set(id, { x: p.x, y: p.y })
+      }
+      movePortraits(scene, origins, delta)
+    }
+    for (const [origins, motion] of returns) restore(origins, motion.delta)
+    if (drag) restore(drag.origins, drag.moved ? dragPosition(zero, drag.down, drag.last, scale.value) : zero)
+  }
   if (target.value) void focusPerson(target.value.personId, false)
 })
 function expand() {
@@ -470,7 +515,7 @@ onMounted(() => load())
     <div v-canvas class="canvas" @pointerdown="startBox" @pointermove="trackBox"
          @pointerup="endBox" @pointercancel="endBox" @lostpointercapture="endBox"
          :style="{ height: fragment.height * scale + 'px', width: fragment.width * scale + width % 2 + 'px' }">
-      <svg v-if="onScreen.paths.length" aria-hidden="true" :style="{ top: -fragment.top * scale + 'px' }">
+      <svg v-if="onScreen.paths.size" aria-hidden="true" :style="{ top: -fragment.top * scale + 'px' }">
         <g :transform="'scale(' + scale + ')'">
           <KinshipCurve v-for="path in onScreen.paths" :key="path.childId + ':' + path.parentId" :path="path" />
         </g>

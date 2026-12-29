@@ -35,8 +35,8 @@ test('Через окно проходит связь без видимых ко
   const positions = new Map([['b', { x: 1100, y: 40 }], ['c', { x: 1300, y: 40 }]])
   const layout = familyLayout(tree, 100, undefined, { positions })
   const shown = inViewport(visibleFamily(layout, layout.initial), { x: 400, y: 0, width: 300, height: 100 })
-  expect(shown.people).toHaveLength(0)
-  expect(shown.paths.map(p => p.parentId)).toEqual(['b'])
+  expect(shown.people.size).toBe(0)
+  expect([...shown.paths].map(p => p.parentId)).toEqual(['b'])
 })
 
 test('После измерения длинной подписи меняются только линии с подвижным концом ниже неё', () => {

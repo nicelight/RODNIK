@@ -72,10 +72,14 @@ export function inViewport(fragment: ReturnType<typeof visibleFamily>, viewport:
   const { x, y, width, height } = viewport
   const left = x - margin, right = x + width + margin
   const top = y - margin, bottom = y + height + margin
-  const people = fragment.people.filter(p => p.card.personId === selected ||
-    (p.x >= left && p.x <= right && p.y + p.labelHeight >= top && p.y <= bottom))
+  const showsPerson = (p: Person) => p.card.personId === selected ||
+    (p.x >= left && p.x <= right && p.y + p.labelHeight >= top && p.y <= bottom)
   // Кривая лежит внутри границ её четырёх контрольных точек.
-  const paths = fragment.paths.filter(e =>
-    e.left <= right && e.right >= left && e.top <= bottom && e.bottom >= top)
-  return { people, paths }
+  const showsPath = (e: Edge) =>
+    e.left <= right && e.right >= left && e.top <= bottom && e.bottom >= top
+  return {
+    showsPerson, showsPath,
+    people: new Set(fragment.people.filter(showsPerson)),
+    paths: new Set(fragment.paths.filter(showsPath)),
+  }
 }

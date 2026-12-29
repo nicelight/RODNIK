@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 tree-lines.spec.ts:165:1 › FT-001-AC-012 · вход из-за границы отрисовки при переносе и возврате без прокрутки (1.1s)
+
+
+  1) tree-lines.spec.ts:165:1 › FT-001-AC-012 · вход из-за границы отрисовки при переносе и возврате без прокрутки 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('button', { name: 'Д1', exact: true })
+    Expected: 1
+    Received: 0
+    Timeout:  500ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 500ms
+      - waiting for getByRole('button', { name: 'Д1', exact: true })
+        7 × locator resolved to 0 elements
+          - unexpected value "0"
+
+
+      213 |     await touch('touchMove', 264, -61)
+      214 |     await page.evaluate(() => new Promise(requestAnimationFrame))
+    > 215 |     await expect(button('Д1')).toHaveCount(1, { timeout: 500 })
+          |                                ^
+      216 |     await check()
+      217 |     await touch('touchEnd')
+      218 |     await check()
+        at /home/serg/Projects/RODNIK/frontend/tree-lines.spec.ts:215:32
+
+    Error Context: test-results/tree-lines-FT-001-AC-012-·-a1e55-се-и-возврате-без-прокрутки/error-context.md
+
+  1 failed
+    tree-lines.spec.ts:165:1 › FT-001-AC-012 · вход из-за границы отрисовки при переносе и возврате без прокрутки 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { familyLayout } from './familyLayout'
+import { familyCurve, familyLayout } from './familyLayout'
 
 const tree = {
   treeId: 'f', personId: 'a',
@@ -46,4 +46,12 @@ test('Высокая подпись сдвигает нижние поколен
   expect(y(after, 'd') - y(after, 'a')).toBeGreaterThan(220)
   expect(y(after, 'g') - y(after, 'd')).toBe(y(before, 'g') - y(before, 'd'))
   expect(after.paths[1]).not.toBe(before.paths[1])
+})
+
+test('FT-001-AC-012 · одна S-кривая с противоположными смещениями 20% на 38% и 62%', () => {
+  const child = { card: { personId: 'c' }, x: 12, y: -10 }
+  const parent = { card: { personId: 'p' }, x: 112, y: 40 }
+  expect(familyCurve(child, parent)).toMatchObject({
+    childId: 'c', parentId: 'p', d: 'M12 -10 C40 29 84 1 112 40',
+  })
 })

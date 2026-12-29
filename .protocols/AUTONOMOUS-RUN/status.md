@@ -11,7 +11,7 @@ STATE: RUNNING
 Оба вопроса закрыты владельцем. [TASK-021](../../.memory-bank/contracts/resource-access.md#подготовка-тестовых-семей-на-stage) — внутренняя подготовка только на stage без HTTP. [TASK-015](../../.memory-bank/contracts/http-api.md#прямая-правка-имени) — до FT-009 только прямая правка, при необходимости согласования объяснить и сохранить ввод без отправки.
 
 - max_retries_per_task: 2, см. попытки ниже
-- max_consecutive_failures: 3, подряд 1
+- max_consecutive_failures: 3, подряд 2
 - max_open_blockers: 3, открыто 0
 
 - TASK-009-T2-FT-001-W3, попытка 1 — FAIL в .protocols/TASK-009-T2-FT-001-W3/verification.md. Устранить перекрытие подписей и портретов в начальной раскладке на двух ширинах, повторить проверку длинных имён. Замер на устройстве остаётся отдельным вопросом. Разрешена попытка 2, повтор 1/2 в прежних границах.
@@ -36,11 +36,15 @@ STATE: RUNNING
 
 - TASK-021-T3-FT-001-W6, попытка 1 — semantic-fail в .protocols/TASK-021-T3-FT-001-W6/red-verification.md. Отключение тестового входа оставило доступ к дереву по старому сеансу. Исправить согласно контракту отзыва и проверить перезапуск при сохранении БД обеих семей. Разрешена попытка 2, повтор 1/2 в прежних границах.
 
+- TASK-022-T2-FT-001-W7, попытка 1 — FAIL в .protocols/TASK-022-T2-FT-001-W7/verification.md. При перемещении группы обратно из-за края экрана линии и портрет появляются только после прокрутки. Обновлять видимый состав по движению, проверить пересекающие экран связи и сохранение локальных обновлений. Разрешена попытка 2, повтор 1/2 в прежних границах.
+
+- TASK-022-T2-FT-001-W7, попытка 2 — FAIL в .protocols/TASK-022-T2-FT-001-W7/verification.md. При смене ориентации во время возврата объекты старой раскладки дублируются в новой. Согласовать обновление при смене раскладки сохраняя позиции, связи, выбор и видимость. Проверить оба воспроизведения и штатные сценарии. Разрешена попытка 3, повтор 2/2 в прежних границах.
+
 ## Очередь
 
-[Реестр](../../.memory-bank/tasks/index.json) · 19 done, 1 in_progress, 1 ready из 21.
+[Реестр](../../.memory-bank/tasks/index.json) · 20 done, 1 in_progress из 21.
 
-- current task: TASK-021-T3-FT-001-W6
-- current stage: red-verify
-- last durable child verdict/handoff: .protocols/TASK-021-T3-FT-001-W6/verification.md
-- next action: /red-verify TASK-021-T3-FT-001-W6
+- current task: TASK-022-T2-FT-001-W7
+- current stage: execute
+- last durable child verdict/handoff: .protocols/TASK-022-T2-FT-001-W7/verification.md · FAIL
+- next action: /exe TASK-022-T2-FT-001-W7 · попытка 3

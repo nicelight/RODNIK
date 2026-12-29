@@ -32,8 +32,8 @@ source_of_truth:
 | contract | [.memory-bank/contracts/telegram-bot.md](contracts/telegram-bot.md) | active | Webhook Telegram, выбор беседы, приём голоса и доставка напоминаний. | /spec-design |
 | contract | [.memory-bank/contracts/voice-processing.md](contracts/voice-processing.md) | active | OpenAI API для распознавания речи, подписей и вопросов интервью. | /spec-design |
 | contract | [.memory-bank/contracts/archive-files.md](contracts/archive-files.md) | active | Прямая загрузка в закрытое хранилище S3, проверка оригинала, повтор и очистка. | /spec-design |
-| contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Служебный доступ, Telegram без номера, вход по номеру +992, иностранный аккаунт, привязка Telegram, доступ при его утрате, смена номера, серверные сеансы, полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
-| runbook | [.memory-bank/runbooks/stage-server.md](runbooks/stage-server.md) | active | Ручной деплой и откат приложения на stage. | /foundation-to-tasks |
+| contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Служебный доступ, тестовый вход на stage, Telegram без номера, вход по номеру +992, иностранный аккаунт, привязка Telegram, доступ при его утрате, смена номера, серверные сеансы, полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
+| runbook | [.memory-bank/runbooks/stage-server.md](runbooks/stage-server.md) | active | Ручной деплой и откат приложения, настройка входа тестовых семей на stage. | /foundation-to-tasks |
 | testing | [.memory-bank/testing/strategy.md](testing/strategy.md) | active | Framework baseline testing policy. | explicit project-level user decision |
 | testing | [.memory-bank/testing/postgresql-integration.md](testing/postgresql-integration.md) | active | Изолированный PostgreSQL, проверка миграций, повторов и отката удаления. | /spec-design |
 
