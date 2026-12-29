@@ -7,7 +7,7 @@
 ## Исполнение
 
 current stage: execute
-next action: ручная реализация TASK-034-T3-FT-002-W5 по решению владельца
+next action: ручная реализация TASK-035-T3-FT-002-W6 по решению владельца
 
 TASK-028 — реализация eaee534, тесты 14dfb43, статус in_progress. Независимая локальная проверка ожидается.
 
@@ -24,3 +24,5 @@ TASK-031 — реализация 0a4c66b, статус planned. Go/TS generatio
 TASK-032 — реализация 86abba1, статус planned. Независимая проверка TASK-031 0a4c66b: пять non-PG tests PASS; существенных дефектов нет. Финальная QA дополнительно проверит фактическую загрузку миниатюры, substitution/оригинал/архив и неоднозначные роли.
 
 TASK-033 — реализация 7f8f5cf, статус planned. Независимая проверка 032 86abba1: 7 non-PG tests PASS, существенных дефектов нет. Test-only caf7275 дополняет неоднозначные роли, загрузку миниатюры/selector denial, сохранность history; compile/unit PASS.
+
+TASK-034 — реализация 91399f9, статус planned. TASK-033 независимая проверка 7f8f5cf: 3 non-PG tests PASS, production issues не обнаружены. Регрессии тестовых фикстур после обязательного журналирования и устаревший browser expectation исправлены 18d5dd0, targeted non-PG PASS.
