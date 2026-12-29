@@ -7,6 +7,7 @@ package access
 
 import (
 	"context"
+	"time"
 )
 
 const createStageAccount = `-- name: CreateStageAccount :one
@@ -23,6 +24,18 @@ func (q *Queries) CreateStageAccount(ctx context.Context, arg CreateStageAccount
 	var id int64
 	err := row.Scan(&id)
 	return id, err
+}
+
+const revokeStageSessions = `-- name: RevokeStageSessions :exec
+UPDATE account_sessions s
+SET revoked_at = $1::timestamptz
+FROM accounts a
+WHERE a.id = s.account_id AND a.stage_key IS NOT NULL AND s.revoked_at IS NULL
+`
+
+func (q *Queries) RevokeStageSessions(ctx context.Context, nowAt time.Time) error {
+	_, err := q.db.ExecContext(ctx, revokeStageSessions, nowAt)
+	return err
 }
 
 const stageAccount = `-- name: StageAccount :one

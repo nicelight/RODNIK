@@ -1,0 +1,28 @@
+=== RUN   TestStageSessionRevocation
+2026/12/29 21:05:02 OK   00001_telegram_sign_in.sql (8.1ms)
+2026/12/29 21:05:02 OK   00002_start_tree.sql (14.37ms)
+2026/12/29 21:05:02 OK   00003_admin_sessions.sql (2.86ms)
+2026/12/29 21:05:02 OK   00004_last_heartbeat.sql (997.81µs)
+2026/12/29 21:05:02 OK   00005_person_name.sql (2.19ms)
+2026/12/29 21:05:02 OK   00006_stage_accounts.sql (1.62ms)
+2026/12/29 21:05:02 goose: successfully migrated database to version: 6
+=== RUN   TestStageSessionRevocation/enabled_disabled_enabled
+    stage_families_test.go:275: PATCH /api/tree/cards/cb8c5948-b9c9-4719-80d1-c0ce86de3990 → 200 {"revision":2}
+    stage_families_test.go:277: GET /api/access/session → 204 
+    stage_families_test.go:280: GET /api/access/session → 401 
+    stage_families_test.go:281: POST /api/access/heartbeat → 401 
+    stage_families_test.go:282: GET /api/tree → 401 
+    stage_families_test.go:280: GET /api/access/session → 401 
+    stage_families_test.go:281: POST /api/access/heartbeat → 401 
+    stage_families_test.go:282: GET /api/tree → 401 
+    stage_families_test.go:284: PATCH /api/tree/cards/cb8c5948-b9c9-4719-80d1-c0ce86de3990 → 401 
+    stage_families_test.go:285: GET /api/access/session → 204 
+    stage_families_test.go:286: POST /api/access/heartbeat → 204 
+    stage_families_test.go:287: GET /api/access/admin → 204 
+    stage_families_test.go:289: GET /api/access/session → 401 
+    stage_families_test.go:290: GET /api/tree → 401 
+    stage_families_test.go:292: GET /api/access/session → 204 
+--- PASS: TestStageSessionRevocation (1.01s)
+    --- PASS: TestStageSessionRevocation/enabled_disabled_enabled (0.05s)
+PASS
+ok  	rodnik/cmd/rodnik	1.017s

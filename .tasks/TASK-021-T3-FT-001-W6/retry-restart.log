@@ -1,0 +1,13 @@
+launch 1
+POST /api/access/stage 204
+GET /api/tree 200
+launch 2
+GET /api/tree 401
+POST /api/access/heartbeat 401
+POST /api/access/stage 404
+launch 3
+GET /api/tree 401
+POST /api/access/heartbeat 401
+POST /api/access/stage 204
+GET /api/tree 200
+cluster removed

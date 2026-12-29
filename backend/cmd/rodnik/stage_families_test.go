@@ -204,3 +204,102 @@ func TestStageUpgrade(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestStageSessionRevocation(t *testing.T) {
+	adminLogin, adminPassword := rand.Text(), rand.Text()
+	t.Setenv("ADMIN_LOGIN", adminLogin)
+	t.Setenv("ADMIN_PASSWORD", adminPassword)
+	t.Setenv("TELEGRAM_CLIENT_ID", "")
+	names := make([]string, 16)
+	for i := range names {
+		names[i] = rand.Text()
+	}
+	logins, password := strings.Join(names, ","), rand.Text()
+	err := testpostgres.WithCluster(func(dir string) error {
+		db, err := testpostgres.Open(dir)
+		if err != nil {
+			return err
+		}
+		defer db.Close()
+		if err = migrateStage(db, "../../migrations"); err != nil {
+			return err
+		}
+		if err = seedSessions(db); err != nil {
+			return err
+		}
+		t.Run("enabled disabled enabled", func(t *testing.T) {
+			static := t.TempDir()
+			var running *sql.DB
+			defer func() {
+				if running != nil {
+					running.Close()
+				}
+			}()
+			restart := func(names, pass string) http.Handler {
+				t.Helper()
+				if running != nil {
+					running.Close()
+				}
+				running, err = testpostgres.Open(dir)
+				if err != nil {
+					t.Fatal(err)
+				}
+				h, err := initializeStage(running, static, names, pass)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return h
+			}
+			h := restart(logins, password)
+			login := func(path, user, pass string) string {
+				t.Helper()
+				body := fmt.Sprintf(`{"login":%q,"password":%q}`, user, pass)
+				w := request(t, h, "POST", path, body, "1", 204)
+				for _, c := range w.Result().Cookies() {
+					if c.Name == "__Host-rodnik-session" {
+						return c.Value
+					}
+				}
+				t.Fatal("missing session")
+				return ""
+			}
+			const path = "/api/access/stage"
+			first := login(path, names[0], password)
+			second := login(path, names[8], password)
+			admin := login(adminPath, adminLogin, adminPassword)
+			var card string
+			if err := db.QueryRow("SELECT id FROM cards WHERE person_id='stage-person-1'").Scan(&card); err != nil {
+				t.Fatal(err)
+			}
+			edit := "/api/tree/cards/" + card
+			treeRequest(t, h, first, "PATCH", edit, `{"revision":1,"name":"Лола"}`, 200)
+			h = restart(logins, password)
+			treeRequest(t, h, first, "GET", "/api/access/session", "", 204)
+			h = restart("", "")
+			for _, key := range []string{first, second} {
+				treeRequest(t, h, key, "GET", "/api/access/session", "", 401)
+				treeRequest(t, h, key, "POST", "/api/access/heartbeat", "", 401)
+				treeRequest(t, h, key, "GET", "/api/tree", "", 401)
+			}
+			treeRequest(t, h, first, "PATCH", edit, `{"revision":2,"name":"Амина"}`, 401)
+			treeRequest(t, h, "mobile", "GET", "/api/access/session", "", 204)
+			treeRequest(t, h, "mobile", "POST", "/api/access/heartbeat", "", 204)
+			treeRequest(t, h, admin, "GET", adminPath, "", 204)
+			h = restart(logins, password)
+			treeRequest(t, h, first, "GET", "/api/access/session", "", 401)
+			treeRequest(t, h, second, "GET", "/api/tree", "", 401)
+			fresh := login(path, names[0], password)
+			treeRequest(t, h, fresh, "GET", "/api/access/session", "", 204)
+			var intact bool
+			if err := db.QueryRow(`SELECT name='Лола' AND revision=2 AND (SELECT count(*) FROM card_name_history)=1
+ AND NOT EXISTS(SELECT FROM accounts WHERE stage_key IS NOT NULL AND last_heartbeat_at IS NOT NULL)
+ FROM cards WHERE id=$1`, card).Scan(&intact); err != nil || !intact {
+				t.Fatal("unexpected card, history or heartbeat change", err)
+			}
+		})
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}

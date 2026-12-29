@@ -27,6 +27,11 @@ func (s *Service) ConfigureStage(logins, password string) error {
 	return nil
 }
 
+// RevokeStageSessions makes disabling stage login permanent for previously issued keys.
+func (s *Service) RevokeStageSessions(ctx context.Context) error {
+	return New(s.db).RevokeStageSessions(ctx, s.now().UTC())
+}
+
 func (s *Service) PrepareStageMember(ctx context.Context, tx *sql.Tx, key int, treeID, personID string) (int64, error) {
 	if key < 1 || key > len(s.stageLogins) {
 		return 0, denied

@@ -66,6 +66,8 @@ func initializeStage(db *sql.DB, static, logins, password string) (*http.ServeMu
 		if err := tree.PrepareStageFamilies(context.Background(), db, service); err != nil {
 			return nil, errors.New("stage family preparation failed")
 		}
+	} else if err := service.RevokeStageSessions(context.Background()); err != nil {
+		return nil, errors.New("stage session revocation failed")
 	}
 	mux := http.NewServeMux()
 	access.Register(mux, service)
