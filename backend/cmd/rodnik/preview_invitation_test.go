@@ -103,6 +103,9 @@ func TestPreviewInvitationFT002AC006(t *testing.T) {
 				post(mux, "other", `{"token":"fixture-interview"}`, 403)
 				post(mux, "other", `{"token":"missing"}`, 403)
 				post(mux, "other", `{"token":"fixture-token","photoId":"target-thumb"}`, 400)
+				post(mux, "other", `{"token":"fixture-token","objectKey":"sender-original"}`, 400)
+				post(mux, "other", `{"token":"fixture-token","variant":"original"}`, 400)
+				post(mux, "other", `{"token":"fixture-token","cardId":"g"}`, 400)
 				if signer.calls != 1 {
 					t.Fatal("signed unauthorized resource")
 				}

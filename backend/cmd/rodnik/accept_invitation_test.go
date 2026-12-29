@@ -108,6 +108,7 @@ func TestAcceptInvitationFT002(t *testing.T) {
 			var got string
 			if e := db.QueryRow(`SELECT jsonb_build_object(
              'cards',(SELECT jsonb_agg(to_jsonb(cards) ORDER BY id) FROM cards WHERE tree_id IN ('f','away')),
+             'history',(SELECT jsonb_agg(to_jsonb(h) ORDER BY h.card_id,h.revision) FROM card_name_history h JOIN cards c ON c.id=h.card_id WHERE c.tree_id IN ('f','away')),
              'links',(SELECT jsonb_agg(to_jsonb(parent_links) ORDER BY tree_id,parent_id,child_id) FROM parent_links WHERE tree_id IN ('f','away')),
              'marriages',(SELECT jsonb_agg(to_jsonb(marriages) ORDER BY id) FROM marriages WHERE tree_id IN ('f','away'))
             )::text`).Scan(&got); e != nil {
