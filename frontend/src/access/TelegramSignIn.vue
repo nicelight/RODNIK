@@ -16,8 +16,8 @@ declare global {
   interface Window { Telegram?: { Login?: Login } }
 }
 
-const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'retry'>('waiting')
-const notifyLogout = usePresenceHeartbeat(() => screen.value === 'account')
+const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry'>('waiting')
+const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { screen.value = 'changed' })
 const message = ref('')
 let attempt: Attempt
 
@@ -76,8 +76,10 @@ async function complete(action: Promise<Response>) {
   try {
     const response = await action
     if (response.status === 202) screen.value = 'warning'
-    else if (response.status === 204) screen.value = 'account'
-    else screen.value = 'retry'
+    else if (response.status === 204) {
+      notifySession('login')
+      screen.value = 'account'
+    } else screen.value = 'retry'
   } catch {
     screen.value = 'retry'
   }
@@ -103,7 +105,7 @@ async function logout() {
   try {
     const response = await post('/api/access/logout')
     if (!response.ok && response.status !== 401) throw new Error()
-    notifyLogout()
+    notifySession('logout')
     await prepare()
   } catch {
     screen.value = 'account'
@@ -128,6 +130,10 @@ onMounted(prepare)
     <template v-else-if="screen === 'account'">
       <FamilyTree @expired="prepare" />
       <button class="secondary" @click="logout">{{ t('signOut') }}</button>
+    </template>
+    <template v-else-if="screen === 'changed'">
+      <p>{{ t('sessionChanged') }}</p>
+      <button @click="prepare">{{ t('retry') }}</button>
     </template>
     <template v-else-if="screen === 'retry'">
       <p>{{ t('unavailable') }}</p>

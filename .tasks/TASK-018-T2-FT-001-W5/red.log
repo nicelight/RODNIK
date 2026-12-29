@@ -1,0 +1,85 @@
+
+Running 2 tests using 1 worker
+
+(node:85) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[ 'Аня', 'Борис', 'Яна', 'Али', 'Лола' ] {
+  scale: 'transform: scale(1);',
+  centers: [
+    [ 500, 194.734375 ],
+    [ 640, 194.734375 ],
+    [ 780, 194.734375 ],
+    [ 609, 346.734375 ],
+    [ 671, 346.734375 ]
+  ],
+  widths: [ 72, 144, 72, 100, 100 ]
+}
+[ 'Аня', 'Борис', 'Яна', 'Али', 'Лола' ] {
+  scale: 'transform: scale(1.1);',
+  centers: [
+    [ 486.0000305175781, 202.734375 ],
+    [ 640, 202.73438262939453 ],
+    [ 794.0000305175781, 202.734375 ],
+    [ 605.9000244140625, 369.93438720703125 ],
+    [ 674.1000366210938, 369.93438720703125 ]
+  ],
+  widths: [ 79.20001220703125, 158.4000244140625, 79.20001220703125, 110, 110 ]
+}
+  ✘  1 group-resize.spec.ts:12:3 › FT-001-AC-010 · колесо (732ms)
+(node:161) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[ 'Аня', 'Борис', 'Яна', 'Али', 'Лола' ] {
+  scale: 'transform: scale(1.5);',
+  centers: [
+    [ 83.265625, 202.3203125 ],
+    [ 230.265625, 202.3203125 ],
+    [ 377.265625, 202.3203125 ],
+    [ 197.7109375, 385.3203125 ],
+    [ 262.796875, 385.3203125 ]
+  ],
+  widths: [ 75.5859375, 75.5859375, 75.5859375, 105, 105 ]
+}
+  ✘  2 group-resize.spec.ts:12:3 › FT-001-AC-010 · касание (1.0s)
+
+
+  1) group-resize.spec.ts:12:3 › FT-001-AC-010 · колесо ────────────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "transform: scale(1);"
+    Received: "transform: scale(1.1);"
+
+      38 |         const actual = await measure()
+      39 |         console.log(names, actual)
+    > 40 |         expect(actual.scale).toBe(base.scale)
+         |                              ^
+      41 |         expect(actual.centers).toEqual(base.centers)
+      42 |         const ratios = [first, second, neighbor, 1, 1]
+      43 |         actual.widths.forEach((w, i) => expect(w).toBeCloseTo(base.widths[i] * ratios[i], 1))
+        at check (/home/serg/Projects/RODNIK/frontend/group-resize.spec.ts:40:30)
+        at /home/serg/Projects/RODNIK/frontend/group-resize.spec.ts:60:7
+
+    Error Context: test-results/group-resize-FT-001-AC-010-·-колесо/error-context.md
+
+  2) group-resize.spec.ts:12:3 › FT-001-AC-010 · касание ───────────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "transform: scale(1);"
+    Received: "transform: scale(1.5);"
+
+      38 |         const actual = await measure()
+      39 |         console.log(names, actual)
+    > 40 |         expect(actual.scale).toBe(base.scale)
+         |                              ^
+      41 |         expect(actual.centers).toEqual(base.centers)
+      42 |         const ratios = [first, second, neighbor, 1, 1]
+      43 |         actual.widths.forEach((w, i) => expect(w).toBeCloseTo(base.widths[i] * ratios[i], 1))
+        at check (/home/serg/Projects/RODNIK/frontend/group-resize.spec.ts:40:30)
+        at /home/serg/Projects/RODNIK/frontend/group-resize.spec.ts:58:7
+
+    Error Context: test-results/group-resize-FT-001-AC-010-·-касание/error-context.md
+
+  2 failed
+    group-resize.spec.ts:12:3 › FT-001-AC-010 · колесо ─────────────────────────────────────────────
+    group-resize.spec.ts:12:3 › FT-001-AC-010 · касание ────────────────────────────────────────────

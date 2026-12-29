@@ -60,6 +60,7 @@ async function submit() {
     } else if (response.status === 401) {
       message.value = t('invalidCredentials')
     } else if (response.status === 204) {
+      logoutChannel.postMessage('login')
       await check()
       if (!counts.value) message.value = t('unavailable')
     } else throw new Error()

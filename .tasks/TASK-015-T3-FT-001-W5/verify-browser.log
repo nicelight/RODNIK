@@ -1,0 +1,16 @@
+
+Running 1 test using 1 worker
+
+(node:19) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:33:39 http: TLS handshake error from 127.0.0.1:38622: remote error: tls: unknown certificate
+2026/12/29 19:33:39 http: TLS handshake error from 127.0.0.1:38654: remote error: tls: unknown certificate
+Local browser site https://127.0.0.1:37355 { width: 1280, height: 800 }
+Both links navigable in both directions
+403 with pending name and both variants Нужно одобрение. Запрос не отправлен.
+409 with retained name and variants Карточку уже изменили. Сейчас в ней указано Саидбек
+Variants-only change { revision: 4, variants: [ 'Саид', 'Saidbek' ] }
+Identical tree except intended fields after new GET
+  ✓  1 verify-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (3.6s)
+
+  1 passed (4.9s)

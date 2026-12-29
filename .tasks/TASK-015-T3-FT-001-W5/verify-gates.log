@@ -1,0 +1,57 @@
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [78ms]
+Generated files identical
+ok  	rodnik	0.006s
+ok  	rodnik/access	4.921s
+ok  	rodnik/cmd/rodnik	6.065s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.364s
+?   	rodnik/tree	[no test files]
+ok  	rodnik/tree/kinship	0.001s
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 55 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-kH4jFHtx.css              2.09 kB │ gzip:  0.80 kB
+dist-stage/assets/index-BVZwuoVC.css                    6.84 kB │ gzip:  2.23 kB
+dist-stage/assets/AdminSignIn-GTnDkloB.js               4.28 kB │ gzip:  1.90 kB
+dist-stage/assets/index-BzVxE7xd.js                   166.17 kB │ gzip: 60.33 kB
+
+✓ built in 350ms
+
+ RUN  v5.1.2 /home/serg/Projects/RODNIK/frontend
+
+
+ Test Files  6 passed (6)
+      Tests  11 passed (11)
+   Start at  19:32:25
+   Duration  508ms (import 43%, tests 37%, transform 10%, worker 9%)
+
+
+Running 1 test using 1 worker
+
+(node:1014) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:32:29 http: TLS handshake error from 127.0.0.1:42618: remote error: tls: unknown certificate
+2026/12/29 19:32:29 http: TLS handshake error from 127.0.0.1:42640: remote error: tls: unknown certificate
+  ✓  1 person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (2.8s)
+
+  1 passed (3.9s)

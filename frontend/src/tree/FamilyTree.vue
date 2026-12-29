@@ -2,9 +2,12 @@
 import { computed, reactive, toRaw, nextTick, watch, onMounted, onUnmounted, ref } from 'vue'
 import { t } from 'i18next'
 import { glow, size, overlap } from '../../../docs/design/rodnik-preferences.json'
+import { useNameEditor } from './useNameEditor'
+import RelativeSearch from './RelativeSearch.vue'
 import TreePortrait from './TreePortrait.vue'
 import KinshipCurve from './KinshipCurve.vue'
 import { selectionBox, portraitsInside } from './portraitSelection'
+import { overlapsNeighbor, returnDuration, returnPosition } from './portraitReturn'
 import { dragPosition, dragScene, movePortrait, type Point } from './portraitDrag'
 import { inViewport, portraitWidth, visibleFamily } from './visibleFamily'
 import { treeScale, portraitScale, wheelPixels } from './treeZoom'
@@ -18,11 +21,21 @@ const family = ref<Family>()
 const owner = computed(() => family.value?.cards.find(c => c.personId === family.value?.personId))
 const selected = ref<string>()
 const target = computed(() => family.value?.cards.find(c => c.personId === selected.value) ?? owner.value)
+const { draft, changed, conflict, openEditor, saveName, cancelEdit } = useNameEditor(family, target, () => emit('expired'))
 const role = ref<'parent' | 'child' | 'separate'>('parent')
 const variants = ref('')
+function chooseResult(card: components['schemas']['FamilyCard']) {
+  const cards = family.value?.cards
+  if (!cards) return
+  const index = cards.findIndex(c => c.id === card.id)
+  if (index === -1) cards.push(card)
+  else if (card.revision > cards[index].revision) cards[index] = card
+  revealed.value.add(card.personId)
+  choose(card.personId)
+}
 function choose(id: string) {
   selected.value = id
-  role.value = 'parent'
+  if (!anchor.value) role.value = 'parent'
   name.value = ''
   variants.value = ''
   error.value = ''
@@ -72,8 +85,13 @@ let frame = 0
 let pendingZoom = 0
 const pendingSizes = new Map<string, number>()
 function queueZoom(delta: number, id?: string) {
-  if (id === undefined) pendingZoom += delta
-  else pendingSizes.set(id, (pendingSizes.get(id) ?? 0) + delta)
+  if (id === undefined && !group.value.size) pendingZoom += delta
+  else {
+    // Выбор может измениться до следующего кадра.
+    for (const targetId of id === undefined ? group.value : [id]) {
+      pendingSizes.set(targetId, (pendingSizes.get(targetId) ?? 0) + delta)
+    }
+  }
   if (!frame) frame = requestAnimationFrame(applyZoom)
 }
 function wheel(event: WheelEvent) {
@@ -206,6 +224,28 @@ function endBox(event: PointerEvent) {
   hideBox()
 }
 
+const returns = new Map<string, number>()
+function stopReturn(id: string) {
+  const frame = returns.get(id)
+  if (frame !== undefined) cancelAnimationFrame(frame)
+  returns.delete(id)
+}
+function returnPortrait(scene: ReturnType<typeof dragScene>, id: string, origin: Point, released: Point) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    movePortrait(scene, id, origin)
+    return
+  }
+  const start = performance.now()
+  function tick() {
+    const elapsed = performance.now() - start
+    movePortrait(scene, id, returnPosition(origin, released, elapsed))
+    if (elapsed < returnDuration) returns.set(id, requestAnimationFrame(tick))
+    else returns.delete(id)
+  }
+  returns.set(id, requestAnimationFrame(tick))
+}
+onUnmounted(() => returns.forEach(frame => cancelAnimationFrame(frame)))
+
 let drag: { id: string, pointerId: number, origin: Point, down: Point, last: Point, moved: boolean, fixed: boolean } | undefined
 let dragFrame = 0
 let suppressClick = false
@@ -229,7 +269,10 @@ function applyDrag() {
 function trackDrag(event: PointerEvent) {
   if (!drag || drag.pointerId !== event.pointerId) return
   drag.last = { x: event.clientX, y: event.clientY }
-  drag.moved ||= Math.hypot(event.clientX - drag.down.x, event.clientY - drag.down.y) >= 4
+  if (!drag.moved && Math.hypot(event.clientX - drag.down.x, event.clientY - drag.down.y) >= 4) {
+    drag.moved = true
+    stopReturn(drag.id)
+  }
   if (event.type === 'pointermove' && drag.moved && !drag.fixed && !dragFrame) dragFrame = requestAnimationFrame(applyDrag)
 }
 function endDrag(event: PointerEvent) {
@@ -238,16 +281,23 @@ function endDrag(event: PointerEvent) {
   cancelAnimationFrame(dragFrame)
   dragFrame = 0
   if (event.type === 'pointerup') {
+    if (frame && drag.moved && !drag.fixed) {
+      cancelAnimationFrame(frame)
+      applyZoom()
+    }
     const position = applyDrag()
-    if (position && fragment.value) {
+    const scene = fragment.value
+    if (position && scene && overlapsNeighbor(toRaw(scene), drag.id, toRaw(sizes.value))) {
+      returnPortrait(scene, drag.id, drag.origin, position)
+    } else if (position && scene) {
       positions.set(drag.id, position)
-      const nextWidth = portraitWidth(fragment.value.points.get(drag.id)!)
+      const nextWidth = portraitWidth(scene.points.get(drag.id)!)
       const el = viewport.value
-      if (el && nextWidth > fragment.value.width) {
+      if (el && nextWidth > scene.width) {
         // При расширении холста оставляем ось дерева в той же точке окна.
         const extra = Math.round(nextWidth * scale.value + width.value % 2) - el.scrollWidth
         if (extra > 0) pendingScroll = { left: el.scrollLeft + extra / 2, top: el.scrollTop }
-        fragment.value.width = nextWidth
+        scene.width = nextWidth
       }
     }
   } else if (fragment.value && drag.moved) {
@@ -314,6 +364,37 @@ const error = ref('')
 
 type Relative = operations['addRelative']['requestBody']['content']['application/json']
 
+type Link = operations['linkRelatives']['requestBody']['content']['application/json']
+const anchor = ref<components['schemas']['FamilyCard']>()
+const pair = computed(() => {
+  const first = anchor.value
+  const second = target.value
+  if (!first || !second || first.personId === second.personId) return
+  return role.value === 'parent' ? { parent: second, child: first } : { parent: first, child: second }
+})
+
+function beginLink() {
+  clearGroup()
+  anchor.value = target.value
+  error.value = ''
+}
+
+function cancelLink() {
+  const first = anchor.value
+  if (first) choose(first.personId)
+  anchor.value = undefined
+}
+
+function saveLink() {
+  if (!pair.value || !family.value) return
+  const input: Link = {
+    treeId: family.value.treeId,
+    parentId: pair.value.parent.personId,
+    childId: pair.value.child.personId,
+  }
+  return load(input, '/api/tree/links')
+}
+
 function save() {
   const id = target.value?.personId
   if (!id || !family.value) return load({ name: name.value })
@@ -323,19 +404,32 @@ function save() {
   return load(input)
 }
 
-async function load(input?: Start | Relative) {
+async function load(input?: Start | Relative | Link, path = family.value ? '/api/tree/cards' : '/api/tree') {
   if (busy.value) return
   busy.value = true
   error.value = ''
   try {
     if (input) {
-      const response = await fetch(family.value ? '/api/tree/cards' : '/api/tree', {
+      const response = await fetch(path, {
         method: 'POST',
         headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       })
-      if (!response.ok) return failure(response.status)
+      if (!response.ok) {
+        if (anchor.value && response.status === 403) return emit('expired')
+        if (anchor.value && response.status === 400) {
+          error.value = t('invalidLink')
+          return
+        }
+        return failure(response.status)
+      }
+      if (anchor.value) {
+        const link: components['schemas']['ParentLink'] = await response.json()
+        revealed.value.add(link.parentId)
+        revealed.value.add(link.childId)
+      }
     }
+    anchor.value = undefined
     const response = await fetch('/api/tree')
     if (!response.ok) {
       family.value = undefined
@@ -348,6 +442,7 @@ async function load(input?: Start | Relative) {
     selected.value = undefined
     role.value = 'parent'
   } catch {
+    anchor.value = undefined
     if (family.value) family.value = undefined
     failure(503)
   } finally {
@@ -364,6 +459,8 @@ onMounted(() => load())
 </script>
 
 <template>
+  <RelativeSearch v-if="family" :key="family.treeId" :tree-id="family.treeId" :busy="busy"
+                  @choose="chooseResult" @expired="emit('expired')" />
   <section v-if="layout && fragment && onScreen && owner" class="family-tree" ref="viewport" @scroll="readWindow" @wheel="wheel" :aria-label="t('familyTree')"
            :style="{ '--glow': glow / 100, '--cut': overlap / 2 + '%' }">
     <div v-canvas class="canvas" @pointerdown="startBox" @pointermove="trackBox"
@@ -405,14 +502,41 @@ onMounted(() => load())
               :disabled="busy" @click="choose(card.personId)">{{ card.name || relation(card.personId) }}</button>
     </template>
   </nav>
-  <form v-if="family === null || (target && (selected || !hasParent))" @submit.prevent="save">
+  <form v-if="draft && target && !anchor" @submit.prevent="saveName">
+    <strong>{{ target.name || relation(target.personId) }}</strong>
+    <label for="edit-name">{{ t('cardName') }}</label>
+    <input id="edit-name" v-model="draft.name" :disabled="draft.saving" autocomplete="off">
+    <label for="edit-variants">{{ t('variants') }} · {{ t('onePerLine') }}</label>
+    <textarea id="edit-variants" v-model="draft.variants" :disabled="draft.saving" />
+    <strong v-if="conflict" role="alert">{{ t('nameConflict') }} {{ target.name || t('unknownName') }} {{ target.variants.join(', ') }}</strong>
+    <strong v-else-if="draft.error" role="alert">{{ draft.error }}</strong>
+    <button v-if="changed && !conflict" :disabled="draft.saving">{{ t('saveName') }}</button>
+    <button type="button" :disabled="draft.saving" @click="cancelEdit">{{ t('cancel') }}</button>
+  </form>
+  <form v-else-if="anchor && family" @submit.prevent="saveLink">
+    <template v-if="pair">
+      <strong>{{ t('parent') }} · {{ pair.parent.name || t('unknownName') }}</strong>
+      <strong>{{ t('child') }} · {{ pair.child.name || t('unknownName') }}</strong>
+      <button :disabled="busy">{{ t('saveLink') }}</button>
+    </template>
+    <template v-else>
+      <strong>{{ anchor.name || relation(anchor.personId) }}</strong>
+      {{ t(role === 'parent' ? 'chooseParent' : 'chooseChild') }}
+    </template>
+    <button type="button" :disabled="busy" @click="cancelLink">{{ t('cancel') }}</button>
+  </form>
+  <form v-else-if="family === null || (target && (selected || !hasParent))" @submit.prevent="save">
     <template v-if="target">
       <strong v-if="selected">{{ target.name || relation(target.personId) }}</strong>
+      <button v-if="selected" type="button" :disabled="busy" @click="openEditor">{{ t('editName') }}</button>
       <select v-model="role" :aria-label="t('newRelation')" :disabled="busy">
         <option value="parent">{{ t('parent') }}</option>
         <option value="child">{{ t('child') }}</option>
         <option value="separate">{{ t('separate') }}</option>
       </select>
+      <button v-if="role !== 'separate'" type="button" :disabled="busy" @click="beginLink">
+        {{ t('chooseExisting') }}
+      </button>
     </template>
     <label for="name">{{ t(!target ? 'yourName' : role === 'parent' ? 'parentName' : 'relativeName') }}</label>
     <input id="name" :key="target?.id" v-model="name" :autocomplete="target ? 'off' : 'name'"

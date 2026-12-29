@@ -1,0 +1,94 @@
+
+Running 6 tests using 2 workers
+
+(node:86) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:32:17 http: TLS handshake error from 127.0.0.1:42634: remote error: tls: unknown certificate
+2026/12/29 20:32:17 http: TLS handshake error from 127.0.0.1:57334: remote error: tls: unknown certificate
+2026/12/29 20:32:17 http: TLS handshake error from 127.0.0.1:42650: remote error: tls: unknown certificate
+2026/12/29 20:32:17 http: TLS handshake error from 127.0.0.1:57356: remote error: tls: unknown certificate
+2026/12/29 20:32:18 http: TLS handshake error from 127.0.0.1:57372: remote error: tls: unknown certificate
+2026/12/29 20:32:18 http: TLS handshake error from 127.0.0.1:57378: remote error: tls: unknown certificate
+2026/12/29 20:32:18 http: TLS handshake error from 127.0.0.1:42662: remote error: tls: unknown certificate
+2026/12/29 20:32:18 http: TLS handshake error from 127.0.0.1:42676: remote error: tls: unknown certificate
+{ width: 360, height: 740 } {"cards":[{"id":"03bb7aee-91b2-4508-8762-c7bbd0774533","name":"Зуҳро","personId":"9c0b7c7b-f765-4a91-9d8e-96a0414b3ac4","revision":1,"variants":[]},{"id":"683bef65-67da-4ef2-8f28-e4a9ac501691","name":"Лола","personId":"821c1119-57c7-4af8-a450-ad24aac28dd2","revision":1,"variants":["Лоло","Lola"]},{"id":"68f69a99-6bf9-4bbe-9690-cc1bfc22d8ab","name":"Саид","personId":"0ece9265-0d3d-46f2-981a-82bad0fa1785","revision":1,"variants":[]},{"id":"f3bd7aa9-2e17-405f-bbc1-38061bb424bb","name":"","personId":"826a51d9-3151-4133-bff0-3181b139a1c2","revision":1,"variants":[]}],"links":[{"childId":"826a51d9-3151-4133-bff0-3181b139a1c2","parentId":"821c1119-57c7-4af8-a450-ad24aac28dd2"},{"childId":"0ece9265-0d3d-46f2-981a-82bad0fa1785","parentId":"826a51d9-3151-4133-bff0-3181b139a1c2"}],"marriages":[],"personId":"9c0b7c7b-f765-4a91-9d8e-96a0414b3ac4","treeId":"bf95de4f-0982-4b6e-9947-6e5de59d7e62"}
+2026/12/29 20:32:19 http: TLS handshake error from 127.0.0.1:59634: remote error: tls: unknown certificate
+2026/12/29 20:32:19 http: TLS handshake error from 127.0.0.1:59656: remote error: tls: unknown certificate
+2026/12/29 20:32:19 http: TLS handshake error from 127.0.0.1:59672: remote error: tls: unknown certificate
+{ width: 1440, height: 900 } {"cards":[{"id":"03bb7aee-91b2-4508-8762-c7bbd0774533","name":"Зуҳро","personId":"9c0b7c7b-f765-4a91-9d8e-96a0414b3ac4","revision":1,"variants":[]},{"id":"683bef65-67da-4ef2-8f28-e4a9ac501691","name":"Лола","personId":"821c1119-57c7-4af8-a450-ad24aac28dd2","revision":1,"variants":["Лоло","Lola"]},{"id":"68f69a99-6bf9-4bbe-9690-cc1bfc22d8ab","name":"Саид","personId":"0ece9265-0d3d-46f2-981a-82bad0fa1785","revision":1,"variants":[]},{"id":"f3bd7aa9-2e17-405f-bbc1-38061bb424bb","name":"","personId":"826a51d9-3151-4133-bff0-3181b139a1c2","revision":1,"variants":[]}],"links":[{"childId":"826a51d9-3151-4133-bff0-3181b139a1c2","parentId":"821c1119-57c7-4af8-a450-ad24aac28dd2"},{"childId":"0ece9265-0d3d-46f2-981a-82bad0fa1785","parentId":"826a51d9-3151-4133-bff0-3181b139a1c2"}],"marriages":[],"personId":"9c0b7c7b-f765-4a91-9d8e-96a0414b3ac4","treeId":"bf95de4f-0982-4b6e-9947-6e5de59d7e62"}
+  ✓  2 add-relative.spec.ts:7:1 › FT-001-AC-014 · Три поколения через безымянную карточку (6.1s)
+2026/12/29 20:32:23 http: TLS handshake error from 127.0.0.1:36110: remote error: tls: unknown certificate
+2026/12/29 20:32:23 http: TLS handshake error from 127.0.0.1:36126: remote error: tls: unknown certificate
+2026/12/29 20:32:23 http: TLS handshake error from 127.0.0.1:36138: remote error: tls: unknown certificate
+  ✓  3 person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (3.9s)
+2026/12/29 20:32:27 http: TLS handshake error from 127.0.0.1:37224: remote error: tls: unknown certificate
+2026/12/29 20:32:27 http: TLS handshake error from 127.0.0.1:37252: remote error: tls: unknown certificate
+2026/12/29 20:32:27 http: TLS handshake error from 127.0.0.1:37274: remote error: tls: unknown certificate
+2026/12/29 20:32:27 http: TLS handshake error from 127.0.0.1:50358: remote error: tls: unknown certificate
+2026/12/29 20:32:27 http: TLS handshake error from 127.0.0.1:50372: remote error: tls: unknown certificate
+Pixel 5, cards 4 portraits 3
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 38.599999994039536
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 39.899999998509884
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 37.79999999701977
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 29.900000005960464
+account switch c → d, delayed 200 after logout hidden, replay 401
+  ✓  4 relative-search.spec.ts:9:1 › FT-001-AC-016 · Имя и вариант в свёрнутой ветви и смена аккаунта (5.0s)
+  ✓  5 relative-search.spec.ts:170:1 › FT-001-AC-016 · Отказ маячка закрывает только текущую выдачу (503ms)
+  ✘  1 link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · поиск (1.5m)
+(node:796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:33:49 http: TLS handshake error from 127.0.0.1:53026: remote error: tls: unknown certificate
+2026/12/29 20:33:49 http: TLS handshake error from 127.0.0.1:53038: remote error: tls: unknown certificate
+2026/12/29 20:33:49 http: TLS handshake error from 127.0.0.1:53058: remote error: tls: unknown certificate
+ветвь [ 'aa219c6e-0f70-417d-89f2-2905de959601', 'c-a', 'c-b', 'c-c', 'c-e' ] [
+  { childId: 'ba84b9f9-5f33-4dde-a6b8-211d4b214144', parentId: 'a' },
+  { childId: 'a', parentId: 'b' },
+  { childId: 'b', parentId: 'c' },
+  { childId: 'e', parentId: 'c' }
+]
+  ✓  6 link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · ветвь (3.7s)
+
+
+  1) link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · поиск ────────────────
+
+    Test timeout of 90000ms exceeded.
+
+    Error Context: test-results/link-relatives-FT-001-AC-0-f4a90-ть-готовые-карточки-·-поиск/error-context.md
+
+  1 failed
+    link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · поиск ─────────────────
+  5 passed (1.6m)

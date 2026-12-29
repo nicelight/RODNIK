@@ -70,7 +70,7 @@ func participation(ctx context.Context, q *Queries, account int64, err error) (P
 	return Participation{TreeID: row.TreeID, PersonID: row.PersonID.String}, nil
 }
 
-// ForAddRelative authorizes creating a card in the member's tree.
+// ForAddRelative authorizes adding a card or parent link in the member's tree.
 func (s *Service) ForAddRelative(ctx context.Context, tx *sql.Tx, key string) (Participation, error) {
 	current, err := s.ForTreeStart(ctx, tx, key)
 	if err == nil && current.TreeID == "" {

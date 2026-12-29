@@ -30,11 +30,15 @@ STATE: RUNNING
 
 - TASK-013-T2-FT-001-W4, попытка 1 — FAIL в .protocols/TASK-013-T2-FT-001-W4/verification.md. Портрет недоступен после переноса и приближения до 160%. Учитывать ручную позицию в доступной области и локализовать обновления при переносе. Разрешена попытка 2, повтор 1/2 в прежних границах.
 
+- TASK-015-T3-FT-001-W5, попытка 1 — semantic-fail в .protocols/TASK-015-T3-FT-001-W5/red-verification.md. После стирания варианта пустая строка приводит к лишней ревизии. Сравнить фактический список вариантов до отправки и проверить журнал и отсутствие ложного конфликта. Разрешена попытка 2, повтор 1/2 в прежних границах.
+
+- TASK-016-T3-FT-001-W5, попытка 1 — FAIL в .protocols/TASK-016-T3-FT-001-W5/verification.md. После подтверждённой потери сеанса на маячке прежняя выдача остаётся доступной. Убирать данные с экрана при 401 и исключить возврат старого ответа. Разрешена попытка 2, повтор 1/2 в прежних границах.
+
 ## Очередь
 
-[Реестр](../../.memory-bank/tasks/index.json) · 13 done, 4 ready, 4 planned из 21.
+[Реестр](../../.memory-bank/tasks/index.json) · 17 done, 1 in_progress, 2 ready, 1 planned из 21.
 
-- current task: none
-- current stage: wave-boundary
-- last durable child verdict/handoff: .memory-bank/tasks/TASK-026-T3-FT-001-W4.task.json
-- next action: /mb-sync FT-001 W4 → mb-doctor --strict
+- current task: TASK-019-T3-FT-001-W6
+- current stage: verify
+- last durable child verdict/handoff: .protocols/TASK-019-T3-FT-001-W6/handoff.md
+- next action: /verify TASK-019-T3-FT-001-W6

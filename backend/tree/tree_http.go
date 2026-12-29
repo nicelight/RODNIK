@@ -19,7 +19,7 @@ func Register(mux *http.ServeMux, db *sql.DB, accounts *access.Service) {
 	HandlerWithOptions(site{Service{db, accounts}}, StdHTTPServerOptions{
 		BaseRouter: mux,
 		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
-			if r.Method == http.MethodPost {
+			if r.Method == http.MethodPost || r.Method == http.MethodPatch {
 				w.WriteHeader(403)
 			} else {
 				w.WriteHeader(400)
@@ -39,10 +39,16 @@ func session(r *http.Request) string {
 func reply(w http.ResponseWriter, result any, err error) {
 	w.Header().Set("Cache-Control", "no-store")
 	switch {
-	case errors.Is(err, invalidName):
+	case errors.Is(err, invalidName), errors.Is(err, invalidLink):
 		w.WriteHeader(400)
 	case errors.Is(err, access.ErrSession):
 		w.WriteHeader(401)
+	case errors.Is(err, revisionConflict):
+		w.WriteHeader(409)
+	case errors.Is(err, access.ErrApprovalRequired):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(403)
+		json.NewEncoder(w).Encode(map[string]string{"code": "approval_required"})
 	case errors.Is(err, access.ErrTreeAccess):
 		w.WriteHeader(403)
 	case err != nil:
@@ -128,4 +134,42 @@ func readFields(w http.ResponseWriter, r *http.Request, required bool, fields ma
 	}
 	end, _ := d.Token()
 	return (!required || len(fields) == 0) && end == json.Delim('}') && d.Decode(new(any)) == io.EOF
+}
+
+func (h site) UpdatePersonName(w http.ResponseWriter, r *http.Request, id string, p UpdatePersonNameParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body UpdatePersonNameJSONRequestBody
+	if !readFields(w, r, false, map[string]any{"revision": &body.Revision, "name": &body.Name, "variants": &body.Variants}) {
+		w.WriteHeader(400)
+		return
+	}
+	revision, err := h.service.UpdatePersonName(r.Context(), session(r), id, body)
+	reply(w, map[string]int32{"revision": revision}, err)
+}
+
+func (h site) FindRelative(w http.ResponseWriter, r *http.Request, p FindRelativeParams) {
+	query := r.URL.Query()
+	if len(query["treeId"]) != 1 || len(query["name"]) != 1 {
+		w.WriteHeader(400)
+		return
+	}
+	cards, err := h.service.FindRelative(r.Context(), session(r), p.TreeId, p.Name)
+	reply(w, cards, err)
+}
+
+func (h site) LinkRelatives(w http.ResponseWriter, r *http.Request, p LinkRelativesParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body LinkRelativesJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"treeId": &body.TreeId, "parentId": &body.ParentId, "childId": &body.ChildId}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.LinkRelatives(r.Context(), session(r), body)
+	reply(w, result, err)
 }

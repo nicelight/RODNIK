@@ -13,7 +13,7 @@ import (
 )
 
 // FT-001-AC-013. The only production edge between these modules is
-// Tree -> Access, through the public participation operations.
+// Tree -> Access, through the public participation and permission operations.
 func checkImports(file string, src any) error {
 	f, err := parser.ParseFile(token.NewFileSet(), file, src, 0)
 	if err != nil {
@@ -26,7 +26,7 @@ func checkImports(file string, src any) error {
 			continue
 		}
 		if module != "tree" || path != "rodnik/access" {
-			return fmt.Errorf("%s: forbidden import %s. Only tree → access.ForTreeStart, JoinNewTree, ForTreeRead is permitted", file, path)
+			return fmt.Errorf("%s: forbidden import %s. Only tree → access participation and permission operations (ForTreeRead, CheckNameEdit) are permitted", file, path)
 		}
 		name := "access"
 		if imp.Name != nil {
@@ -42,9 +42,9 @@ func checkImports(file string, src any) error {
 			}
 			if id, ok := sel.X.(*ast.Ident); ok && id.Name == name {
 				switch sel.Sel.Name {
-				case "Service", "ErrSession", "ErrTreeAccess", "Participation":
+				case "Service", "ErrSession", "ErrTreeAccess", "Participation", "CardFacts", "ErrApprovalRequired":
 				default:
-					err = fmt.Errorf("%s: do not access %s directly. Use access.ForTreeRead or access.ForTreeStart and JoinNewTree", file, sel.Sel.Name)
+					err = fmt.Errorf("%s: do not access %s directly. Use public operations such as access.Service.ForTreeRead and CheckNameEdit", file, sel.Sel.Name)
 				}
 			}
 			return err == nil

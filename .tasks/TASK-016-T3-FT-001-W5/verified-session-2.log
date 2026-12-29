@@ -1,0 +1,55 @@
+
+Running 1 test using 1 worker
+
+(node:16) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:04:24 http: TLS handshake error from 127.0.0.1:36250: remote error: tls: unknown certificate
+2026/12/29 20:04:24 http: TLS handshake error from 127.0.0.1:36260: remote error: tls: unknown certificate
+2026/12/29 20:04:24 http: TLS handshake error from 127.0.0.1:36278: remote error: tls: unknown certificate
+search 200, first heartbeat 204, result Гулноз  viewport { width: 393, height: 727 }
+clicked logout
+received 204, withholding
+replay denied
+fast forwarded
+heartbeat 401
+logout from B 204 queued, replay 401, heartbeat A 401
+result visible true
+content Гулноз 
+opened Гулноз
+cluster removed true
+  ✘  1 verify-session.spec.ts:6:1 › TASK-016 · Доступ к результату после подтверждения выхода сервером (5.3s)
+
+
+  1) verify-session.spec.ts:6:1 › TASK-016 · Доступ к результату после подтверждения выхода сервером 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('searchbox')
+    Expected: 0
+    Received: 1
+    Timeout:  1000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 1000ms
+      - waiting for getByRole('searchbox')
+        11 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      78 |             console.log('opened',await a.locator('form strong').textContent({timeout:2000}))
+      79 |           }
+    > 80 |           await expect(box).toHaveCount(0, {timeout:1000})
+         |                             ^
+      81 |         } finally {
+      82 |           release()
+      83 |           await context.close()
+        at /tmp/verify016.WCmhiY4H/frontend/verify-session.spec.ts:80:29
+        at run (/tmp/verify016.WCmhiY4H/frontend/browser-site.ts:20:16)
+        at /tmp/verify016.WCmhiY4H/frontend/verify-session.spec.ts:14:7
+        at run (/tmp/verify016.WCmhiY4H/frontend/browser-site.ts:20:16)
+        at /tmp/verify016.WCmhiY4H/frontend/verify-session.spec.ts:12:5
+
+    Error Context: probe-results-2/verify-session-TASK-016-·--34069-дтверждения-выхода-сервером/error-context.md
+
+  1 failed
+    verify-session.spec.ts:6:1 › TASK-016 · Доступ к результату после подтверждения выхода сервером 

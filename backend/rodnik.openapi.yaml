@@ -335,6 +335,33 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
         '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/search:
+    get:
+      tags: [tree]
+      operationId: findRelative
+      security: [{siteSession: []}]
+      parameters:
+        - in: query
+          name: treeId
+          required: true
+          schema: {type: string, minLength: 1}
+        - in: query
+          name: name
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 8192}
+      responses:
+        '200':
+          description: Карточки по имени или варианту в доступном дереве
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyCard'
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа}
+        '503': {description: Не удалось выполнить поиск}
   /api/tree/parents:
     post:
       tags: [tree]
@@ -361,6 +388,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/ParentAdded'
         '400': {description: Проверьте имя и ID ребёнка}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/links:
+    post:
+      tags: [tree]
+      operationId: linkRelatives
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, parentId, childId]
+              properties:
+                treeId: {type: string, minLength: 1}
+                parentId: {type: string, minLength: 1, description: personId родителя}
+                childId: {type: string, minLength: 1, description: personId ребёнка}
+      responses:
+        '200':
+          description: Связь сохранена или уже существовала
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentLink'
+        '400': {description: Укажите дерево и двух разных людей}
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
         '503': {description: Не удалось подтвердить сохранение}
@@ -398,6 +455,52 @@ paths:
         '400': {description: Проверьте имя, варианты и родство}
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/cards/{cardId}:
+    patch:
+      tags: [tree]
+      operationId: updatePersonName
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [revision]
+              minProperties: 2
+              properties:
+                revision: {type: integer, format: int32, minimum: 1}
+                name: {type: string, minLength: 1, maxLength: 8192}
+                variants:
+                  type: array
+                  items: {type: string, minLength: 1, maxLength: 8192}
+      responses:
+        '200':
+          description: Правка применена
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revision]
+                properties:
+                  revision: {type: integer, format: int32}
+        '400': {description: Проверьте имя, варианты и исходную ревизию}
+        '401': {description: Требуется вход}
+        '403':
+          description: Пустой ответ при отказе в доступе. Код только для участника, которому нужно одобрение.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [approval_required]}
+        '409': {description: Карточка уже изменилась}
         '503': {description: Не удалось подтвердить сохранение}
 components:
   securitySchemes:

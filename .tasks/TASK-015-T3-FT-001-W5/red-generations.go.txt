@@ -1,0 +1,51 @@
+package main
+
+import (
+ "os"
+ "strings"
+ "testing"
+ "rodnik/internal/testpostgres"
+)
+func TestRedGenerations(t *testing.T) {
+ var path string
+ err:=testpostgres.WithCluster(func(dir string)error{
+  path=dir
+  db, err:=testpostgres.Open(dir)
+  if err!=nil{return err};defer db.Close()
+  if err=migrateStage(db,"../../migrations");err!=nil{return err}
+  if err=seedSessions(db);err!=nil{return err}
+  _,err=db.Exec(`
+    INSERT INTO family_trees VALUES ('tree');
+    INSERT INTO people VALUES ('me'),('father'),('mother'),('mothermother'),('great'),('sister'),('aunt'),('cousin'),('nephew'),('grandAunt'),('olderCousin'),('grandFather');
+    INSERT INTO cards(id,tree_id,person_id,name) SELECT id,'tree',id,CASE WHEN id='mothermother' THEN '' ELSE id END FROM people;
+    INSERT INTO parent_links VALUES ('tree','mother','me'),('tree','father','me'),('tree','grandFather','father'),
+       ('tree','mothermother','mother'),('tree','great','mothermother'),('tree','great','grandAunt'),
+       ('tree','grandAunt','olderCousin'),('tree','mothermother','aunt'),('tree','aunt','cousin'),
+       ('tree','cousin','nephew'),('tree','mother','sister');
+    INSERT INTO tree_memberships VALUES(1,'tree'),(2,'tree');
+    INSERT INTO tree_bindings VALUES(1,'tree','me'),(2,'tree','olderCousin');
+    UPDATE account_sessions SET revoked_at=now() WHERE account_id=2;
+    UPDATE cards SET birth_date=current_date-interval '13 years' WHERE id='nephew';
+  `)
+  if err!=nil{return err}
+  h:=stageRoutes(db,t.TempDir())
+  patch:=func(id string,status int)string{return strings.TrimSpace(treeRequest(t,h,"mobile","PATCH","/api/tree/cards/"+id,`{"revision":1,"variants":["Раҳим","Rahim"]}`,status))}
+  for _,id:=range []string{"mother","mothermother","great","aunt","grandAunt"}{
+     if patch(id,403)!=`{"code":"approval_required"}`{t.Fatal(id)}
+  }
+  if patch("olderCousin",403)!=""{t.Fatal("owner")}
+  for _,id:=range []string{"grandFather","sister","cousin","nephew"}{patch(id,200)}
+  var ok bool
+  if err=db.QueryRow(`SELECT
+    (SELECT count(*) FROM card_name_history)=4 AND
+    (SELECT count(*) FROM parent_links)=11 AND
+    (SELECT count(*) FROM cards WHERE revision=1 AND variants='{}')=8 AND
+    (SELECT count(*) FROM card_name_history WHERE revision=2 AND old_variants='{}' AND new_variants=ARRAY['Раҳим','Rahim'] AND author_id='me' AND old_name=new_name)=4 AND
+    (SELECT name='' AND revision=1 FROM cards WHERE id='mothermother')`).Scan(&ok);err!=nil||!ok{t.Fatalf("history %v %v",ok,err)}
+  t.Log("11 links, 8 unchanged cards, 4 variants-only history entries, author me")
+  return nil
+ })
+ if err!=nil{t.Fatal(err)}
+ if _,err=os.Stat(path);!os.IsNotExist(err){t.Fatal(err)}
+ t.Log("cluster removed")
+}

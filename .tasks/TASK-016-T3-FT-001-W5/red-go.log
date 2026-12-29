@@ -1,0 +1,46 @@
+=== RUN   TestFindRelativeFT001AC016
+2026/12/29 19:57:01 OK   00001_telegram_sign_in.sql (10.77ms)
+2026/12/29 19:57:01 OK   00002_start_tree.sql (16.65ms)
+2026/12/29 19:57:01 OK   00003_admin_sessions.sql (1.87ms)
+2026/12/29 19:57:01 OK   00004_last_heartbeat.sql (1.41ms)
+2026/12/29 19:57:01 OK   00005_person_name.sql (3.94ms)
+2026/12/29 19:57:01 goose: successfully migrated database to version: 5
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D2%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 404 404 page not found
+    find_relative_test.go:67: wanted 200
+    find_relative_test.go:70: Ҷамшед: got 404 page not found
+         want [{Id:one Name:Ҷамшед PersonId:a Revision:1 Variants:[Джамшед Ҷамшед]} {Id:two Name:Ҷамшед PersonId:b Revision:1 Variants:[]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 404 404 page not found
+    find_relative_test.go:67: wanted 200
+    find_relative_test.go:70: Джамшед: got 404 page not found
+         want [{Id:one Name:Ҷамшед PersonId:a Revision:1 Variants:[Джамшед Ҷамшед]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%A7%D1%83%D0%B6%D0%BE%D0%B9 → 404 404 page not found
+    find_relative_test.go:67: wanted 200
+    find_relative_test.go:70: Чужой: got 404 page not found
+         want []
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%25 → 404 404 page not found
+    find_relative_test.go:67: wanted 200
+    find_relative_test.go:70: %: got 404 page not found
+         want []
+    find_relative_test.go:80: GET /api/tree/search?treeId=away&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 404 404 page not found
+    find_relative_test.go:80: wanted 403
+    find_relative_test.go:80: expected empty denial, got "404 page not found\n"
+    find_relative_test.go:81: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 404 404 page not found
+    find_relative_test.go:81: wanted 403
+    find_relative_test.go:81: expected empty denial, got "404 page not found\n"
+    find_relative_test.go:82: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4&treeId=away → 404 404 page not found
+    find_relative_test.go:82: wanted 400
+    find_relative_test.go:82: expected empty denial, got "404 page not found\n"
+    find_relative_test.go:83: GET /api/tree/search?treeId=home&name=%20 → 404 404 page not found
+    find_relative_test.go:83: wanted 400
+    find_relative_test.go:83: expected empty denial, got "404 page not found\n"
+    find_relative_test.go:84: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 404 404 page not found
+    find_relative_test.go:84: wanted 401
+    find_relative_test.go:84: expected empty denial, got "404 page not found\n"
+    find_relative_test.go:85: POST /api/access/logout → 204 
+    find_relative_test.go:86: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 404 404 page not found
+    find_relative_test.go:86: wanted 401
+    find_relative_test.go:86: expected empty denial, got "404 page not found\n"
+--- FAIL: TestFindRelativeFT001AC016 (1.29s)
+FAIL
+FAIL	rodnik/cmd/rodnik	1.300s
+FAIL

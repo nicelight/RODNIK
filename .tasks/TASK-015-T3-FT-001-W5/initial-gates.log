@@ -1,0 +1,20 @@
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [78.4ms]
+--- FAIL: TestModuleImportsFT001AC013 (0.01s)
+    module_imports_test.go:68: tree/tree_http.go: do not access ErrApprovalRequired directly. Use access.ForTreeRead or access.ForTreeStart and JoinNewTree
+    module_imports_test.go:76: tree/bad.go: forbidden import rodnik/access/internal/accounts. Only tree → access.ForTreeStart, JoinNewTree, ForTreeRead is permitted
+    module_imports_test.go:76: tree/bad.go: do not access New directly. Use access.ForTreeRead or access.ForTreeStart and JoinNewTree
+FAIL
+FAIL	rodnik	0.007s
+ok  	rodnik/access	4.703s
+ok  	rodnik/cmd/rodnik	5.977s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.328s
+?   	rodnik/tree	[no test files]
+ok  	rodnik/tree/kinship	0.002s
+FAIL

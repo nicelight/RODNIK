@@ -1,0 +1,186 @@
++ go -C backend generate ./...
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+access/telegram_http.go:3: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+internal/localcheck/record_api.go:14: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+tree/tree_http.go:3: running "go": exit status 1
++ export GOPROXY=file:///tmp/rodnik-tools.AuyyRwy2/gopath/pkg/mod/cache/download
++ GOPROXY=file:///tmp/rodnik-tools.AuyyRwy2/gopath/pkg/mod/cache/download
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [145.4ms]
++ diff -rq /home/serg/Projects/RODNIK/backend backend
++ cmp /home/serg/Projects/RODNIK/frontend/src/record-api.d.ts frontend/src/record-api.d.ts
++ npm --prefix frontend run build:stage
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+
+../../docs/design/IBMPlexSans-Regular.woff2 referenced in ../../docs/design/IBMPlexSans-Regular.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../docs/design/IBMPlexSerif-Medium.woff2 referenced in ../../docs/design/IBMPlexSerif-Medium.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../docs/design/river-tree.webp referenced in ../../docs/design/river-tree.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../docs/design/river-tree-mobile.webp referenced in ../../docs/design/river-tree-mobile.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../docs/design/IBMPlexSans-Medium.woff2 referenced in ../../../docs/design/IBMPlexSans-Medium.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+✓ 57 modules transformed.
+✗ Build failed in 484ms
+error during build:
+  Build failed with 1 error:
+  
+  [UNRESOLVED_IMPORT] Could not resolve '../../docs/design/rodnik-mark.svg' in src/StageShell.vue?vue&type=script&setup=true&lang.ts
+     ╭─[ src/StageShell.vue?vue&type=script&setup=true&lang.ts:5:18 ]
+     │
+   5 │ import mark from "../../docs/design/rodnik-mark.svg";
+     │                  ─────────────────┬─────────────────  
+     │                                   ╰─────────────────── Module not found.
+     │ 
+     │ Help: 'src/StageShell.vue?vue&type=script&setup=true&lang.ts' is imported by the following path:
+     │         - src/StageShell.vue?vue&type=script&setup=true&lang.ts
+     │         - src/StageShell.vue
+     │         - src/stage.ts
+     │         - stage/index.html
+  ───╯
+  
+      at aggregateBindingErrorsIntoJsError (file:///home/serg/Projects/RODNIK/frontend/node_modules/rolldown/dist/shared/error-CU4ae_tH.mjs:142:18)
+      at unwrapBindingResult (file:///home/serg/Projects/RODNIK/frontend/node_modules/rolldown/dist/shared/error-CU4ae_tH.mjs:110:128)
+      at #build (file:///home/serg/Projects/RODNIK/frontend/node_modules/rolldown/dist/shared/rolldown-bwPoLpsE.mjs:120:26)
+      at async buildEnvironment (file:///home/serg/Projects/RODNIK/frontend/node_modules/vite/dist/node/chunks/node.js:36185:66)
+      at async Object.build (file:///home/serg/Projects/RODNIK/frontend/node_modules/vite/dist/node/chunks/node.js:36647:19)
+      at async Object.buildApp (file:///home/serg/Projects/RODNIK/frontend/node_modules/vite/dist/node/chunks/node.js:36644:153)
+      at async CAC.<anonymous> (file:///home/serg/Projects/RODNIK/frontend/node_modules/vite/dist/node/cli.js:1045:3) {
+    errors: [Getter/Setter]
+  }
++ export GOPROXY=file:///tmp/rodnik-tools.AuyyRwy2/gopath/pkg/mod/cache/download
++ GOPROXY=file:///tmp/rodnik-tools.AuyyRwy2/gopath/pkg/mod/cache/download
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [138ms]
++ diff -rq /home/serg/Projects/RODNIK/backend backend
++ cmp /home/serg/Projects/RODNIK/frontend/src/record-api.d.ts frontend/src/record-api.d.ts
++ npm --prefix frontend run build:stage
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 58 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-25QDP46F.css              2.09 kB │ gzip:  0.80 kB
+dist-stage/assets/index-CcoXoRnr.css                    7.83 kB │ gzip:  2.44 kB
+dist-stage/assets/AdminSignIn--BY5tbz8.js               4.30 kB │ gzip:  1.90 kB
+dist-stage/assets/index-BoyCDd6T.js                   168.74 kB │ gzip: 61.19 kB
+
+✓ built in 648ms
++ go -C backend test -count=1 ./...
+ok  	rodnik	0.016s
+ok  	rodnik/access	7.281s
+ok  	rodnik/cmd/rodnik	9.789s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	2.064s
+?   	rodnik/tree	[no test files]
+ok  	rodnik/tree/kinship	0.002s
++ go -C backend test -count=1 -v ./cmd/rodnik -run TestFindRelative
+=== RUN   TestFindRelativeFT001AC016
+2026/12/29 20:03:46 OK   00001_telegram_sign_in.sql (8.52ms)
+2026/12/29 20:03:46 OK   00002_start_tree.sql (12.26ms)
+2026/12/29 20:03:46 OK   00003_admin_sessions.sql (3.18ms)
+2026/12/29 20:03:46 OK   00004_last_heartbeat.sql (928.1µs)
+2026/12/29 20:03:46 OK   00005_person_name.sql (2.74ms)
+2026/12/29 20:03:46 goose: successfully migrated database to version: 5
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D2%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]},{"id":"two","name":"Ҷамшед","personId":"b","revision":1,"variants":[]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%A7%D1%83%D0%B6%D0%BE%D0%B9 → 200 []
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%25 → 200 []
+    find_relative_test.go:80: GET /api/tree/search?treeId=away&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:81: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:82: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4&treeId=away → 400 
+    find_relative_test.go:83: GET /api/tree/search?treeId=home&name=%20 → 400 
+    find_relative_test.go:84: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+    find_relative_test.go:85: POST /api/access/logout → 204 
+    find_relative_test.go:86: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+--- PASS: TestFindRelativeFT001AC016 (0.95s)
+PASS
+ok  	rodnik/cmd/rodnik	0.951s
++ cd frontend
++ ./node_modules/.bin/playwright test relative-search.spec.ts --reporter=list
+
+Running 1 test using 1 worker
+
+(node:1386) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:03:51 http: TLS handshake error from 127.0.0.1:51750: remote error: tls: unknown certificate
+2026/12/29 20:03:51 http: TLS handshake error from 127.0.0.1:51762: remote error: tls: unknown certificate
+2026/12/29 20:03:51 http: TLS handshake error from 127.0.0.1:51782: remote error: tls: unknown certificate
+Pixel 5, cards 4 portraits 3
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 34.399999998509884
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 31
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 36.29999999701977
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 39.399999998509884
+2026/12/29 20:03:53 http: TLS handshake error from 127.0.0.1:51788: remote error: tls: unknown certificate
+2026/12/29 20:03:53 http: TLS handshake error from 127.0.0.1:51798: remote error: tls: unknown certificate
+account switch c → d, delayed 200 after logout hidden, replay 401
+  ✓  1 relative-search.spec.ts:9:1 › FT-001-AC-016 · Имя и вариант в свёрнутой ветви и смена аккаунта (4.8s)
+
+  1 passed (6.9s)
+++ find test-results -name search.webm -print -quit
++ cp test-results/relative-search-FT-001-AC--4dc56-утой-ветви-и-смена-аккаунта/search.webm /home/serg/Projects/RODNIK/.tasks/TASK-016-T3-FT-001-W5/verified-search.webm

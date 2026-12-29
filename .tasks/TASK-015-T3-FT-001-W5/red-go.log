@@ -1,0 +1,15 @@
+=== RUN   TestPersonNameFT001AC002
+2026/12/29 19:25:01 OK   00001_telegram_sign_in.sql (4.73ms)
+2026/12/29 19:25:01 OK   00002_start_tree.sql (8.1ms)
+2026/12/29 19:25:01 OK   00003_admin_sessions.sql (924.13µs)
+2026/12/29 19:25:01 OK   00004_last_heartbeat.sql (867.07µs)
+2026/12/29 19:25:01 goose: successfully migrated database to version: 4
+2026/12/29 19:25:01 goose: no migrations to run. current version: 4
+    update_person_name_test.go:42: PATCH /api/tree/cards/c-middle → 404 404 page not found
+    update_person_name_test.go:42: wanted 200
+    update_person_name_test.go:46: PATCH /api/tree/cards/c-middle → 404 404 page not found
+    update_person_name_test.go:46: wanted 403
+--- FAIL: TestPersonNameFT001AC002 (0.64s)
+FAIL
+FAIL	rodnik/cmd/rodnik	0.641s
+FAIL

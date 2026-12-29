@@ -1,0 +1,9 @@
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [148.4ms]
+backend/tree/tree_http.gen.go: OK
+backend/tree/link_relatives.sql.go: OK
+frontend/src/record-api.d.ts: OK

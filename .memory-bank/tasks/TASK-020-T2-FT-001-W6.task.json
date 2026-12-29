@@ -1,7 +1,7 @@
 {
   "id": "TASK-020-T2-FT-001-W6",
   "title": "Перемещать и возвращать группу целиком",
-  "status": "planned",
+  "status": "ready",
   "wave": "W6",
   "feature": "FT-001",
   "tier": "T2",

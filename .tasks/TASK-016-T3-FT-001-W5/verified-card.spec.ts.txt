@@ -1,0 +1,116 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { devices, expect, test } from '@playwright/test'
+import { run } from './browser-site'
+
+test('TASK-016 · Карточка и запоздалый 200 при отказе маячка', async ({ browser }, info) => {
+  test.setTimeout(60000)
+  const binary = info.outputPath('access.test')
+  execFileSync('go', ['-C','backend','test','-c','-o',binary,'./access'], { cwd: '..' })
+  let socket = ''
+  try {
+    await run(binary, '', async dir => {
+      socket = dir
+      await run(binary, dir, async address => {
+        const context = await browser.newContext({ ...devices['Pixel 5'], ignoreHTTPSErrors: true })
+        let release!: () => void
+        const wait = new Promise<void>(resolve => { release = resolve })
+        try {
+          await context.route('**/*', route => new URL(route.request().url()).origin === address ? route.continue() : route.abort())
+          await context.addInitScript(() => {
+            Object.assign(window, { Telegram: { Login: {
+              async auth(options: { nonce: string }, done: (proof: object) => void) {
+                const response = await fetch('/fake-login', { method: 'POST', body: options.nonce })
+                done({ id_token: await response.text() })
+              },
+            } } })
+          })
+          const a = await context.newPage()
+          await a.clock.install({ time: new Date('2027-01-01T00:00:00Z') })
+          await a.clock.pauseAt(new Date("2027-01-01T00:01:00Z"))
+          const first = a.waitForResponse(r => r.url().endsWith('/api/access/heartbeat'))
+          await a.goto(address)
+          await a.getByText('Войти через Telegram').click()
+          await a.getByText('Создать аккаунт').click()
+          await a.getByLabel('Как вас зовут?').fill('Гулноз')
+          await a.getByText('Начать дерево').click()
+          await expect(a.getByRole('article')).toBeVisible()
+          expect((await first).status()).toBe(204)
+          const b = await context.newPage()
+          await b.goto(address)
+          await expect(b.getByRole('article')).toBeVisible()
+          const box = a.getByRole('searchbox')
+          const result = a.getByRole('search').getByRole('button')
+          const read = a.waitForResponse(r => r.url().includes('/api/tree/search?'))
+          await box.fill('Гулноз')
+          const found = await read
+          expect(found.status()).toBe(200)
+          await expect(result).toHaveText('Гулноз')
+          console.log('search 200, first heartbeat 204, result', await result.textContent(), 'viewport', a.viewportSize())
+          await result.click()
+          await expect(a.locator('form strong')).toHaveText('Гулноз')
+          let unblock!: () => void, received!: () => void, finished!: () => void
+          const block = new Promise<void>(resolve => { unblock = resolve })
+          const captured = new Promise<void>(resolve => { received = resolve })
+          const sent = new Promise<void>(resolve => { finished = resolve })
+          await a.route('**/api/tree/search?*', async route => {
+            const response = await route.fetch()
+            expect(response.status()).toBe(200)
+            expect((await response.json()).map((card:any) => card.name)).toEqual(['Гулноз'])
+            received()
+            await block
+            await route.fulfill({response})
+            finished()
+          })
+          await box.fill('Гул')
+          await captured
+          console.log('Гулноз selected, second 200 withheld')
+          let signal!: (status:number) => void
+          const status = new Promise<number>(resolve => { signal = resolve })
+          await b.route('**/api/access/logout', async route => {
+            const response = await route.fetch()
+            signal(response.status())
+            await wait
+            await route.fulfill({response}).catch(() => {})
+          })
+          await b.getByText('Выйти').dispatchEvent('click')
+          console.log('clicked logout')
+          expect(await status).toBe(204)
+          console.log("received 204, withholding")
+          const again = await context.request.get(found.url(),{headers:{'X-Rodnik':'1'}})
+          expect(again.status()).toBe(401)
+          console.log("replay denied")
+          const beat = a.waitForResponse(r => r.url().endsWith('/api/access/heartbeat'))
+          await a.clock.fastForward(300000)
+          console.log("fast forwarded")
+          const response = await beat
+          console.log("heartbeat", response.status())
+          expect(response.status()).toBe(401)
+          console.log('logout from B 204 queued, replay 401, heartbeat A 401')
+          const hidden = async () => {
+            await expect(a.getByText('Сеанс изменился или завершён.')).toBeVisible()
+            await expect(box).toHaveCount(0)
+            await expect(a.getByRole('article')).toHaveCount(0)
+            await expect(a.locator('form strong')).toHaveCount(0)
+            await expect(a.getByText(/Гулноз/)).toHaveCount(0)
+          }
+          await hidden()
+          unblock()
+          await sent
+          await a.clock.fastForward(1000)
+          await hidden()
+          await a.screenshot({path:info.outputPath('hidden-401.png')})
+          console.log('selected card and tree closed, delayed search response did not restore them')
+        } finally {
+          release()
+          await context.close()
+        }
+      })
+    })
+  } finally {
+    if (socket) {
+      console.log('cluster removed', !existsSync(socket))
+      expect(existsSync(socket)).toBe(false)
+    }
+  }
+})

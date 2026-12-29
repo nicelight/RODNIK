@@ -1,0 +1,37 @@
+
+Running 1 test using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 relative-search.spec.ts:170:1 › FT-001-AC-016 · Отказ маячка закрывает только текущую выдачу (2.0s)
+
+
+  1) relative-search.spec.ts:170:1 › FT-001-AC-016 · Отказ маячка закрывает только текущую выдачу ──
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('searchbox')
+    Expected: 0
+    Received: 1
+    Timeout:  1500ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 1500ms
+      - waiting for getByRole('searchbox')
+        16 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      202 |   await expect.poll(() => beats).toBe(1)
+      203 |   await page.clock.fastForward(300000)
+    > 204 |   await expect(search).toHaveCount(0, { timeout: 1500 })
+          |                        ^
+      205 |   await expect(page.getByText('Лола')).toHaveCount(0)
+      206 |   await page.getByText('Попробовать ещё раз').click()
+      207 |   await search.fill('Лола')
+        at /home/serg/Projects/RODNIK/frontend/relative-search.spec.ts:204:24
+
+    Error Context: test-results/relative-search-FT-001-AC--80929-ывает-только-текущую-выдачу/error-context.md
+
+  1 failed
+    relative-search.spec.ts:170:1 › FT-001-AC-016 · Отказ маячка закрывает только текущую выдачу ───

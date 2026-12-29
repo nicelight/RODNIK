@@ -32,6 +32,16 @@ const (
 	AddRelativeParamsXRodnikN1 AddRelativeParamsXRodnik = "1"
 )
 
+// Defines values for UpdatePersonNameParamsXRodnik.
+const (
+	UpdatePersonNameParamsXRodnikN1 UpdatePersonNameParamsXRodnik = "1"
+)
+
+// Defines values for LinkRelativesParamsXRodnik.
+const (
+	LinkRelativesParamsXRodnikN1 LinkRelativesParamsXRodnik = "1"
+)
+
 // Defines values for AddParentParamsXRodnik.
 const (
 	AddParentParamsXRodnikN1 AddParentParamsXRodnik = "1"
@@ -129,6 +139,39 @@ type AddRelativeParams struct {
 // AddRelativeParamsXRodnik defines parameters for AddRelative.
 type AddRelativeParamsXRodnik string
 
+// UpdatePersonNameJSONBody defines parameters for UpdatePersonName.
+type UpdatePersonNameJSONBody struct {
+	Name     *string   `json:"name,omitempty"`
+	Revision int32     `json:"revision"`
+	Variants *[]string `json:"variants,omitempty"`
+}
+
+// UpdatePersonNameParams defines parameters for UpdatePersonName.
+type UpdatePersonNameParams struct {
+	XRodnik UpdatePersonNameParamsXRodnik `json:"X-Rodnik"`
+}
+
+// UpdatePersonNameParamsXRodnik defines parameters for UpdatePersonName.
+type UpdatePersonNameParamsXRodnik string
+
+// LinkRelativesJSONBody defines parameters for LinkRelatives.
+type LinkRelativesJSONBody struct {
+	// ChildId personId ребёнка
+	ChildId string `json:"childId"`
+
+	// ParentId personId родителя
+	ParentId string `json:"parentId"`
+	TreeId   string `json:"treeId"`
+}
+
+// LinkRelativesParams defines parameters for LinkRelatives.
+type LinkRelativesParams struct {
+	XRodnik LinkRelativesParamsXRodnik `json:"X-Rodnik"`
+}
+
+// LinkRelativesParamsXRodnik defines parameters for LinkRelatives.
+type LinkRelativesParamsXRodnik string
+
 // AddParentJSONBody defines parameters for AddParent.
 type AddParentJSONBody struct {
 	// ChildId ID самого участника в дереве (personId)
@@ -144,11 +187,23 @@ type AddParentParams struct {
 // AddParentParamsXRodnik defines parameters for AddParent.
 type AddParentParamsXRodnik string
 
+// FindRelativeParams defines parameters for FindRelative.
+type FindRelativeParams struct {
+	TreeId string `form:"treeId" json:"treeId"`
+	Name   string `form:"name" json:"name"`
+}
+
 // StartTreeJSONRequestBody defines body for StartTree for application/json ContentType.
 type StartTreeJSONRequestBody StartTreeJSONBody
 
 // AddRelativeJSONRequestBody defines body for AddRelative for application/json ContentType.
 type AddRelativeJSONRequestBody AddRelativeJSONBody
+
+// UpdatePersonNameJSONRequestBody defines body for UpdatePersonName for application/json ContentType.
+type UpdatePersonNameJSONRequestBody UpdatePersonNameJSONBody
+
+// LinkRelativesJSONRequestBody defines body for LinkRelatives for application/json ContentType.
+type LinkRelativesJSONRequestBody LinkRelativesJSONBody
 
 // AddParentJSONRequestBody defines body for AddParent for application/json ContentType.
 type AddParentJSONRequestBody AddParentJSONBody
@@ -165,8 +220,17 @@ type ServerInterface interface {
 	// (POST /api/tree/cards)
 	AddRelative(w http.ResponseWriter, r *http.Request, params AddRelativeParams)
 
+	// (PATCH /api/tree/cards/{cardId})
+	UpdatePersonName(w http.ResponseWriter, r *http.Request, cardId string, params UpdatePersonNameParams)
+
+	// (POST /api/tree/links)
+	LinkRelatives(w http.ResponseWriter, r *http.Request, params LinkRelativesParams)
+
 	// (POST /api/tree/parents)
 	AddParent(w http.ResponseWriter, r *http.Request, params AddParentParams)
+
+	// (GET /api/tree/search)
+	FindRelative(w http.ResponseWriter, r *http.Request, params FindRelativeParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -311,6 +375,115 @@ func (siw *ServerInterfaceWrapper) AddRelative(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// UpdatePersonName operation middleware
+func (siw *ServerInterfaceWrapper) UpdatePersonName(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdatePersonNameParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik UpdatePersonNameParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdatePersonName(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// LinkRelatives operation middleware
+func (siw *ServerInterfaceWrapper) LinkRelatives(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LinkRelativesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik LinkRelativesParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LinkRelatives(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AddParent operation middleware
 func (siw *ServerInterfaceWrapper) AddParent(w http.ResponseWriter, r *http.Request) {
 
@@ -352,6 +525,61 @@ func (siw *ServerInterfaceWrapper) AddParent(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AddParent(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FindRelative operation middleware
+func (siw *ServerInterfaceWrapper) FindRelative(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params FindRelativeParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "name" -------------
+
+	if paramValue := r.URL.Query().Get("name"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "name"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "name", r.URL.Query(), &params.Name)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FindRelative(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -484,7 +712,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("GET "+options.BaseURL+"/api/tree", wrapper.ReadTree)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree", wrapper.StartTree)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/cards", wrapper.AddRelative)
+	m.HandleFunc("PATCH "+options.BaseURL+"/api/tree/cards/{cardId}", wrapper.UpdatePersonName)
+	m.HandleFunc("POST "+options.BaseURL+"/api/tree/links", wrapper.LinkRelatives)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/parents", wrapper.AddParent)
+	m.HandleFunc("GET "+options.BaseURL+"/api/tree/search", wrapper.FindRelative)
 
 	return m
 }

@@ -1,0 +1,8 @@
+ok  	rodnik	0.014s
+ok  	rodnik/access	7.706s
+ok  	rodnik/cmd/rodnik	11.202s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	2.179s
+?   	rodnik/tree	[no test files]
+ok  	rodnik/tree/kinship	0.004s

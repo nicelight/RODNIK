@@ -1,0 +1,37 @@
+=== RUN   TestPersonNameFT001AC002
+2026/12/29 19:28:59 OK   00001_telegram_sign_in.sql (4.83ms)
+2026/12/29 19:28:59 OK   00002_start_tree.sql (7.39ms)
+2026/12/29 19:28:59 OK   00003_admin_sessions.sql (835.94µs)
+2026/12/29 19:28:59 OK   00004_last_heartbeat.sql (492.36µs)
+2026/12/29 19:28:59 goose: successfully migrated database to version: 4
+2026/12/29 19:28:59 OK   00005_person_name.sql (1.56ms)
+2026/12/29 19:28:59 goose: successfully migrated database to version: 5
+    update_person_name_test.go:94: card=c-middle person=middle revision=1 name= variants=[] links=[{grand middle} {middle author} {parent child}] history=0
+    update_person_name_test.go:98: PATCH /api/tree/cards/c-middle → 401 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:102: PATCH /api/tree/cards/c-middle → 200 {"revision":2}
+    update_person_name_test.go:106: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+2026/12/29 19:28:59 goose: no migrations to run. current version: 5
+    update_person_name_test.go:116: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:126: PATCH /api/tree/cards/c-middle → 403 {"code":"approval_required"}
+    update_person_name_test.go:129: PATCH /api/tree/cards/c-middle → 409 
+    update_person_name_test.go:130: PATCH /api/tree/cards/c-middle → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-child → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-grand → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-parent → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-other → 403 
+    update_person_name_test.go:141: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:145: PATCH /api/tree/cards/c-middle → 503 
+    update_person_name_test.go:149: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:165: race [200 409]
+    update_person_name_test.go:169: card=c-middle person=middle revision=3 name=Лола variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=2
+    update_person_name_test.go:170: PATCH /api/tree/cards/c-middle → 200 {"revision":4}
+    update_person_name_test.go:171: card=c-middle person=middle revision=4 name=Лола variants=[] links=[{grand middle} {middle author} {parent child}] history=3
+    update_person_name_test.go:173: PATCH /api/tree/cards/c-child → 200 {"revision":2}
+    update_person_name_test.go:174: PATCH /api/tree/cards/c-author → 200 {"revision":2}
+--- PASS: TestPersonNameFT001AC002 (0.70s)
+PASS
+ok  	rodnik/cmd/rodnik	0.704s

@@ -1,0 +1,22 @@
+=== RUN   TestRedGenerations
+2026/12/29 19:36:12 OK   00001_telegram_sign_in.sql (5.4ms)
+2026/12/29 19:36:12 OK   00002_start_tree.sql (10.39ms)
+2026/12/29 19:36:12 OK   00003_admin_sessions.sql (2.03ms)
+2026/12/29 19:36:12 OK   00004_last_heartbeat.sql (1.02ms)
+2026/12/29 19:36:12 OK   00005_person_name.sql (3.21ms)
+2026/12/29 19:36:12 goose: successfully migrated database to version: 5
+    red_generations_test.go:32: PATCH /api/tree/cards/mother → 403 {"code":"approval_required"}
+    red_generations_test.go:32: PATCH /api/tree/cards/mothermother → 403 {"code":"approval_required"}
+    red_generations_test.go:32: PATCH /api/tree/cards/great → 403 {"code":"approval_required"}
+    red_generations_test.go:32: PATCH /api/tree/cards/aunt → 403 {"code":"approval_required"}
+    red_generations_test.go:32: PATCH /api/tree/cards/grandAunt → 403 {"code":"approval_required"}
+    red_generations_test.go:32: PATCH /api/tree/cards/olderCousin → 403 
+    red_generations_test.go:32: PATCH /api/tree/cards/grandFather → 200 {"revision":2}
+    red_generations_test.go:32: PATCH /api/tree/cards/sister → 200 {"revision":2}
+    red_generations_test.go:32: PATCH /api/tree/cards/cousin → 200 {"revision":2}
+    red_generations_test.go:32: PATCH /api/tree/cards/nephew → 200 {"revision":2}
+    red_generations_test.go:45: 11 links, 8 unchanged cards, 4 variants-only history entries, author me
+    red_generations_test.go:50: cluster removed
+--- PASS: TestRedGenerations (0.69s)
+PASS
+ok  	rodnik/cmd/rodnik	0.701s

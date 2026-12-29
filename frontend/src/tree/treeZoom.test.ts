@@ -11,3 +11,12 @@ test('FT-001-AC-005 · относительные пределы сохраня�
   expect(wheelPixels(50, 1)).toBe(wheelPixels(1, 2))
   expect(wheelPixels(100, 0)).toBe(100)
 })
+
+test('FT-001-AC-010 · каждый диаметр ограничен независимо', () => {
+  const resize = (sizes: number[], delta: number) => sizes.map(size => portraitScale(size, delta))
+  const up = resize([1, 2], -200)
+  expect(up).toEqual([1.2, 2])
+  const down = resize(up, 800)
+  expect(down).toEqual([.5, 1.2])
+  expect(resize(down, 800)).toEqual([.5, .5])
+})
