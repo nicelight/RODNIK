@@ -32,6 +32,7 @@ status: active
 - [Общий HTTP API сайта и Mini App](contracts/http-api.md) — [генерация типов для Go и Vue](contracts/http-api.md#контракт-go-и-vue), [обработчики net/http](contracts/http-api.md#обработчики-go), [частичная правка карточки](contracts/http-api.md#правка-карточки) и [конфликты при одобрении](contracts/http-api.md#отправка-и-одобрение).
 - [Полномочия и доступ](contracts/resource-access.md) — [вход по номеру +992 и через Telegram](contracts/resource-access.md#вход-в-rodnik), [регистрация без таджикского номера](architecture/frontend-architecture.md#регистрация-без-таджикского-номера), [первая привязка Telegram](contracts/resource-access.md#привязка-telegram), [подсказка при несовпадении номеров](architecture/frontend-architecture.md#первый-вход-через-telegram), [смена номера](contracts/resource-access.md#смена-номера), [серверные сеансы](contracts/resource-access.md#серверные-сеансы), [бессрочный вход и завершение остальных сеансов](features/FT-029-session-duration.md) и серверные проверки для приглашений, материалов и обсуждений.
 - [Telegram-бот](contracts/telegram-bot.md) — приём сообщений, выбор беседы и восстановление после сбоя.
+- [Обработка голоса](contracts/voice-processing.md) — данные для подписи, границы беседы и проверка результата.
 - [Повтор голосового ответа](contracts/boundary-map.md#повтор-голосового-ответа) и [очистка файлов](contracts/boundary-map.md#очистка-файлов) — действия после потери подтверждения или сбоя.
 - [.memory-bank/guides/](guides/): Valid HOW docs для использования, запуска и troubleshooting.
 - [.memory-bank/adrs/](adrs/): ADR решения.
@@ -42,4 +43,5 @@ status: active
 - [.memory-bank/states/](states/): Lifecycle/state rules (prefer when present).
 - [.memory-bank/runbooks/](runbooks/): Runbooks и operational procedures.
 - [.memory-bank/testing/index.md](testing/index.md): Router for testing documentation.
+- [Проверки PostgreSQL](testing/postgresql-integration.md) — изоляция базы и сверка семейных данных после миграций и сбоев.
 - [.memory-bank/skills/index.md](skills/index.md): Skill registry.

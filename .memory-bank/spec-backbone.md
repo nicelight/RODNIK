@@ -32,14 +32,13 @@ status: active
 
 Отложены выбор сервиса [доставки SMS на +992](contracts/resource-access.md#подтверждение-номера) и вопрос о десятидневном ожидании при [смене номера и досрочном отключении](prd.md#смена-номера-для-входа).
 
-- Как запускать изолированный PostgreSQL и [проверять изменения](architecture/system-architecture.md#как-проверить-удобство-для-агента) на заполненной базе без действующих внешних сервисов?
-- Какой контекст и какие данные можно передавать для распознавания речи и подготовки следующего вопроса?
+- Где выполнять [обработку голоса](contracts/voice-processing.md) и как подключить распознавание речи?
+- Какие полномочия на прежние материалы и события получит новый аккаунт при повторном принятии карточки после [удаления аккаунта](prd.md#удаление-аккаунта)?
 - На какой срок выдавать [разрешение на получение файла](contracts/resource-access.md#выдача-файла)?
-- Какую среду запуска выбрать для пилота и какой [минимум требуется до разработки функций](foundation.md)?
+- Как запускать пилот [в Таджикистане](architecture/system-architecture.md#ad-015), загружать и восстанавливать оригиналы?
+- Какой [минимум требуется до разработки функций](foundation.md)?
 
-Срок выпуска [Mini App](architecture/frontend-architecture.md#telegram-mini-app) пока открыт. Для [подписей без медиа](architecture/frontend-architecture.md#подписи-и-переход-в-полную-версию) и других текстовых сведений о родственниках остаётся вопрос согласия по [§ 5.2(i) правил платформы](https://telegram.org/tos/bot-developers#5-2-operation).
-
-[Ограничения Telegram](../docs/tgMiniApp-requirements.md) касаются и бота. До утверждения обработки голоса нужно сверить [начало интервью](prd.md#рассказ-о-себе-по-ссылке) и [удаление данных](prd.md#удаление-аккаунта) с [условиями для ботов, §§ 4.2–4.3](https://telegram.org/tos/bot-developers) и [ограничениями на использование контента для AI](https://telegram.org/tos/content-licensing). Открыты вопросы согласия на обработку, его отзыва и сохранения материалов. Если потребуется изменить поведение V1, решение принадлежит владельцу продукта через `/write-prd`.
+Срок выпуска [Mini App](architecture/frontend-architecture.md#telegram-mini-app) пока открыт.
 
 ## Backbone Area Matrix
 | Area | Status | Authoritative source | Notes |
@@ -50,14 +49,14 @@ status: active
 | user_scenarios | authoritative | [Пилот](prd.md#как-проверить-замысел), [смена номера](prd.md#смена-номера-для-входа) | Четыре сценария пилота, [регистрация без таджикского номера](prd.md#иностранный-аккаунт), смена номера и [возврат в прежнее дерево через Telegram](prd.md#первый-вход-через-telegram-в-существующий-аккаунт). |
 | constraints | authoritative | [Конституция](constitution.md), [инварианты](invariants.md), [цель архитектуры](architecture/system-architecture.md), [Telegram Mini App](architecture/frontend-architecture.md#telegram-mini-app) | Сохранность, доступ, удобство для семьи, KISS, разработка силами агентов и возможность выполнять часть действий в Mini App. |
 | non_goals | authoritative | [Границы запуска](prd.md#границы-первой-версии) | Учитываем только согласованные требования V1. |
-| domain_model | blocked | [Словарь](glossary.md), [граф родства](architecture/system-architecture.md#граф-родства) | Принцип хранения непосредственных связей определён. Уточнить модель идентичности автора и привязки материалов при удалении аккаунта. |
+| domain_model | blocked | [Словарь](glossary.md), [граф родства](architecture/system-architecture.md#граф-родства) | [Авторство](contracts/resource-access.md#авторство-и-вход) сохраняется за человеком. Открыты права нового аккаунта на прежний вклад после повторной привязки карточки. |
 | data_flow | blocked | [Совместные операции](architecture/system-architecture.md#data-flow), [повторы](contracts/boundary-map.md#повтор-голосового-ответа), [очистка](contracts/boundary-map.md#очистка-файлов), [AD-014](architecture/system-architecture.md#ad-014) | Согласованы [выбор беседы](contracts/boundary-map.md#выбор-беседы) и [возобновление работы после сбоя](architecture/system-architecture.md#фоновая-обработка). Открыта передача данных на обработку речи. |
-| storage | blocked | [AD-003](architecture/system-architecture.md#ad-003), [AD-007](architecture/system-architecture.md#ad-007), [AD-013](architecture/system-architecture.md#ad-013) | PostgreSQL, pgx, sqlc, Goose и хранение серверных сеансов в PostgreSQL утверждены. Остались размещение закрытых оригиналов и проверка восстановления архива. |
+| storage | blocked | [AD-003](architecture/system-architecture.md#ad-003), [AD-007](architecture/system-architecture.md#ad-007), [AD-013](architecture/system-architecture.md#ad-013) | Для PostgreSQL, pgx, sqlc и Goose определена [проверка миграций](testing/postgresql-integration.md). Открыты размещение, загрузка оригиналов и способ получения согласованной копии для [проверки восстановления](testing/postgresql-integration.md#восстановление-архива). |
 | api_contracts | blocked | [AD-008](architecture/system-architecture.md#ad-008), [AD-010](architecture/system-architecture.md#ad-010), [HTTP API](contracts/http-api.md), [вход](contracts/resource-access.md#вход-в-rodnik) | Приняты REST, OpenAPI, ревизия карточки, net/http, вход и [передача сеанса](contracts/http-api.md#передача-сеанса). Принят [webhook Telegram](contracts/telegram-bot.md#приём-сообщений). Открыта доставка SMS. |
 | event_message_contracts | authoritative | [AD-006](architecture/system-architecture.md#ad-006), [AD-014](architecture/system-architecture.md#ad-014), [Telegram-бот](contracts/telegram-bot.md) | Модули Go вызывают друг друга напрямую. Для бота определены приём, повторная доставка и [напоминания](contracts/telegram-bot.md#напоминания). |
-| agent_io_contracts | blocked | — | Уточнить данные для обработки речи, контекст беседы и поведение при сбое. |
-| security_safety | blocked | [Полномочия](contracts/resource-access.md), [AD-005](architecture/system-architecture.md#ad-005), [AD-011](architecture/system-architecture.md#ad-011) | Приняты вход через Telegram и SMS, [подтверждения родственников](architecture/system-architecture.md#ad-012), [отзыв сеансов и отдельный отсчёт 10 суток](architecture/system-architecture.md#ad-013). Открыты срок доступа к файлу и ограничения внешних сервисов. |
-| deployment | blocked | [AD-014](architecture/system-architecture.md#ad-014) | Для webhook нужен доступный Telegram адрес HTTPS. Среда пилота ещё не выбрана. |
+| agent_io_contracts | blocked | [Голос и интервью](contracts/voice-processing.md) | Описаны вход, результат и проверка ответа. Открыт способ подключения обработки речи. |
+| security_safety | blocked | [Полномочия](contracts/resource-access.md), [AD-005](architecture/system-architecture.md#ad-005), [AD-011](architecture/system-architecture.md#ad-011) | Приняты вход через Telegram и SMS, [подтверждения родственников](architecture/system-architecture.md#ad-012), [отзыв сеансов и отдельный отсчёт 10 суток](architecture/system-architecture.md#ad-013). Открыт срок действия разрешения на файл. |
+| deployment | blocked | [AD-014](architecture/system-architecture.md#ad-014), [AD-015](architecture/system-architecture.md#ad-015) | Пилот размещаем в Таджикистане. Для webhook нужен публичный адрес HTTPS. Способ развёртывания открыт. |
 | risks | authoritative | [Инварианты](invariants.md), [пилот](prd.md#как-проверить-замысел) | Продуктовые риски V1. Технические меры предстоит выбрать в /spec-design. |
 | open_questions | blocked | [Вопросы проектирования](#open-design-questions) | До принятия архитектурных решений. |
 
@@ -69,7 +68,7 @@ status: active
 ## Handoff To /spec-design
 - Global Backbone Status: blocked до согласования оставшихся контрактов, хранения оригиналов и условий запуска.
 - Downstream readiness: для планирования задач нужны принятая архитектура и [решение о Foundation](foundation.md).
-- Backbone areas to revisit: [обработка речи и условия передачи семейных данных](#open-design-questions).
+- Backbone areas to revisit: [загрузка и восстановление оригиналов, обработка голоса](#open-design-questions).
 - Candidate specs: [реестр и возможные спецификации](spec-index.md#planned-specs).
 
 ## Global Backbone Status
@@ -77,4 +76,4 @@ status: active
 - Planning Revision: 0
 - Mode: pending
 - Architecture artifact strategy: split-core-docs
-- Notes: Приняты [AD-001–AD-014](architecture/system-architecture.md#architecture-spine). Открыты доставка SMS, обработка речи, хранение файлов, запуск и Foundation.
+- Notes: Приняты [AD-001–AD-015](architecture/system-architecture.md#architecture-spine). Открыты доставка SMS, обработка речи, хранение файлов, запуск и Foundation.

@@ -28,8 +28,10 @@ source_of_truth:
 | contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | draft | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
 | contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, сеансы, ссылки приглашений, генерация из OpenAPI и контроль ревизии карточки. | /spec-design |
 | contract | [.memory-bank/contracts/telegram-bot.md](contracts/telegram-bot.md) | active | Webhook Telegram, выбор беседы, приём голоса и доставка напоминаний. | /spec-design |
+| contract | [.memory-bank/contracts/voice-processing.md](contracts/voice-processing.md) | draft | Вход и результат распознавания, подписи и вопросы интервью. | /spec-design |
 | contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Вход по номеру +992, иностранный аккаунт, привязка Telegram, доступ при его утрате, смена номера, серверные сеансы, полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
 | testing | [.memory-bank/testing/strategy.md](testing/strategy.md) | active | Framework baseline testing policy. | explicit project-level user decision |
+| testing | [.memory-bank/testing/postgresql-integration.md](testing/postgresql-integration.md) | active | Изолированный PostgreSQL, проверка миграций, повторов и отката удаления. | /spec-design |
 
 ## Planned Specs
 | Area | Expected path | Needed by | Notes |
