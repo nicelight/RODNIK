@@ -35,11 +35,17 @@ source_of_truth:
 
 **Сайт.** Обе cookie постоянные, с атрибутами `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, без `Domain`. Обновление срока хранения cookie не продлевает сеанс. Вход и изменения через Fetch требуют [заголовка](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#employing-custom-request-headers-for-ajaxapi) `X-Rodnik: 1`. Запросы идут на тот же origin. Сторонним origin доступ через CORS закрыт. GET ничего не меняет.
 
-**Mini App.** Запросы идут без cookie сайта. При запуске сервер проверяет [данные Telegram](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app) и принадлежность сеанса пользователю. Ключ другого канала и запрос с двумя ключами отклоняет.
+**Mini App.** Запросы идут без cookie сайта. При запуске сервер проверяет [данные Telegram](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app) и принадлежность сохранённого сеанса пользователю. API отклоняет ключ другого канала и запрос с двумя ключами.
 
 Без SecureStorage ключ остаётся только в памяти до закрытия Mini App. При следующем запуске выполняем новый вход через привязанный Telegram без SMS.
 
 Метка передаётся при входе, чтении настроек и завершении остальных сеансов. В Mini App её читаем из DeviceStorage. Если хранилище пусто, сервер выдаёт новую метку. Если оно недоступно, вход работает [без права завершать остальные сеансы](resource-access.md#серверные-сеансы).
+
+## Ссылки приглашений
+
+Каждое приглашение получает случайный токен без имён и номеров телефонов. На сайте токен находится во [фрагменте URL](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment) после `#`. Клиент передаёт его в теле POST. Для интервью в Telegram бот принимает токен из [параметра start](https://core.telegram.org/bots/features#deep-linking) в формате base64url без дополнения, до 64 символов.
+
+Предпросмотр ссылки и открытие страницы не расходуют приглашение в дерево. Проверяем GET и HEAD до входа, а также отказ при подстановке токена интервью в запрос на присоединение. [Назначение и получаемые права](resource-access.md#полномочия-на-действие) проверяет сервер.
 
 ## Обработчики Go
 
