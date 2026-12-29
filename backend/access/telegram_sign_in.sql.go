@@ -26,22 +26,26 @@ func (q *Queries) ClearAttempts(ctx context.Context, arg ClearAttemptsParams) er
 }
 
 const consumeProof = `-- name: ConsumeProof :one
-UPDATE telegram_attempts SET verified_id = $1, expires_at = least(expires_at, $2)
-WHERE attempt_hash = $3 AND nonce = $4 AND verified_id IS NULL AND expires_at > $5
+UPDATE telegram_attempts SET verified_id = $1, verified_username = $2, username_claim_present = $3, expires_at = least(expires_at, $4)
+WHERE attempt_hash = $5 AND nonce = $6 AND verified_id IS NULL AND expires_at > $7
 RETURNING nonce
 `
 
 type ConsumeProofParams struct {
-	VerifiedID  sql.NullInt64
-	ExpiresAt   time.Time
-	AttemptHash []byte
-	Nonce       string
-	NowAt       time.Time
+	VerifiedID           sql.NullInt64
+	VerifiedUsername     sql.NullString
+	UsernameClaimPresent bool
+	ExpiresAt            time.Time
+	AttemptHash          []byte
+	Nonce                string
+	NowAt                time.Time
 }
 
 func (q *Queries) ConsumeProof(ctx context.Context, arg ConsumeProofParams) (string, error) {
 	row := q.db.QueryRowContext(ctx, consumeProof,
 		arg.VerifiedID,
+		arg.VerifiedUsername,
+		arg.UsernameClaimPresent,
 		arg.ExpiresAt,
 		arg.AttemptHash,
 		arg.Nonce,
@@ -83,7 +87,7 @@ func (q *Queries) FindAccount(ctx context.Context, telegramID int64) (int64, err
 const finishAttempt = `-- name: FinishAttempt :one
 DELETE FROM telegram_attempts
 WHERE attempt_hash = $1 AND nonce = $2 AND verified_id IS NOT NULL AND expires_at > $3
-RETURNING verified_id
+RETURNING verified_id, verified_username, username_claim_present
 `
 
 type FinishAttemptParams struct {
@@ -92,11 +96,17 @@ type FinishAttemptParams struct {
 	ExpiresAt   time.Time
 }
 
-func (q *Queries) FinishAttempt(ctx context.Context, arg FinishAttemptParams) (sql.NullInt64, error) {
+type FinishAttemptRow struct {
+	VerifiedID           sql.NullInt64
+	VerifiedUsername     sql.NullString
+	UsernameClaimPresent bool
+}
+
+func (q *Queries) FinishAttempt(ctx context.Context, arg FinishAttemptParams) (FinishAttemptRow, error) {
 	row := q.db.QueryRowContext(ctx, finishAttempt, arg.AttemptHash, arg.Nonce, arg.ExpiresAt)
-	var verified_id sql.NullInt64
-	err := row.Scan(&verified_id)
-	return verified_id, err
+	var i FinishAttemptRow
+	err := row.Scan(&i.VerifiedID, &i.VerifiedUsername, &i.UsernameClaimPresent)
+	return i, err
 }
 
 const issueSession = `-- name: IssueSession :exec
@@ -198,5 +208,19 @@ type StartAttemptParams struct {
 
 func (q *Queries) StartAttempt(ctx context.Context, arg StartAttemptParams) error {
 	_, err := q.db.ExecContext(ctx, startAttempt, arg.AttemptHash, arg.Nonce, arg.ExpiresAt)
+	return err
+}
+
+const updateTelegramUsername = `-- name: UpdateTelegramUsername :exec
+UPDATE accounts SET telegram_username = $1 WHERE id=$2
+`
+
+type UpdateTelegramUsernameParams struct {
+	TelegramUsername sql.NullString
+	AccountID        int64
+}
+
+func (q *Queries) UpdateTelegramUsername(ctx context.Context, arg UpdateTelegramUsernameParams) error {
+	_, err := q.db.ExecContext(ctx, updateTelegramUsername, arg.TelegramUsername, arg.AccountID)
 	return err
 }

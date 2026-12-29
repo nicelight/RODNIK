@@ -50,10 +50,14 @@ func setup(t *testing.T, db *sql.DB, app string) *fixture {
 	Register(f.mux, f.service)
 	return f
 }
-func (f *fixture) sign(t *testing.T, nonce, aud string, expires time.Time) string {
+func (f *fixture) sign(t *testing.T, nonce, aud string, expires time.Time, username ...string) string {
 	signer, err := jose.NewSigner(jose.SigningKey{Algorithm: jose.RS256, Key: f.key}, nil)
 	must(t, err)
-	body, err := json.Marshal(map[string]any{"id": userID, "nonce": nonce, "iss": issuer, "aud": aud, "sub": "test-subject", "iat": f.now.Unix(), "exp": expires.Unix()})
+	claims := map[string]any{"id": userID, "nonce": nonce, "iss": issuer, "aud": aud, "sub": "test-subject", "iat": f.now.Unix(), "exp": expires.Unix()}
+	if len(username) > 0 {
+		claims["preferred_username"] = username[0]
+	}
+	body, err := json.Marshal(claims)
 	must(t, err)
 	signed, err := signer.Sign(body)
 	must(t, err)

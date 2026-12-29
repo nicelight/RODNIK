@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -88,7 +89,8 @@ func (s *Service) confirm(ctx context.Context, attempt, raw, device string) (*se
 	token, err := s.verifier.Verify(ctx, raw)
 	now := s.now().UTC()
 	var claims struct {
-		ID int64 `json:"id"`
+		ID       int64           `json:"id"`
+		Username json.RawMessage `json:"preferred_username"`
 	}
 	if err != nil || token.Nonce == "" || token.Subject == "" || len(token.Audience) != 1 ||
 		token.IssuedAt.Before(now.Add(-attemptTTL)) || token.IssuedAt.After(now.Add(time.Minute)) || !now.Before(token.Expiry) ||
@@ -101,7 +103,7 @@ func (s *Service) confirm(ctx context.Context, attempt, raw, device string) (*se
 	}
 	defer tx.Rollback()
 	q := New(tx)
-	_, err = q.ConsumeProof(ctx, ConsumeProofParams{VerifiedID: sql.NullInt64{Int64: claims.ID, Valid: true}, ExpiresAt: token.Expiry, AttemptHash: s.attemptHash(attempt), Nonce: token.Nonce, NowAt: now})
+	_, err = q.ConsumeProof(ctx, ConsumeProofParams{VerifiedID: sql.NullInt64{Int64: claims.ID, Valid: true}, VerifiedUsername: verifiedTelegramUsername(claims.Username), UsernameClaimPresent: claims.Username != nil, ExpiresAt: token.Expiry, AttemptHash: s.attemptHash(attempt), Nonce: token.Nonce, NowAt: now})
 	if err != nil {
 		return nil, err
 	}
@@ -113,6 +115,21 @@ func (s *Service) confirm(ctx context.Context, attempt, raw, device string) (*se
 		return nil, err
 	}
 	return s.finish(ctx, tx, attempt, token.Nonce, device, account)
+}
+
+// Accept only a signed profile claim that can form a plain Telegram username
+// link. A missing or malformed optional claim is not an authentication failure.
+func verifiedTelegramUsername(raw json.RawMessage) sql.NullString {
+	var name string
+	if json.Unmarshal(raw, &name) != nil || len(name) == 0 || len(name) > 32 {
+		return sql.NullString{}
+	}
+	for _, c := range name {
+		if !(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_') {
+			return sql.NullString{}
+		}
+	}
+	return sql.NullString{String: name, Valid: true}
 }
 
 func (s *Service) register(ctx context.Context, attempt, nonce, device string, ageConfirmed bool) (*session, error) {
@@ -138,8 +155,16 @@ func (s *Service) finish(ctx context.Context, tx *sql.Tx, attempt, nonce, device
 		return nil, err
 	}
 	if account == 0 {
-		account, err = q.RegisterAccount(ctx, binding.Int64)
+		account, err = q.RegisterAccount(ctx, binding.VerifiedID.Int64)
 		if err != nil {
+			return nil, err
+		}
+	}
+	// Preserve the last verified username when an optional profile claim is
+	// absent. A present but empty/unsafe claim explicitly clears the contact.
+	// Only a successful verified login/registration commits this update.
+	if binding.UsernameClaimPresent {
+		if err = q.UpdateTelegramUsername(ctx, UpdateTelegramUsernameParams{AccountID: account, TelegramUsername: binding.VerifiedUsername}); err != nil {
 			return nil, err
 		}
 	}

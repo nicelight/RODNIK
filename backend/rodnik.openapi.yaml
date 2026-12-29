@@ -546,6 +546,28 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
         '503': {description: Не удалось подтвердить сохранение}
+  /api/access/admin/invitation-issues:
+    get:
+      tags: [access]
+      operationId: listInvitationIssues
+      security: [{siteSession: []}]
+      parameters:
+        - {in: query, name: accountId, schema: {type: string, minLength: 1}}
+        - {in: query, name: reason, schema: {type: string, enum: [invalid_request, no_session, forbidden, unknown_token, wrong_purpose, revoked, used, occupied, already_member, age_restricted, technical, client_network, cancelled, closed]}}
+        - {in: query, name: from, schema: {type: string, format: date-time}}
+        - {in: query, name: to, schema: {type: string, format: date-time}}
+        - {in: query, name: page, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: Страница журнала своего окружения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationIssuePage'
+        '400': {description: Неверный фильтр}
+        '401': {description: Требуется вход}
+        '403': {description: Требуется служебный доступ}
+        '503': {description: Журнал недоступен}
   /api/access/invitations:
     get:
       tags: [access]
@@ -909,6 +931,29 @@ components:
           type: string
           minLength: 1
 
+    InvitationIssue:
+      type: object
+      additionalProperties: false
+      required: [id, occurredAt, step, reason, accountId, telegramUsername, phone, message]
+      properties:
+        id: {type: string}
+        occurredAt: {type: string, format: date-time}
+        step: {type: string}
+        reason: {type: string}
+        accountId: {type: string, nullable: true}
+        telegramUsername: {type: string, nullable: true}
+        phone: {type: string, nullable: true}
+        message: {type: string, nullable: true}
+    InvitationIssuePage:
+      type: object
+      additionalProperties: false
+      required: [page, total, issues]
+      properties:
+        page: {type: integer, format: int64}
+        total: {type: integer, format: int64}
+        issues:
+          type: array
+          items: {$ref: '#/components/schemas/InvitationIssue'}
     InvitationAccepted:
       type: object
       additionalProperties: false

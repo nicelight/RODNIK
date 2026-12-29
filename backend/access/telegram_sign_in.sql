@@ -5,14 +5,14 @@ DELETE FROM telegram_attempts WHERE attempt_hash = $1 OR expires_at <= $2;
 INSERT INTO telegram_attempts (attempt_hash, nonce, expires_at) VALUES ($1, $2, $3);
 
 -- name: ConsumeProof :one
-UPDATE telegram_attempts SET verified_id = $1, expires_at = least(expires_at, $2)
-WHERE attempt_hash = $3 AND nonce = $4 AND verified_id IS NULL AND expires_at > sqlc.arg(now_at)
+UPDATE telegram_attempts SET verified_id = sqlc.arg(verified_id), verified_username = sqlc.narg(verified_username), username_claim_present = sqlc.arg(username_claim_present), expires_at = least(expires_at, sqlc.arg(expires_at))
+WHERE attempt_hash = sqlc.arg(attempt_hash) AND nonce = sqlc.arg(nonce) AND verified_id IS NULL AND expires_at > sqlc.arg(now_at)
 RETURNING nonce;
 
 -- name: FinishAttempt :one
 DELETE FROM telegram_attempts
 WHERE attempt_hash = $1 AND nonce = $2 AND verified_id IS NOT NULL AND expires_at > $3
-RETURNING verified_id;
+RETURNING verified_id, verified_username, username_claim_present;
 
 -- name: FindAccount :one
 SELECT id FROM accounts WHERE telegram_id = sqlc.arg(telegram_id)::bigint;
@@ -21,6 +21,9 @@ SELECT id FROM accounts WHERE telegram_id = sqlc.arg(telegram_id)::bigint;
 INSERT INTO accounts (telegram_id) VALUES (sqlc.arg(telegram_id)::bigint)
 ON CONFLICT (telegram_id) DO UPDATE SET telegram_id = EXCLUDED.telegram_id
 RETURNING id;
+
+-- name: UpdateTelegramUsername :exec
+UPDATE accounts SET telegram_username = sqlc.narg(telegram_username) WHERE id=sqlc.arg(account_id);
 
 -- name: KnownDevice :one
 SELECT EXISTS(SELECT 1 FROM account_devices WHERE account_id = $1 AND channel = 'site' AND device_hash = $2);

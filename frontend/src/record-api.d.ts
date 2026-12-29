@@ -293,6 +293,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/access/admin/invitation-issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listInvitationIssues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/access/invitations": {
         parameters: {
             query?: never;
@@ -435,6 +451,24 @@ export interface components {
         TestRecord: {
             id: string;
             value: string;
+        };
+        InvitationIssue: {
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            step: string;
+            reason: string;
+            accountId: string | null;
+            telegramUsername: string | null;
+            phone: string | null;
+            message: string | null;
+        };
+        InvitationIssuePage: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            total: number;
+            issues: components["schemas"]["InvitationIssue"][];
         };
         InvitationAccepted: {
             treeId: string;
@@ -1539,6 +1573,60 @@ export interface operations {
                 content?: never;
             };
             /** @description Не удалось подтвердить сохранение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listInvitationIssues: {
+        parameters: {
+            query?: {
+                accountId?: string;
+                reason?: "invalid_request" | "no_session" | "forbidden" | "unknown_token" | "wrong_purpose" | "revoked" | "used" | "occupied" | "already_member" | "age_restricted" | "technical" | "client_network" | "cancelled" | "closed";
+                from?: string;
+                to?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Страница журнала своего окружения */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationIssuePage"];
+                };
+            };
+            /** @description Неверный фильтр */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется служебный доступ */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Журнал недоступен */
             503: {
                 headers: {
                     [name: string]: unknown;

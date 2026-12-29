@@ -20,7 +20,7 @@ const (
 
 // Defines values for InvitationProblemCode.
 const (
-	AlreadyMember InvitationProblemCode = "already_member"
+	InvitationProblemCodeAlreadyMember InvitationProblemCode = "already_member"
 )
 
 // Defines values for InvitationContext.
@@ -42,6 +42,24 @@ const (
 const (
 	Online     ListAccountsParamsGroup = "online"
 	Registered ListAccountsParamsGroup = "registered"
+)
+
+// Defines values for ListInvitationIssuesParamsReason.
+const (
+	ListInvitationIssuesParamsReasonAgeRestricted  ListInvitationIssuesParamsReason = "age_restricted"
+	ListInvitationIssuesParamsReasonAlreadyMember  ListInvitationIssuesParamsReason = "already_member"
+	ListInvitationIssuesParamsReasonCancelled      ListInvitationIssuesParamsReason = "cancelled"
+	ListInvitationIssuesParamsReasonClientNetwork  ListInvitationIssuesParamsReason = "client_network"
+	ListInvitationIssuesParamsReasonClosed         ListInvitationIssuesParamsReason = "closed"
+	ListInvitationIssuesParamsReasonForbidden      ListInvitationIssuesParamsReason = "forbidden"
+	ListInvitationIssuesParamsReasonInvalidRequest ListInvitationIssuesParamsReason = "invalid_request"
+	ListInvitationIssuesParamsReasonNoSession      ListInvitationIssuesParamsReason = "no_session"
+	ListInvitationIssuesParamsReasonOccupied       ListInvitationIssuesParamsReason = "occupied"
+	ListInvitationIssuesParamsReasonRevoked        ListInvitationIssuesParamsReason = "revoked"
+	ListInvitationIssuesParamsReasonTechnical      ListInvitationIssuesParamsReason = "technical"
+	ListInvitationIssuesParamsReasonUnknownToken   ListInvitationIssuesParamsReason = "unknown_token"
+	ListInvitationIssuesParamsReasonUsed           ListInvitationIssuesParamsReason = "used"
+	ListInvitationIssuesParamsReasonWrongPurpose   ListInvitationIssuesParamsReason = "wrong_purpose"
 )
 
 // Defines values for RecordHeartbeatParamsXRodnik.
@@ -151,9 +169,28 @@ type Credentials struct {
 	Password string `json:"password"`
 }
 
+// InvitationIssue defines model for InvitationIssue.
+type InvitationIssue struct {
+	AccountId        *string   `json:"accountId"`
+	Id               string    `json:"id"`
+	Message          *string   `json:"message"`
+	OccurredAt       time.Time `json:"occurredAt"`
+	Phone            *string   `json:"phone"`
+	Reason           string    `json:"reason"`
+	Step             string    `json:"step"`
+	TelegramUsername *string   `json:"telegramUsername"`
+}
+
 // InvitationIssueKey defines model for InvitationIssueKey.
 type InvitationIssueKey struct {
 	FeedbackKey string `json:"feedbackKey"`
+}
+
+// InvitationIssuePage defines model for InvitationIssuePage.
+type InvitationIssuePage struct {
+	Issues []InvitationIssue `json:"issues"`
+	Page   int64             `json:"page"`
+	Total  int64             `json:"total"`
 }
 
 // InvitationProblem defines model for InvitationProblem.
@@ -187,6 +224,18 @@ type ListAccountsParams struct {
 
 // ListAccountsParamsGroup defines parameters for ListAccounts.
 type ListAccountsParamsGroup string
+
+// ListInvitationIssuesParams defines parameters for ListInvitationIssues.
+type ListInvitationIssuesParams struct {
+	AccountId *string                           `form:"accountId,omitempty" json:"accountId,omitempty"`
+	Reason    *ListInvitationIssuesParamsReason `form:"reason,omitempty" json:"reason,omitempty"`
+	From      *time.Time                        `form:"from,omitempty" json:"from,omitempty"`
+	To        *time.Time                        `form:"to,omitempty" json:"to,omitempty"`
+	Page      *int64                            `form:"page,omitempty" json:"page,omitempty"`
+}
+
+// ListInvitationIssuesParamsReason defines parameters for ListInvitationIssues.
+type ListInvitationIssuesParamsReason string
 
 // RecordHeartbeatParams defines parameters for RecordHeartbeat.
 type RecordHeartbeatParams struct {
@@ -351,6 +400,9 @@ type ServerInterface interface {
 	// (GET /api/access/admin/counts)
 	ReadAccountCounts(w http.ResponseWriter, r *http.Request)
 
+	// (GET /api/access/admin/invitation-issues)
+	ListInvitationIssues(w http.ResponseWriter, r *http.Request, params ListInvitationIssuesParams)
+
 	// (POST /api/access/heartbeat)
 	RecordHeartbeat(w http.ResponseWriter, r *http.Request, params RecordHeartbeatParams)
 
@@ -499,6 +551,71 @@ func (siw *ServerInterfaceWrapper) ReadAccountCounts(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ReadAccountCounts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListInvitationIssues operation middleware
+func (siw *ServerInterfaceWrapper) ListInvitationIssues(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListInvitationIssuesParams
+
+	// ------------- Optional query parameter "accountId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "accountId", r.URL.Query(), &params.AccountId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "accountId", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "reason" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "reason", r.URL.Query(), &params.Reason)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reason", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", r.URL.Query(), &params.From)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", r.URL.Query(), &params.To)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", r.URL.Query(), &params.Page)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "page", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListInvitationIssues(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1179,6 +1296,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/admin", wrapper.SignInAdmin)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/accounts", wrapper.ListAccounts)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/counts", wrapper.ReadAccountCounts)
+	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/invitation-issues", wrapper.ListInvitationIssues)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/heartbeat", wrapper.RecordHeartbeat)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitation-issues", wrapper.ReportInvitationIssue)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/invitations", wrapper.ListInvitations)

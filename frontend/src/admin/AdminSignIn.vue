@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import AccountList from './AccountList.vue'
+import InvitationIssues from './InvitationIssues.vue'
 import { t } from 'i18next'
 import type { components, operations, paths } from '../record-api'
 
@@ -88,6 +89,7 @@ onUnmounted(() => {
     <h2>{{ t(counts ? 'statistics' : 'adminSignIn') }}</h2>
     <p v-if="message" role="alert">{{ message }}</p>
     <AccountList v-if="counts" :counts="counts" @denied="clearSession" />
+    <InvitationIssues v-if="counts" @denied="clearSession" />
     <button v-if="counts" :disabled="busy" @click="submit">{{ t('signOut') }}</button>
     <form v-else @submit.prevent="submit">
       <label>{{ t('login') }}<input v-model="login" autocomplete="username" required></label>
