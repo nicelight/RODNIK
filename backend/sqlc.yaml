@@ -9,7 +9,7 @@ sql:
         out: internal/localcheck
   - engine: postgresql
     schema: migrations
-    queries: [access/telegram_sign_in.sql, access/tree_membership.sql, access/admin_sign_in.sql, access/record_heartbeat.sql, access/account_counts.sql, access/list_accounts.sql, access/card_permissions.sql, access/stage_sign_in.sql, access/issue_invitation.sql]
+    queries: [access/telegram_sign_in.sql, access/tree_membership.sql, access/admin_sign_in.sql, access/record_heartbeat.sql, access/account_counts.sql, access/list_accounts.sql, access/card_permissions.sql, access/stage_sign_in.sql, access/issue_invitation.sql, access/revoke_invitation.sql]
     gen:
       go:
         package: access

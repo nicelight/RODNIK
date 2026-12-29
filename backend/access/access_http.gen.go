@@ -6,11 +6,16 @@
 package access
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/oapi-codegen/runtime"
+)
+
+const (
+	SiteSessionScopes = "siteSession.Scopes"
 )
 
 // Defines values for Rodnik.
@@ -32,6 +37,11 @@ const (
 // Defines values for RecordHeartbeatParamsXRodnik.
 const (
 	RecordHeartbeatParamsXRodnikN1 RecordHeartbeatParamsXRodnik = "1"
+)
+
+// Defines values for RevokeInvitationParamsXRodnik.
+const (
+	RevokeInvitationParamsXRodnikN1 RevokeInvitationParamsXRodnik = "1"
 )
 
 // Defines values for EndSessionParamsXRodnik.
@@ -61,7 +71,7 @@ const (
 
 // Defines values for RegisterTelegramParamsXRodnik.
 const (
-	N1 RegisterTelegramParamsXRodnik = "1"
+	RegisterTelegramParamsXRodnikN1 RegisterTelegramParamsXRodnik = "1"
 )
 
 // AccountActivity defines model for AccountActivity.
@@ -116,6 +126,25 @@ type RecordHeartbeatParams struct {
 
 // RecordHeartbeatParamsXRodnik defines parameters for RecordHeartbeat.
 type RecordHeartbeatParamsXRodnik string
+
+// ListInvitationsParams defines parameters for ListInvitations.
+type ListInvitationsParams struct {
+	TreeId string `form:"treeId" json:"treeId"`
+	CardId string `form:"cardId" json:"cardId"`
+}
+
+// RevokeInvitationJSONBody defines parameters for RevokeInvitation.
+type RevokeInvitationJSONBody struct {
+	Id string `json:"id"`
+}
+
+// RevokeInvitationParams defines parameters for RevokeInvitation.
+type RevokeInvitationParams struct {
+	XRodnik RevokeInvitationParamsXRodnik `json:"X-Rodnik"`
+}
+
+// RevokeInvitationParamsXRodnik defines parameters for RevokeInvitation.
+type RevokeInvitationParamsXRodnik string
 
 // EndSessionParams defines parameters for EndSession.
 type EndSessionParams struct {
@@ -179,6 +208,9 @@ type RegisterTelegramParamsXRodnik string
 // SignInAdminJSONRequestBody defines body for SignInAdmin for application/json ContentType.
 type SignInAdminJSONRequestBody = Credentials
 
+// RevokeInvitationJSONRequestBody defines body for RevokeInvitation for application/json ContentType.
+type RevokeInvitationJSONRequestBody RevokeInvitationJSONBody
+
 // SignInStageJSONRequestBody defines body for SignInStage for application/json ContentType.
 type SignInStageJSONRequestBody = Credentials
 
@@ -205,6 +237,12 @@ type ServerInterface interface {
 
 	// (POST /api/access/heartbeat)
 	RecordHeartbeat(w http.ResponseWriter, r *http.Request, params RecordHeartbeatParams)
+
+	// (GET /api/access/invitations)
+	ListInvitations(w http.ResponseWriter, r *http.Request, params ListInvitationsParams)
+
+	// (POST /api/access/invitations/revoke)
+	RevokeInvitation(w http.ResponseWriter, r *http.Request, params RevokeInvitationParams)
 
 	// (POST /api/access/logout)
 	EndSession(w http.ResponseWriter, r *http.Request, params EndSessionParams)
@@ -386,6 +424,111 @@ func (siw *ServerInterfaceWrapper) RecordHeartbeat(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RecordHeartbeat(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListInvitations operation middleware
+func (siw *ServerInterfaceWrapper) ListInvitations(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListInvitationsParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "cardId" -------------
+
+	if paramValue := r.URL.Query().Get("cardId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cardId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "cardId", r.URL.Query(), &params.CardId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListInvitations(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RevokeInvitation operation middleware
+func (siw *ServerInterfaceWrapper) RevokeInvitation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RevokeInvitationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik RevokeInvitationParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RevokeInvitation(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -798,6 +941,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/accounts", wrapper.ListAccounts)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/counts", wrapper.ReadAccountCounts)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/heartbeat", wrapper.RecordHeartbeat)
+	m.HandleFunc("GET "+options.BaseURL+"/api/access/invitations", wrapper.ListInvitations)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitations/revoke", wrapper.RevokeInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/logout", wrapper.EndSession)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/session", wrapper.ReadSession)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/stage", wrapper.SignInStage)

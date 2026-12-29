@@ -478,6 +478,49 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
         '503': {description: Не удалось подтвердить сохранение}
+  /api/access/invitations:
+    get:
+      tags: [access]
+      operationId: listInvitations
+      security: [{siteSession: []}]
+      parameters:
+        - {in: query, name: treeId, required: true, schema: {type: string, minLength: 1}}
+        - {in: query, name: cardId, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        '200':
+          description: ID собственных действующих приглашений
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {type: string}
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа}
+        '503': {description: Не удалось прочитать приглашения}
+  /api/access/invitations/revoke:
+    post:
+      tags: [access]
+      operationId: revokeInvitation
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id]
+              properties:
+                id: {type: string, minLength: 1}
+      responses:
+        '204': {description: Приглашение отозвано}
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось отозвать приглашение}
   /api/tree/invitations:
     post:
       tags: [tree]
