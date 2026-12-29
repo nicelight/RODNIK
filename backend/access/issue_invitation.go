@@ -26,7 +26,7 @@ func (s *Service) IssueInvitation(ctx context.Context, tx *sql.Tx, key, treeID, 
 		return IssuedInvitation{}, err
 	}
 	if occupied {
-		return IssuedInvitation{}, ErrTreeAccess
+		return IssuedInvitation{}, invitationDenial{"occupied"}
 	}
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {

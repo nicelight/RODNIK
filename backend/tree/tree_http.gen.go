@@ -17,6 +17,11 @@ const (
 	SiteSessionScopes = "siteSession.Scopes"
 )
 
+// Defines values for InvitationProblemCode.
+const (
+	AlreadyMember InvitationProblemCode = "already_member"
+)
+
 // Defines values for Rodnik.
 const (
 	RodnikN1 Rodnik = "1"
@@ -101,6 +106,15 @@ type InvitationPreview struct {
 	RecipientRole *string `json:"recipientRole,omitempty"`
 	ThumbnailUrl  *string `json:"thumbnailUrl,omitempty"`
 }
+
+// InvitationProblem defines model for InvitationProblem.
+type InvitationProblem struct {
+	Code        *InvitationProblemCode `json:"code,omitempty"`
+	FeedbackKey *string                `json:"feedbackKey,omitempty"`
+}
+
+// InvitationProblemCode defines model for InvitationProblem.Code.
+type InvitationProblemCode string
 
 // Marriage defines model for Marriage.
 type Marriage struct {

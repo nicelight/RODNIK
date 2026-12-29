@@ -37,10 +37,12 @@ func (h site) ListInvitations(w http.ResponseWriter, r *http.Request, params Lis
 func (h site) RevokeInvitation(w http.ResponseWriter, r *http.Request, _ RevokeInvitationParams) {
 	id := stringField(r, "id")
 	if id == "" {
-		w.WriteHeader(400)
+		h.writeInvitationFailure(w, r, "revoke", ErrInvitationInvalidRequest)
 		return
 	}
-	if !invitationFailure(w, h.service.revokeInvitation(r.Context(), cookie(r, sessionCookie), id)) {
-		w.WriteHeader(204)
+	if err := h.service.revokeInvitation(r.Context(), invitationActorSession(r), id); err != nil {
+		h.writeInvitationFailure(w, r, "revoke", err)
+		return
 	}
+	w.WriteHeader(204)
 }

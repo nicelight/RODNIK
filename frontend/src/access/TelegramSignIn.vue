@@ -3,6 +3,7 @@ import StageSignIn from './StageSignIn.vue'
 import FamilyTree from '../tree/FamilyTree.vue'
 import TreeInvitation from './TreeInvitation.vue'
 import { takeInvitation } from './invitationToken'
+import { invitationProblemKey, reportInvitationIssue } from './invitationIssues'
 import { usePresenceHeartbeat } from './presenceHeartbeat'
 import { onMounted, ref } from 'vue'
 import { t } from 'i18next'
@@ -22,7 +23,13 @@ declare global {
 const props = defineProps<{ stage?: boolean }>()
 const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry'>('waiting')
 const invitationToken = ref(takeInvitation())
-function discardInvitation() { invitationToken.value = '' }
+const feedbackKey = ref('')
+function discardInvitation() { invitationToken.value = '';feedbackKey.value='' }
+async function failedLogin(response?:Response){
+  if (!invitationToken.value) return
+  const key=response ? await invitationProblemKey(response) : await reportInvitationIssue('login','client_network')
+  if (invitationToken.value) feedbackKey.value=key
+}
 const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { discardInvitation(); screen.value = 'changed' })
 const message = ref('')
 const ageConfirmed = ref(false)
@@ -31,7 +38,7 @@ let attempt: Attempt
 function post(path: keyof paths, body?: Proof | Registration) {
   return fetch(path, {
     method: 'POST',
-    headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
+    headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json', ...(invitationToken.value ? {'X-Rodnik-Invitation':'1'} : {}) },
     body: JSON.stringify(body),
   })
 }
@@ -46,13 +53,13 @@ async function prepare() {
       screen.value = 'account'
       return
     }
-    if (session.status !== 401) throw new Error()
+    if (session.status !== 401) { screen.value='retry';return }
     if (props.stage) {
       screen.value = 'login'
       return
     }
     const response = await post('/api/access/telegram')
-    if (!response.ok) throw new Error()
+    if (!response.ok) {await failedLogin(response);screen.value='retry';return}
     attempt = await response.json()
     if (!window.Telegram?.Login) {
       await new Promise<void>((resolve, reject) => {
@@ -66,6 +73,7 @@ async function prepare() {
     if (!window.Telegram?.Login) throw new Error()
     screen.value = 'login'
   } catch {
+    await failedLogin()
     screen.value = 'retry'
   }
 }
@@ -74,10 +82,12 @@ async function cancel() {
   screen.value = 'waiting'
   try {
     const response = await post('/api/access/telegram/cancel')
-    if (!response.ok) throw new Error()
+    if (!response.ok) {await failedLogin(response);screen.value='retry';return}
+    if (invitationToken.value) void reportInvitationIssue('login','cancelled')
     await prepare()
     message.value = t('cancelled')
   } catch {
+    await failedLogin()
     screen.value = 'retry'
   }
 }
@@ -94,8 +104,9 @@ async function complete(action: Promise<Response>) {
     else if (response.status === 204) {
       notifySession('login')
       screen.value = 'account'
-    } else screen.value = 'retry'
+    } else {await failedLogin(response);screen.value = 'retry'}
   } catch {
+    await failedLogin()
     screen.value = 'retry'
   }
 }
@@ -111,6 +122,7 @@ function login() {
       void complete(post('/api/access/telegram/confirm', { idToken: result.id_token }))
     })
   } catch {
+    void failedLogin()
     screen.value = 'retry'
   }
 }

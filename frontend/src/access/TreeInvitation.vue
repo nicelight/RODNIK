@@ -2,10 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from 'i18next'
 import type { components, operations } from '../record-api'
+import { invitationProblemKey, reportInvitationIssue } from './invitationIssues'
 const props = defineProps<{ token: string }>()
 const emit = defineEmits<{ close: []; expired: []; accepted: [] }>()
 const preview = ref<components['schemas']['InvitationPreview']>()
 const error = ref('')
+const feedbackKey = ref('')
 const busy = ref(false)
 const uncertain = ref(false)
 let active = true
@@ -28,6 +30,7 @@ async function load() {
   busy.value = true
   preview.value = undefined
   error.value = ''
+  feedbackKey.value = ''
   try {
     const response = await fetch('/api/tree/invitations/preview', {
       method: 'POST', cache:'no-store',
@@ -37,13 +40,16 @@ async function load() {
     if (!active) return
     if (response.status === 401) return emit('expired')
     if (response.status !== 200) {
+      const key = await invitationProblemKey(response)
+      if (active) feedbackKey.value = key
       error.value = response.status === 409 ? t('invitationAlreadyMember') : response.status === 403 || response.status === 400 ? t('invitationInvalid') : t('invitationRetry')
       return
     }
     const result = await response.json()
     if (active) preview.value = result
   } catch {
-    if (active) error.value = t('invitationRetry')
+    const key = await reportInvitationIssue('preview','client_network')
+    if (active) {feedbackKey.value=key;error.value = t('invitationRetry')}
   } finally { busy.value = false }
 }
 // A lost accept response is not a reason to replay the mutation. Verify
@@ -75,6 +81,7 @@ async function accept() {
   if (busy.value || !preview.value || uncertain.value) return
   busy.value = true
   error.value = ''
+  feedbackKey.value = ''
   try {
     const body: operations['acceptInvitation']['requestBody']['content']['application/json'] = { token: props.token }
     const response = await fetch('/api/tree/invitations/accept', {
@@ -85,14 +92,19 @@ async function accept() {
     if (!active) return
     if (response.status === 200) return emit('accepted')
     if (response.status === 401) return emit('expired')
+    const key=await invitationProblemKey(response)
+    if (!active) return
+    feedbackKey.value=key
     preview.value = undefined
     if (response.status === 409) error.value = t('invitationAlreadyMember')
     else if (response.status === 400 || response.status === 403) error.value = t('invitationInvalid')
     else await checkMembership()
   } catch {
-    if (active) await checkMembership()
+    const key=await reportInvitationIssue('accept','client_network')
+    if (active) {feedbackKey.value=key;await checkMembership()}
   } finally { busy.value = false }
 }
+function close() { void reportInvitationIssue('close','closed'); emit('close') }
 onMounted(load)
 </script>
 <template>
@@ -109,7 +121,7 @@ onMounted(load)
     <p v-else>{{ t('waiting') }}</p>
     <button v-if="uncertain && error" :disabled="busy" type="button" @click="checkAgain">{{ t('invitationCheck') }}</button>
     <button v-else-if="error === t('invitationRetry') || error === t('invitationAcceptRetry')" :disabled="busy" type="button" @click="load">{{ t('retry') }}</button>
-    <button :disabled="busy && !!preview" type="button" @click="emit('close')">{{ t('invitationClosed') }}</button>
+    <button :disabled="busy && !!preview" type="button" @click="close">{{ t('invitationClosed') }}</button>
   </article>
 </template>
 <style scoped>

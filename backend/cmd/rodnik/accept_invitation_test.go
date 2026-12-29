@@ -204,7 +204,7 @@ func TestAcceptInvitationFT002(t *testing.T) {
 		denied := accept("recv19", v)
 		mustStatus(denied, 409)
 		var conflict map[string]string
-		if e := json.Unmarshal(denied.Body.Bytes(), &conflict); e != nil || len(conflict) != 1 || conflict["code"] != "already_member" {
+		if e := json.Unmarshal(denied.Body.Bytes(), &conflict); e != nil || len(conflict) != 2 || conflict["code"] != "already_member" || len(conflict["feedbackKey"]) != 43 {
 			t.Fatal("unexpected conflict details")
 		}
 		state(v, "active")

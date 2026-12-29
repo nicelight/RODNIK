@@ -67,8 +67,13 @@ func TestRevokeInvitationFT002AC002(t *testing.T) {
 			if w.Code != want {
 				t.Fatalf("%s: got %d want %d", method, w.Code, want)
 			}
-			if want >= 400 && w.Body.Len() != 0 {
-				t.Fatal("unexpected error data")
+			if want >= 400 && method == "POST" {
+				var problem map[string]string
+				if json.Unmarshal(w.Body.Bytes(), &problem) != nil || len(problem) != 1 || len(problem["feedbackKey"]) != 43 {
+					t.Fatal("unexpected error data")
+				}
+			} else if want >= 400 && w.Body.Len() != 0 {
+				t.Fatal("unexpected listing error data")
 			}
 			return w
 		}

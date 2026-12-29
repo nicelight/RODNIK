@@ -10,19 +10,17 @@ import (
 )
 
 const previewInvitationTarget = `-- name: PreviewInvitationTarget :one
-SELECT i.tree_id, i.card_id, i.person_id, b.person_id AS sender_person_id
-FROM invitations i JOIN tree_bindings b
-    ON b.account_id=i.sender_id AND b.tree_id=i.tree_id
-WHERE i.token_hash=$1 AND i.purpose='tree' AND i.state='active'
-    AND NOT EXISTS (SELECT 1 FROM tree_bindings WHERE tree_id=i.tree_id AND person_id=i.person_id)
-FOR SHARE OF i, b
+SELECT i.tree_id,i.card_id,i.person_id,i.sender_id,i.purpose,i.state
+FROM invitations i WHERE i.token_hash=$1 FOR SHARE OF i
 `
 
 type PreviewInvitationTargetRow struct {
-	TreeID         string
-	CardID         string
-	PersonID       string
-	SenderPersonID string
+	TreeID   string
+	CardID   string
+	PersonID string
+	SenderID int64
+	Purpose  string
+	State    string
 }
 
 func (q *Queries) PreviewInvitationTarget(ctx context.Context, tokenHash []byte) (PreviewInvitationTargetRow, error) {
@@ -32,7 +30,9 @@ func (q *Queries) PreviewInvitationTarget(ctx context.Context, tokenHash []byte)
 		&i.TreeID,
 		&i.CardID,
 		&i.PersonID,
-		&i.SenderPersonID,
+		&i.SenderID,
+		&i.Purpose,
+		&i.State,
 	)
 	return i, err
 }

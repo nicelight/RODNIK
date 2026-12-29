@@ -24,6 +24,10 @@ func Register(mux *http.ServeMux, service *Service) {
 		BaseRouter: mux,
 		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
 			w.Header().Set("Cache-Control", "no-store")
+			if step := invitationStep(r); step != "" {
+				site{service}.writeInvitationFailure(w, r, step, ErrTreeAccess)
+				return
+			}
 			if r.Method == "GET" {
 				w.WriteHeader(400)
 				return
@@ -34,10 +38,18 @@ func Register(mux *http.ServeMux, service *Service) {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Cache-Control", "no-store")
 				if r.Method == "POST" && r.Header.Get("X-Rodnik") != "1" {
+					if step := invitationStep(r); step != "" {
+						site{service}.writeInvitationFailure(w, r, step, ErrTreeAccess)
+						return
+					}
 					w.WriteHeader(403)
 					return
 				}
 				if r.Header.Get("Authorization") != "" {
+					if step := invitationStep(r); step != "" {
+						site{service}.writeInvitationFailure(w, r, step, ErrSession)
+						return
+					}
 					w.WriteHeader(401)
 					return
 				}
@@ -73,7 +85,7 @@ func fail(w http.ResponseWriter, err error) bool {
 
 func (h site) BeginTelegram(w http.ResponseWriter, r *http.Request, _ BeginTelegramParams) {
 	attempt, nonce, err := h.service.begin(r.Context(), cookie(r, attemptCookie))
-	if fail(w, err) {
+	if h.loginFailure(w, r, err) {
 		return
 	}
 	setCookie(w, attemptCookie, attempt, int(attemptTTL.Seconds()))
@@ -82,7 +94,7 @@ func (h site) BeginTelegram(w http.ResponseWriter, r *http.Request, _ BeginTeleg
 }
 
 func (h site) CancelTelegram(w http.ResponseWriter, r *http.Request, _ CancelTelegramParams) {
-	if fail(w, h.service.cancel(r.Context(), cookie(r, attemptCookie))) {
+	if h.loginFailure(w, r, h.service.cancel(r.Context(), cookie(r, attemptCookie))) {
 		return
 	}
 	setCookie(w, attemptCookie, "", -1)
@@ -111,11 +123,11 @@ func stringField(r *http.Request, key string) string {
 func (h site) ConfirmTelegram(w http.ResponseWriter, r *http.Request, _ ConfirmTelegramParams) {
 	body := ConfirmTelegramJSONRequestBody{IdToken: stringField(r, "idToken")}
 	if body.IdToken == "" {
-		w.WriteHeader(400)
+		h.loginFailure(w, r, ErrInvitationInvalidRequest)
 		return
 	}
 	result, err := h.service.confirm(r.Context(), cookie(r, attemptCookie), body.IdToken, cookie(r, deviceCookie))
-	if !fail(w, err) {
+	if !h.loginFailure(w, r, err) {
 		writeSession(w, result)
 	}
 }
@@ -163,15 +175,11 @@ func registrationBody(r *http.Request) (RegisterTelegramJSONRequestBody, bool) {
 func (h site) RegisterTelegram(w http.ResponseWriter, r *http.Request, _ RegisterTelegramParams) {
 	body, valid := registrationBody(r)
 	if !valid {
-		w.WriteHeader(400)
+		h.loginFailure(w, r, ErrInvitationInvalidRequest)
 		return
 	}
 	result, err := h.service.register(r.Context(), cookie(r, attemptCookie), body.Nonce, cookie(r, deviceCookie), body.AgeConfirmed)
-	if errors.Is(err, ageUnconfirmed) {
-		w.WriteHeader(400)
-		return
-	}
-	if !fail(w, err) {
+	if !h.loginFailure(w, r, err) {
 		writeSession(w, result)
 	}
 }

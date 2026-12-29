@@ -21,7 +21,16 @@ func (s *Service) lockInvitationAcceptance(ctx context.Context, tx *sql.Tx, key,
 	}
 	target, err := q.LockInvitationForAcceptance(ctx, digest(token))
 	if errors.Is(err, sql.ErrNoRows) {
-		err = ErrTreeAccess
+		err = invitationDenial{"unknown_token"}
+	}
+	if err == nil {
+		err = invitationStateReason(target.Purpose, target.State)
+	}
+	if err == nil {
+		_, err = q.LockInvitationSender(ctx, LockInvitationSenderParams{AccountID: target.SenderID, TreeID: target.TreeID})
+		if errors.Is(err, sql.ErrNoRows) {
+			err = ErrTreeAccess
+		}
 	}
 	return account, target, err
 }
@@ -44,8 +53,11 @@ func (s *Service) AcceptInvitation(ctx context.Context, tx *sql.Tx, key, token, 
 	if err != nil {
 		return err
 	}
-	if target.TreeID != treeID || target.CardID != cardID || target.PersonID != personID || !invitationAgeAllowed(birthDate, s.now()) {
+	if target.TreeID != treeID || target.CardID != cardID || target.PersonID != personID {
 		return ErrTreeAccess
+	}
+	if !invitationAgeAllowed(birthDate, s.now()) {
+		return invitationDenial{"age_restricted"}
 	}
 	q := New(tx)
 	occupied, err := q.InvitationCardOccupied(ctx, InvitationCardOccupiedParams{TreeID: treeID, PersonID: personID})
@@ -53,7 +65,7 @@ func (s *Service) AcceptInvitation(ctx context.Context, tx *sql.Tx, key, token, 
 		return err
 	}
 	if occupied {
-		return ErrTreeAccess
+		return invitationDenial{"occupied"}
 	}
 	if err = q.AddMembership(ctx, AddMembershipParams{AccountID: account, TreeID: treeID}); err != nil {
 		return err

@@ -22,11 +22,8 @@ func (q *Queries) ConsumeInvitation(ctx context.Context, id string) (string, err
 }
 
 const lockInvitationForAcceptance = `-- name: LockInvitationForAcceptance :one
-SELECT i.id, i.tree_id, i.card_id, i.person_id
-FROM invitations i JOIN tree_bindings b
- ON b.account_id=i.sender_id AND b.tree_id=i.tree_id
-WHERE i.token_hash=$1 AND i.purpose='tree' AND i.state='active'
-FOR UPDATE OF i FOR SHARE OF b
+SELECT i.id,i.tree_id,i.card_id,i.person_id,i.sender_id,i.purpose,i.state
+FROM invitations i WHERE i.token_hash=$1 FOR UPDATE OF i
 `
 
 type LockInvitationForAcceptanceRow struct {
@@ -34,6 +31,9 @@ type LockInvitationForAcceptanceRow struct {
 	TreeID   string
 	CardID   string
 	PersonID string
+	SenderID int64
+	Purpose  string
+	State    string
 }
 
 func (q *Queries) LockInvitationForAcceptance(ctx context.Context, tokenHash []byte) (LockInvitationForAcceptanceRow, error) {
@@ -44,6 +44,9 @@ func (q *Queries) LockInvitationForAcceptance(ctx context.Context, tokenHash []b
 		&i.TreeID,
 		&i.CardID,
 		&i.PersonID,
+		&i.SenderID,
+		&i.Purpose,
+		&i.State,
 	)
 	return i, err
 }

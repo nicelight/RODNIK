@@ -51,6 +51,19 @@ func (s *Service) revokeInvitation(ctx context.Context, key, id string) error {
 	if current.TreeID == "" {
 		return ErrTreeAccess
 	}
+	target, err := q.LockInvitationForRevoke(ctx, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return invitationDenial{"unknown_token"}
+	}
+	if err != nil {
+		return err
+	}
+	if target.SenderID != account || target.TreeID != current.TreeID {
+		return ErrTreeAccess
+	}
+	if err = invitationStateReason(target.Purpose, target.State); err != nil {
+		return err
+	}
 	_, err = q.RevokeOwnInvitation(ctx, RevokeOwnInvitationParams{ID: id, SenderID: account, TreeID: current.TreeID})
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrTreeAccess

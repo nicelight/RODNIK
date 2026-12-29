@@ -2,12 +2,14 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from 'i18next'
 import type { operations } from '../record-api'
+import { invitationProblemKey, reportInvitationIssue } from '../access/invitationIssues'
 
 const props = defineProps<{ treeId: string; cardId: string; cardName: string; busy: boolean }>()
 const emit = defineEmits<{ expired: [] }>()
 const message = ref('')
 const link = ref('')
 const error = ref('')
+const feedbackKey = ref('')
 const pending = ref(false)
 const copied = ref(false)
 const ownIds = ref<string[]>([])
@@ -41,6 +43,7 @@ async function revoke(id: string) {
   if (pending.value || revokePending.value || props.busy || listing.value) return
   revokePending.value = true
   error.value = ''
+  feedbackKey.value = ''
   try {
     const body: operations['revokeInvitation']['requestBody']['content']['application/json'] = { id }
     const response = await fetch('/api/access/invitations/revoke', {
@@ -51,6 +54,9 @@ async function revoke(id: string) {
     if (!active) return
     if (response.status === 401) return emit('expired')
     if (response.status !== 204) {
+      const key=await invitationProblemKey(response)
+      if (!active) return
+      feedbackKey.value=key
       error.value = t('invitationRevokeUnavailable')
       // A concurrent acceptance/revoke can make this listing stale.
       await loadInvitations()
@@ -60,7 +66,8 @@ async function revoke(id: string) {
     ownIds.value = ownIds.value.filter(item => item !== id)
     if (id === issuedId.value) clearIssued()
   } catch {
-    if (active) error.value = t('invitationRevokeUnavailable')
+    const key=await reportInvitationIssue('revoke','client_network')
+    if (active) {feedbackKey.value=key;error.value = t('invitationRevokeUnavailable')}
   } finally { revokePending.value = false }
 }
 function clearIssued() {
@@ -73,6 +80,7 @@ async function invite() {
   if (pending.value || props.busy || message.value || listing.value || revokePending.value) return
   pending.value = true
   error.value = ''
+  feedbackKey.value = ''
   try {
     const body: operations['createInvitation']['requestBody']['content']['application/json'] = { treeId: props.treeId, cardId: props.cardId }
     const response = await fetch('/api/tree/invitations', {
@@ -83,6 +91,9 @@ async function invite() {
     if (!active) return
     if (response.status === 401) return emit('expired')
     if (response.status !== 201) {
+      const key=await invitationProblemKey(response)
+      if (!active) return
+      feedbackKey.value=key
       error.value = t(response.status === 403 ? 'inviteDenied' : 'inviteUnavailable')
       return
     }
@@ -95,7 +106,8 @@ async function invite() {
     link.value = url.toString()
     message.value = t('inviteText', { link: link.value })
   } catch {
-    if (active) error.value = t('inviteUnavailable')
+    const key=await reportInvitationIssue('issue','client_network')
+    if (active) {feedbackKey.value=key;error.value = t('inviteUnavailable')}
   } finally { pending.value = false }
 }
 async function copy() {

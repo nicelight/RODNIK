@@ -7,3 +7,6 @@ ORDER BY id;
 UPDATE invitations SET state='revoked'
 WHERE id=$1 AND sender_id=$2 AND tree_id=$3 AND purpose='tree' AND state='active'
 RETURNING id;
+
+-- name: LockInvitationForRevoke :one
+SELECT sender_id,tree_id,purpose,state FROM invitations WHERE id=$1 FOR UPDATE;

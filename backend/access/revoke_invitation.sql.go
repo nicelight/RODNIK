@@ -44,6 +44,29 @@ func (q *Queries) ListOwnInvitations(ctx context.Context, arg ListOwnInvitations
 	return items, nil
 }
 
+const lockInvitationForRevoke = `-- name: LockInvitationForRevoke :one
+SELECT sender_id,tree_id,purpose,state FROM invitations WHERE id=$1 FOR UPDATE
+`
+
+type LockInvitationForRevokeRow struct {
+	SenderID int64
+	TreeID   string
+	Purpose  string
+	State    string
+}
+
+func (q *Queries) LockInvitationForRevoke(ctx context.Context, id string) (LockInvitationForRevokeRow, error) {
+	row := q.db.QueryRowContext(ctx, lockInvitationForRevoke, id)
+	var i LockInvitationForRevokeRow
+	err := row.Scan(
+		&i.SenderID,
+		&i.TreeID,
+		&i.Purpose,
+		&i.State,
+	)
+	return i, err
+}
+
 const revokeOwnInvitation = `-- name: RevokeOwnInvitation :one
 UPDATE invitations SET state='revoked'
 WHERE id=$1 AND sender_id=$2 AND tree_id=$3 AND purpose='tree' AND state='active'
