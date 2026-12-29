@@ -13,8 +13,9 @@ import (
 )
 
 type Service struct {
-	db     *sql.DB
-	access *access.Service
+	db              *sql.DB
+	access          *access.Service
+	thumbnailSigner ThumbnailSigner
 }
 
 var invalidName = errors.New("invalid name")

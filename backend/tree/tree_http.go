@@ -16,7 +16,11 @@ import (
 type site struct{ service Service }
 
 func Register(mux *http.ServeMux, db *sql.DB, accounts *access.Service) {
-	HandlerWithOptions(site{Service{db, accounts}}, StdHTTPServerOptions{
+	RegisterWithThumbnailSigner(mux, db, accounts, nil)
+}
+
+func RegisterWithThumbnailSigner(mux *http.ServeMux, db *sql.DB, accounts *access.Service, signer ThumbnailSigner) {
+	HandlerWithOptions(site{Service{db: db, access: accounts, thumbnailSigner: signer}}, StdHTTPServerOptions{
 		BaseRouter: mux,
 		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
 			if r.Method == http.MethodPost || r.Method == http.MethodPatch {
@@ -43,6 +47,10 @@ func reply(w http.ResponseWriter, result any, err error) {
 		w.WriteHeader(400)
 	case errors.Is(err, access.ErrSession):
 		w.WriteHeader(401)
+	case errors.Is(err, access.ErrAlreadyMember):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(409)
+		json.NewEncoder(w).Encode(map[string]string{"code": "already_member"})
 	case errors.Is(err, revisionConflict):
 		w.WriteHeader(409)
 	case errors.Is(err, access.ErrApprovalRequired):
@@ -193,4 +201,19 @@ func (h site) CreateInvitation(w http.ResponseWriter, r *http.Request, p CreateI
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(201)
 	json.NewEncoder(w).Encode(result)
+}
+
+func (h site) PreviewInvitation(w http.ResponseWriter, r *http.Request, p PreviewInvitationParams) {
+	w.Header().Set("Cache-Control", "no-store")
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body PreviewInvitationJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"token": &body.Token}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.PreviewInvitation(r.Context(), session(r), body)
+	reply(w, result, err)
 }

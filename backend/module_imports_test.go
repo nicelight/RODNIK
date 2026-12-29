@@ -42,7 +42,7 @@ func checkImports(file string, src any) error {
 			}
 			if id, ok := sel.X.(*ast.Ident); ok && id.Name == name {
 				switch sel.Sel.Name {
-				case "Service", "ErrSession", "ErrTreeAccess", "Participation", "CardFacts", "ErrApprovalRequired":
+				case "Service", "ErrSession", "ErrTreeAccess", "Participation", "CardFacts", "ErrApprovalRequired", "ErrAlreadyMember":
 				default:
 					err = fmt.Errorf("%s: do not access %s directly. Use public operations such as access.Service.ForTreeRead and CheckNameEdit", file, sel.Sel.Name)
 				}

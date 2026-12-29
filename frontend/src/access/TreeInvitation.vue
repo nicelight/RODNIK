@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { t } from 'i18next'
+import type { components } from '../record-api'
+const props = defineProps<{ token: string }>()
+const emit = defineEmits<{ close: []; expired: [] }>()
+const preview = ref<components['schemas']['InvitationPreview']>()
+const error = ref('')
+const busy = ref(false)
+let active = true
+onBeforeUnmount(() => { active = false; preview.value = undefined })
+const male = new Set(['father','son','grandfather','grandson','brother','husband'])
+const female = new Set(['mother','daughter','grandmother','granddaughter','sister','wife'])
+const known = (role: string) => male.has(role) || female.has(role)
+const question = computed(() => {
+  const data = preview.value
+  if (!data) return ''
+  const { inviterName, inviterRole, recipientRole } = data
+  if (inviterName && inviterRole && recipientRole && known(inviterRole) && known(recipientRole)) {
+    const who = t('invitationRole_' + inviterRole) + ' ' + inviterName
+    return t('invitationQuestion', { who, question: t(male.has(inviterRole) ? 'invitationMaleQuestion' : 'invitationFemaleQuestion', { role: t('invitationTarget_' + recipientRole) }) })
+  }
+  return inviterName ? t('invitationNamed', {name:inviterName}) : t('invitationUnknown')
+})
+async function load() {
+  if (busy.value) return
+  busy.value = true
+  preview.value = undefined
+  error.value = ''
+  try {
+    const response = await fetch('/api/tree/invitations/preview', {
+      method: 'POST', cache:'no-store',
+      headers:{'X-Rodnik':'1','Content-Type':'application/json'},
+      body:JSON.stringify({token:props.token}),
+    })
+    if (!active) return
+    if (response.status === 401) return emit('expired')
+    if (response.status !== 200) {
+      error.value = response.status === 409 ? t('invitationAlreadyMember') : response.status === 403 || response.status === 400 ? t('invitationInvalid') : t('invitationRetry')
+      return
+    }
+    const result = await response.json()
+    if (active) preview.value = result
+  } catch {
+    if (active) error.value = t('invitationRetry')
+  } finally { busy.value = false }
+}
+onMounted(load)
+</script>
+<template>
+  <article :aria-label="t('invitationHeading')" class="invitation-preview">
+    <template v-if="preview">
+      <div class="invitation-portrait">
+        <img v-if="preview.thumbnailUrl" :src="preview.thumbnailUrl" :alt="t('invitationPortrait')" referrerpolicy="no-referrer">
+        <span v-else aria-hidden="true"></span>
+      </div>
+      <p>{{ question }}</p>
+    </template>
+    <p v-else-if="error" role="alert">{{ error }}</p>
+    <p v-else>{{ t('waiting') }}</p>
+    <button v-if="error === t('invitationRetry')" type="button" @click="load">{{ t('retry') }}</button>
+    <button type="button" @click="emit('close')">{{ t('invitationClosed') }}</button>
+  </article>
+</template>
+<style scoped>
+.invitation-preview { display: grid; justify-items: center; gap: .62em; }
+.invitation-portrait { width: 88px; aspect-ratio: 1; border-radius: 50%; border: 2px solid #f5d49c; background: #173b49; overflow: hidden; }
+.invitation-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.invitation-preview p { max-width: 38ch; background: #071925e6; padding: .8em 1em; border-radius: 1em; }
+.invitation-preview button { background: #f5d49c; color: #071925; font: inherit; border: 0; padding: .62em 1.3em; border-radius: 3em; cursor: pointer; }
+</style>

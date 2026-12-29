@@ -550,6 +550,43 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
         '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/invitations/preview:
+    post:
+      tags: [tree]
+      operationId: previewInvitation
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                token: {type: string, minLength: 1, maxLength: 256}
+      responses:
+        '200':
+          description: Только сведения об отправителе приглашения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationPreview'
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '409':
+          description: У получателя уже есть дерево
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [already_member]}
+        '503': {description: Не удалось открыть приглашение}
   /api/tree/cards/{cardId}:
     patch:
       tags: [tree]
@@ -657,6 +694,14 @@ components:
           type: string
           minLength: 1
 
+    InvitationPreview:
+      type: object
+      additionalProperties: false
+      properties:
+        inviterName: {type: string}
+        inviterRole: {type: string}
+        recipientRole: {type: string}
+        thumbnailUrl: {type: string}
     InvitationIssued:
       type: object
       required: [id, token]

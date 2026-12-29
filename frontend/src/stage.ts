@@ -4,6 +4,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import i18next from 'i18next'
 import StageShell from './StageShell.vue'
 import TelegramSignIn from './access/TelegramSignIn.vue'
+import { captureInvitation } from './access/invitationToken'
+
+captureInvitation()
 
 const router = createRouter({
   history: createWebHistory(),
@@ -88,6 +91,41 @@ void i18next.init({
       treeDenied: 'Нет доступа к дереву.',
       treeUnavailable: 'Не удалось открыть дерево. Попробуйте ещё раз.',
       inviteRelative: 'Пригласить',
+      invitationHeading: 'Приглашение в дерево',
+      invitationQuestion: '{{who}} приглашает вас добавить себя в родословную вашей семьи. {{question}}',
+      invitationNamed: '{{name}} приглашает вас добавить себя в родословную вашей семьи. Это приглашение для вас?',
+      invitationUnknown: 'Вас приглашают добавить себя в родословную вашей семьи. Это приглашение для вас?',
+      invitationMaleQuestion: 'Он не ошибся, вы его {{role}}?',
+      invitationFemaleQuestion: 'Она не ошиблась, вы её {{role}}?',
+      invitationRole_father: 'Ваш отец',
+      invitationRole_mother: 'Ваша мама',
+      invitationRole_son: 'Ваш сын',
+      invitationRole_daughter: 'Ваша дочь',
+      invitationRole_grandfather: 'Ваш дедушка',
+      invitationRole_grandmother: 'Ваша бабушка',
+      invitationRole_grandson: 'Ваш внук',
+      invitationRole_granddaughter: 'Ваша внучка',
+      invitationRole_brother: 'Ваш брат',
+      invitationRole_sister: 'Ваша сестра',
+      invitationRole_husband: 'Ваш муж',
+      invitationRole_wife: 'Ваша жена',
+      invitationTarget_father: 'отец',
+      invitationTarget_mother: 'мама',
+      invitationTarget_son: 'сын',
+      invitationTarget_daughter: 'дочь',
+      invitationTarget_grandfather: 'дед',
+      invitationTarget_grandmother: 'бабушка',
+      invitationTarget_grandson: 'внук',
+      invitationTarget_granddaughter: 'внучка',
+      invitationTarget_brother: 'брат',
+      invitationTarget_sister: 'сестра',
+      invitationTarget_husband: 'муж',
+      invitationTarget_wife: 'жена',
+      invitationClosed: 'Закрыть',
+      invitationAlreadyMember: 'У вас уже есть семейное дерево. Приглашение не использовано.',
+      invitationInvalid: 'Приглашение недоступно.',
+      invitationRetry: 'Не удалось открыть приглашение. Повторите попытку.',
+      invitationPortrait: 'Фото пригласившего',
       inviteFor: 'Приглашение: {{name}}',
       inviteMessage: 'Текст приглашения',
       inviteLink: 'Одноразовая ссылка',

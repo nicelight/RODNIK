@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import StageSignIn from './StageSignIn.vue'
 import FamilyTree from '../tree/FamilyTree.vue'
+import TreeInvitation from './TreeInvitation.vue'
+import { takeInvitation } from './invitationToken'
 import { usePresenceHeartbeat } from './presenceHeartbeat'
 import { onMounted, ref } from 'vue'
 import { t } from 'i18next'
@@ -19,7 +21,9 @@ declare global {
 
 const props = defineProps<{ stage?: boolean }>()
 const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry'>('waiting')
-const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { screen.value = 'changed' })
+const invitationToken = ref(takeInvitation())
+function discardInvitation() { invitationToken.value = '' }
+const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { discardInvitation(); screen.value = 'changed' })
 const message = ref('')
 const ageConfirmed = ref(false)
 let attempt: Attempt
@@ -112,6 +116,7 @@ function login() {
 }
 
 async function logout() {
+  discardInvitation()
   screen.value = 'waiting'
   try {
     const response = await post('/api/access/logout')
@@ -144,7 +149,8 @@ onMounted(prepare)
       <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
     </template>
     <template v-else-if="screen === 'account'">
-      <FamilyTree @expired="prepare" />
+      <TreeInvitation v-if="invitationToken" :token="invitationToken" @close="discardInvitation" @expired="discardInvitation(); prepare()" />
+      <FamilyTree v-else @expired="prepare" />
       <button class="secondary" @click="logout">{{ t('signOut') }}</button>
     </template>
     <template v-else-if="screen === 'changed'">
@@ -156,7 +162,7 @@ onMounted(prepare)
       <button @click="prepare">{{ t('retry') }}</button>
     </template>
     <p v-else>{{ t('waiting') }}</p>
-    <a v-if="screen === 'login' || screen === 'retry'" :href="stage ? '/' : '/stage'">
+    <a v-if="!invitationToken && (screen === 'login' || screen === 'retry')" :href="stage ? '/' : '/stage'">
       {{ t(stage ? 'signIn' : 'stageSignIn') }}
     </a>
   </section>
