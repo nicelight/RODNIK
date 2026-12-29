@@ -21,12 +21,23 @@
         <div id="scene">
           <svg id="links" aria-hidden="true"></svg>
           <div id="relatives"></div>
+          <div id="selection-box" aria-hidden="true" hidden></div>
         </div>
         <div class="tools">
           <button id="reset-scene" title="Вернуть исходную раскладку и масштаб">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4"/><circle cx="12" cy="12" r="3.5"/></svg>
             <span>К центру</span>
           </button>
+          <button id="select-people" title="Выбрать портреты для перемещения и изменения размера">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3m-13-4 3 3 5-6"/></svg>
+            <span>Выбрать</span>
+          </button>
+          <output id="picked-count" aria-live="polite" hidden></output>
+          <div id="portrait-size" role="group" aria-label="Размер выбранных портретов" hidden>
+            <button id="shrink" aria-label="Уменьшить выбранные портреты"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <span>Размер</span>
+            <button id="grow" aria-label="Увеличить выбранные портреты"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button>
+          </div>
           <button id="open-card" aria-controls="card" hidden>
             <span id="relation" aria-live="polite"></span>
             <span>Карточка<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>

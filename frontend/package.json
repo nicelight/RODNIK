@@ -5,7 +5,8 @@
   "scripts": {
     "test:smoke": "playwright test record-smoke.spec.ts --reporter=list",
     "generate:api": "openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts",
-    "build": "vue-tsc --noEmit && vite build"
+    "build": "vue-tsc --noEmit && vite build",
+    "build:stage": "vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",

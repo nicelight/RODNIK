@@ -1,0 +1,71 @@
+Building ab40eeb-dev-20261229093426
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 14 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/river-tree-mobile-UsBcxvD9.webp     311.05 kB
+dist-stage/assets/river-tree-DawYBCVF.webp            425.91 kB
+dist-stage/assets/index-CL8VYrex.css                    1.42 kB │ gzip:  0.77 kB
+dist-stage/assets/index-B_7UKXT-.js                    63.93 kB │ gzip: 25.09 kB
+
+✓ built in 141ms
+#0 building with "kiri-build" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 237B done
+#1 DONE 0.0s
+
+#2 [internal] load .dockerignore
+#2 transferring context: 2B done
+#2 DONE 0.0s
+
+#3 [1/4] WORKDIR /app
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 12.52MB 0.1s done
+#4 DONE 0.1s
+
+#5 [2/4] COPY rodnik ./rodnik
+#5 CACHED
+
+#6 [3/4] COPY frontend/dist-stage ./frontend/dist-stage
+#6 DONE 0.0s
+
+#7 [4/4] COPY backend/migrations ./backend/migrations
+#7 DONE 0.0s
+
+#8 exporting to docker image format
+#8 exporting layers 0.1s done
+#8 exporting manifest sha256:1746ab84e79b4c6519291bee9acdc03c9ccd5140c60ea7df9df1190be7468394 done
+#8 exporting config sha256:5df5946a43e18316a889a14cffee59d136dbcdefe3c46d728dbac99ccb2a622b 0.0s done
+#8 sending tarball 0.1s done
+#8 DONE 0.1s
+
+#9 importing to docker
+#9 DONE 0.0s
+Loaded image: rodnik-stage:ab40eeb-dev-20261229093426
+ Container rodnik-stage-db-1 Recreate 
+ Container rodnik-stage-db-1 Recreated 
+ Container rodnik-stage-db-1 Starting 
+ Container rodnik-stage-db-1 Started 
+ Container rodnik-stage-db-1 Waiting 
+ Container rodnik-stage-db-1 Healthy 
+ Container rodnik-stage-rodnik-stage-run-8144521b9b68 Creating 
+ Container rodnik-stage-rodnik-stage-run-8144521b9b68 Created 
+ Container rodnik-stage-rodnik-stage-1 Creating 
+ Container rodnik-stage-rodnik-stage-1 Created 
+ Container rodnik-stage-rodnik-stage-1 Starting 
+ Container rodnik-stage-rodnik-stage-1 Started 
+Ready: ab40eeb-dev-20261229093426
+curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error

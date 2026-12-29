@@ -4,9 +4,9 @@ status: active
 ---
 # FT-000 · План Foundation
 
-Planning Revision: 1
+Planning Revision: 2
 
-[FT-000](../../features/FT-000-foundation.md) проверяет [REQ-000](../../requirements.md#req-000) в одной последовательной волне W0. Состояние задач ведём в [очереди](../index.json).
+[FT-000](../../features/FT-000-foundation.md) проверяет [REQ-000](../../requirements.md#req-000) в волнах W0 и W1. Состояние задач ведём в [очереди](../index.json).
 
 | Задача | Самостоятельный результат |
 |---|---|
@@ -15,3 +15,7 @@ Planning Revision: 1
 | [TASK-003-T2-FT-000-W0](../TASK-003-T2-FT-000-W0.task.json) | Итоговая приёмка обеих задач. Собрать приложение, выполнить тесты Go и дважды пройти один сценарий на разных чистых БД. |
 
 Команды и условия запуска заданы в [Foundation](../../foundation.md#minimal-work-path). При нерешённом P0/P1, мешающем разработке, приёмка остаётся открытой. Только [итоговая задача](../../foundation.md#gate-anchors) в статусе `done` открывает планирование FT-001.
+
+## W1 · Foundation Stage
+
+После W0 [запуск оболочки](../TASK-004-T3-FT-000-W1.task.json) объединяет клиент и Go. После его проверки [ручная выкладка](../TASK-005-T3-FT-000-W1.task.json) завершает приёмку на sergprod. [Границы W1](../../foundation.md#foundation-stage).

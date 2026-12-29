@@ -1,0 +1,24 @@
+RELEASE=ab40eeb-dev-20261229093426
+ai-chating-bot 7a359ae27dcd
+buildx_buildkit_eshop-release0 2ed44f4dd3d6
+caddy ad9975c13432
+codexphone 7b25959d0666
+dnsrss-configurator-1 f267137aacb4
+eshop-backend-1 6ef5d5a52d5c
+eshop-postgres-1 19db1affe99b
+ielts-toefl-tests-ielts-toefl-app-1 62f14abc3619
+ielts-toefl-tests-ielts-toefl-db-1 fd78b594f562
+provitaz-eco bdae6e435312
+provitaz-sites afd8d41981d0
+rodnik-stage-db-1 feded8a782f2
+rodnik-stage-rodnik-stage-1 010f00e09674
+rustdesk-hbbr-1 747b8ab18f34
+rustdesk-hbbs-1 7f6eed430e69
+/rodnik-stage-rodnik-stage-1 rodnik-stage_default web  ports={} running
+/rodnik-stage-db-1 rodnik-stage_default  ports={} running
+rodnik_stage|rodnik|1|0|t|2026-12-29 09:34:42.647223
+goose_db_version
+f
+All 10 previous hosts and stage present
+All existing routes preserved
+ok

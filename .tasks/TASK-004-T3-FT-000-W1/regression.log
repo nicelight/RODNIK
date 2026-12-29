@@ -1,0 +1,43 @@
+ok  	rodnik/cmd/rodnik	1.356s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.338s
+
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.30 kB
+dist/assets/index-Cbbu28yd.css   0.79 kB │ gzip:  0.46 kB
+dist/assets/index-DAuPdNE3.js   67.57 kB │ gzip: 26.56 kB
+
+✓ built in 136ms
+
+> test:smoke
+> playwright test record-smoke.spec.ts --reporter=list
+
+
+Running 1 test using 1 worker
+
+(node:379) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 515 http://127.0.0.1:42191 /tmp/rodnik-951449389
+POST 201 {
+  id: '5da410af-2f8a-488a-94a8-f262c59ded2f',
+  value: 'Проверка df29320f-7e9b-45d9-9cff-b8a1c6b367cf'
+}
+Go 515 SIGTERM
+Go 534 http://127.0.0.1:35939 /tmp/rodnik-951449389
+GET 200 {
+  id: '5da410af-2f8a-488a-94a8-f262c59ded2f',
+  value: 'Проверка df29320f-7e9b-45d9-9cff-b8a1c6b367cf'
+}
+Go 534 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-951449389
+  ✓  1 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (1.3s)
+
+  1 passed (2.5s)

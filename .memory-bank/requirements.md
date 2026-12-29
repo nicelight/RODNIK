@@ -32,6 +32,14 @@ status: draft
 
 Клиент и сервер собираются с типами из одного OpenAPI. [Сквозная проверка](foundation.md#foundation-exit-criteria) проходит два раза подряд без внешних сервисов, каждый раз на чистой БД.
 
+#### Запуск stage
+
+В режиме stage Go отдаёт отдельную сборку Vue с утверждённым оформлением, меткой stage и версией. Готовность зависит от постоянной PostgreSQL. Экран, API и таблица локальной проверки отсутствуют.
+
+#### Выкладка stage
+
+Вручную выложить сборку на [стенд](architecture/system-architecture.md#стенд-stage) через общий Caddy. При обновлении сохранять том PostgreSQL. Для проверки готовности достаточно ответа `ok` по HTTPS. На stage резервные копии не создаём.
+
 ### Дерево и родство
 
 [EP-001 · Дерево и родство](epics/EP-001-family-tree.md) объединяет функции этого раздела.
@@ -126,7 +134,7 @@ status: draft
 
 | REQ | Epic | Feature | Test | Lifecycle |
 |---|---|---|---|---|
-| [REQ-000](#req-000) | — | [FT-000](features/FT-000-foundation.md) | [Сквозная проверка](foundation.md#minimal-work-path) | verified |
+| [REQ-000](#req-000) | — | [FT-000](features/FT-000-foundation.md) | [Локальная проверка](foundation.md#minimal-work-path) и [stage](foundation.md#foundation-stage) | verified |
 | REQ-001 | [EP-001](epics/EP-001-family-tree.md) | [FT-001](features/FT-001-first-family-tree.md) | [FT-001-AC-001](features/FT-001-first-family-tree.md#ft-001-ac-001), [FT-001-AC-002](features/FT-001-first-family-tree.md#ft-001-ac-002), [FT-001-AC-003](features/FT-001-first-family-tree.md#ft-001-ac-003) | planned |
 | REQ-002 | [EP-001](epics/EP-001-family-tree.md) | [FT-002](features/FT-002-tree-invitation.md) | [FT-002-AC-001](features/FT-002-tree-invitation.md#ft-002-ac-001), [FT-002-AC-002](features/FT-002-tree-invitation.md#ft-002-ac-002), [FT-002-AC-003](features/FT-002-tree-invitation.md#ft-002-ac-003), [FT-002-AC-004](features/FT-002-tree-invitation.md#ft-002-ac-004) | planned |
 | REQ-002 | [EP-003](epics/EP-003-card-stewardship.md) | [FT-012](features/FT-012-account-deletion.md) | [FT-012-AC-003](features/FT-012-account-deletion.md#ft-012-ac-003) | planned |

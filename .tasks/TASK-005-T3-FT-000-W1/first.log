@@ -1,0 +1,76 @@
+Building ab40eeb-dev-20261229093258
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 14 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/river-tree-mobile-UsBcxvD9.webp     311.05 kB
+dist-stage/assets/river-tree-DawYBCVF.webp            425.91 kB
+dist-stage/assets/index-CL8VYrex.css                    1.42 kB │ gzip:  0.77 kB
+dist-stage/assets/index-C7TbS83d.js                    63.93 kB │ gzip: 25.09 kB
+
+✓ built in 185ms
+#0 building with "kiri-build" instance using docker-container driver
+
+#1 [internal] booting buildkit
+#1 starting container buildx_buildkit_kiri-build0
+#1 starting container buildx_buildkit_kiri-build0 0.6s done
+#1 DONE 0.6s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 237B done
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] WORKDIR /app
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 12.52MB 0.1s done
+#5 DONE 0.1s
+
+#6 [2/4] COPY rodnik ./rodnik
+#6 DONE 0.0s
+
+#7 [3/4] COPY frontend/dist-stage ./frontend/dist-stage
+#7 DONE 0.0s
+
+#8 [4/4] COPY backend/migrations ./backend/migrations
+#8 DONE 0.0s
+
+#9 exporting to docker image format
+#9 exporting layers
+#9 exporting layers 0.5s done
+#9 exporting manifest sha256:fc198354be92280d7a6b89605c8ae15cd39922a8050adee411a04e8f2a93cff2 done
+#9 exporting config sha256:0c9b6ee1a8c17f0db393e8d723215c803ede775164a618b4b966ce478000d709 done
+#9 sending tarball 0.1s done
+#9 DONE 0.5s
+
+#10 importing to docker
+#10 DONE 0.0s
+Loaded image: rodnik-stage:ab40eeb-dev-20261229093258
+ Network rodnik-stage_default Creating 
+ Volume rodnik-stage_postgres Creating 
+ Volume rodnik-stage_postgres Created 
+ Network rodnik-stage_default Created 
+ Container rodnik-stage-db-1 Creating 
+ Container rodnik-stage-db-1 Created 
+ Container rodnik-stage-db-1 Starting 
+ Container rodnik-stage-db-1 Started 
+ Container rodnik-stage-db-1 Waiting 
+ Container rodnik-stage-db-1 Healthy 
+ Container rodnik-stage-rodnik-stage-run-0783eaa10e41 Creating 
+ Container rodnik-stage-rodnik-stage-run-0783eaa10e41 Created 
+2026/12/29 09:33:19 failed to connect to `user=rodnik database=rodnik_stage`: 172.23.0.2:5432 (db): failed SASL auth: FATAL: password authentication failed for user "rodnik" (SQLSTATE 28P01); failed to connect to `user=rodnik database=rodnik_stage`: 172.23.0.2:5432 (db): failed SASL auth: FATAL: password authentication failed for user "rodnik" (SQLSTATE 28P01)

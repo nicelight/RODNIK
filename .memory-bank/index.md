@@ -7,7 +7,7 @@ status: active
 ## Навигация
 
 - [Конституция RODNIK](constitution.md) — сохранность данных, KISS, допустимые ошибки, самостоятельность агентов и критерии готовности.
-- [Дизайн RODNIK](guides/design.md) — дерево жизни, [тестовые страницы и сохранённый выбор](guides/design.md#как-выбрать-оформление), [эскиз карточки человека](guides/design.md#эскиз-карточки-человека), [цвет и шрифт](guides/design.md#цвет-и-шрифт), навигация и золотое сечение.
+- [Дизайн RODNIK](guides/design.md) — дерево жизни, [тестовые страницы и сохранённый выбор](guides/design.md#как-выбрать-оформление), [карточка человека](guides/design.md#эскиз-карточки-человека), [личный таймлайн](guides/design.md#личный-таймлайн), [цвет и шрифт](guides/design.md#цвет-и-шрифт), навигация и золотое сечение.
 - [.memory-bank/mbb/index.md](mbb/index.md): Правила ведения Memory Bank (MBB).
 - [.memory-bank/roles/orchestrator.md](roles/orchestrator.md): Orchestrator role contract.
 - [.memory-bank/roles/executor.md](roles/executor.md): Executor role contract.
@@ -27,7 +27,8 @@ status: active
 
 - [.memory-bank/spec-index.md](spec-index.md): Pure SDD spec registry and planned-spec index.
 - [Основания декомпозиции V1](spec-backbone.md#decomposition-inputs) — [сценарии пилота](prd.md#как-проверить-замысел), [вопросы проектирования](spec-backbone.md#open-design-questions) и [готовность архитектуры](spec-backbone.md#global-backbone-status).
-- [Foundation](foundation.md) — локальная проверка Vue, Go и PostgreSQL перед первой функцией. [REQ-000](requirements.md#req-000), [FT-000](features/FT-000-foundation.md) и [план приёмки](tasks/plans/IMPL-FT-000.md).
+- [Сервер stage](runbooks/stage-server.md) — вход, ручной деплой и откат приложения на sergprod.
+- [Foundation](foundation.md) — локальная проверка Vue, Go и PostgreSQL и выкладка на stage перед первой функцией. [REQ-000](requirements.md#req-000), [FT-000](features/FT-000-foundation.md) и [план приёмки](tasks/plans/IMPL-FT-000.md).
 - [Словарь RODNIK](glossary.md) — [шарик и сдвоенная аватарка](glossary.md#люди-и-родство), родство, события и архив, беседы и переписка.
 - [Центральная аватарка](prd.md#центральная-аватарка) — [дерево](features/FT-001-first-family-tree.md#ft-001-ac-008), [таймлайн](features/FT-013-personal-timeline.md#ft-013-ac-004) и [примеры композиции](guides/design.md#сдвоенная-аватарка).
 - [Управление семейным деревом](prd.md#управление-деревом) — [масштаб и перетаскивание в FT-001](features/FT-001-first-family-tree.md#ft-001-ac-005), [возврат шарика](features/FT-001-first-family-tree.md#ft-001-ac-007), [выделение группы](features/FT-001-first-family-tree.md#ft-001-ac-009), [линии родства](guides/design.md#линии-родства) и [поведение на клиенте](architecture/frontend-architecture.md#управление-деревом).

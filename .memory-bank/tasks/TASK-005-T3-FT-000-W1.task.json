@@ -1,0 +1,48 @@
+{
+  "id": "TASK-005-T3-FT-000-W1",
+  "title": "Выложить Foundation на sergprod",
+  "status": "done",
+  "wave": "W1",
+  "feature": "FT-000",
+  "tier": "T3",
+  "reqs": [
+    "REQ-000"
+  ],
+  "depends_on": [
+    "TASK-004-T3-FT-000-W1"
+  ],
+  "purpose": "Подготовить ручную проверку будущих функций без реализации продуктового поведения.",
+  "success_outcome": "Доступный по HTTPS stage с постоянным томом PostgreSQL и ручной выкладкой без резервирования.",
+  "normative_inputs": [
+    ".memory-bank/requirements.md#req-000",
+    ".memory-bank/foundation.md#foundation-stage",
+    ".memory-bank/architecture/system-architecture.md#стенд-stage",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/testing/postgresql-integration.md",
+    ".memory-bank/runbooks/stage-server.md"
+  ],
+  "touched_files": [
+    "deploy/",
+    ".memory-bank/runbooks/stage-server.md"
+  ],
+  "constraints": [
+    "Сохранить W0. Не публиковать её операции, секреты или данные. Не затрагивать production и другие проекты."
+  ],
+  "gates": [
+    {
+      "name": "Проверка",
+      "command": "curl -fsS https://rodnikstage.natureonzoom.win/readyz",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    ".memory-bank/requirements.md#выкладка-stage — Выложить сборку без резервного копирования, сохранив том БД. Ожидается ok по HTTPS на /readyz."
+  ],
+  "evidence_required": [
+    ".memory-bank/requirements.md#выкладка-stage — до запуска адрес недоступен, после запуска GET /readyz по HTTPS возвращает ok."
+  ],
+  "verify": [
+    "Выпуск доступен, /readyz вернул ok. Резервирование отключено. Дополнительные проверки остановлены по указанию владельца. .protocols/TASK-005-T3-FT-000-W1/verification.md"
+  ]
+}

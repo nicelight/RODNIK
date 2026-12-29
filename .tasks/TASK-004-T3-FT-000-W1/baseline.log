@@ -1,0 +1,11 @@
+flag provided but not defined: -stage
+Usage of ./backend/rodnik:
+  -local-test string
+    	private PostgreSQL directory printed by testpostgres
+npm ERR! Missing script: "build:stage"
+npm ERR! 
+npm ERR! To see a list of scripts, run:
+npm ERR!   npm run
+
+npm ERR! Log files were not written due to an error writing to the directory: /home/serg/.npm/_logs
+npm ERR! You can rerun the command with `--loglevel=verbose` to see the logs in your terminal

@@ -1,5 +1,5 @@
 ---
-description: "RODNIK V1. Локальная проверка Vue, Go и PostgreSQL до разработки первой функции."
+description: "RODNIK V1. Локальная проверка и stage для Vue, Go и PostgreSQL до разработки первой функции."
 status: active
 last_updated: 2026-12-29
 ---
@@ -9,11 +9,11 @@ last_updated: 2026-12-29
 - Foundation Required: true
 - Foundation Requirement: REQ-000
 - Foundation Pseudo-Feature: FT-000
-- Foundation Gate Task: TASK-003-T2-FT-000-W0
+- Foundation Gate Task: TASK-005-T3-FT-000-W1
 
-Владелец утвердил одну сквозную проверку до [первой функции](features/FT-001-first-family-tree.md#ft-001-ac-001). Vue сохраняет тестовую запись через Go в PostgreSQL и читает её после перезапуска Go.
+W0 проверяет локальную запись. Vue сохраняет тестовую запись через Go в PostgreSQL и читает её после перезапуска Go. В W1 владелец добавил [выкладку на stage](#foundation-stage) до [первой функции](features/FT-001-first-family-tree.md#ft-001-ac-001).
 
-[План FT-000](tasks/plans/IMPL-FT-000.md) связывает [REQ-000](requirements.md#req-000) с задачами. Переход к продуктовым функциям открывает только статус `done` у [итоговой задачи](tasks/TASK-003-T2-FT-000-W0.task.json).
+[План FT-000](tasks/plans/IMPL-FT-000.md) связывает [REQ-000](requirements.md#req-000) с задачами. Переход к продуктовым функциям открывает только статус `done` у [итоговой задачи](tasks/TASK-005-T3-FT-000-W1.task.json).
 
 ## Minimal Work Path
 
@@ -44,7 +44,7 @@ npm --prefix frontend run generate:api
 
 | Feature | Pressure | Foundation Response | Probe | Status |
 |---|---|---|---|---|
-| [FT-001](features/FT-001-first-family-tree.md#ft-001-ac-001) | Первая связь должна сохраниться и открыться на другом устройстве | Vue и Go используют [один контракт OpenAPI](contracts/http-api.md), Go пишет и читает через [pgx и sqlc](architecture/system-architecture.md#ad-007) | Сквозная проверка выше на вымышленных данных | Путь записи и чтения проверен |
+| [FT-001](features/FT-001-first-family-tree.md#ft-001-ac-001) | Первая связь должна сохраниться и открыться на другом устройстве | Vue и Go используют [один контракт OpenAPI](contracts/http-api.md), Go пишет и читает через [pgx и sqlc](architecture/system-architecture.md#ad-007) | Сквозная проверка выше на вымышленных данных | Путь записи и чтения проверен локально. [W1](#foundation-stage) проверяет сохранность состояния между версиями |
 
 ## Deferred Decisions
 
@@ -56,4 +56,11 @@ npm --prefix frontend run generate:api
 
 - Клиент и сервер собираются с типами из одного OpenAPI. Сквозная проверка проходит повторно с чистой БД без внешних сервисов.
 - Тестовый экран и операции доступны только при локальной проверке. Семейные данные не используются.
+- [Ручная выкладка и возврат предыдущей версии приложения](requirements.md#выкладка-stage).
 - Нет нерешённых проблем уровня P0 или P1, препятствующих разработке функций. После приёмки Foundation можно переходить к FT-001.
+
+## Foundation Stage
+
+[W0](tasks/TASK-003-T2-FT-000-W0.task.json) принята. В W1 [запуск stage](requirements.md#запуск-stage) использует отдельный вход Vue и тот же бинарный файл Go. Команда `-migrate` применяет Goose только из каталога штатных миграций. До FT-001 достаточно таблицы версий Goose. Режим `-stage` обслуживает `frontend/dist-stage` на порту 8080 и проверяет связь с БД через `GET /readyz` (200 или 503). Подключение задают PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD, PGSSLMODE. Локальный режим W0 остаётся отдельным.
+
+[Выкладка](requirements.md#выкладка-stage) и проверка выполняются по [инструкции](runbooks/stage-server.md). Отдельный проект Compose на sergprod, наружу ведёт существующий Caddy через web. Технический экран использует [оформление](guides/design.md#как-выбрать-оформление), без семей, входа, эскизов и S3. Они появятся с соответствующими функциями.

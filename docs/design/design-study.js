@@ -1,6 +1,7 @@
 import { baseline, rules } from './design-options.js'
 
 const tree = Boolean(document.querySelector('#scene'))
+const timeline = Boolean(document.querySelector('#lifelines'))
 const preview = document.querySelector('.preview')
 const header = preview.querySelector('header')
 header.innerHTML = `
@@ -10,7 +11,7 @@ header.innerHTML = `
     <a href="tree-study.html" ${tree ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 8v2c0 2-7 1-7 5m7-5c0 2 7 1 7 5"/></svg>Дерево
     </a>
-    <a href="type-study.html" ${tree ? '' : 'aria-current="page"'}>
+    <a href="type-study.html" ${tree || timeline ? '' : 'aria-current="page"'}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Хроника
     </a>
   </nav>
@@ -22,14 +23,15 @@ header.innerHTML = `
     </button>
   </div>`
 
-// С рассказа Веры возвращаемся к открытой карточке, если пришли из неё.
+// Возврат с рассказа или таймлайна сохраняет положение дерева и карточки.
 if (!tree && document.referrer && history.length > 1) {
   const from = new URL(document.referrer)
-  if (from.origin === location.origin && from.searchParams.get('card') === '4') {
-    const byline = document.querySelector('.byline')
-    byline.title = 'Вернуться к карточке Веры'
-    byline.href = from.href
-    byline.onclick = e => {
+  const id = from.searchParams.get('card')
+  if (from.origin === location.origin && id && (timeline || id === '4')) {
+    const back = document.querySelector(timeline ? '#to-card' : '.byline')
+    if (!timeline) back.title = 'Вернуться к карточке Веры'
+    back.href = from.href
+    back.onclick = e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
       e.preventDefault()
       history.back()
@@ -67,6 +69,8 @@ function render(options) {
     glow: options.glow + '%',
     'card-width': options.cardWidth + '%',
     'sheet-height': options.sheetHeight + 'cqh',
+    'portrait-scale': options.size / 100,
+    'portrait-overlap': options.overlap / 100,
   }
   for (const [name,value] of Object.entries(values)) preview.style.setProperty('--' + name, value)
   preview.dispatchEvent(new CustomEvent('design', {detail: options}))
@@ -103,18 +107,19 @@ panel.innerHTML = `
   <div class="scroll">
     <form id="options">
       ${tree ? `<div id="card-options">${['cardWidth','sheetHeight','framing'].map(field).join('')}</div>` : ''}
-      ${['palette','light','type','text','leading', ...tree ? ['size','overlap','line','glow'] : []].map(field).join('')}
+      ${['palette','light','type','text','leading', ...tree || timeline ? ['size','overlap','line','glow'] : []].map(field).join('')}
     </form>
-    ${tree ? `<fieldset id="sample"><legend>Только для просмотра</legend>
+    ${tree || timeline ? `<fieldset id="sample"><legend>Только для просмотра</legend>
       <label>Браки владельца
         <select id="marriages"><option value="1">Один</option><option value="0">Нет</option><option value="2">Два</option></select>
       </label>
       <label><input type="checkbox" id="initials">Без фотографий</label>
-      <label><input type="checkbox" id="backdrop">Только пейзаж</label>
+      ${tree ? `<label><input type="checkbox" id="backdrop">Только пейзаж</label>
       <p>Выберите портрет, затем нажмите «Карточка». Попробуйте открыть Веру. У неё есть снимок и рассказ о первом доме.</p>
-      <p>Тяните любой портрет за пределами центра. Ctrl и колесо меняют его размер. «К центру» вернёт исходную раскладку.</p>
+      <p>Выделите родных рамкой или нажмите «Выбрать». Тяните портрет, чтобы передвинуть группу. Колесо меняет размер выделенных портретов, Ctrl и колесо — одного. «К центру» вернёт исходную раскладку.</p>`
+        : '<p>Нажмите на год или фотографию, чтобы прочесть воспоминание. «Все события» покажет снимки вместо точек. Личные отметки действуют до перезагрузки.</p>'}
     </fieldset>` : ''}
-    <p>Общие настройки действуют на обеих страницах. Вымышленные имена, снимки и рассказ служат примером.</p>
+    <p>Общие настройки действуют на всех страницах. Семья, снимки и рассказы вымышлены.</p>
     <button id="download">Скачать параметры JSON</button>
   </div>
   <div class="footer">

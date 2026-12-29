@@ -50,7 +50,7 @@ status: active
 | event_message_contracts | authoritative | [AD-006](architecture/system-architecture.md#ad-006), [AD-014](architecture/system-architecture.md#ad-014), [Telegram-бот](contracts/telegram-bot.md) | Модули Go вызывают друг друга напрямую. Для бота определены приём, повторная доставка и [напоминания](contracts/telegram-bot.md#напоминания). |
 | agent_io_contracts | authoritative | [AD-018](architecture/system-architecture.md#ad-018), [Голос и интервью](contracts/voice-processing.md) | Go передаёт в OpenAI одну запись для распознавания или текст в пределах текущей беседы для подписи и вопроса. |
 | security_safety | authoritative | [Полномочия](contracts/resource-access.md), [AD-005](architecture/system-architecture.md#ad-005), [AD-011](architecture/system-architecture.md#ad-011), [AD-012](architecture/system-architecture.md#ad-012), [AD-013](architecture/system-architecture.md#ad-013), [AD-017](architecture/system-architecture.md#ad-017) | Определены вход, отзыв сеансов, [выдача файлов](contracts/resource-access.md#выдача-файла) и [возврат прав через прежнюю карточку](contracts/resource-access.md#авторство-и-вход). |
-| deployment | authoritative | [Запуск пилота](architecture/system-architecture.md#запуск-пилота), [AD-014](architecture/system-architecture.md#ad-014), [AD-015](architecture/system-architecture.md#ad-015) | Один сервер в Таджикистане, PostgreSQL, процесс Go для сайта, API, webhook и фоновой работы. |
+| deployment | authoritative | [Стенд stage](runbooks/stage-server.md), [запуск пилота](architecture/system-architecture.md#запуск-пилота), [AD-014](architecture/system-architecture.md#ad-014), [AD-015](architecture/system-architecture.md#ad-015) | Stage на sergprod. Для пилота один сервер в Таджикистане, PostgreSQL, процесс Go для сайта, API, webhook и фоновой работы. |
 | risks | authoritative | [Инварианты](invariants.md), [пилот](prd.md#как-проверить-замысел), [сохранность данных](testing/postgresql-integration.md#сохранность-данных) | Проверяем права, авторство и целостность архива при сбоях, изменениях и восстановлении. |
 | open_questions | authoritative | [Вопросы проектирования](#open-design-questions), [Foundation](foundation.md) | Отложенные решения не влияют на локальную проверку записи и чтения. |
 
@@ -61,12 +61,12 @@ status: active
 
 ## Handoff To /spec-design
 - Global Backbone Status: complete.
-- Downstream readiness: [Foundation](foundation.md#gate-anchors) прошёл приёмку. До разработки FT-001 предстоит согласовать дизайн приложения.
+- Downstream readiness: [Foundation](foundation.md#gate-anchors) прошёл приёмку. [Дизайн для FT-001](guides/design.md#как-выбрать-оформление) согласован, эскизы дерева, карточки и личного таймлайна готовы. [Стенд stage на sergprod](architecture/system-architecture.md#стенд-stage) развёрнут до FT-001. Продуктовые функции реализуем по своим планам.
 - Candidate specs: [реестр спецификаций](spec-index.md#spec-registry).
 
 ## Global Backbone Status
 - Status: complete
-- Planning Revision: 1
+- Planning Revision: 2
 - Mode: strict_architecture_scaffold
 - Architecture artifact strategy: split-core-docs
 - Not applicable areas: нет.

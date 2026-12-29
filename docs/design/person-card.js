@@ -58,11 +58,13 @@ function timeline(years, face) {
   </details>`
 }
 
-export function personCard(id, {names, roles, photo, initials, family}) {
+export function personCard(id, {names, roles, photo, initials, family, marriages}) {
   const info = profiles[id] ?? {}
   const face = i => initials || i === 16 ? `<span class="letter" aria-hidden="true">${names[i][0]}</span>` : photo(i)
   const role = info.role ?? roles[id][0].toUpperCase() + roles[id].slice(1)
   const relatives = family.map(i => `<button data-relative="${i}">${face(i)}${names[i]}</button>`)
+  const own = id === 0 || (id === 1 && marriages === '1')
+  const params = new URLSearchParams({person:id, marriages, initials:Number(initials)})
   return `
     <div class="identity">
       ${face(id)}
@@ -74,6 +76,9 @@ export function personCard(id, {names, roles, photo, initials, family}) {
     </div>
     <div id="card-scroll">
     ${info.bio ? `<p class="biography">${info.bio}</p>` : ''}
+    ${own ? `<a class="story" href="timeline-study.html?${params}">
+      ${icon('years')}<span>Жизнь по годам<small>${marriages === '1' ? 'Елена и Фарид' : names[id]}</small></span>${icon('right')}
+    </a>` : ''}
     ${info.years ? timeline(info.years, face) : ''}
     ${id === 4 && !initials ? `<figure>
       <button id="enlarge" aria-label="Развернуть снимок Веры у окна" aria-haspopup="dialog">

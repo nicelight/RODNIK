@@ -1,0 +1,49 @@
+{
+  "id": "TASK-004-T3-FT-000-W1",
+  "title": "Запустить техническую оболочку Vue через Go с постоянной PostgreSQL",
+  "status": "done",
+  "wave": "W1",
+  "feature": "FT-000",
+  "tier": "T3",
+  "reqs": [
+    "REQ-000"
+  ],
+  "depends_on": [
+    "TASK-003-T2-FT-000-W0"
+  ],
+  "purpose": "Подготовить ручную проверку будущих функций без реализации продуктового поведения.",
+  "success_outcome": "Запустить техническую оболочку Vue через Go с постоянной PostgreSQL. Проверить сборку и запуск с изолированной PostgreSQL, видимый выпуск и мобильный экран, 200/503 при доступной и недоступной БД, отказ /_test/records и отсутствие probe_records.",
+  "normative_inputs": [
+    ".memory-bank/requirements.md#req-000",
+    ".memory-bank/foundation.md#foundation-stage",
+    ".memory-bank/architecture/system-architecture.md#стенд-stage",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/testing/postgresql-integration.md",
+    ".memory-bank/runbooks/stage-server.md"
+  ],
+  "touched_files": [
+    "backend/",
+    "frontend/"
+  ],
+  "constraints": [
+    "Сохранить W0. Не публиковать её операции, секреты или данные. Не затрагивать production и другие проекты."
+  ],
+  "gates": [
+    {
+      "name": "Проверка",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    ".memory-bank/requirements.md#запуск-stage — Проверить сборку и запуск с изолированной PostgreSQL, видимый выпуск и мобильный экран, 200/503 при доступной и недоступной БД, отказ /_test/records и отсутствие probe_records."
+  ],
+  "evidence_required": [
+    ".memory-bank/requirements.md#запуск-stage — журнал и протокол. RED при отсутствии результата, GREEN при выполнении проверок. Публичная выдача локального экрана или тестовых данных исключаются отдельной проверкой."
+  ],
+  "verify": [
+    "VERDICT: PASS — Изолированные режимы и отображение в двух размерах, проверены миграция и отказ БД. .protocols/TASK-004-T3-FT-000-W1/verification.md",
+    "SEMANTIC_VERDICT: semantic-pass — .protocols/TASK-004-T3-FT-000-W1/red-verification.md"
+  ]
+}

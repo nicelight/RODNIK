@@ -14,3 +14,12 @@ go -C backend test -count=1 ./...
 Для проверки вручную запустите `go -C backend run ./cmd/testpostgres`. После миграции Goose он напечатает путь к каталогу. Оставьте терминал открытым. В другом терминале из корня запустите `./backend/rodnik -local-test <путь>`. Сервер напечатает адрес на loopback и будет отдавать API и файлы из `frontend/dist/`, если клиент собран.
 
 Перезапускайте сервер с тем же путём. После завершения остановите сервер и отправьте EOF (Ctrl+D) в первом терминале. Дождитесь выхода утилиты, которая остановит PostgreSQL и удалит свой каталог.
+
+## Stage
+
+Для [постоянной БД стенда](../.memory-bank/runbooks/stage-server.md) нужны
+`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` и `PGSSLMODE`.
+Из корня проекта `./backend/rodnik -migrate` применяет [миграции Goose](migrations/README.md)
+и завершает работу. Затем `./backend/rodnik -stage` отдаёт сборку `frontend/dist-stage`
+на порту 8080. Проверка `GET /readyz` возвращает 200 при связи с БД и 503 при сбое.
+Каждый режим запускают отдельно.

@@ -1,0 +1,189 @@
+.life::after {
+  background:linear-gradient(#03111f99,transparent 19%,transparent 80%,#03142440),
+    radial-gradient(ellipse 71% 49% at 55% 50%,var(--surface) 4%,color-mix(in srgb,var(--surface) 88%,transparent) 65%,transparent);
+}
+.life main {
+  display:flex; flex-direction:column; position:relative; overflow:auto; scrollbar-width:thin;
+  padding:13px var(--gutter) max(34px,env(safe-area-inset-bottom)); scroll-padding-block:13px;
+}
+#to-card {
+  display:inline-flex; align-items:center; gap:10px; min-height:44px;
+  align-self:flex-start; color:var(--accent); text-shadow:0 2px 5px var(--night); font-weight:500;
+}
+#to-card svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+#lifelines {
+  --face:calc(clamp(128px,min(16cqw,25cqh),265px) * var(--portrait-scale,1));
+  --overlap:var(--portrait-overlap,.38);
+  --ring:clamp(59px,min(7.1cqw,11cqh),140px);
+  --spark:color-mix(in srgb,var(--accent) var(--glow),transparent);
+  --glimmer:0 0 20px var(--spark),0 0 3px var(--surface);
+  --font-size:clamp(15px,1.69cqw,var(--text));
+  font-size:var(--font-size);
+  display:grid; grid-template-columns:var(--face) minmax(0,1fr); column-gap:clamp(42px,5.4cqw,110px);
+  row-gap:clamp(13px,2.6cqh,34px); align-items:center;
+  position:relative; isolation:isolate; margin:auto 0; flex:none;
+}
+#branches { position:absolute; inset:0; height:100%; width:100%; z-index:-1; pointer-events:none }
+#branches path { fill:none; stroke:var(--accent); stroke-width:var(--line); filter:drop-shadow(0 0 5px var(--spark)) }
+#portraits { grid-area:1/1/4/2; display:flex; flex-direction:column; align-items:center; justify-content:center }
+#portraits button { width:var(--face); height:var(--face); padding:0; border-radius:50%; flex:none; position:relative }
+#portraits .actor-name { display:none }
+.likeness {
+  width:var(--face); height:var(--face); position:relative; display:block; border-radius:50%; padding:4px;
+  border:2px solid var(--accent); box-shadow:0 4px 12px var(--surface); background:var(--surface);
+}
+.likeness .photo { border:1px solid var(--accent) }
+#lifelines:not(.single) #portraits [data-person="1"] .likeness {
+  clip-path:inset(-50% -50% calc(var(--overlap) * 50% - .5px) -50%);
+}
+#lifelines:not(.single) #portraits [data-person="0"] {
+  margin-top:calc(-1 * var(--face) * var(--overlap));
+}
+#lifelines:not(.single) #portraits [data-person="0"] .likeness {
+  clip-path:inset(calc(var(--overlap) * 50% - .5px) -50% -50% -50%);
+}
+#lifelines:not(.single) #portraits [data-person="0"] .likeness::before {
+  content:""; position:absolute; inset:-2px; border-radius:50%;
+  background:linear-gradient(transparent calc(var(--overlap)*50% - 1px),var(--accent) calc(var(--overlap)*50%),transparent calc(var(--overlap)*50% + 2px));
+}
+#portraits button { pointer-events:none; transition:none }
+#portraits button:disabled { opacity:1 }
+#portraits :is(.likeness,.actor-name) { pointer-events:auto }
+#portraits [aria-pressed=true] .likeness { box-shadow:var(--glimmer) }
+#portraits button:focus-visible .likeness { outline:2px solid var(--ink); outline-offset:4px }
+.track { grid-column:2; min-width:0 }
+.track[data-person="1"] { grid-row:1 }
+.track[data-person="0"] { grid-row:3 }
+.track-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:13px }
+.track h2 { font:500 clamp(28px,min(3.1cqw,5.3cqh),52px)/1.14 var(--title); letter-spacing:-.02em }
+.track h2 span:last-child { display:none }
+.mode { border:1px solid #fffffe70; background:#061927b8; font-size:max(16px,.9em); padding:0 16px; gap:12px }
+.mode svg { width:18px; height:18px }
+.mode[aria-pressed=true] svg { transform:rotate(180deg) }
+.track ol {
+  --row-height:var(--ring);
+  position:relative; margin:0; padding:0; list-style:none;
+  display:flex; justify-content:space-around;
+}
+.track ol::before {
+  content:""; position:absolute; top:50%; left:-1px; right:0; height:var(--line); transform:translateY(-50%);
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent) 89%,transparent); z-index:-1;
+  filter:drop-shadow(0 0 6px var(--spark));
+}
+.track li { flex:1; min-width:0 }
+.event {
+  width:100%; flex-direction:column; gap:11px; padding:5px 0;
+  font:500 1em/1.2 var(--title); border-radius:13px;
+  text-shadow:0 1px 5px var(--surface),0 0 11px var(--surface);
+}
+.when,.what { min-height:calc(1.35 * var(--font-size)); display:flex; align-items:center }
+.when { font-variant-numeric:tabular-nums }
+.picture { height:var(--row-height); position:relative; display:grid; place-items:center; flex:none }
+.picture > * {
+  grid-area:1/1; display:grid; place-items:center; flex:none; color:transparent;
+  width:var(--ring); height:var(--ring); border:2px solid var(--ink);
+  border-radius:50%; box-shadow:0 4px 12px #02111dc2; transition:scale .2s, box-shadow .2s;
+}
+.snapshot { background:url(family-milestones.webp) calc(50% * var(--x)) calc(100% * var(--y)) / 300% 200% }
+#lifelines .track:not(.all) .event:not(.key) .picture > * {
+  width:12px; height:12px; border:2px solid var(--surface); background:var(--accent); color:transparent;
+  box-shadow:0 0 5px var(--spark); font-size:0; text-shadow:none;
+}
+.track:not(.all) .event:not(.key) :is(.when,.what) { color:var(--muted); font-size:.9em }
+.track.all ol { --row-height:calc(1.5 * var(--ring)) }
+.track.all .key .picture > * { width:var(--row-height); height:var(--row-height) }
+.event[aria-pressed=true] :is(.when,.what) { color:var(--accent)!important }
+#lifelines .event[aria-pressed=true] .picture > * {
+  border-color:var(--accent); outline:2px solid var(--accent); outline-offset:4px; box-shadow:var(--glimmer);
+}
+#lifelines .photo { display:grid; place-items:center; color:transparent }
+#lifelines.no-images :is(.photo,.snapshot) { background:#183644; color:var(--ink); font:500 1.4em var(--title) }
+#lifelines.no-images .likeness .photo { font-size:2.5em }
+#memory {
+  grid-area:2/2; display:flex; align-items:center; justify-content:space-between; gap:21px;
+  margin:0; padding:5px 0 5px 21px; border-left:2px solid var(--accent);
+  font-size:var(--text); line-height:var(--leading); text-shadow:0 1px 5px var(--surface);
+}
+.signature { color:var(--accent); font-size:max(.85em,16px); font-weight:500 }
+#memory blockquote { margin:5px 0 0; max-width:39em; text-wrap:pretty }
+.memory-actions { display:flex; align-items:center; gap:8px; flex:none; font-size:16px }
+.memory-actions:has(> [hidden] + [hidden]) { display:none }
+#other-voice { border:1px solid var(--edge); color:var(--accent); padding-inline:16px }
+#highlight { padding:0; color:var(--accent) }
+#highlight[aria-pressed=true] svg { fill:currentColor }
+#lifelines.single #portraits { grid-area:1/1/2/2 }
+#lifelines.single .track[data-person="0"] { grid-row:1 }
+#lifelines.single #memory { margin-top:13px }
+@media (hover:hover) and (pointer:fine) {
+  #to-card:hover { text-decoration:underline }
+  #lifelines .event:hover,#portraits button:hover { background:transparent; translate:none }
+  .event:hover .picture > * { scale:1.045; border-color:var(--accent) }
+  .event:hover .what { text-decoration:underline }
+  #portraits button:hover .likeness { box-shadow:var(--glimmer) }
+}
+@container preview (height < 790px) {
+  .life main { padding-top:0; padding-bottom:16px }
+  #lifelines { row-gap:13px }
+  .track-head { margin-bottom:5px }
+  .event { gap:8px }
+}
+@container preview (width < 1080px) {
+  .memory-actions { flex-direction:column; gap:5px }
+  #memory { gap:13px }
+}
+/* На телефоне выбираем человека над одной вертикальной шкалой. */
+@container preview (width < 895px) {
+  .life::after { background:linear-gradient(#021321ab,transparent 20%,color-mix(in srgb,var(--surface) 87%,transparent) 51%) }
+  .life main { padding:5px 16px max(34px,env(safe-area-inset-bottom)) }
+  #lifelines {
+    --compact:1;
+    --face:calc(clamp(80px,min(24cqw,14cqh),136px) * var(--portrait-scale,1));
+    --ring:clamp(58px,15cqw,78px);
+    --font-size:var(--text);
+    display:block; width:min(100%,640px); margin:5px auto 0;
+  }
+  #branches,.track:not(.current),.track ol::before { display:none }
+  #portraits { width:fit-content; align-items:flex-start; margin:0 auto 21px }
+  #portraits button { width:auto; gap:21px; min-width:0; justify-content:flex-start; border-radius:8px }
+  #portraits .actor-name {
+    display:block; min-width:4.5em; text-align:left; font:500 clamp(23px,6cqw,32px)/1.2 var(--title);
+    color:var(--ink); text-shadow:0 1px 4px var(--surface);
+  }
+  #portraits [aria-pressed=true] .actor-name { color:var(--accent); text-decoration:underline; text-underline-offset:7px; text-decoration-thickness:2px }
+  #portraits [data-person="1"] .actor-name { translate:0 calc(-.17 * var(--face)) }
+  #lifelines:not(.single) #portraits [data-person="0"] .actor-name { translate:0 calc(.17 * var(--face)) }
+  .likeness { padding:2px }
+  .track-head { margin-bottom:13px; border-bottom:1px solid var(--edge); padding-bottom:10px }
+  .track h2 { font-size:clamp(19px,5.9cqw,32px) }
+  .track h2 span:first-child { display:none }
+  .track h2 span:last-child { display:inline }
+  .mode { padding-inline:13px; gap:5px; font-size:16px }
+  .track ol { display:block }
+  .track li { position:relative }
+  .track li::before {
+    content:""; position:absolute; top:0; bottom:0; width:var(--line);
+    left:calc(var(--row-height) / 2 + 6px); background:var(--accent); z-index:-1;
+  }
+  .track li:first-child::before { top:calc(var(--row-height) / 2 + 11px) }
+  .track li:last-child::before { height:calc(var(--row-height) / 2 + 11px) }
+  .event {
+    display:grid; gap:3px 16px; grid-template-columns:var(--row-height) 1fr; grid-template-rows:1fr 1fr;
+    padding:11px 6px; text-align:left; align-items:start; line-height:1.2;
+  }
+  .picture { grid-area:1/1/3/2; height:100%; min-height:var(--row-height); align-self:center }
+  .when,.what { min-height:0; text-align:left; font-family:var(--title) }
+  .when { align-self:end; color:var(--muted); font-size:.85em }
+  .track:not(.all) .event:not(.key) .what { color:var(--ink); font-size:1em }
+  #memory,#lifelines.single #memory {
+    display:block; padding:5px 0 21px; margin:0 5px 0 calc(var(--row-height) / 2 + 26px);
+    border:none; font-size:var(--text);
+  }
+  #memory .signature { font-size:16px }
+  .memory-actions { margin-top:13px; flex-direction:row; flex-wrap:wrap; gap:8px }
+}
+@container preview (width < 390px) {
+  .mode { padding-inline:9px }
+  #other-voice { padding-inline:10px }
+  #lifelines { --ring:52px }
+  .track-head h2 { font-size:clamp(18px,5.5cqw,21px) }
+}

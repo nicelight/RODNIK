@@ -14,11 +14,19 @@ import (
 
 func main() {
 	dir := flag.String("local-test", "", "private PostgreSQL directory printed by testpostgres")
+	stage := flag.Bool("stage", false, "serve the stage build on port 8080")
+	migrate := flag.Bool("migrate", false, "apply PostgreSQL migrations and exit")
 	flag.Parse()
-	if *dir == "" {
-		log.Fatal("test server disabled: specify -local-test for a local check")
+	if flag.NArg() != 0 || flag.NFlag() != 1 || (*dir == "" && !*stage && !*migrate) {
+		log.Fatal("specify exactly one of -local-test <directory>, -stage or -migrate")
 	}
-	if err := serve(*dir); err != nil {
+	var err error
+	if *dir != "" {
+		err = serve(*dir)
+	} else {
+		err = runStage(*migrate)
+	}
+	if err != nil {
 		log.Fatal(err)
 	}
 }

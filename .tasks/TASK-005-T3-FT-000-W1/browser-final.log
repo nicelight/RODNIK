@@ -1,0 +1,28 @@
+{ width: 390, height: 844 } {
+  issuer: 'YE1',
+  protocol: 'TLS 1.3',
+  subjectName: 'rodnikstage.natureonzoom.win',
+  validFrom: 1798533388,
+  validTo: 1806309387
+}
+RODNIK
+
+STAGE ab40eeb-dev-20261229093528
+/readyz 200
+/_test/records 404
+/settings 404
+/tree-study.html 404
+{ width: 1440, height: 900 } {
+  issuer: 'YE1',
+  protocol: 'TLS 1.3',
+  subjectName: 'rodnikstage.natureonzoom.win',
+  validFrom: 1798533388,
+  validTo: 1806309387
+}
+RODNIK
+
+STAGE ab40eeb-dev-20261229093528
+/readyz 200
+/_test/records 404
+/settings 404
+/tree-study.html 404

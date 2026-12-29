@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071925">
+  <meta name="description" content="История Елены и Фарида в фотографиях и воспоминаниях. Эскиз семейного архива RODNIK.">
+  <title>Жизнь по годам · RODNIK</title>
+  <link rel="icon" href="rodnik-mark.svg">
+  <link rel="stylesheet" href="design-study.css">
+  <link rel="stylesheet" href="timeline-study.css">
+  <script type="module" src="timeline-study.js"></script>
+</head>
+<body>
+  <div class="preview life">
+    <header></header>
+    <main id="top">
+      <h1 class="sr-only">Жизнь по годам</h1>
+      <a id="to-card" href="tree-study.html?card=0">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>К карточке
+      </a>
+      <div id="lifelines" hidden>
+        <svg id="branches" aria-hidden="true"></svg>
+        <div id="portraits" role="group" aria-label="Чья история"></div>
+        <div id="memory" aria-live="polite">
+          <div>
+            <p class="signature"></p>
+            <blockquote></blockquote>
+          </div>
+          <div class="memory-actions">
+            <button id="other-voice"></button>
+            <button id="highlight" aria-label="Ключевое событие в моей истории" title="Ключевое событие в моей истории">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.5 7.1 1-5.1 5L18.3 22 12 18.5 5.7 22l1.2-7.5-5.1-5 7.1-1z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

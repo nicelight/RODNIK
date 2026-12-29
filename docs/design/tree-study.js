@@ -7,6 +7,10 @@ const links = document.querySelector('#links')
 const relatives = document.querySelector('#relatives')
 const relation = document.querySelector('#relation')
 const openCard = document.querySelector('#open-card')
+const selectPeople = document.querySelector('#select-people')
+const pickedCount = document.querySelector('#picked-count')
+const portraitSize = document.querySelector('#portrait-size')
+const selectionBox = document.querySelector('#selection-box')
 const card = document.querySelector('#card')
 const content = document.querySelector('#card-body')
 const kinPath = document.querySelector('#kin-path')
@@ -22,14 +26,23 @@ const roles = ['это вы','муж','сын','дочь','мама','папа',
 const parent = [null,0,0,0,0,0,1,1,4,4,5,5,6,6,7,7,0]
 const households = [[0,1,2,3,16],[4,5,0],[6,7,1],[8,9,4],[10,11,5],[12,13,6],[14,15,7]]
 let settings = baseline
-// Возврат из хроники восстанавливает только эту запись истории вкладки.
-const previous = history.state?.view
+// «Назад» возвращает точное состояние страницы, «Дерево» — последнюю раскладку этой вкладки.
+const layoutKey = 'rodnik-study-layout'
+function lastLayout() {
+  if (!document.referrer) return
+  const from = new URL(document.referrer)
+  if (from.origin !== location.origin || !['/type-study.html','/timeline-study.html'].includes(from.pathname)) return
+  try { return JSON.parse(sessionStorage.getItem(layoutKey)) } catch { return null }
+}
+const previous = history.state?.view ?? lastLayout()
 if (previous) {
   marriages.value = previous.marriages
   noPhoto.checked = previous.noPhoto
 }
 let zoom = previous?.zoom ?? 1
 let selected = previous?.selected ?? null
+// Выбор для перемещения не меняет родство и не открывает карточку.
+let picked = null
 let branch = previous?.branch ?? null
 let drag = null
 let returnFrame = 0
@@ -51,8 +64,12 @@ for (const [id,name] of names.entries()) {
   button.addEventListener('pointerdown', e => startMove(e,id))
   button.addEventListener('click', e => {
     if (!e.detail || !button.moved) {
-      choose(id)
-      if (!e.detail && !openCard.hidden) openCard.focus()
+      if (card.hidden && (picked || e.ctrlKey)) {
+        if (!fixed(id)) togglePerson(id)
+      } else {
+        choose(id)
+        if (!e.detail && !openCard.hidden) openCard.focus()
+      }
     }
     button.moved = false
   })
@@ -70,6 +87,7 @@ for (const side of [0,1]) {
 
 function choose(id, fromSearch = false) {
   if (!card.hidden) return showCard(id)
+  picked = null
   if (!fromSearch && selected === id) id = null
   selected = id
   if (fromSearch && zoom > 1) scale(1)
@@ -104,7 +122,7 @@ function restoreReading(position) {
 function drawCard() {
   const family = households.filter(row => row.includes(selected)).flat()
     .filter(i => i !== selected && active(i))
-  content.innerHTML = personCard(selected, { names, roles, photo, initials:noPhoto.checked, family })
+  content.innerHTML = personCard(selected, { names, roles, photo, initials:noPhoto.checked, family, marriages:marriages.value })
   kinPath.innerHTML = pathTo(selected).map((i,step) => {
     const face = noPhoto.checked || i === 16 ? `<span class="letter">${names[i][0]}</span>` : photo(i)
     const wire = step ? '<svg viewBox="0 -20 100 40" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 0C38 20 62 -20 100 0"/></svg>' : ''
@@ -114,6 +132,7 @@ function drawCard() {
 
 function showCard(id, fromHistory = false) {
   const opening = card.hidden
+  picked = null
   selected = id
   if (id >= 8 && id < 16) branch = id < 12 ? 0 : 1
   backdrop.checked = false
@@ -188,8 +207,11 @@ document.querySelector('nav a[aria-current]').onclick = e => {
   closeCard()
 }
 document.addEventListener('click', e => {
-  if (!e.target.closest('a[href="type-study.html"]')) return
+  if (!e.target.closest('a[href="type-study.html"], a[href^="timeline-study.html"]')) return
   const view = { selected, branch, zoom, offsets, factors, marriages:marriages.value, noPhoto:noPhoto.checked }
+  try {
+    sessionStorage.setItem(layoutKey, JSON.stringify({...view, offsets:[...offsets], factors:[...factors]}))
+  } catch { /* Без хранилища остаётся возврат через историю браузера. */ }
   if (!card.hidden) view.reading = readingPosition()
   history.replaceState({view, fromTree:history.state?.fromTree}, '')
 })
@@ -202,7 +224,13 @@ document.querySelector('#top').addEventListener('click', e => {
   }
 })
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) closeCard()
+  if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
+  if (picked || !selectionBox.hidden) {
+    if (drag?.starts) for (const id of drag.starts.keys()) nodes.get(id).classList.remove('drag')
+    drag = null
+    selectionBox.hidden = true
+    setPicking(false)
+  } else closeCard()
 })
 window.addEventListener('popstate', () => {
   const id = new URLSearchParams(location.search).get('card')
@@ -230,7 +258,7 @@ function layout() {
   positions.clear()
   function put(id, x, y, diameter, font) {
     const shift = offsets.get(id) ?? {x:0,y:0}
-    const d = Math.max(24,diameter * zoom * (factors.get(id) ?? 1))
+    const d = Math.max(id < names.length ? 24 : 44,diameter * zoom) * (factors.get(id) ?? 1)
     const px = w/2 + (x + w*shift.x) * zoom
     const py = centreY + (h*y - centreY + h*shift.y)*zoom
     const node = nodes.get(id)
@@ -243,7 +271,6 @@ function layout() {
       node.style.setProperty('--label-offset', (id === 0 ? -offset : offset) + 'px')
     }
     if (id < 17) {
-      node.setAttribute('aria-pressed', String(id === selected))
       const initial = noPhoto.checked || id === 16
       node.classList.toggle('initial',initial)
       node.querySelector('.photo').textContent = initial ? names[id][0] : ''
@@ -287,7 +314,40 @@ function layout() {
   }
   relation.textContent = selected === null || backdrop.checked ? '' : names[selected] + ' · ' + roles[selected]
   openCard.hidden = !card.hidden || !relation.textContent
+  markSelection()
   connect()
+}
+
+function setPicking(on) {
+  picked = on ? new Set() : null
+  selected = null
+  layout()
+}
+function togglePerson(id) {
+  if (!picked) setPicking(true)
+  if (!picked.delete(id)) picked.add(id)
+  markSelection()
+}
+function markSelection() {
+  for (const [id,node] of nodes) {
+    if (id >= names.length) continue
+    if (node.hidden || fixed(id)) picked?.delete(id)
+    const included = picked?.has(id) ?? false
+    node.classList.toggle('picked',included)
+    node.setAttribute('aria-pressed',String(included || id === selected))
+    if (picked && fixed(id)) node.setAttribute('aria-disabled','true')
+    else node.removeAttribute('aria-disabled')
+  }
+  scene.parentElement.classList.toggle('picking',!!picked)
+  selectPeople.hidden = !card.hidden || !openCard.hidden || backdrop.checked
+  selectPeople.querySelector('span').textContent = picked ? 'Готово' : 'Выбрать'
+  selectPeople.title = picked ? 'Снять выделение' : 'Выбрать портреты для перемещения и изменения размера'
+  pickedCount.hidden = !picked
+  portraitSize.hidden = !picked?.size
+  if (!picked) return
+  pickedCount.textContent = picked.size ? 'Выбрано ' + picked.size : 'Выберите портреты'
+  document.querySelector('#shrink').disabled = [...picked].every(id => factors.get(id) === .5)
+  document.querySelector('#grow').disabled = [...picked].every(id => factors.get(id) === 2)
 }
 
 // Отдельные узлы и точки разветвления. При перемещении путь следует за фото.
@@ -340,38 +400,93 @@ function startMove(e,id) {
   if (returnFrame) layout()
   const node = nodes.get(id)
   node.setPointerCapture(e.pointerId)
-  drag = { id, node, start:positions.get(id), x:e.clientX, y:e.clientY, pointer:e.pointerId }
+  const ids = picked?.has(id) ? picked : [id]
+  const starts = new Map()
+  for (const key of ids) starts.set(key, positions.get(key))
+  drag = { node, starts, x:e.clientX, y:e.clientY, pointer:e.pointerId }
+}
+scene.onpointerdown = e => {
+  if (e.target !== scene || !e.isPrimary || e.button !== 0) return
+  if (returnFrame) layout()
+  scene.setPointerCapture(e.pointerId)
+  drag = { x:e.clientX, y:e.clientY, pointer:e.pointerId }
+}
+function drawSelection(dx,dy) {
+  if (!picked) setPicking(true)
+  picked.clear()
+  const bounds = scene.getBoundingClientRect()
+  const left = drag.x - bounds.left + Math.min(0,dx)
+  const top = drag.y - bounds.top + Math.min(0,dy)
+  const width = Math.abs(dx), height = Math.abs(dy)
+  selectionBox.hidden = false
+  Object.assign(selectionBox.style, { left:left+'px', top:top+'px', width:width+'px', height:height+'px' })
+  for (const [id,p] of positions) {
+    if (id >= names.length || fixed(id)) continue
+    if (p.x >= left && p.x <= left+width && p.y >= top && p.y <= top+height) picked.add(id)
+  }
+  markSelection()
 }
 scene.onpointermove = e => {
   if (!drag || drag.pointer !== e.pointerId) return
-  const {start,node,id} = drag
-  const dx = e.clientX-drag.x, dy = e.clientY-drag.y
-  if (!node.moved && Math.hypot(dx,dy)<5) return
+  const {starts,node} = drag
+  let dx = e.clientX-drag.x, dy = e.clientY-drag.y
+  if (!drag.moved && Math.hypot(dx,dy)<5) return
+  drag.moved = true
+  if (!starts) {
+    if (card.hidden && !backdrop.checked) drawSelection(dx,dy)
+    return
+  }
   node.moved = true
-  node.classList.add('drag')
-  const x = Math.max(start.r, Math.min(scene.clientWidth-start.r, start.x+dx))
-  const y = Math.max(start.r, Math.min(scene.clientHeight-start.r-26, start.y+dy))
-  place(id,x,y)
+  // Вся группа сдвигается на одну величину, даже у края экрана.
+  const w = scene.clientWidth, h = scene.clientHeight
+  for (const [id,p] of starts) {
+    nodes.get(id).classList.add('drag')
+    dx = Math.max(Math.min(0,p.r-p.x),Math.min(Math.max(0,w-p.r-p.x),dx))
+    dy = Math.max(Math.min(0,p.r-p.y),Math.min(Math.max(0,h-p.r-26-p.y),dy))
+  }
+  place(starts,dx,dy)
 }
-function place(id,x,y) {
-  const node = nodes.get(id)
-  positions.set(id,{...positions.get(id),x,y})
-  node.style.left = x + 'px'
-  node.style.top = y + 'px'
+function place(starts,dx,dy) {
+  for (const [id,p] of starts) {
+    const node = nodes.get(id)
+    const x = p.x+dx, y = p.y+dy
+    positions.set(id,{...p,x,y})
+    node.style.left = x + 'px'
+    node.style.top = y + 'px'
+  }
   connect()
 }
 scene.onpointerup = scene.onpointercancel = e => {
   if (!drag || drag.pointer !== e.pointerId) return
-  const {id,node,start} = drag
+  const {starts,moved} = drag
   drag = null
-  node.classList.remove('drag')
-  if (!node.moved) return
-  const p = positions.get(id)
-  const hit = [...positions].some(([key,q]) => key !== id && Math.hypot(p.x-q.x,p.y-q.y) < p.r+q.r)
-  if (e.type === 'pointerup' && !hit) {
-    const old = offsets.get(id) ?? {x:0,y:0}
-    offsets.set(id,{x:old.x+(p.x-start.x)/zoom/scene.clientWidth, y:old.y+(p.y-start.y)/zoom/scene.clientHeight})
-  } else if (hit && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!starts) {
+    selectionBox.hidden = true
+    if (moved) {
+      if (picked && (!picked.size || e.type === 'pointercancel')) setPicking(false)
+    } else if (e.type === 'pointerup') {
+      if (!card.hidden) return closeCard()
+      if (!picked) branch = null
+      setPicking(false)
+    }
+    return
+  }
+  if (!moved) return
+  for (const id of starts.keys()) nodes.get(id).classList.remove('drag')
+  if (e.type === 'pointercancel') return layout()
+  const outside = [...positions].filter(([key]) => !starts.has(key))
+  const hit = [...starts.keys()].some(id => {
+    const p = positions.get(id)
+    return outside.some(([,q]) => Math.hypot(p.x-q.x,p.y-q.y) < p.r+q.r)
+  })
+  const [first,start] = starts.entries().next().value
+  const dx = positions.get(first).x-start.x, dy = positions.get(first).y-start.y
+  if (!hit) {
+    for (const id of starts.keys()) {
+      const old = offsets.get(id) ?? {x:0,y:0}
+      offsets.set(id,{x:old.x+dx/zoom/scene.clientWidth, y:old.y+dy/zoom/scene.clientHeight})
+    }
+  } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const from = performance.now()
     function settle(now) {
       const t = Math.max(0, (now-from)/2000)
@@ -381,7 +496,7 @@ scene.onpointerup = scene.onpointercancel = e => {
         return
       }
       const displacement = Math.exp(-7*t) * (Math.cos(17*t) + .41*Math.sin(17*t))
-      place(id,start.x+(p.x-start.x)*displacement,start.y+(p.y-start.y)*displacement)
+      place(starts,dx*displacement,dy*displacement)
       returnFrame = requestAnimationFrame(settle)
     }
     returnFrame = requestAnimationFrame(settle)
@@ -397,31 +512,34 @@ function scale(value) {
 }
 function original() {
   closeCard()
-  selected = branch = null
+  selected = branch = picked = null
   offsets.clear()
   factors.clear()
   scale(1)
 }
+function resizePortraits(ids,step) {
+  for (const id of ids) {
+    const tenths = Math.round((factors.get(id) ?? 1)*10)
+    factors.set(id,Math.max(5,Math.min(20,tenths+step))/10)
+  }
+  layout()
+}
 scene.addEventListener('wheel',e => {
+  if (drag) return e.preventDefault()
   if (e.ctrlKey) {
     const id = [...nodes.keys()].find(id => nodes.get(id).contains(e.target))
     if (id == null || id > 16) return
     e.preventDefault()
-    if (!fixed(id)) {
-      factors.set(id,Math.max(.5,Math.min(2,(factors.get(id) ?? 1)-Math.sign(e.deltaY)*.1)))
-      layout()
-    }
+    if (!fixed(id)) resizePortraits([id],-Math.sign(e.deltaY))
     return
   }
   e.preventDefault()
-  scale(zoom - Math.sign(e.deltaY)*.05)
+  if (picked?.size) resizePortraits(picked,-Math.sign(e.deltaY))
+  else scale(zoom - Math.sign(e.deltaY)*.05)
 },{passive:false})
-scene.onclick = e => {
-  if(e.target !== scene) return
-  if (!card.hidden) return closeCard()
-  selected = branch = null
-  layout()
-}
+selectPeople.onclick = () => setPicking(!picked)
+document.querySelector('#shrink').onclick = () => resizePortraits(picked,-1)
+document.querySelector('#grow').onclick = () => resizePortraits(picked,1)
 document.querySelector('#reset-scene').onclick = original
 document.querySelector('#near').onclick = () => scale(zoom+.1)
 document.querySelector('#far').onclick = () => scale(zoom-.1)
@@ -435,7 +553,10 @@ noPhoto.onchange = () => {
   }
   layout()
 }
-backdrop.onchange = () => { if (backdrop.checked) closeCard(); layout() }
+backdrop.onchange = () => {
+  if (backdrop.checked) { closeCard(); picked = null }
+  layout()
+}
 document.querySelector('.preview').addEventListener('design', e => { settings = e.detail; layout() })
 
 const search = document.querySelector('#search')
@@ -468,6 +589,6 @@ if (params.has('card') && names[id] && active(id)) {
       if (selected === previous.selected) restoreReading(previous.reading)
     }, {once:true})
   }
-} else if (!previous && params.get('person') === '4') selected = 4
+} else if (params.get('person') === '4') selected = 4
 scale(zoom)
 new ResizeObserver(layout).observe(scene)
