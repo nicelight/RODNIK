@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tree-lines.spec.ts:165:1 › FT-001-AC-012 · вход из-за границы отрисовки при переносе и возврате без прокрутки (1.3s)
+
+  1 passed (2.6s)

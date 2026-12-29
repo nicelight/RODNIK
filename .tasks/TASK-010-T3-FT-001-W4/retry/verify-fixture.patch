@@ -1,0 +1,31 @@
+--- telegram_sign_in_test.go
++++ telegram_sign_in_test.go
+@@ -50,9 +50,10 @@
+ 	return f
+ }
+ func (f *fixture) sign(t *testing.T, nonce, aud string, expires time.Time) string {
++ uid:=userID; if strings.HasPrefix(nonce,"accountB:"){uid++;nonce=strings.TrimPrefix(nonce,"accountB:")}
+ 	signer, err := jose.NewSigner(jose.SigningKey{Algorithm: jose.RS256, Key: f.key}, nil)
+ 	must(t, err)
+-	body, err := json.Marshal(map[string]any{"id": userID, "nonce": nonce, "iss": issuer, "aud": aud, "sub": "test-subject", "iat": f.now.Unix(), "exp": expires.Unix()})
++	body, err := json.Marshal(map[string]any{"id": uid, "nonce": nonce, "iss": issuer, "aud": aud, "sub": "test-subject", "iat": f.now.Unix(), "exp": expires.Unix()})
+ 	must(t, err)
+ 	signed, err := signer.Sign(body)
+ 	must(t, err)
+@@ -340,8 +341,14 @@
+ 	}
+ 	var count int
+ 	must(t, db.QueryRow("SELECT count(*) FROM accounts").Scan(&count))
+-	if count != 1 {
+-		t.Fatal("expected one account after browser sign-in")
++	fresh, err := testpostgres.Open(os.Getenv("RODNIK_TEST_SOCKET"))
++    must(t, err)
++    defer fresh.Close()
++    var summary string
++    must(t, fresh.QueryRow("select json_agg(s)::text from (select tree_id, name,variants from cards order by tree_id,name) s").Scan(&summary))
++    fmt.Fprintln(os.Stderr, "pgx", summary)
++    if count != 2 {
++       t.Fatal("expected two accounts after browser sign-in")
+ 	}
+ 	id, err := New(db).FindAccount(t.Context(), userID)
+ 	must(t, err)

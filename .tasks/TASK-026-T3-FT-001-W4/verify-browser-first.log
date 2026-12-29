@@ -1,0 +1,38 @@
+
+Running 1 test using 1 worker
+
+(node:17) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:17:59 http: TLS handshake error from 127.0.0.1:58234: remote error: tls: unknown certificate
+2026/12/29 19:17:59 http: TLS handshake error from 127.0.0.1:58246: remote error: tls: unknown certificate
+2026/12/29 19:17:59 http: TLS handshake error from 127.0.0.1:58268: remote error: tls: unknown certificate
+online 0 registered, rows 0
+2026/12/29 19:18:00 http: TLS handshake error from 127.0.0.1:59270: remote error: tls: unknown certificate
+2026/12/29 19:18:00 http: TLS handshake error from 127.0.0.1:59292: remote error: tls: unknown certificate
+2026/12/29 19:18:00 http: TLS handshake error from 127.0.0.1:59298: remote error: tls: unknown certificate
+online 100 registered, rows 50
+  ✘  1 verify-admin-pages.spec.ts:7:1 › AC-020 online boundaries, repeat and denial (2.6s)
+
+
+  1) verify-admin-pages.spec.ts:7:1 › AC-020 online boundaries, repeat and denial ──────────────────
+
+    Error: response.text: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+    Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+
+      51 |           const response = await denied
+      52 |           expect(response.status()).toBe(size===100 ? 401 : 403)
+    > 53 |           expect(await response.text()).toBe('')
+         |                                 ^
+      54 |           await expect(page.getByLabel('Логин')).toBeVisible()
+      55 |           await expect(page.locator('dd,table,nav')).toHaveCount(0)
+      56 |           console.log('page 2',response.status(),'body empty, list, counters and navigation cleared')
+        at run.ADMIN_LOGIN (/tmp/verify026.XyzH8rqG/frontend/verify-admin-pages.spec.ts:53:33)
+        at run (/tmp/verify026.XyzH8rqG/frontend/browser-site.ts:20:16)
+        at /tmp/verify026.XyzH8rqG/frontend/verify-admin-pages.spec.ts:15:7
+        at run (/tmp/verify026.XyzH8rqG/frontend/browser-site.ts:20:16)
+        at /tmp/verify026.XyzH8rqG/frontend/verify-admin-pages.spec.ts:13:5
+
+    Error Context: ../new-results/verify-admin-pages-AC-020--67877-oundaries-repeat-and-denial/error-context.md
+
+  1 failed
+    verify-admin-pages.spec.ts:7:1 › AC-020 online boundaries, repeat and denial ───────────────────

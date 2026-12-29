@@ -1,0 +1,16 @@
+=== RUN   TestAdminFT001AC017
+2026/12/29 16:43:56 OK   00001_telegram_sign_in.sql (4.05ms)
+2026/12/29 16:43:56 OK   00002_start_tree.sql (8.04ms)
+2026/12/29 16:43:56 goose: successfully migrated database to version: 2
+2026/12/29 16:43:56 goose: no migrations to run. current version: 2
+2026/12/29 16:43:56 OK   00001_telegram_sign_in.sql (3.97ms)
+2026/12/29 16:43:56 OK   00002_start_tree.sql (7.45ms)
+2026/12/29 16:43:56 goose: successfully migrated database to version: 2
+=== RUN   TestAdminFT001AC017/local_credentials
+    admin_sign_in_test.go:89: stage | POST /api/access/admin | 404
+    admin_sign_in_test.go:89: expected 204 without data
+--- FAIL: TestAdminFT001AC017 (1.25s)
+    --- FAIL: TestAdminFT001AC017/local_credentials (0.00s)
+FAIL
+FAIL	rodnik/cmd/rodnik	1.254s
+FAIL

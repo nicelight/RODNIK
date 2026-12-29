@@ -1,0 +1,474 @@
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [61.7ms]
++ diff -qr /home/serg/Projects/RODNIK/backend backend
++ diff -qr /home/serg/Projects/RODNIK/frontend/src frontend/src
++ go -C backend test -count=1 ./...
+ok  	rodnik	0.005s
+ok  	rodnik/access	1.749s
+ok  	rodnik/cmd/rodnik	4.508s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.309s
+?   	rodnik/tree	[no test files]
++ npm --prefix frontend run build:stage
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 42 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-Bei-3RIS.css              0.85 kB │ gzip:  0.41 kB
+dist-stage/assets/index-BJIe-8c8.css                    4.10 kB │ gzip:  1.56 kB
+dist-stage/assets/AdminSignIn-COzHs-n4.js               1.71 kB │ gzip:  0.90 kB
+dist-stage/assets/index-CSAsKKdW.js                   144.80 kB │ gzip: 52.72 kB
+
+✓ built in 221ms
++ go -C backend build -o rodnik ./cmd/rodnik
+error obtaining VCS status: exit status 128
+	Use -buildvcs=false to disable VCS stamping.
++ npm --prefix frontend run build
+
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.30 kB
+dist/assets/index-Cbbu28yd.css   0.79 kB │ gzip:  0.46 kB
+dist/assets/index-DAuPdNE3.js   67.57 kB │ gzip: 26.56 kB
+
+✓ built in 133ms
++ npm --prefix frontend run test:smoke
+
+> test:smoke
+> playwright test record-smoke.spec.ts telegram-sign-in.spec.ts start-tree.spec.ts first-parent.spec.ts admin-sign-in.spec.ts presence-heartbeat.spec.ts --reporter=list
+
+
+Running 6 tests using 6 workers
+
+(node:1113) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1115) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1114) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1117) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 2017 http://127.0.0.1:45697 /tmp/rodnik-3521136380
+POST 201 {
+  id: '39922f28-25bd-4308-a789-e644d38a3420',
+  value: 'Проверка a4954892-098b-4bf5-b4d7-b3bcc4e3e00f'
+}
+Go 2017 SIGTERM
+Go 2066 http://127.0.0.1:42553 /tmp/rodnik-3521136380
+GET 200 {
+  id: '39922f28-25bd-4308-a789-e644d38a3420',
+  value: 'Проверка a4954892-098b-4bf5-b4d7-b3bcc4e3e00f'
+}
+Go 2066 SIGTERM
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:53860: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:57898: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:33684: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:53888: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:33710: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:58392: remote error: tls: unknown certificate
+testpostgres exit 0 cleaned /tmp/rodnik-3521136380
+  ✓  4 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (2.5s)
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:58410: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:53908: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:57922: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:57928: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:33738: remote error: tls: unknown certificate
+a 0 POST 204
+GET 200
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:53924: remote error: tls: unknown certificate
+2026/12/29 17:12:53 http: TLS handshake error from 127.0.0.1:53938: remote error: tls: unknown certificate
+b 0 POST 204
+POST before lost response {
+  cardId: '75776b41-d9bd-45fe-a26a-3e460187beea',
+  treeId: 'fa821fe1-b56f-428f-ada0-95989ae24d40'
+}
+b 300 POST 204
+a 300 POST 204
+First link in automated mobile scenario (ms) 795
+POST 200
+GET 200
+a 600 POST 204
+b 600 POST 204
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:41508: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:41534: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:41554: remote error: tls: unknown certificate
+{ width: 360, height: 740 } {
+  cards: [
+    {
+      id: '280df320-d183-4e89-a58f-ddad45295c68',
+      name: 'Лола',
+      personId: '128f0811-74e1-48a4-85ae-9fc1609f6d49',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: 'da38bf86-107c-470c-a291-5219d80c029d',
+      name: 'Зуҳро',
+      personId: '54cd8a02-2915-4bce-8477-c24ffa98545d',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '54cd8a02-2915-4bce-8477-c24ffa98545d',
+      parentId: '128f0811-74e1-48a4-85ae-9fc1609f6d49'
+    }
+  ],
+  marriages: [],
+  personId: '54cd8a02-2915-4bce-8477-c24ffa98545d',
+  treeId: '173bd2b8-aa0b-428c-9cf7-f431630d3d40'
+} substituted child 403
+GET { width: 360, height: 740 } {
+  cards: [
+    {
+      id: '75776b41-d9bd-45fe-a26a-3e460187beea',
+      name: 'Зуҳро',
+      personId: '55a53997-70d8-4dfa-b7b1-4e795e4a507e',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [],
+  marriages: [],
+  personId: '55a53997-70d8-4dfa-b7b1-4e795e4a507e',
+  treeId: 'fa821fe1-b56f-428f-ada0-95989ae24d40'
+}
+database parent=128f0811-74e1-48a4-85ae-9fc1609f6d49 card=280df320-d183-4e89-a58f-ddad45295c68 name=Лола child=54cd8a02-2915-4bce-8477-c24ffa98545d
+database tree=173bd2b8-aa0b-428c-9cf7-f431630d3d40 card=da38bf86-107c-470c-a291-5219d80c029d person=54cd8a02-2915-4bce-8477-c24ffa98545d name=Зуҳро
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:53954: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:53960: remote error: tls: unknown certificate
+database tree=fa821fe1-b56f-428f-ada0-95989ae24d40 card=75776b41-d9bd-45fe-a26a-3e460187beea person=55a53997-70d8-4dfa-b7b1-4e795e4a507e name=Зуҳро
+b 600 POST 204
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:60624: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:60646: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:60650: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:60662: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:50892: remote error: tls: unknown certificate
+t=900s, signed out [ 401, 401 ] total POSTs 7
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:50916: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:50924: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:55144: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:55166: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:55186: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:55202: remote error: tls: unknown certificate
+  ✓  1 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (4.0s)
+GET 200
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:44464: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:44494: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:44510: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:44516: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:44530: remote error: tls: unknown certificate
+2026/12/29 17:12:54 http: TLS handshake error from 127.0.0.1:44562: remote error: tls: unknown certificate
+  ✓  3 telegram-sign-in.spec.ts:6:1 › FT-001-AC-004 · Вход через Telegram на телефоне и компьютере (4.4s)
+  ✓  5 admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход (4.5s)
+GET { width: 1440, height: 900 } {
+  cards: [
+    {
+      id: '75776b41-d9bd-45fe-a26a-3e460187beea',
+      name: 'Зуҳро',
+      personId: '55a53997-70d8-4dfa-b7b1-4e795e4a507e',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [],
+  marriages: [],
+  personId: '55a53997-70d8-4dfa-b7b1-4e795e4a507e',
+  treeId: 'fa821fe1-b56f-428f-ada0-95989ae24d40'
+}
+database tree=fa821fe1-b56f-428f-ada0-95989ae24d40 card=75776b41-d9bd-45fe-a26a-3e460187beea person=55a53997-70d8-4dfa-b7b1-4e795e4a507e name=Зуҳро
+{ width: 1440, height: 900 } {
+  cards: [
+    {
+      id: '280df320-d183-4e89-a58f-ddad45295c68',
+      name: 'Лола',
+      personId: '128f0811-74e1-48a4-85ae-9fc1609f6d49',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: 'da38bf86-107c-470c-a291-5219d80c029d',
+      name: 'Зуҳро',
+      personId: '54cd8a02-2915-4bce-8477-c24ffa98545d',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '54cd8a02-2915-4bce-8477-c24ffa98545d',
+      parentId: '128f0811-74e1-48a4-85ae-9fc1609f6d49'
+    }
+  ],
+  marriages: [],
+  personId: '54cd8a02-2915-4bce-8477-c24ffa98545d',
+  treeId: '173bd2b8-aa0b-428c-9cf7-f431630d3d40'
+} substituted child 403
+database parent=128f0811-74e1-48a4-85ae-9fc1609f6d49 card=280df320-d183-4e89-a58f-ddad45295c68 name=Лола child=54cd8a02-2915-4bce-8477-c24ffa98545d
+database tree=173bd2b8-aa0b-428c-9cf7-f431630d3d40 card=da38bf86-107c-470c-a291-5219d80c029d person=54cd8a02-2915-4bce-8477-c24ffa98545d name=Зуҳро
+  ✓  6 start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере (4.6s)
+  ✓  2 first-parent.spec.ts:7:1 › FT-001-AC-001 · Первая связь на телефоне и после входа на компьютере (4.8s)
+
+  6 passed (6.8s)
++ go -C backend build -buildvcs=false -o rodnik ./cmd/rodnik
++ go -C backend test -count=1 -v -run TestAddParentFT001AC001 ./cmd/rodnik
+=== RUN   TestAddParentFT001AC001
+2026/12/29 17:13:04 OK   00001_telegram_sign_in.sql (4.17ms)
+2026/12/29 17:13:04 OK   00002_start_tree.sql (7.18ms)
+2026/12/29 17:13:04 OK   00003_admin_sessions.sql (828.46µs)
+2026/12/29 17:13:04 OK   00004_last_heartbeat.sql (509.1µs)
+2026/12/29 17:13:04 goose: successfully migrated database to version: 4
+    add_parent_test.go:34: POST /api/tree → 200 {"cardId":"aa4b5f2c-e8ef-458a-9851-a7818992a144","treeId":"27a4892d-99b9-49a8-8202-c9329aa2392c"}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"aa4b5f2c-e8ef-458a-9851-a7818992a144","name":"Зуҳро","personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","treeId":"27a4892d-99b9-49a8-8202-c9329aa2392c"}}
+    add_parent_test.go:39: POST /api/tree/parents → 403 
+    add_parent_test.go:40: POST /api/tree → 200 {"cardId":"4244f0d5-b0d9-490b-a773-6654c1f7ae85","treeId":"4fc08f07-7c42-40a8-b880-8002d0246457"}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"4244f0d5-b0d9-490b-a773-6654c1f7ae85","name":"Саид","personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","treeId":"4fc08f07-7c42-40a8-b880-8002d0246457"}}
+    add_parent_test.go:64: POST /api/tree/parents → 401 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:69: POST /api/tree/parents → 403 
+    add_parent_test.go:69: POST /api/tree/parents → 403 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"aa4b5f2c-e8ef-458a-9851-a7818992a144","name":"Зуҳро","personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","treeId":"27a4892d-99b9-49a8-8202-c9329aa2392c"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"4244f0d5-b0d9-490b-a773-6654c1f7ae85","name":"Саид","personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","treeId":"4fc08f07-7c42-40a8-b880-8002d0246457"}}
+    add_parent_test.go:72: database people=2 cards=2 links=0
+    add_parent_test.go:77: POST /api/tree/parents → 503 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"aa4b5f2c-e8ef-458a-9851-a7818992a144","name":"Зуҳро","personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","treeId":"27a4892d-99b9-49a8-8202-c9329aa2392c"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"4244f0d5-b0d9-490b-a773-6654c1f7ae85","name":"Саид","personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","treeId":"4fc08f07-7c42-40a8-b880-8002d0246457"}}
+    add_parent_test.go:78: database people=2 cards=2 links=0
+    add_parent_test.go:83: POST /api/tree/parents → 200 {"card":{"id":"c616f5e5-6167-4a7f-9fd1-418b80fbe988","name":"Лола","personId":"731eb3f8-c5e0-44a2-a3c1-11bab501c8a7","revision":1,"variants":[]},"link":{"childId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","parentId":"731eb3f8-c5e0-44a2-a3c1-11bab501c8a7"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"aa4b5f2c-e8ef-458a-9851-a7818992a144","name":"Зуҳро","personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","revision":1,"variants":[]},{"id":"c616f5e5-6167-4a7f-9fd1-418b80fbe988","name":"Лола","personId":"731eb3f8-c5e0-44a2-a3c1-11bab501c8a7","revision":1,"variants":[]}],"links":[{"childId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","parentId":"731eb3f8-c5e0-44a2-a3c1-11bab501c8a7"}],"marriages":[],"personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","treeId":"27a4892d-99b9-49a8-8202-c9329aa2392c"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"4244f0d5-b0d9-490b-a773-6654c1f7ae85","name":"Саид","personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","treeId":"4fc08f07-7c42-40a8-b880-8002d0246457"}}
+    add_parent_test.go:98: database people=3 cards=3 links=1
+    add_parent_test.go:99: POST /api/access/logout → 204 
+    add_parent_test.go:100: POST /api/tree/parents → 401 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"aa4b5f2c-e8ef-458a-9851-a7818992a144","name":"Зуҳро","personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","revision":1,"variants":[]},{"id":"c616f5e5-6167-4a7f-9fd1-418b80fbe988","name":"Лола","personId":"731eb3f8-c5e0-44a2-a3c1-11bab501c8a7","revision":1,"variants":[]}],"links":[{"childId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","parentId":"731eb3f8-c5e0-44a2-a3c1-11bab501c8a7"}],"marriages":[],"personId":"38d25ec6-baba-4ff9-b02e-40316ce5146e","treeId":"27a4892d-99b9-49a8-8202-c9329aa2392c"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"4244f0d5-b0d9-490b-a773-6654c1f7ae85","name":"Саид","personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"94358cf5-0f85-4dcb-9d68-6ee02f679201","treeId":"4fc08f07-7c42-40a8-b880-8002d0246457"}}
+    add_parent_test.go:101: database people=3 cards=3 links=1
+--- PASS: TestAddParentFT001AC001 (0.63s)
+PASS
+ok  	rodnik/cmd/rodnik	0.636s
++ npm --prefix frontend run test:smoke
+
+> test:smoke
+> playwright test record-smoke.spec.ts telegram-sign-in.spec.ts start-tree.spec.ts first-parent.spec.ts admin-sign-in.spec.ts presence-heartbeat.spec.ts --reporter=list
+
+
+Running 6 tests using 6 workers
+
+(node:185) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:187) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:186) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 932 http://127.0.0.1:45621 /tmp/rodnik-2201277187
+POST 201 {
+  id: '34d831d6-3134-4bd3-8581-93b2b4d5f9f6',
+  value: 'Проверка e495f17e-e5a9-43a7-a991-860a786a2153'
+}
+Go 932 SIGTERM
+Go 1059 http://127.0.0.1:41533 /tmp/rodnik-2201277187
+GET 200 {
+  id: '34d831d6-3134-4bd3-8581-93b2b4d5f9f6',
+  value: 'Проверка e495f17e-e5a9-43a7-a991-860a786a2153'
+}
+Go 1059 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-2201277187
+  ✓  6 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (1.9s)
+2026/12/29 17:13:09 http: TLS handshake error from 127.0.0.1:39450: remote error: tls: unknown certificate
+2026/12/29 17:13:09 http: TLS handshake error from 127.0.0.1:39466: remote error: tls: unknown certificate
+2026/12/29 17:13:09 http: TLS handshake error from 127.0.0.1:58334: remote error: tls: unknown certificate
+2026/12/29 17:13:09 http: TLS handshake error from 127.0.0.1:58364: remote error: tls: unknown certificate
+2026/12/29 17:13:09 http: TLS handshake error from 127.0.0.1:39492: remote error: tls: unknown certificate
+2026/12/29 17:13:09 http: TLS handshake error from 127.0.0.1:51900: remote error: tls: unknown certificate
+2026/12/29 17:13:09 http: TLS handshake error from 127.0.0.1:51914: remote error: tls: unknown certificate
+GET 200
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:37918: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:37940: remote error: tls: unknown certificate
+a 0 POST 204
+POST before lost response {
+  cardId: '8f261234-5d23-4332-85e2-669b541ce643',
+  treeId: '8e12b612-5eea-4b5c-aaf0-51d06dfa0a28'
+}
+POST 200
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:51926: remote error: tls: unknown certificate
+GET 200
+b 0 POST 204
+GET { width: 360, height: 740 } {
+  cards: [
+    {
+      id: '8f261234-5d23-4332-85e2-669b541ce643',
+      name: 'Зуҳро',
+      personId: '42c4b6fa-b2a2-4ac9-b827-859be8e7d09d',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [],
+  marriages: [],
+  personId: '42c4b6fa-b2a2-4ac9-b827-859be8e7d09d',
+  treeId: '8e12b612-5eea-4b5c-aaf0-51d06dfa0a28'
+}
+b 300 POST 204
+a 300 POST 204
+database tree=8e12b612-5eea-4b5c-aaf0-51d06dfa0a28 card=8f261234-5d23-4332-85e2-669b541ce643 person=42c4b6fa-b2a2-4ac9-b827-859be8e7d09d name=Зуҳро
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:54528: remote error: tls: unknown certificate
+a 600 POST 204
+b 600 POST 204
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:54552: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:54566: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:54572: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:38536: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:45768: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:38562: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:51938: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:38566: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:38578: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:45778: remote error: tls: unknown certificate
+b 600 POST 204
+First link in automated mobile scenario (ms) 787
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:45794: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:45802: remote error: tls: unknown certificate
+2026/12/29 17:13:10 http: TLS handshake error from 127.0.0.1:45808: remote error: tls: unknown certificate
+t=900s, signed out [ 401, 401 ] total POSTs 7
+GET 200
+{ width: 360, height: 740 } {
+  cards: [
+    {
+      id: '1a81e195-24c9-4033-9dba-10992325f2f8',
+      name: 'Лола',
+      personId: '0d7eaf81-8177-4aa4-8e84-c13588d17477',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: 'cb1dbf33-99e8-41e2-aeaa-a8f751ad8ac6',
+      name: 'Зуҳро',
+      personId: '8ea0bda5-eb6b-4788-a61f-d1cae957f1f4',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '8ea0bda5-eb6b-4788-a61f-d1cae957f1f4',
+      parentId: '0d7eaf81-8177-4aa4-8e84-c13588d17477'
+    }
+  ],
+  marriages: [],
+  personId: '8ea0bda5-eb6b-4788-a61f-d1cae957f1f4',
+  treeId: '778bef1a-f451-4cc2-9899-95e3d2112401'
+} substituted child 403
+database parent=0d7eaf81-8177-4aa4-8e84-c13588d17477 card=1a81e195-24c9-4033-9dba-10992325f2f8 name=Лола child=8ea0bda5-eb6b-4788-a61f-d1cae957f1f4
+database tree=778bef1a-f451-4cc2-9899-95e3d2112401 card=cb1dbf33-99e8-41e2-aeaa-a8f751ad8ac6 person=8ea0bda5-eb6b-4788-a61f-d1cae957f1f4 name=Зуҳро
+2026/12/29 17:13:11 http: TLS handshake error from 127.0.0.1:38596: remote error: tls: unknown certificate
+2026/12/29 17:13:11 http: TLS handshake error from 127.0.0.1:38598: remote error: tls: unknown certificate
+  ✓  3 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (3.8s)
+2026/12/29 17:13:11 http: TLS handshake error from 127.0.0.1:48750: remote error: tls: unknown certificate
+2026/12/29 17:13:11 http: TLS handshake error from 127.0.0.1:54598: remote error: tls: unknown certificate
+2026/12/29 17:13:11 http: TLS handshake error from 127.0.0.1:48756: remote error: tls: unknown certificate
+2026/12/29 17:13:11 http: TLS handshake error from 127.0.0.1:54610: remote error: tls: unknown certificate
+2026/12/29 17:13:11 http: TLS handshake error from 127.0.0.1:54632: remote error: tls: unknown certificate
+2026/12/29 17:13:11 http: TLS handshake error from 127.0.0.1:48772: remote error: tls: unknown certificate
+GET { width: 1440, height: 900 } {
+  cards: [
+    {
+      id: '8f261234-5d23-4332-85e2-669b541ce643',
+      name: 'Зуҳро',
+      personId: '42c4b6fa-b2a2-4ac9-b827-859be8e7d09d',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [],
+  marriages: [],
+  personId: '42c4b6fa-b2a2-4ac9-b827-859be8e7d09d',
+  treeId: '8e12b612-5eea-4b5c-aaf0-51d06dfa0a28'
+}
+database tree=8e12b612-5eea-4b5c-aaf0-51d06dfa0a28 card=8f261234-5d23-4332-85e2-669b541ce643 person=42c4b6fa-b2a2-4ac9-b827-859be8e7d09d name=Зуҳро
+  ✓  1 admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход (4.3s)
+  ✓  4 telegram-sign-in.spec.ts:6:1 › FT-001-AC-004 · Вход через Telegram на телефоне и компьютере (4.2s)
+  ✓  2 start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере (4.4s)
+{ width: 1440, height: 900 } {
+  cards: [
+    {
+      id: '1a81e195-24c9-4033-9dba-10992325f2f8',
+      name: 'Лола',
+      personId: '0d7eaf81-8177-4aa4-8e84-c13588d17477',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: 'cb1dbf33-99e8-41e2-aeaa-a8f751ad8ac6',
+      name: 'Зуҳро',
+      personId: '8ea0bda5-eb6b-4788-a61f-d1cae957f1f4',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '8ea0bda5-eb6b-4788-a61f-d1cae957f1f4',
+      parentId: '0d7eaf81-8177-4aa4-8e84-c13588d17477'
+    }
+  ],
+  marriages: [],
+  personId: '8ea0bda5-eb6b-4788-a61f-d1cae957f1f4',
+  treeId: '778bef1a-f451-4cc2-9899-95e3d2112401'
+} substituted child 403
+database parent=0d7eaf81-8177-4aa4-8e84-c13588d17477 card=1a81e195-24c9-4033-9dba-10992325f2f8 name=Лола child=8ea0bda5-eb6b-4788-a61f-d1cae957f1f4
+database tree=778bef1a-f451-4cc2-9899-95e3d2112401 card=cb1dbf33-99e8-41e2-aeaa-a8f751ad8ac6 person=8ea0bda5-eb6b-4788-a61f-d1cae957f1f4 name=Зуҳро
+  ✓  5 first-parent.spec.ts:7:1 › FT-001-AC-001 · Первая связь на телефоне и после входа на компьютере (4.7s)
+
+  6 passed (6.5s)
++ go -C backend build -o /tmp/verify008.twRCe0FR/rodnik-vcs ./cmd/rodnik
++ for picture in add phone desktop
++ cmp /tmp/verify008.twRCe0FR/frontend/test-results/first-parent-FT-001-AC-001-9076e-и-после-входа-на-компьютере/add.png .tasks/TASK-008-T3-FT-001-W3/add.png
++ for picture in add phone desktop
++ cmp /tmp/verify008.twRCe0FR/frontend/test-results/first-parent-FT-001-AC-001-9076e-и-после-входа-на-компьютере/phone.png .tasks/TASK-008-T3-FT-001-W3/phone.png
++ for picture in add phone desktop
++ cmp /tmp/verify008.twRCe0FR/frontend/test-results/first-parent-FT-001-AC-001-9076e-и-после-входа-на-компьютере/desktop.png .tasks/TASK-008-T3-FT-001-W3/desktop.png
++ echo 'Repository build and screenshot comparisons OK'
+Repository build and screenshot comparisons OK

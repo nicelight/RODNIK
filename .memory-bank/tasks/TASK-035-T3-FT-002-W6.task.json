@@ -1,0 +1,107 @@
+{
+  "id": "TASK-035-T3-FT-002-W6",
+  "title": "Отправить телефон и сообщение разработчикам с экрана ошибки",
+  "status": "planned",
+  "wave": "W6",
+  "feature": "FT-002",
+  "tier": "T3",
+  "reqs": [
+    "REQ-043",
+    "REQ-045"
+  ],
+  "depends_on": [
+    "TASK-034-T3-FT-002-W5"
+  ],
+  "purpose": "Дать человеку возможность получить ответ, даже если войти не удалось.",
+  "success_outcome": "Добровольно отправленные телефон и сообщение доступны администратору рядом с нужной ошибкой и не изменяют вход или права.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-013",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-008",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/http-api.md#ссылки-приглашений",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/architecture/frontend-architecture.md#приглашение-в-дерево",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/contracts/resource-access.md#служебный-доступ",
+    ".memory-bank/contracts/http-api.md#админка",
+    ".memory-bank/contracts/http-api.md#журнал-приглашений",
+    ".memory-bank/domains/account-access.md#журнал-приглашений",
+    ".memory-bank/prd.md#проблемы-с-приглашениями",
+    ".memory-bank/architecture/frontend-architecture.md#проблемы-с-приглашениями",
+    ".memory-bank/contracts/http-api.md#обращение-разработчикам",
+    ".memory-bank/contracts/http-api.md#обработчики-go"
+  ],
+  "touched_files": [
+    "backend/access/invitation_feedback.go",
+    "backend/access/invitation_feedback.sql",
+    "backend/migrations/",
+    "backend/access/invitation_feedback_test.go",
+    "frontend/src/access/InvitationFeedback.vue",
+    "frontend/src/admin/InvitationIssues.vue",
+    "frontend/invitation-feedback.spec.ts",
+    "frontend/package.json",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/record-api.d.ts",
+    "frontend/src/stage.ts"
+  ],
+  "constraints": [
+    "«Доступ» в backend/access/ связывает обращение с одной ошибкой по отдельному ключу. Никакого автоматического сообщения человеку, привязки телефона или чтения чужих обращений. В интерфейсе показывать текст без исполнения разметки.",
+    "Права проверяет «Доступ». HTTP и cmd/rodnik только передают данные и подключают зависимости. Запрещены запись в чужие таблицы и обратные вызовы из «Доступа» в «Дерево».",
+    "Общий OpenAPI, Fetch с X-Rodnik для POST, русские тексты в i18next. Не включать токены, cookie и полные ссылки в журналы и доказательства. Для проверок использовать только вымышленные контакты."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go, границы модулей и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Сайт и типы Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Сценарии сайта",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "Для каждого прогона заново поднять временный PostgreSQL с Goose, вымышленными данными и подменой Telegram. Повторить на чистой БД, остановить кластер и убрать каталог даже при сбое. Перечитать PostgreSQL через pgx/sqlc после перезапуска Go. Применить миграции с нуля и с заполненной предыдущей схемы, проверить повтор и сохранность данных.",
+    "Проверить HTTP через маршруты Go и экран в Playwright в мобильном и широком профилях. Включить новый сценарий в test:smoke. Проверить TestModuleImportsFT001AC013 без ослабления границ.",
+    "FT-002-AC-013 — Через сайт и API создать ошибки до и после входа. Одну закрыть без отправки. Для двух других дать разные вымышленные телефоны и сообщения, потерять ответ и повторить. Подставить ID журнала и токен вместо ключа, попробовать заменить принятый текст. Проверить отсутствие доступа к телефону и сообщению без служебного сеанса и из другого окружения."
+  ],
+  "evidence_required": [
+    "FT-002-AC-013 — RED: Обращения отсутствуют, смешаны, доступны постороннему либо повтор изменяет данные. GREEN: Администратор видит ровно по одной верной паре у двух ошибок, третья без обращения. Вне служебного сеанса своего окружения контакты и текст не выдаются. Подмена и перезапись отклонены, прежние данные входа и членства совпали. Артефакт — сверка HTTP, снимка админки и строк БД без ключей и настоящих контактов."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Выкладка, реальные аккаунты, рассылка приглашений, внешние сервисы и рабочие БД."
+    ]
+  }
+}

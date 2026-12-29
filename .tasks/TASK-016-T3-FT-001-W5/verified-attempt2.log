@@ -1,0 +1,147 @@
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [152.7ms]
++ diff -qr backend /home/serg/Projects/RODNIK/backend
++ cmp frontend/src/record-api.d.ts /home/serg/Projects/RODNIK/frontend/src/record-api.d.ts
++ npm --prefix frontend run build:stage
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 58 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-25QDP46F.css              2.09 kB │ gzip:  0.80 kB
+dist-stage/assets/index-CcoXoRnr.css                    7.83 kB │ gzip:  2.44 kB
+dist-stage/assets/AdminSignIn-Dr30r4rE.js               4.30 kB │ gzip:  1.90 kB
+dist-stage/assets/index-DI7RmF2c.js                   168.74 kB │ gzip: 61.18 kB
+
+✓ built in 835ms
++ go -C backend test -count=1 ./...
+ok  	rodnik	0.024s
+ok  	rodnik/access	7.581s
+ok  	rodnik/cmd/rodnik	9.915s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	2.042s
+?   	rodnik/tree	[no test files]
+ok  	rodnik/tree/kinship	0.002s
++ go -C backend test -count=1 -v ./cmd/rodnik -run TestFindRelative
+=== RUN   TestFindRelativeFT001AC016
+2026/12/29 20:10:48 OK   00001_telegram_sign_in.sql (4.89ms)
+2026/12/29 20:10:48 OK   00002_start_tree.sql (11.63ms)
+2026/12/29 20:10:48 OK   00003_admin_sessions.sql (1.21ms)
+2026/12/29 20:10:48 OK   00004_last_heartbeat.sql (577.71µs)
+2026/12/29 20:10:48 OK   00005_person_name.sql (2.5ms)
+2026/12/29 20:10:48 goose: successfully migrated database to version: 5
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D2%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]},{"id":"two","name":"Ҷамшед","personId":"b","revision":1,"variants":[]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%A7%D1%83%D0%B6%D0%BE%D0%B9 → 200 []
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%25 → 200 []
+    find_relative_test.go:80: GET /api/tree/search?treeId=away&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:81: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:82: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4&treeId=away → 400 
+    find_relative_test.go:83: GET /api/tree/search?treeId=home&name=%20 → 400 
+    find_relative_test.go:84: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+    find_relative_test.go:85: POST /api/access/logout → 204 
+    find_relative_test.go:86: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+--- PASS: TestFindRelativeFT001AC016 (0.99s)
+PASS
+ok  	rodnik/cmd/rodnik	1.000s
++ cd frontend
++ ./node_modules/.bin/playwright test relative-search.spec.ts verify-session.spec.ts presence-heartbeat.spec.ts --workers=1 --reporter=list
+
+Running 4 tests using 1 worker
+
+(node:1384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:10:53 http: TLS handshake error from 127.0.0.1:54692: remote error: tls: unknown certificate
+2026/12/29 20:10:53 http: TLS handshake error from 127.0.0.1:54698: remote error: tls: unknown certificate
+2026/12/29 20:10:53 http: TLS handshake error from 127.0.0.1:54712: remote error: tls: unknown certificate
+a 0 POST 204
+2026/12/29 20:10:54 http: TLS handshake error from 127.0.0.1:54716: remote error: tls: unknown certificate
+b 0 POST 204
+a 300 POST 204
+b 300 POST 204
+a 600 POST 204
+b 600 POST 204
+2026/12/29 20:10:54 http: TLS handshake error from 127.0.0.1:54724: remote error: tls: unknown certificate
+2026/12/29 20:10:54 http: TLS handshake error from 127.0.0.1:54732: remote error: tls: unknown certificate
+b 600 POST 204
+t=900s, signed out [ 401, 401 ] total POSTs 7
+  ✓  1 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (3.4s)
+2026/12/29 20:10:57 http: TLS handshake error from 127.0.0.1:40900: remote error: tls: unknown certificate
+2026/12/29 20:10:57 http: TLS handshake error from 127.0.0.1:40930: remote error: tls: unknown certificate
+2026/12/29 20:10:57 http: TLS handshake error from 127.0.0.1:40946: remote error: tls: unknown certificate
+2026/12/29 20:10:57 http: TLS handshake error from 127.0.0.1:40962: remote error: tls: unknown certificate
+2026/12/29 20:10:57 http: TLS handshake error from 127.0.0.1:40968: remote error: tls: unknown certificate
+Pixel 5, cards 4 portraits 3
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 39
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 29.899999998509884
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 30
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 27.899999998509884
+account switch c → d, delayed 200 after logout hidden, replay 401
+  ✓  2 relative-search.spec.ts:9:1 › FT-001-AC-016 · Имя и вариант в свёрнутой ветви и смена аккаунта (5.0s)
+  ✓  3 relative-search.spec.ts:170:1 › FT-001-AC-016 · Отказ маячка закрывает только текущую выдачу (482ms)
+2026/12/29 20:11:02 http: TLS handshake error from 127.0.0.1:34952: remote error: tls: unknown certificate
+2026/12/29 20:11:02 http: TLS handshake error from 127.0.0.1:34974: remote error: tls: unknown certificate
+2026/12/29 20:11:02 http: TLS handshake error from 127.0.0.1:34994: remote error: tls: unknown certificate
+search 200, first heartbeat 204, result Гулноз  viewport { width: 393, height: 727 }
+clicked logout
+received 204, withholding
+replay denied
+fast forwarded
+heartbeat 401
+logout from B 204 queued, replay 401, heartbeat A 401
+result visible false
+cluster removed true
+  ✓  4 verify-session.spec.ts:6:1 › TASK-016 · Доступ к результату после подтверждения выхода сервером (3.4s)
+
+  4 passed (14.5s)

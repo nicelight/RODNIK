@@ -3,37 +3,3 @@
 //   sqlc v1.30.0
 
 package access
-
-import (
-	"database/sql"
-	"time"
-)
-
-type Account struct {
-	ID         int64
-	TelegramID int64
-}
-
-type AccountDevice struct {
-	AccountID  int64
-	Channel    string
-	DeviceHash []byte
-	FirstLogin time.Time
-}
-
-type AccountSession struct {
-	SessionHash []byte
-	AccountID   int64
-	Channel     string
-	DeviceHash  []byte
-	SignedInAt  time.Time
-	ExpiresAt   time.Time
-	RevokedAt   sql.NullTime
-}
-
-type TelegramAttempt struct {
-	AttemptHash []byte
-	Nonce       string
-	ExpiresAt   time.Time
-	VerifiedID  sql.NullInt64
-}

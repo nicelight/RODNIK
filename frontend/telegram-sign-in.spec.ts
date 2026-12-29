@@ -1,27 +1,7 @@
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { createInterface } from 'node:readline'
+import { run } from './browser-site'
 import { expect, test } from '@playwright/test'
-
-async function run(binary: string, socket: string, check: (address: string) => Promise<void>) {
-  const child = spawn(binary, ['-test.run', socket ? '^TestBrowserSite$' : '^TestBrowserCluster$'], {
-    cwd: '../backend/access',
-    env: { ...process.env, RODNIK_BROWSER_TEST: socket ? 'site' : 'cluster', RODNIK_TEST_SOCKET: socket },
-    stdio: ['pipe', 'pipe', 'inherit'],
-  })
-  const closed = new Promise(resolve => child.once('close', resolve))
-  try {
-    const ready = new Promise<string>((resolve, reject) => {
-      child.on('error', reject)
-      createInterface({ input: child.stdout }).once('line', resolve)
-      closed.then(() => reject(new Error('Test process stopped before ready')))
-    })
-    await check(await ready)
-  } finally {
-    child.stdin.end()
-    expect(await closed).toBe(0)
-  }
-}
 
 test('FT-001-AC-004 · Вход через Telegram на телефоне и компьютере', async ({ browser }, info) => {
   test.setTimeout(90000)

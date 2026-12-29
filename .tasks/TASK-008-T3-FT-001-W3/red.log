@@ -1,0 +1,16 @@
+=== RUN   TestAddParentFT001AC001
+2026/12/29 17:07:28 OK   00001_telegram_sign_in.sql (3.98ms)
+2026/12/29 17:07:28 OK   00002_start_tree.sql (7.15ms)
+2026/12/29 17:07:28 OK   00003_admin_sessions.sql (1.05ms)
+2026/12/29 17:07:28 OK   00004_last_heartbeat.sql (604.44µs)
+2026/12/29 17:07:28 goose: successfully migrated database to version: 4
+    add_parent_test.go:32: POST /api/tree → 200 {"cardId":"badab5b3-fd34-4751-94de-e753b5257cc7","treeId":"24e49bbd-541c-4491-84fb-3480634f8e4a"}
+    add_parent_test.go:27: GET /api/tree → 200 {"tree":{"cards":[{"id":"badab5b3-fd34-4751-94de-e753b5257cc7","name":"Зуҳро","personId":"d277779a-1383-4caf-a76c-fd9f9a72334c","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"d277779a-1383-4caf-a76c-fd9f9a72334c","treeId":"24e49bbd-541c-4491-84fb-3480634f8e4a"}}
+    add_parent_test.go:36: POST /api/tree/parents → 404 404 page not found
+    add_parent_test.go:36: wanted 200
+    add_parent_test.go:27: GET /api/tree → 200 {"tree":{"cards":[{"id":"badab5b3-fd34-4751-94de-e753b5257cc7","name":"Зуҳро","personId":"d277779a-1383-4caf-a76c-fd9f9a72334c","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"d277779a-1383-4caf-a76c-fd9f9a72334c","treeId":"24e49bbd-541c-4491-84fb-3480634f8e4a"}}
+    add_parent_test.go:38: first link missing
+--- FAIL: TestAddParentFT001AC001 (0.65s)
+FAIL
+FAIL	rodnik/cmd/rodnik	0.652s
+FAIL

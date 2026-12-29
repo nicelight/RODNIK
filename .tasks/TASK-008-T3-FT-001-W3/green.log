@@ -1,0 +1,40 @@
+=== RUN   TestAddParentFT001AC001
+2026/12/29 17:08:42 OK   00001_telegram_sign_in.sql (3.88ms)
+2026/12/29 17:08:42 OK   00002_start_tree.sql (7.37ms)
+2026/12/29 17:08:42 OK   00003_admin_sessions.sql (923.84µs)
+2026/12/29 17:08:42 OK   00004_last_heartbeat.sql (471.52µs)
+2026/12/29 17:08:42 goose: successfully migrated database to version: 4
+    add_parent_test.go:34: POST /api/tree → 200 {"cardId":"5dd1510d-bc05-4839-bd8d-085ecba4a039","treeId":"d2ac1fd6-f012-43f1-ad78-b265c4b3ea52"}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"5dd1510d-bc05-4839-bd8d-085ecba4a039","name":"Зуҳро","personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","treeId":"d2ac1fd6-f012-43f1-ad78-b265c4b3ea52"}}
+    add_parent_test.go:39: POST /api/tree/parents → 403 
+    add_parent_test.go:40: POST /api/tree → 200 {"cardId":"0304a2c7-af73-447a-b9e6-953c8a02d107","treeId":"e46bc6ff-b020-44c6-8eca-6bbf996e7308"}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"0304a2c7-af73-447a-b9e6-953c8a02d107","name":"Саид","personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","treeId":"e46bc6ff-b020-44c6-8eca-6bbf996e7308"}}
+    add_parent_test.go:64: POST /api/tree/parents → 401 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:69: POST /api/tree/parents → 403 
+    add_parent_test.go:69: POST /api/tree/parents → 403 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"5dd1510d-bc05-4839-bd8d-085ecba4a039","name":"Зуҳро","personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","treeId":"d2ac1fd6-f012-43f1-ad78-b265c4b3ea52"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"0304a2c7-af73-447a-b9e6-953c8a02d107","name":"Саид","personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","treeId":"e46bc6ff-b020-44c6-8eca-6bbf996e7308"}}
+    add_parent_test.go:72: database people=2 cards=2 links=0
+    add_parent_test.go:77: POST /api/tree/parents → 503 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"5dd1510d-bc05-4839-bd8d-085ecba4a039","name":"Зуҳро","personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","treeId":"d2ac1fd6-f012-43f1-ad78-b265c4b3ea52"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"0304a2c7-af73-447a-b9e6-953c8a02d107","name":"Саид","personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","treeId":"e46bc6ff-b020-44c6-8eca-6bbf996e7308"}}
+    add_parent_test.go:78: database people=2 cards=2 links=0
+    add_parent_test.go:83: POST /api/tree/parents → 200 {"card":{"id":"b19fc4b7-6e51-40f3-b4d2-2781aa6df2fc","name":"Лола","personId":"418ef5fb-66d0-4658-9f1f-0e91b30541b0","revision":1,"variants":[]},"link":{"childId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","parentId":"418ef5fb-66d0-4658-9f1f-0e91b30541b0"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"5dd1510d-bc05-4839-bd8d-085ecba4a039","name":"Зуҳро","personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","revision":1,"variants":[]},{"id":"b19fc4b7-6e51-40f3-b4d2-2781aa6df2fc","name":"Лола","personId":"418ef5fb-66d0-4658-9f1f-0e91b30541b0","revision":1,"variants":[]}],"links":[{"childId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","parentId":"418ef5fb-66d0-4658-9f1f-0e91b30541b0"}],"marriages":[],"personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","treeId":"d2ac1fd6-f012-43f1-ad78-b265c4b3ea52"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"0304a2c7-af73-447a-b9e6-953c8a02d107","name":"Саид","personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","treeId":"e46bc6ff-b020-44c6-8eca-6bbf996e7308"}}
+    add_parent_test.go:98: database people=3 cards=3 links=1
+    add_parent_test.go:99: POST /api/access/logout → 204 
+    add_parent_test.go:100: POST /api/tree/parents → 401 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"5dd1510d-bc05-4839-bd8d-085ecba4a039","name":"Зуҳро","personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","revision":1,"variants":[]},{"id":"b19fc4b7-6e51-40f3-b4d2-2781aa6df2fc","name":"Лола","personId":"418ef5fb-66d0-4658-9f1f-0e91b30541b0","revision":1,"variants":[]}],"links":[{"childId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","parentId":"418ef5fb-66d0-4658-9f1f-0e91b30541b0"}],"marriages":[],"personId":"cf35f28a-916c-4780-ad98-c4e5f880dfd7","treeId":"d2ac1fd6-f012-43f1-ad78-b265c4b3ea52"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"0304a2c7-af73-447a-b9e6-953c8a02d107","name":"Саид","personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"675c6d6e-d805-4299-86c1-b5aa43355fa5","treeId":"e46bc6ff-b020-44c6-8eca-6bbf996e7308"}}
+    add_parent_test.go:101: database people=3 cards=3 links=1
+--- PASS: TestAddParentFT001AC001 (0.63s)
+PASS
+ok  	rodnik/cmd/rodnik	0.636s

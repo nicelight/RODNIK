@@ -98,4 +98,9 @@ footer span::after {
 @media (max-height: 740px) and (orientation: portrait) {
   main { grid-template-rows: auto 1fr auto; gap: .8rem; padding-top: 4vh }
 }
+main:has(.family-tree) { grid-template-rows: auto 1fr auto; padding-top: 13px; gap: 13px }
+main:has(.family-tree) h1 { display: flex; align-items: center; font-size: 24px }
+main:has(.family-tree)::after { background: linear-gradient(#021321d9, transparent 20%, transparent 76%, #02111cb8) }
+main:has(.family-tree) > section { align-self: center; margin-bottom: 0 }
+main:has(.family-tree) footer { margin-bottom: max(8px, env(safe-area-inset-bottom)) }
 </style>

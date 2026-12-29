@@ -1,0 +1,23 @@
+
+Running 1 test using 1 worker
+
+(node:17) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:03:59 http: TLS handshake error from 127.0.0.1:53944: remote error: tls: unknown certificate
+2026/12/29 20:03:59 http: TLS handshake error from 127.0.0.1:53976: remote error: tls: unknown certificate
+2026/12/29 20:04:00 http: TLS handshake error from 127.0.0.1:53990: remote error: tls: unknown certificate
+search 200, first heartbeat 204, result Гулноз  viewport { width: 393, height: 727 }
+  ✘  1 verify-session.spec.ts:6:1 › TASK-016 · Доступ к результату после подтверждения выхода сервером (1.0m)
+
+
+  1) verify-session.spec.ts:6:1 › TASK-016 · Доступ к результату после подтверждения выхода сервером 
+
+    Test timeout of 60000ms exceeded.
+
+    Error Context: probe-results/verify-session-TASK-016-·--34069-дтверждения-выхода-сервером/error-context.md
+
+  1 failed
+    verify-session.spec.ts:6:1 › TASK-016 · Доступ к результату после подтверждения выхода сервером 
+Database cluster state:               shut down
+2026-12-29 20:04:57.839 +05 [161] LOG:  database system is shut down
+Timed out probe: stopped test cluster removed

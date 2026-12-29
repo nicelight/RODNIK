@@ -1,0 +1,8 @@
+Выдержка из исходного go -C backend test -count=1 ./cmd/rodnik -run '^TestStageFamilies$'
+2026/12/29 20:51:56 goose: successfully migrated database to version: 5
+--- FAIL: TestStageFamilies (0.96s)
+    stage_families_test.go:28: after stage initialization: 0 bindings, want 16
+    stage_families_test.go:30: POST /api/access/stage: got 404, want 204
+FAIL
+FAIL	rodnik/cmd/rodnik	0.966s
+FAIL

@@ -1,0 +1,19 @@
+2026/12/29 18:21:19 http: TLS handshake error from 127.0.0.1:35346: remote error: tls: unknown certificate
+2026/12/29 18:21:19 http: TLS handshake error from 127.0.0.1:35354: remote error: tls: unknown certificate
+2026/12/29 18:21:19 http: TLS handshake error from 127.0.0.1:35360: remote error: tls: unknown certificate
+tab 1 owner Зуҳро tree 36254193-0cca-4b77-b361-2e8e5ba31bec
+2026/12/29 18:21:20 http: TLS handshake error from 127.0.0.1:35372: remote error: tls: unknown certificate
+tab 2 after logout then registration owner Лола tree 0c3aa8b8-53b6-40fb-a70d-68a681432865
+tab 1 before submit [ 'Зуҳро' ] Саид
+tab 1 POST {"name":"Саид","variants":["Саидҷон"]} 200
+2026/12/29 18:21:20 http: TLS handshake error from 127.0.0.1:35376: remote error: tls: unknown certificate
+2026/12/29 18:21:20 http: TLS handshake error from 127.0.0.1:35380: remote error: tls: unknown certificate
+2026/12/29 18:21:20 http: TLS handshake error from 127.0.0.1:35384: remote error: tls: unknown certificate
+tab 2 after reload {"cards":[{"id":"382fbb9a-d888-4ce2-8437-558788b99cd6","name":"Саид","personId":"aa670b08-33df-4712-91ec-5792208fffff","revision":1,"variants":["Саидҷон"]},{"id":"e5300daa-16f9-4a75-b1d0-ba37a968a1c2","name":"Лола","personId":"59f0b9b1-7e08-424f-8336-a682750370d2","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"59f0b9b1-7e08-424f-8336-a682750370d2","treeId":"0c3aa8b8-53b6-40fb-a70d-68a681432865"}
+PostgreSQL tree, names and variants 0c3aa8b8-53b6-40fb-a70d-68a681432865|Лола|{}
+0c3aa8b8-53b6-40fb-a70d-68a681432865|Саид|{Саидҷон}
+36254193-0cca-4b77-b361-2e8e5ba31bec|Зуҳро|{}
+pgx [{"tree_id":"0c3aa8b8-53b6-40fb-a70d-68a681432865","name":"Лола","variants":[]}, 
+ {"tree_id":"0c3aa8b8-53b6-40fb-a70d-68a681432865","name":"Саид","variants":["Саидҷон"]}, 
+ {"tree_id":"36254193-0cca-4b77-b361-2e8e5ba31bec","name":"Зуҳро","variants":[]}]
+removed true

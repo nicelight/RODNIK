@@ -1,0 +1,118 @@
+{
+  "id": "TASK-031-T3-FT-002-W2",
+  "title": "Узнать пригласившего по фото и вопросу о родстве",
+  "status": "planned",
+  "wave": "W2",
+  "feature": "FT-002",
+  "tier": "T3",
+  "reqs": [
+    "REQ-002",
+    "REQ-025",
+    "REQ-026",
+    "REQ-027"
+  ],
+  "depends_on": [
+    "TASK-028-T3-FT-002-W1",
+    "TASK-029-T3-FT-002-W1"
+  ],
+  "purpose": "Помочь родственнику понять, для него ли приглашение, до передачи управления.",
+  "success_outcome": "После входа видны шарик и имя отправителя и вопрос о родстве. Закрытие или отмена оставляют ссылку доступной без членства.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-006",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-008",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/http-api.md#ссылки-приглашений",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/architecture/frontend-architecture.md#приглашение-в-дерево",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/architecture/system-architecture.md#ad-006",
+    ".memory-bank/domains/family-tree.md#человек-и-карточка",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/contracts/http-api.md#операции-с-приглашением",
+    ".memory-bank/domains/account-access.md#приглашение-в-дерево",
+    ".memory-bank/prd.md#приглашение-в-дерево",
+    ".memory-bank/domains/family-tree.md#сведения-для-приглашения",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/architecture/system-architecture.md#ad-005",
+    ".memory-bank/contracts/resource-access.md#выдача-файла",
+    ".memory-bank/contracts/resource-access.md#вход-на-сайте-без-номера",
+    ".memory-bank/contracts/http-api.md#обработчики-go"
+  ],
+  "touched_files": [
+    "backend/tree/preview_invitation.go",
+    "backend/tree/kinship/invitation_roles.go",
+    "backend/access/preview_invitation.go",
+    "backend/migrations/",
+    "backend/cmd/rodnik/preview_invitation_test.go",
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/src/access/TreeInvitation.vue",
+    "frontend/preview-invitation.spec.ts",
+    "frontend/package.json",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/record-api.d.ts",
+    "frontend/src/stage.ts"
+  ],
+  "constraints": [
+    "«Дерево» (backend/tree/) получает от «Доступа» (backend/access/) разрешённую цель после проверки токена и сеанса, рассчитывает роли и отдаёт только разрешённые сведения. Использовать указанный в карточке пол, привязку миниатюры и доступные связи, без редактора профиля и общего экрана поиска родства. До внешних скриптов убрать фрагмент из адреса. Не запускать создание дерева. Действие «Это я» подключается при реализации принятия.",
+    "Права проверяет «Доступ». HTTP и cmd/rodnik только передают данные и подключают зависимости. Запрещены запись в чужие таблицы и обратные вызовы из «Доступа» в «Дерево».",
+    "Общий OpenAPI, Fetch с X-Rodnik для POST, русские тексты в i18next. Не включать токены, cookie и полные ссылки в журналы и доказательства. Для проверок использовать только вымышленные контакты."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go, границы модулей и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Сайт и типы Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Сценарии сайта",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "Для каждого прогона заново поднять временный PostgreSQL с Goose, вымышленными данными и подменой Telegram. Повторить на чистой БД, остановить кластер и убрать каталог даже при сбое. Перечитать PostgreSQL через pgx/sqlc после перезапуска Go. Применить миграции с нуля и с заполненной предыдущей схемы, проверить повтор и сохранность данных.",
+    "Проверить HTTP через маршруты Go и экран в Playwright в мобильном и широком профилях. Включить новый сценарий в test:smoke. Проверить TestModuleImportsFT001AC013 без ослабления границ.",
+    "FT-002-AC-006 — Открыть ссылку через GET и HEAD, отменить регистрацию, затем войти, закрыть и открыть повторно. На данных Лолы и дедушки сверить русскую фразу, роли в обоих направлениях и фото из шарика с тестовым хранилищем. Повторить без фото и с неизвестным родством.",
+    "FT-002-AC-006 — Проверить вход с деревом, смену сеанса, повтор после отзыва в тестовой БД, подмену ID фото, запрос оригинала и архива до подтверждения. Подменить часы и хранилище."
+  ],
+  "evidence_required": [
+    "FT-002-AC-006 — RED: Приглашение расходуется, портрет или роли не совпали, родство выдумано либо приглашение потеряно после входа. GREEN: Текст и портрет соответствуют отправителю, при нехватке данных нейтральный вариант. Закрытие убирает экран, карточка прежняя, ссылка действует, членство не выдано. Артефакт — снимки экрана, запросы без секретов и сравнение БД.",
+    "FT-002-AC-006 — RED: Сервер или прошлый экран раскрывает лишние данные либо выдаёт новый доступ после отзыва. GREEN: С деревом 409 без данных семьи, при отказе нет предпросмотра. Доступна только миниатюра отправителя по действующей ссылке на пять минут. После отзыва новые ссылки не выдаются. Артефакт — таблица разрешений HTTP и сетевой журнал без URL с секретами."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Выкладка, реальные аккаунты, рассылка приглашений, внешние сервисы и рабочие БД."
+    ]
+  }
+}

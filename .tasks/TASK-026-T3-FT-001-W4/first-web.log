@@ -1,0 +1,53 @@
+
+Running 1 test using 1 worker
+
+(node:16) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:14:12 http: TLS handshake error from 127.0.0.1:32792: remote error: tls: unknown certificate
+2026/12/29 19:14:12 http: TLS handshake error from 127.0.0.1:32808: remote error: tls: unknown certificate
+2026/12/29 19:14:12 http: TLS handshake error from 127.0.0.1:32828: remote error: tls: unknown certificate
+registered 1 0 0 
+2026/12/29 19:14:13 http: TLS handshake error from 127.0.0.1:53122: remote error: tls: unknown certificate
+2026/12/29 19:14:13 http: TLS handshake error from 127.0.0.1:53142: remote error: tls: unknown certificate
+registered 1 1 1 1
+  ✘  1 admin-lists.spec.ts:7:1 › FT-001-AC-020 · страницы аккаунтов и отзыв доступа (7.9s)
+
+
+  1) admin-lists.spec.ts:7:1 › FT-001-AC-020 · страницы аккаунтов и отзыв доступа ──────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('tbody tr').locator('td:last-child')
+    Timeout: 5000ms
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   /30\.11\.27.*12:24:0[01]/,
+    +   "30.11.2027, 12:24:01",
+      ]
+
+    Call log:
+      - Expect "toHaveText" with timeout 5000ms
+      - waiting for locator('tbody tr').locator('td:last-child')
+        14 × locator resolved to 1 element
+
+
+      47 |             if (accounts.length) {
+      48 |               await expect(rows.locator('td:first-child')).toHaveText(accounts.map(a => a.id))
+    > 49 |               await expect(rows.locator('td:last-child')).toHaveText(accounts.map(a => a.lastHeartbeatAt ? /30\.11\.27.*12:24:0[01]/ : '—'))
+         |                                                           ^
+      50 |             } else await expect(page.getByText('Пользователей нет')).toBeVisible()
+      51 |             if (ids.length <= 50) await expect(next).toHaveCount(0)
+      52 |             else if (index * 50 >= ids.length) await expect(next).toBeDisabled()
+        at check (/home/serg/Projects/RODNIK/frontend/admin-lists.spec.ts:49:59)
+        at run.ADMIN_LOGIN (/home/serg/Projects/RODNIK/frontend/admin-lists.spec.ts:56:11)
+        at run (/home/serg/Projects/RODNIK/frontend/browser-site.ts:20:16)
+        at /home/serg/Projects/RODNIK/frontend/admin-lists.spec.ts:16:7
+        at run (/home/serg/Projects/RODNIK/frontend/browser-site.ts:20:16)
+        at /home/serg/Projects/RODNIK/frontend/admin-lists.spec.ts:14:5
+
+    Error Context: test-results/admin-lists-FT-001-AC-020--1f7df-ы-аккаунтов-и-отзыв-доступа/error-context.md
+
+  1 failed
+    admin-lists.spec.ts:7:1 › FT-001-AC-020 · страницы аккаунтов и отзыв доступа ───────────────────

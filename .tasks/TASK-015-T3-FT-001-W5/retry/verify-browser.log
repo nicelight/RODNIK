@@ -1,0 +1,35 @@
+
+Running 3 tests using 3 workers
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:51:51 http: TLS handshake error from 127.0.0.1:46958: remote error: tls: unknown certificate
+2026/12/29 19:51:51 http: TLS handshake error from 127.0.0.1:46978: remote error: tls: unknown certificate
+2026/12/29 19:51:51 http: TLS handshake error from 127.0.0.1:45376: remote error: tls: unknown certificate
+2026/12/29 19:51:51 http: TLS handshake error from 127.0.0.1:45388: remote error: tls: unknown certificate
+Local browser site https://127.0.0.1:40833 { width: 1280, height: 800 }
+2026/12/29 19:51:51 http: TLS handshake error from 127.0.0.1:58648: remote error: tls: unknown certificate
+2026/12/29 19:51:51 http: TLS handshake error from 127.0.0.1:45414: remote error: tls: unknown certificate
+2026/12/29 19:51:51 http: TLS handshake error from 127.0.0.1:58668: remote error: tls: unknown certificate
+2026/12/29 19:51:51 http: TLS handshake error from 127.0.0.1:58674: remote error: tls: unknown certificate
+Local browser site https://127.0.0.1:43773 { width: 1280, height: 800 }
+Both links navigable in both directions
+Both links navigable in both directions
+Unchanged list. Save button: 0
+403 with pending name and both variants Нужно одобрение. Запрос не отправлен.
+cluster removed
+  ✓  3 same.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (5.0s)
+  ✓  1 person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (5.7s)
+409 with retained name and variants Карточку уже изменили. Сейчас в ней указано Саидбек
+Variants-only change { revision: 4, variants: [ 'Саид', 'Saidbek' ] }
+Identical tree except intended fields after new GET
+2026/12/29 19:51:54 http: TLS handshake error from 127.0.0.1:45436: remote error: tls: unknown certificate
+After Enter and requestSubmit: no PATCH, revision 5, history 4
+Second tab: { revision: 5, name: 'Саидбек-2' } 200 revision 6, 5 changes, 0 no-ops
+  ✓  2 verify-tabs.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (6.9s)
+
+  3 passed (9.4s)

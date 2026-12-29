@@ -1,0 +1,61 @@
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [94.5ms]
++ diff -qr /home/serg/Projects/RODNIK/backend backend
++ cmp /home/serg/Projects/RODNIK/frontend/src/record-api.d.ts frontend/src/record-api.d.ts
++ go -C backend test -count=1 ./...
+ok  	rodnik	0.011s
+ok  	rodnik/access	5.336s
+ok  	rodnik/cmd/rodnik	7.904s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	2.219s
+?   	rodnik/tree	[no test files]
++ npm --prefix frontend run build:stage
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 43 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-Bkg7_tts.css              1.09 kB │ gzip:  0.50 kB
+dist-stage/assets/index-B-t0DMP6.css                    5.74 kB │ gzip:  1.93 kB
+dist-stage/assets/AdminSignIn-Cmb6z-bw.js               2.30 kB │ gzip:  1.16 kB
+dist-stage/assets/index-B_lulu3O.js                   151.16 kB │ gzip: 55.03 kB
+
+✓ built in 364ms
++ cd frontend
++ node_modules/.bin/playwright test add-relative.spec.ts --reporter=list
+
+Running 1 test using 1 worker
+
+(node:1052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 18:09:56 http: TLS handshake error from 127.0.0.1:54996: remote error: tls: unknown certificate
+2026/12/29 18:09:56 http: TLS handshake error from 127.0.0.1:55020: remote error: tls: unknown certificate
+2026/12/29 18:09:56 http: TLS handshake error from 127.0.0.1:55030: remote error: tls: unknown certificate
+{ width: 360, height: 740 } {"cards":[{"id":"51c3492b-f925-44bb-a810-52fa9f72cd16","name":"","personId":"b43e5f73-7b34-4052-a098-7c220aa752e2","revision":1,"variants":[]},{"id":"6baa4fc1-440a-4d17-b4cb-a93f6ce45e8b","name":"Зуҳро","personId":"e4818bc8-efd4-4507-97c2-1512db200bb8","revision":1,"variants":[]},{"id":"d358416f-7274-4930-ba5f-15c72da92161","name":"Саид","personId":"2746e4ec-f64f-45b6-8628-898e7ee815fd","revision":1,"variants":[]},{"id":"dc1da43e-349b-4553-9c3b-29b599347cdc","name":"Лола","personId":"bf03b296-ec78-4982-871a-dc2939eac358","revision":1,"variants":["Лоло","Lola"]}],"links":[{"childId":"2746e4ec-f64f-45b6-8628-898e7ee815fd","parentId":"b43e5f73-7b34-4052-a098-7c220aa752e2"},{"childId":"b43e5f73-7b34-4052-a098-7c220aa752e2","parentId":"bf03b296-ec78-4982-871a-dc2939eac358"}],"marriages":[],"personId":"e4818bc8-efd4-4507-97c2-1512db200bb8","treeId":"ae576d7b-20a5-4b98-b4c4-010d8ae026f0"}
+2026/12/29 18:09:57 http: TLS handshake error from 127.0.0.1:40606: remote error: tls: unknown certificate
+2026/12/29 18:09:57 http: TLS handshake error from 127.0.0.1:40622: remote error: tls: unknown certificate
+2026/12/29 18:09:57 http: TLS handshake error from 127.0.0.1:40628: remote error: tls: unknown certificate
+2026/12/29 18:09:57 http: TLS handshake error from 127.0.0.1:40642: remote error: tls: unknown certificate
+{ width: 1440, height: 900 } {"cards":[{"id":"51c3492b-f925-44bb-a810-52fa9f72cd16","name":"","personId":"b43e5f73-7b34-4052-a098-7c220aa752e2","revision":1,"variants":[]},{"id":"6baa4fc1-440a-4d17-b4cb-a93f6ce45e8b","name":"Зуҳро","personId":"e4818bc8-efd4-4507-97c2-1512db200bb8","revision":1,"variants":[]},{"id":"d358416f-7274-4930-ba5f-15c72da92161","name":"Саид","personId":"2746e4ec-f64f-45b6-8628-898e7ee815fd","revision":1,"variants":[]},{"id":"dc1da43e-349b-4553-9c3b-29b599347cdc","name":"Лола","personId":"bf03b296-ec78-4982-871a-dc2939eac358","revision":1,"variants":["Лоло","Lola"]}],"links":[{"childId":"2746e4ec-f64f-45b6-8628-898e7ee815fd","parentId":"b43e5f73-7b34-4052-a098-7c220aa752e2"},{"childId":"b43e5f73-7b34-4052-a098-7c220aa752e2","parentId":"bf03b296-ec78-4982-871a-dc2939eac358"}],"marriages":[],"personId":"e4818bc8-efd4-4507-97c2-1512db200bb8","treeId":"ae576d7b-20a5-4b98-b4c4-010d8ae026f0"}
+  ✓  1 add-relative.spec.ts:7:1 › FT-001-AC-014 · Три поколения через безымянную карточку (4.2s)
+
+  1 passed (6.1s)

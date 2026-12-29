@@ -1,0 +1,10 @@
+=== RUN   TestStartTreeFT001AC013
+2026/12/29 16:24:43 OK   00001_telegram_sign_in.sql (4.57ms)
+2026/12/29 16:24:43 goose: successfully migrated database to version: 1
+2026/12/29 16:24:43 goose: no migrations to run. current version: 1
+    start_tree_test.go:55: POST /api/tree → 404 404 page not found
+    start_tree_test.go:55: wanted 200
+--- FAIL: TestStartTreeFT001AC013 (0.64s)
+FAIL
+FAIL	rodnik/cmd/rodnik	0.643s
+FAIL

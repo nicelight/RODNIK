@@ -1,0 +1,47 @@
+=== RUN   TestLinkRelativesFT001AC003
+2026/12/29 20:30:30 OK   00001_telegram_sign_in.sql (9.32ms)
+2026/12/29 20:30:30 OK   00002_start_tree.sql (14.07ms)
+2026/12/29 20:30:30 OK   00003_admin_sessions.sql (2ms)
+2026/12/29 20:30:30 OK   00004_last_heartbeat.sql (938.37µs)
+2026/12/29 20:30:30 OK   00005_person_name.sql (2.14ms)
+2026/12/29 20:30:30 goose: successfully migrated database to version: 5
+    link_relatives_test.go:88: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:88: wanted 401
+    link_relatives_test.go:88: denial: "404 page not found\n"
+    link_relatives_test.go:89: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:89: wanted 403
+    link_relatives_test.go:89: denial: "404 page not found\n"
+    link_relatives_test.go:90: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:90: wanted 403
+    link_relatives_test.go:90: denial: "404 page not found\n"
+    link_relatives_test.go:91: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:91: wanted 403
+    link_relatives_test.go:91: denial: "404 page not found\n"
+    link_relatives_test.go:92: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:92: wanted 403
+    link_relatives_test.go:92: denial: "404 page not found\n"
+    link_relatives_test.go:93: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:93: wanted 400
+    link_relatives_test.go:93: denial: "404 page not found\n"
+    link_relatives_test.go:94: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:94: wanted 400
+    link_relatives_test.go:94: denial: "404 page not found\n"
+    link_relatives_test.go:95: before: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:b ChildID:owner}] Away:[]}
+    link_relatives_test.go:97: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:97: wanted 200
+    link_relatives_test.go:97: link: 404 page not found
+    link_relatives_test.go:97: graph: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:b ChildID:owner}] Away:[]}, want {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:a ChildID:owner} {ParentID:b ChildID:owner}] Away:[]}
+    link_relatives_test.go:98: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:98: wanted 200
+    link_relatives_test.go:98: link: 404 page not found
+    link_relatives_test.go:98: graph: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:b ChildID:owner}] Away:[]}, want {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:a ChildID:owner} {ParentID:b ChildID:owner}] Away:[]}
+    link_relatives_test.go:99: POST /api/access/logout → 204 
+    link_relatives_test.go:100: POST /api/tree/links → 404 404 page not found
+    link_relatives_test.go:100: wanted 401
+    link_relatives_test.go:100: denial: "404 page not found\n"
+    link_relatives_test.go:100: graph: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:b ChildID:owner}] Away:[]}, want {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:a ChildID:owner} {ParentID:b ChildID:owner}] Away:[]}
+    link_relatives_test.go:101: after: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:b ChildID:owner}] Away:[]}
+--- FAIL: TestLinkRelativesFT001AC003 (1.08s)
+FAIL
+FAIL	rodnik/cmd/rodnik	1.083s
+FAIL

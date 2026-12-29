@@ -1,0 +1,18 @@
+2026-12-29T22:21:40+05:00 01-generate go -C backend generate ./...
+2026-12-29T22:21:41+05:00 01-generate exit=0 time=1s
+2026-12-29T22:21:41+05:00 02-api npm --prefix frontend run generate:api
+2026-12-29T22:21:43+05:00 02-api exit=0 time=2s
+2026-12-29T22:21:43+05:00 03-go-test go -C backend test -count=1 ./...
+2026-12-29T22:21:53+05:00 03-go-test exit=0 time=10s
+2026-12-29T22:21:53+05:00 04-build-stage npm --prefix frontend run build:stage
+2026-12-29T22:21:57+05:00 04-build-stage exit=0 time=4s
+2026-12-29T22:21:57+05:00 05-build npm --prefix frontend run build
+2026-12-29T22:22:02+05:00 05-build exit=0 time=5s
+2026-12-29T22:22:02+05:00 06-go-build go -C backend build -o rodnik ./cmd/rodnik
+2026-12-29T22:22:03+05:00 06-go-build exit=0 time=1s
+2026-12-29T22:22:03+05:00 07-smoke npm --prefix frontend run test:smoke
+2026-12-29T22:22:18+05:00 07-smoke exit=0 time=15s
+2026-12-29T22:22:18+05:00 08-vet go -C backend vet ./...
+2026-12-29T22:22:19+05:00 08-vet exit=0 time=1s
+2026-12-29T22:22:19+05:00 09-tree npm --prefix frontend run test:tree
+2026-12-29T22:22:53+05:00 09-tree exit=0 time=34s

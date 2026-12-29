@@ -1,0 +1,175 @@
+package tree
+
+//go:generate go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1 -generate types,std-http-server -include-tags tree -package tree -o tree_http.gen.go ../rodnik.openapi.yaml
+
+import (
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"io"
+	"mime"
+	"net/http"
+
+	"rodnik/access"
+)
+
+type site struct{ service Service }
+
+func Register(mux *http.ServeMux, db *sql.DB, accounts *access.Service) {
+	HandlerWithOptions(site{Service{db, accounts}}, StdHTTPServerOptions{
+		BaseRouter: mux,
+		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
+			if r.Method == http.MethodPost || r.Method == http.MethodPatch {
+				w.WriteHeader(403)
+			} else {
+				w.WriteHeader(400)
+			}
+		},
+	})
+}
+
+func session(r *http.Request) string {
+	cookies := r.CookiesNamed("__Host-rodnik-session")
+	if len(cookies) != 1 || r.Header.Get("Authorization") != "" {
+		return ""
+	}
+	return cookies[0].Value
+}
+
+func reply(w http.ResponseWriter, result any, err error) {
+	w.Header().Set("Cache-Control", "no-store")
+	switch {
+	case errors.Is(err, invalidName), errors.Is(err, invalidLink):
+		w.WriteHeader(400)
+	case errors.Is(err, access.ErrSession):
+		w.WriteHeader(401)
+	case errors.Is(err, revisionConflict):
+		w.WriteHeader(409)
+	case errors.Is(err, access.ErrApprovalRequired):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(403)
+		json.NewEncoder(w).Encode(map[string]string{"code": "approval_required"})
+	case errors.Is(err, access.ErrTreeAccess):
+		w.WriteHeader(403)
+	case err != nil:
+		w.WriteHeader(503)
+	default:
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(result)
+	}
+}
+
+func (h site) ReadTree(w http.ResponseWriter, r *http.Request, p ReadTreeParams) {
+	var id string
+	if p.TreeId != nil {
+		id = *p.TreeId
+		if id == "" || len(r.URL.Query()["treeId"]) != 1 {
+			w.WriteHeader(400)
+			return
+		}
+	}
+	family, err := h.service.Read(r.Context(), session(r), id)
+	reply(w, map[string]*FamilyTree{"tree": family}, err)
+}
+
+func (h site) StartTree(w http.ResponseWriter, r *http.Request, p StartTreeParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body StartTreeJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"name": &body.Name}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.Start(r.Context(), session(r), body.Name)
+	reply(w, result, err)
+}
+
+func (h site) AddParent(w http.ResponseWriter, r *http.Request, p AddParentParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body AddParentJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"name": &body.Name, "childId": &body.ChildId}) || body.ChildId == "" {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.AddParent(r.Context(), session(r), body.ChildId, body.Name)
+	reply(w, result, err)
+}
+
+func (h site) AddRelative(w http.ResponseWriter, r *http.Request, p AddRelativeParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body AddRelativeJSONRequestBody
+	if !readFields(w, r, false, map[string]any{"treeId": &body.TreeId, "name": &body.Name, "variants": &body.Variants, "childId": &body.ChildId, "parentId": &body.ParentId}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.AddRelative(r.Context(), session(r), body)
+	reply(w, result, err)
+}
+
+// Only exact property names, at most once, in any order.
+func readFields(w http.ResponseWriter, r *http.Request, required bool, fields map[string]any) bool {
+	media, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 131072))
+	open, _ := d.Token()
+	if media != "application/json" || open != json.Delim('{') {
+		return false
+	}
+	for d.More() {
+		token, _ := d.Token()
+		field, _ := token.(string)
+		dest := fields[field]
+		var raw json.RawMessage
+		if dest == nil || d.Decode(&raw) != nil || string(raw) == "null" || json.Unmarshal(raw, dest) != nil {
+			return false
+		}
+		delete(fields, field)
+	}
+	end, _ := d.Token()
+	return (!required || len(fields) == 0) && end == json.Delim('}') && d.Decode(new(any)) == io.EOF
+}
+
+func (h site) UpdatePersonName(w http.ResponseWriter, r *http.Request, id string, p UpdatePersonNameParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body UpdatePersonNameJSONRequestBody
+	if !readFields(w, r, false, map[string]any{"revision": &body.Revision, "name": &body.Name, "variants": &body.Variants}) {
+		w.WriteHeader(400)
+		return
+	}
+	revision, err := h.service.UpdatePersonName(r.Context(), session(r), id, body)
+	reply(w, map[string]int32{"revision": revision}, err)
+}
+
+func (h site) FindRelative(w http.ResponseWriter, r *http.Request, p FindRelativeParams) {
+	query := r.URL.Query()
+	if len(query["treeId"]) != 1 || len(query["name"]) != 1 {
+		w.WriteHeader(400)
+		return
+	}
+	cards, err := h.service.FindRelative(r.Context(), session(r), p.TreeId, p.Name)
+	reply(w, cards, err)
+}
+
+func (h site) LinkRelatives(w http.ResponseWriter, r *http.Request, p LinkRelativesParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body LinkRelativesJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"treeId": &body.TreeId, "parentId": &body.ParentId, "childId": &body.ChildId}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.LinkRelatives(r.Context(), session(r), body)
+	reply(w, result, err)
+}

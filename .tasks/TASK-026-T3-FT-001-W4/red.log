@@ -1,0 +1,20 @@
+=== RUN   TestListsFT001AC020
+=== RUN   TestListsFT001AC020/lists
+2026/12/29 19:12:07 OK   00001_telegram_sign_in.sql (4.63ms)
+2026/12/29 19:12:07 OK   00002_start_tree.sql (7.52ms)
+2026/12/29 19:12:07 OK   00003_admin_sessions.sql (889.68µs)
+2026/12/29 19:12:07 OK   00004_last_heartbeat.sql (467.74µs)
+2026/12/29 19:12:07 goose: successfully migrated database to version: 4
+2026/12/29 19:12:07 OK   00001_telegram_sign_in.sql (4.29ms)
+2026/12/29 19:12:07 OK   00002_start_tree.sql (7.53ms)
+2026/12/29 19:12:07 OK   00003_admin_sessions.sql (1.04ms)
+2026/12/29 19:12:07 OK   00004_last_heartbeat.sql (486.41µs)
+2026/12/29 19:12:07 goose: successfully migrated database to version: 4
+    list_accounts_test.go:82: group=registered 404 404 page not found
+        
+    list_accounts_test.go:82: want 200 no-store
+--- FAIL: TestListsFT001AC020 (1.43s)
+    --- FAIL: TestListsFT001AC020/lists (0.16s)
+FAIL
+FAIL	rodnik/access	1.437s
+FAIL

@@ -1,0 +1,35 @@
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [143.6ms]
+ok  	rodnik	0.014s
+ok  	rodnik/access	8.859s
+ok  	rodnik/cmd/rodnik	11.990s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	2.582s
+?   	rodnik/tree	[no test files]
+ok  	rodnik/tree/kinship	0.003s
+=== RUN   TestFindRelativeFT001AC016
+2026/12/29 20:07:41 OK   00001_telegram_sign_in.sql (6.05ms)
+2026/12/29 20:07:41 OK   00002_start_tree.sql (13.3ms)
+2026/12/29 20:07:41 OK   00003_admin_sessions.sql (1.36ms)
+2026/12/29 20:07:41 OK   00004_last_heartbeat.sql (639.3µs)
+2026/12/29 20:07:41 OK   00005_person_name.sql (2.02ms)
+2026/12/29 20:07:41 goose: successfully migrated database to version: 5
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D2%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]},{"id":"two","name":"Ҷамшед","personId":"b","revision":1,"variants":[]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%A7%D1%83%D0%B6%D0%BE%D0%B9 → 200 []
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%25 → 200 []
+    find_relative_test.go:80: GET /api/tree/search?treeId=away&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:81: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:82: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4&treeId=away → 400 
+    find_relative_test.go:83: GET /api/tree/search?treeId=home&name=%20 → 400 
+    find_relative_test.go:84: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+    find_relative_test.go:85: POST /api/access/logout → 204 
+    find_relative_test.go:86: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+--- PASS: TestFindRelativeFT001AC016 (1.15s)
+PASS
+ok  	rodnik/cmd/rodnik	1.156s

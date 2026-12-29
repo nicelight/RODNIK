@@ -1,0 +1,69 @@
++ go -C backend generate ./...
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+access/telegram_http.go:3: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+internal/localcheck/record_api.go:14: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+tree/tree_http.go:3: running "go": exit status 1
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [65.9ms]
++ diff -qr /home/serg/Projects/RODNIK/backend backend
++ cmp /home/serg/Projects/RODNIK/frontend/src/record-api.d.ts frontend/src/record-api.d.ts
++ go -C backend test -count=1 ./...
+ok  	rodnik	0.007s
+ok  	rodnik/access	3.305s
+ok  	rodnik/cmd/rodnik	5.291s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.320s
+?   	rodnik/tree	[no test files]
++ npm --prefix frontend run build:stage
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 43 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-Bkg7_tts.css              1.09 kB │ gzip:  0.50 kB
+dist-stage/assets/index-Bn3oEfrL.css                    5.74 kB │ gzip:  1.93 kB
+dist-stage/assets/AdminSignIn-D5YCp0F_.js               2.30 kB │ gzip:  1.16 kB
+dist-stage/assets/index-CfEYBgyT.js                   151.19 kB │ gzip: 55.04 kB
+
+✓ built in 257ms
++ cd frontend
++ node_modules/.bin/playwright test add-relative.spec.ts --reporter=list
+
+Running 1 test using 1 worker
+
+(node:1115) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 18:24:17 http: TLS handshake error from 127.0.0.1:34880: remote error: tls: unknown certificate
+2026/12/29 18:24:17 http: TLS handshake error from 127.0.0.1:34904: remote error: tls: unknown certificate
+{ width: 360, height: 740 } {"cards":[{"id":"263f5dc0-ec6b-416b-9a6f-a9be7e23c83e","name":"","personId":"34dff7d4-548b-46be-a198-e7adf7d9aab3","revision":1,"variants":[]},{"id":"55601da2-cc3d-4a03-9577-bad3574e24fe","name":"Зуҳро","personId":"3a434eb5-991a-49d3-8ff0-7697df94e253","revision":1,"variants":[]},{"id":"b03cf872-3bd5-4c35-96b4-e98130902548","name":"Лола","personId":"e768adb0-c1f1-47bc-a306-2d95682d13dc","revision":1,"variants":["Лоло","Lola"]},{"id":"f09cc2eb-4608-483d-bb15-35f369c1759e","name":"Саид","personId":"8ad56bc4-f601-4fb5-9e6b-968602025c14","revision":1,"variants":[]}],"links":[{"childId":"8ad56bc4-f601-4fb5-9e6b-968602025c14","parentId":"34dff7d4-548b-46be-a198-e7adf7d9aab3"},{"childId":"34dff7d4-548b-46be-a198-e7adf7d9aab3","parentId":"e768adb0-c1f1-47bc-a306-2d95682d13dc"}],"marriages":[],"personId":"3a434eb5-991a-49d3-8ff0-7697df94e253","treeId":"f12aaa6d-4d82-4a58-bc3a-e9efb92d23ae"}
+2026/12/29 18:24:18 http: TLS handshake error from 127.0.0.1:54630: remote error: tls: unknown certificate
+2026/12/29 18:24:18 http: TLS handshake error from 127.0.0.1:54640: remote error: tls: unknown certificate
+2026/12/29 18:24:18 http: TLS handshake error from 127.0.0.1:54656: remote error: tls: unknown certificate
+2026/12/29 18:24:18 http: TLS handshake error from 127.0.0.1:54664: remote error: tls: unknown certificate
+{ width: 1440, height: 900 } {"cards":[{"id":"263f5dc0-ec6b-416b-9a6f-a9be7e23c83e","name":"","personId":"34dff7d4-548b-46be-a198-e7adf7d9aab3","revision":1,"variants":[]},{"id":"55601da2-cc3d-4a03-9577-bad3574e24fe","name":"Зуҳро","personId":"3a434eb5-991a-49d3-8ff0-7697df94e253","revision":1,"variants":[]},{"id":"b03cf872-3bd5-4c35-96b4-e98130902548","name":"Лола","personId":"e768adb0-c1f1-47bc-a306-2d95682d13dc","revision":1,"variants":["Лоло","Lola"]},{"id":"f09cc2eb-4608-483d-bb15-35f369c1759e","name":"Саид","personId":"8ad56bc4-f601-4fb5-9e6b-968602025c14","revision":1,"variants":[]}],"links":[{"childId":"8ad56bc4-f601-4fb5-9e6b-968602025c14","parentId":"34dff7d4-548b-46be-a198-e7adf7d9aab3"},{"childId":"34dff7d4-548b-46be-a198-e7adf7d9aab3","parentId":"e768adb0-c1f1-47bc-a306-2d95682d13dc"}],"marriages":[],"personId":"3a434eb5-991a-49d3-8ff0-7697df94e253","treeId":"f12aaa6d-4d82-4a58-bc3a-e9efb92d23ae"}
+  ✓  1 add-relative.spec.ts:7:1 › FT-001-AC-014 · Три поколения через безымянную карточку (3.7s)
+
+  1 passed (4.9s)
++ cp test-results/add-relative-FT-001-AC-014-401e2-я-через-безымянную-карточку/phone.png /home/serg/Projects/RODNIK/.tasks/TASK-010-T3-FT-001-W4/retry/verify-phone.png
++ cp test-results/add-relative-FT-001-AC-014-401e2-я-через-безымянную-карточку/desktop.png /home/serg/Projects/RODNIK/.tasks/TASK-010-T3-FT-001-W4/retry/verify-desktop.png

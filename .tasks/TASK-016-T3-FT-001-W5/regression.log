@@ -1,0 +1,43 @@
+
+Running 4 tests using 2 workers
+
+(node:310) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:309) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:01:18 http: TLS handshake error from 127.0.0.1:34102: remote error: tls: unknown certificate
+2026/12/29 20:01:18 http: TLS handshake error from 127.0.0.1:34110: remote error: tls: unknown certificate
+2026/12/29 20:01:19 http: TLS handshake error from 127.0.0.1:40106: remote error: tls: unknown certificate
+2026/12/29 20:01:19 http: TLS handshake error from 127.0.0.1:40132: remote error: tls: unknown certificate
+2026/12/29 20:01:19 http: TLS handshake error from 127.0.0.1:40162: remote error: tls: unknown certificate
+2026/12/29 20:01:20 http: TLS handshake error from 127.0.0.1:44610: remote error: tls: unknown certificate
+2026/12/29 20:01:20 http: TLS handshake error from 127.0.0.1:44622: remote error: tls: unknown certificate
+2026/12/29 20:01:20 http: TLS handshake error from 127.0.0.1:44642: remote error: tls: unknown certificate
+2026/12/29 20:01:20 http: TLS handshake error from 127.0.0.1:44646: remote error: tls: unknown certificate
+  ✓  2 person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (4.7s)
+  ✓  1 admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход (4.9s)
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:46006: remote error: tls: unknown certificate
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:46016: remote error: tls: unknown certificate
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:46028: remote error: tls: unknown certificate
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:43360: remote error: tls: unknown certificate
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:46042: remote error: tls: unknown certificate
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:46058: remote error: tls: unknown certificate
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:43386: remote error: tls: unknown certificate
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:43398: remote error: tls: unknown certificate
+2026/12/29 20:01:23 http: TLS handshake error from 127.0.0.1:43424: remote error: tls: unknown certificate
+a 0 POST 204
+b 0 POST 204
+b 300 POST 204
+a 300 POST 204
+a 600 POST 204
+b 600 POST 204
+2026/12/29 20:01:24 http: TLS handshake error from 127.0.0.1:33432: remote error: tls: unknown certificate
+b 600 POST 204
+2026/12/29 20:01:24 http: TLS handshake error from 127.0.0.1:33448: remote error: tls: unknown certificate
+2026/12/29 20:01:24 http: TLS handshake error from 127.0.0.1:33464: remote error: tls: unknown certificate
+2026/12/29 20:01:24 http: TLS handshake error from 127.0.0.1:33492: remote error: tls: unknown certificate
+t=900s, signed out [ 401, 401 ] total POSTs 7
+  ✓  3 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (3.5s)
+  ✓  4 telegram-sign-in.spec.ts:6:1 › FT-001-AC-004 · Вход через Telegram на телефоне и компьютере (4.2s)
+
+  4 passed (11.1s)

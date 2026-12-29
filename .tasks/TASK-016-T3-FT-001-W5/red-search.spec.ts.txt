@@ -1,0 +1,111 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { devices, expect, test } from '@playwright/test'
+import { run } from './browser-site'
+
+test('TASK-016 · Тёзки и задержанный ответ', async ({ browser }, info) => {
+  test.setTimeout(60000)
+  const binary = info.outputPath('access.test')
+  execFileSync('go', ['-C','backend','test','-c','-o',binary,'./access'], { cwd: '..' })
+  let socket = ''
+  try {
+    await run(binary, '', async dir => {
+      socket = dir
+      await run(binary, dir, async address => {
+        const context = await browser.newContext({ ...devices['Pixel 5'], ignoreHTTPSErrors: true })
+        let release!: () => void
+        const wait = new Promise<void>(resolve => { release = resolve })
+        try {
+          await context.route('**/*', route => new URL(route.request().url()).origin === address ? route.continue() : route.abort())
+          await context.addInitScript(() => {
+            Object.assign(window, { Telegram: { Login: {
+              async auth(options: { nonce: string }, done: (proof: object) => void) {
+                const response = await fetch('/fake-login', { method: 'POST', body: options.nonce })
+                done({ id_token: await response.text() })
+              },
+            } } })
+          })
+          const a = await context.newPage()
+          await a.clock.install({ time: new Date('2027-01-01T00:00:00Z') })
+          await a.clock.pauseAt(new Date("2027-01-01T00:01:00Z"))
+          const first = a.waitForResponse(r => r.url().endsWith('/api/access/heartbeat'))
+          await a.goto(address)
+          await a.getByText('Войти через Telegram').click()
+          await a.getByText('Создать аккаунт').click()
+          await a.getByLabel('Как вас зовут?').fill('Гулноз')
+          await a.getByText('Начать дерево').click()
+          await expect(a.getByRole('article')).toBeVisible()
+          expect((await first).status()).toBe(204)
+          a.setDefaultTimeout(5000)
+          const read = async () => (await (await context.request.get(address + '/api/tree')).json()).tree
+          const tree = await read()
+          const person = 'Фарид'
+          const variant = 'Farid + % & #'
+          const headers = { 'X-Rodnik': '1' }
+          for (const alias of [variant, 'Фаридбек']) {
+            const resp = await context.request.post(address+'/api/tree/cards', {headers,
+              data: { treeId: tree.treeId, name: person, variants: [alias, person], childId: tree.personId }})
+            expect(resp.ok()).toBe(true)
+          }
+          const before = await read()
+          expect(before.cards.length).toBe(3)
+          const box = a.getByRole('searchbox')
+          const results = a.getByRole('search').getByRole('button')
+          const search = async (q: string) => {
+            const next = a.waitForResponse(r => r.url().includes('/api/tree/search?'))
+            await box.fill(q)
+            const resp = await next
+            expect(resp.status()).toBe(200)
+            expect(resp.headers()['cache-control']).toBe('no-store')
+            return resp.json()
+          }
+          const pair = await search(person)
+          expect(pair).toHaveLength(2)
+          expect(pair[0].id).not.toBe(pair[1].id)
+          expect(pair[0].personId).not.toBe(pair[1].personId)
+          for (const [i,card] of pair.entries()) {
+            if (i) expect(await search(person)).toEqual(pair)
+            await expect(results).toHaveCount(2)
+            await results.nth(i).tap()
+            await expect(a.locator('button[aria-pressed=true][data-person]')).toHaveAttribute('data-person',card.personId)
+            await expect(a.locator('form strong')).toHaveText(person)
+          }
+          console.log('Two namesakes added via API after opening screen. Both selected by personId', pair.map((c:any)=>c.personId))
+          let ready!: () => void, delivered!: () => void
+          const firstReply = new Promise<void>(r=>{ready=r})
+          const sent = new Promise<void>(r=>{delivered=r})
+          await a.route('**/api/tree/search?*', async route => {
+            const resp = await route.fetch()
+            expect(await resp.json()).toEqual(pair)
+            ready()
+            await wait
+            await route.fulfill({response:resp})
+            delivered()
+          }, {times:1})
+          await box.fill(person)
+          await firstReply
+          const hit = pair.find((c:any)=>c.variants.includes(variant))
+          expect(await search(variant)).toEqual([hit])
+          await expect(results).toHaveCount(1)
+          release()
+          await sent
+          await a.clock.fastForward(1000)
+          await expect(results).toHaveCount(1)
+          await expect(results).toContainText(variant)
+          await results.tap()
+          await expect(a.locator('button[aria-pressed=true][data-person]')).toHaveAttribute('data-person',hit.personId)
+          expect(await read()).toEqual(before)
+          console.log('Literal alias', variant, 'selected', hit.personId, 'late pair did not replace match. Same tree data.')
+        } finally {
+          release()
+          await context.close()
+        }
+      })
+    })
+  } finally {
+    if (socket) {
+      console.log('cluster removed', !existsSync(socket))
+      expect(existsSync(socket)).toBe(false)
+    }
+  }
+})

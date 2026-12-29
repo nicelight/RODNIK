@@ -1,0 +1,42 @@
+FT-001 61 required gate entries, 7 unique
+06-go-build go -C backend build -o rodnik ./cmd/rodnik x 1 PASS
+01-generate go -C backend generate ./... x 12 PASS
+03-go-test go -C backend test -count=1 ./... x 12 PASS
+05-build npm --prefix frontend run build x 1 PASS
+04-build-stage npm --prefix frontend run build:stage x 22 PASS
+02-api npm --prefix frontend run generate:api x 12 PASS
+07-smoke npm --prefix frontend run test:smoke x 1 PASS
+Go: 5 packages with tests, 3 without, 25 top-level PASS, 11 nested PASS, 0 skip/fail
+Ad hoc verification artifacts outside frontend scripts, not run: ['.tasks/TASK-024-T3-FT-001-W2/verify-heartbeat.spec.ts', '.tasks/TASK-026-T3-FT-001-W4/verify-admin-pages.spec.ts']
+07-smoke 13 specs, 15 passed
+  add-relative.spec.ts 1
+  admin-counts.spec.ts 1
+  admin-lists.spec.ts 1
+  admin-sign-in.spec.ts 1
+  first-parent.spec.ts 1
+  link-relatives.spec.ts 2
+  person-name.spec.ts 1
+  presence-heartbeat.spec.ts 1
+  record-smoke.spec.ts 1
+  relative-search.spec.ts 2
+  stage-sign-in.spec.ts 1
+  start-tree.spec.ts 1
+  telegram-sign-in.spec.ts 1
+09-tree 9 specs, 25 passed
+  group-drag.spec.ts 5
+  group-resize.spec.ts 2
+  portrait-drag.spec.ts 2
+  portrait-return.spec.ts 2
+  tree-layout.spec.ts 3
+  tree-lines.spec.ts 4
+  tree-navigation.spec.ts 2
+  tree-selection.spec.ts 3
+  tree-zoom.spec.ts 2
+Vitest src/tree/familyLayout.test.ts PASS 2026-12-29T22:22:20.121000
+Vitest src/tree/visibleFamily.test.ts PASS 2026-12-29T22:22:20.121000
+Vitest src/tree/treeZoom.test.ts PASS 2026-12-29T22:22:20.121000
+Vitest src/tree/portraitDrag.test.ts PASS 2026-12-29T22:22:20.121000
+Vitest src/tree/portraitSelection.test.ts PASS 2026-12-29T22:22:20.121000
+Vitest src/tree/useNameEditor.test.ts PASS 2026-12-29T22:22:20.121000
+Vitest src/tree/portraitReturn.test.ts PASS 2026-12-29T22:22:20.121000
+all non-artifact spec.ts and test.ts files: 29 observed 29 missing [] unexpected []

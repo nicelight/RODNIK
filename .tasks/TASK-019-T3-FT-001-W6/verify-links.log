@@ -1,0 +1,79 @@
+
+Running 1 test using 1 worker
+
+(node:23) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:36:32 http: TLS handshake error from 127.0.0.1:33930: remote error: tls: unknown certificate
+2026/12/29 20:36:32 http: TLS handshake error from 127.0.0.1:33944: remote error: tls: unknown certificate
+2026/12/29 20:36:33 http: TLS handshake error from 127.0.0.1:33962: remote error: tls: unknown certificate
+site https://127.0.0.1:41657 viewport { width: 1280, height: 720 }
+empty response 403 both families unchanged
+empty response 403 both families unchanged
+empty response 403 both families unchanged
+empty response 403 both families unchanged
+empty response 400 both families unchanged
+empty response 400 both families unchanged
+empty response 503 both families unchanged
+  ✘  1 verify-links.spec.ts:9:33 › FT-001-AC-003 · Связать готовые карточки · ребёнок (4.4s)
+
+
+  1) verify-links.spec.ts:9:33 › FT-001-AC-003 · Связать готовые карточки · ребёнок ────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('article')
+    Expected: visible
+    Error: strict mode violation: getByRole('article') resolved to 4 elements:
+        1) <article class="central" data-v-6ba849d3="" aria-label="Ваша карточка">…</article> aka getByRole('article', { name: 'Ваша карточка' })
+        2) <article class="" data-v-6ba849d3="" aria-label="Родитель">…</article> aka getByText('ЛЛола')
+        3) <article class="" data-v-6ba849d3="" aria-label="Родитель">…</article> aka getByText('ААмина')
+        4) <article class="" data-v-6ba849d3="" aria-label="Родитель">…</article> aka getByText('ССаида')
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('article')
+
+
+      113 |         expect(stable()).toBe(baseline)
+      114 |         await page.reload()
+    > 115 |         await expect(page.getByRole('article')).toBeVisible()
+          |                                                 ^
+      116 |         expect((await read()).links).toContainEqual(pair)
+      117 |         console.log('cancel OK, child via search e -> c, POST 200 + 200 + 200, links 3 -> 4, all 6 other tables unchanged, reload OK')
+      118 |       } finally { await context.close() }
+        at /tmp/verify019-Pb1bAhvT/frontend/verify-links.spec.ts:115:49
+        at run (/tmp/verify019-Pb1bAhvT/frontend/browser-site.ts:20:16)
+        at /tmp/verify019-Pb1bAhvT/frontend/verify-links.spec.ts:16:5
+        at run (/tmp/verify019-Pb1bAhvT/frontend/browser-site.ts:20:16)
+        at /tmp/verify019-Pb1bAhvT/frontend/verify-links.spec.ts:14:3
+
+    Error Context: test-results/verify-links-FT-001-AC-003-1cab1--готовые-карточки-·-ребёнок/error-context.md
+
+  1 failed
+    verify-links.spec.ts:9:33 › FT-001-AC-003 · Связать готовые карточки · ребёнок ─────────────────
+
+Running 1 test using 1 worker
+
+(node:23) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:36:44 http: TLS handshake error from 127.0.0.1:48588: remote error: tls: unknown certificate
+2026/12/29 20:36:44 http: TLS handshake error from 127.0.0.1:48592: remote error: tls: unknown certificate
+2026/12/29 20:36:45 http: TLS handshake error from 127.0.0.1:48612: remote error: tls: unknown certificate
+2026/12/29 20:36:45 http: TLS handshake error from 127.0.0.1:48628: remote error: tls: unknown certificate
+2026/12/29 20:36:45 http: TLS handshake error from 127.0.0.1:48642: remote error: tls: unknown certificate
+site https://127.0.0.1:40149 viewport { width: 1280, height: 720 }
+empty response 403 both families unchanged
+empty response 403 both families unchanged
+empty response 403 both families unchanged
+empty response 403 both families unchanged
+empty response 400 both families unchanged
+empty response 400 both families unchanged
+empty response 503 both families unchanged
+2026/12/29 20:36:46 http: TLS handshake error from 127.0.0.1:48650: remote error: tls: unknown certificate
+2026/12/29 20:36:46 http: TLS handshake error from 127.0.0.1:48652: remote error: tls: unknown certificate
+2026/12/29 20:36:46 http: TLS handshake error from 127.0.0.1:48674: remote error: tls: unknown certificate
+cancel OK, child via search e -> c, POST 200 + 200 + 200, links 3 -> 4, all 6 other tables unchanged, reload OK
+cluster deleted
+  ✓  1 verify-links.spec.ts:9:33 › FT-001-AC-003 · Связать готовые карточки · ребёнок (4.9s)
+
+  1 passed (7.4s)

@@ -1,0 +1,37 @@
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [77ms]
+ok  	rodnik	0.007s
+ok  	rodnik/access	5.065s
+ok  	rodnik/cmd/rodnik	6.005s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.329s
+?   	rodnik/tree	[no test files]
+ok  	rodnik/tree/kinship	0.001s
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 55 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-kH4jFHtx.css              2.09 kB │ gzip:  0.80 kB
+dist-stage/assets/index-BVZwuoVC.css                    6.84 kB │ gzip:  2.23 kB
+dist-stage/assets/AdminSignIn-C7Y3JGgz.js               4.28 kB │ gzip:  1.89 kB
+dist-stage/assets/index-XRgTFnVP.js                   166.17 kB │ gzip: 60.33 kB
+
+✓ built in 388ms

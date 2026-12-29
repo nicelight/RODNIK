@@ -53,6 +53,21 @@ paths:
           description: Запись не найдена
         '500':
           description: Ошибка чтения
+  /api/access/heartbeat:
+    post:
+      tags: [access]
+      operationId: recordHeartbeat
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      responses:
+        '204':
+          description: Маячок принят для текущего пользовательского сеанса
+        '401':
+          description: Нет действующего пользовательского сеанса
+        '403':
+          description: Нужен X-Rodnik
+        '503':
+          description: Запись временно недоступна
   /api/access/telegram:
     post:
       tags: [access]
@@ -157,6 +172,110 @@ paths:
           description: Нет действительного сеанса или подтверждения
         '503':
           description: Вход временно недоступен
+  /api/access/admin/accounts:
+    get:
+      tags: [access]
+      operationId: listAccounts
+      parameters:
+        - in: query
+          name: group
+          required: true
+          schema: {type: string, enum: [online, registered]}
+        - in: query
+          name: page
+          schema: {type: integer, format: int64, minimum: 1, default: 1}
+      responses:
+        '200':
+          description: Пользователи окружения в порядке ID RODNIK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountPage'
+        '400':
+          description: Неверная группа или страница
+        '401':
+          description: Нет действующего сеанса
+        '403':
+          description: Требуется служебный доступ
+        '503':
+          description: Список временно недоступен
+  /api/access/admin/counts:
+    get:
+      tags: [access]
+      operationId: readAccountCounts
+      responses:
+        '200':
+          description: Число пользователей текущего окружения на момент запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountCounts'
+        '401':
+          description: Нет действующего сеанса
+        '403':
+          description: Требуется служебный доступ
+        '503':
+          description: Статистика временно недоступна
+  /api/access/stage:
+    post:
+      tags: [access]
+      operationId: signInStage
+      description: Только для тестовых родственников на stage
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '204':
+          description: Установлены cookie пользовательского сеанса и метки
+        '400':
+          description: Неверная форма запроса
+        '401':
+          description: Вход отклонён
+        '403':
+          description: Нужен X-Rodnik
+        '404': {description: Тестовый вход отключён}
+        '503':
+          description: Вход временно недоступен
+  /api/access/admin:
+    post:
+      tags: [access]
+      operationId: signInAdmin
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '204':
+          description: Установлены cookie служебного сеанса и метки
+        '400':
+          description: Неверная форма запроса
+        '401':
+          description: Вход отклонён
+        '403':
+          description: Нужен X-Rodnik
+        '503':
+          description: Вход временно недоступен
+    get:
+      tags: [access]
+      operationId: readAdminSession
+      responses:
+        '204':
+          description: Служебный сеанс действителен
+        '401':
+          description: Нет действительного сеанса
+        '403':
+          description: Нет права администратора
+        '503':
+          description: Проверка временно недоступна
   /api/access/session:
     get:
       tags: [access]
@@ -185,7 +304,227 @@ paths:
           description: Нет действительного сеанса или подтверждения
         '503':
           description: Вход временно недоступен
+  /api/tree:
+    get:
+      tags: [tree]
+      operationId: readTree
+      security: [{siteSession: []}]
+      parameters:
+        - in: query
+          name: treeId
+          schema: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: До начала дерева поле tree равно null
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tree]
+                properties:
+                  tree:
+                    $ref: '#/components/schemas/FamilyTree'
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа}
+        '503': {description: Не удалось прочитать дерево}
+    post:
+      tags: [tree]
+      operationId: startTree
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 8192}
+      responses:
+        '200':
+          description: Новое или уже существующее дерево и карточка участника
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreeStarted'
+        '400': {description: Проверьте имя}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/search:
+    get:
+      tags: [tree]
+      operationId: findRelative
+      security: [{siteSession: []}]
+      parameters:
+        - in: query
+          name: treeId
+          required: true
+          schema: {type: string, minLength: 1}
+        - in: query
+          name: name
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 8192}
+      responses:
+        '200':
+          description: Карточки по имени или варианту в доступном дереве
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyCard'
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа}
+        '503': {description: Не удалось выполнить поиск}
+  /api/tree/parents:
+    post:
+      tags: [tree]
+      operationId: addParent
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, childId]
+              properties:
+                childId: {type: string, minLength: 1, description: ID самого участника в дереве (personId)}
+                name: {type: string, minLength: 1, maxLength: 8192}
+      responses:
+        '200':
+          description: Карточка родителя и связь с участником
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentAdded'
+        '400': {description: Проверьте имя и ID ребёнка}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/links:
+    post:
+      tags: [tree]
+      operationId: linkRelatives
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, parentId, childId]
+              properties:
+                treeId: {type: string, minLength: 1}
+                parentId: {type: string, minLength: 1, description: personId родителя}
+                childId: {type: string, minLength: 1, description: personId ребёнка}
+      responses:
+        '200':
+          description: Связь сохранена или уже существовала
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentLink'
+        '400': {description: Укажите дерево и двух разных людей}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/cards:
+    post:
+      tags: [tree]
+      operationId: addRelative
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId]
+              description: Укажите имя или один ID родственника. Роль ID относится к уже существующему человеку.
+              properties:
+                treeId: {type: string, minLength: 1, description: ID дерева, открытого при заполнении формы}
+                childId: {type: string, minLength: 1}
+                parentId: {type: string, minLength: 1}
+                variants:
+                  type: array
+                  items: {type: string, minLength: 1, maxLength: 8192}
+                name: {type: string, maxLength: 8192}
+      responses:
+        '200':
+          description: Карточка и связь при её наличии
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelativeAdded'
+        '400': {description: Проверьте имя, варианты и родство}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/cards/{cardId}:
+    patch:
+      tags: [tree]
+      operationId: updatePersonName
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [revision]
+              minProperties: 2
+              properties:
+                revision: {type: integer, format: int32, minimum: 1}
+                name: {type: string, minLength: 1, maxLength: 8192}
+                variants:
+                  type: array
+                  items: {type: string, minLength: 1, maxLength: 8192}
+      responses:
+        '200':
+          description: Правка применена
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revision]
+                properties:
+                  revision: {type: integer, format: int32}
+        '400': {description: Проверьте имя, варианты и исходную ревизию}
+        '401': {description: Требуется вход}
+        '403':
+          description: Пустой ответ при отказе в доступе. Код только для участника, которому нужно одобрение.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [approval_required]}
+        '409': {description: Карточка уже изменилась}
+        '503': {description: Не удалось подтвердить сохранение}
 components:
+  securitySchemes:
+    siteSession: {type: apiKey, in: cookie, name: __Host-rodnik-session}
   parameters:
     Rodnik:
       in: header
@@ -200,6 +539,39 @@ components:
           schema:
             $ref: '#/components/schemas/TestRecord'
   schemas:
+    Credentials:
+      type: object
+      additionalProperties: false
+      required: [login, password]
+      properties:
+        login: {type: string, minLength: 1}
+        password: {type: string, format: password, minLength: 1}
+    AccountPage:
+      type: object
+      additionalProperties: false
+      required: [page, total, accounts]
+      properties:
+        page: {type: integer, format: int64, minimum: 1}
+        total: {type: integer, format: int64, minimum: 0}
+        accounts:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/AccountActivity'
+    AccountActivity:
+      type: object
+      additionalProperties: false
+      required: [id, lastHeartbeatAt]
+      properties:
+        id: {type: string}
+        lastHeartbeatAt: {type: string, format: date-time, nullable: true}
+    AccountCounts:
+      type: object
+      additionalProperties: false
+      required: [online, registered]
+      properties:
+        online: {type: integer, format: int64, minimum: 0}
+        registered: {type: integer, format: int64, minimum: 0}
     TestRecord:
       type: object
       required: [id, value]
@@ -210,3 +582,68 @@ components:
         value:
           type: string
           minLength: 1
+
+    RelativeAdded:
+      type: object
+      required: [card]
+      properties:
+        card:
+          $ref: '#/components/schemas/FamilyCard'
+        link:
+          $ref: '#/components/schemas/ParentLink'
+    ParentAdded:
+      type: object
+      required: [card, link]
+      properties:
+        card:
+          $ref: '#/components/schemas/FamilyCard'
+        link:
+          $ref: '#/components/schemas/ParentLink'
+    TreeStarted:
+      type: object
+      required: [treeId, cardId]
+      properties:
+        treeId: {type: string}
+        cardId: {type: string}
+    FamilyTree:
+      type: object
+      nullable: true
+      required: [treeId, personId, cards, links, marriages]
+      properties:
+        treeId: {type: string}
+        personId: {type: string}
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyCard'
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParentLink'
+        marriages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Marriage'
+    FamilyCard:
+      type: object
+      required: [id, personId, name, variants, revision]
+      properties:
+        id: {type: string}
+        personId: {type: string}
+        name: {type: string, description: Пустая строка для неизвестного имени}
+        variants: {type: array, items: {type: string}}
+        revision: {type: integer, format: int32}
+    ParentLink:
+      type: object
+      required: [parentId, childId]
+      properties:
+        parentId: {type: string}
+        childId: {type: string}
+    Marriage:
+      type: object
+      required: [id, firstId, secondId, active]
+      properties:
+        id: {type: string}
+        firstId: {type: string}
+        secondId: {type: string}
+        active: {type: boolean}

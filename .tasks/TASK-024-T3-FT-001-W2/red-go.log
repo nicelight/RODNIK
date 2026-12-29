@@ -1,0 +1,11 @@
+=== RUN   TestHeartbeatFT001AC018
+2026/12/29 16:55:10 OK   00001_telegram_sign_in.sql (3.99ms)
+2026/12/29 16:55:10 OK   00002_start_tree.sql (7.92ms)
+2026/12/29 16:55:10 OK   00003_admin_sessions.sql (1.04ms)
+2026/12/29 16:55:10 goose: successfully migrated database to version: 3
+2026/12/29 16:55:10 goose: no migrations to run. current version: 3
+    record_heartbeat_test.go:38: /api/access/heartbeat = 404, want 204
+--- FAIL: TestHeartbeatFT001AC018 (0.68s)
+FAIL
+FAIL	rodnik/access	0.688s
+FAIL

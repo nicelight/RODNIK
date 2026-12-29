@@ -29,7 +29,9 @@ case "${1:-}" in
 esac
 [[ $tag =~ ^[a-z0-9][a-z0-9.-]{0,90}$ ]]
 export RELEASE=$tag
-compose() { docker compose --env-file "$secrets" "$@"; }
+settings=(--env-file "$secrets")
+if [[ -f /etc/rodnik-stage/.env ]]; then settings+=(--env-file /etc/rodnik-stage/.env); fi
+compose() { docker compose "${settings[@]}" "$@"; }
 if [[ $1 == deploy ]]; then
   compose up -d --wait --wait-timeout 90 db
   compose run --rm --no-deps -T rodnik-stage -migrate

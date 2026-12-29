@@ -1,0 +1,71 @@
+
+Running 2 tests using 1 worker
+
+(node:85) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Вера move { x: 790, y: 411.75 } { x: 790, y: 411.75 }
+Вера move { x: 920, y: 401.75 } { x: 920, y: 401.75 }
+Вера up { x: 650, y: 411.75 } { x: 920, y: 401.75 } { x: 920, y: 401.75 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Али move { x: 790, y: 411.75 } { x: 689, y: 259.75 }
+Али up { x: 689, y: 259.75 } { x: 790, y: 411.75 } { x: 689, y: 259.75 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Лола move { x: 790, y: 411.75 } { x: 751, y: 259.75 }
+Лола up { x: 751, y: 259.75 } { x: 790, y: 411.75 } { x: 751, y: 259.75 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Али move { x: 790, y: 422.75 } { x: 720, y: 270.75 }
+Али up { x: 720, y: 270.75 } { x: 790, y: 422.75 } { x: 720, y: 270.75 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Лола move { x: 860, y: 345.75 } { x: 860, y: 345.75 }
+Лола up { x: 860, y: 270.75 } { x: 860, y: 345.75 } { x: 860, y: 345.75 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Зоя move { x: 580, y: 345.75 } { x: 580, y: 345.75 }
+Зоя up { x: 580, y: 270.75 } { x: 580, y: 345.75 } { x: 580, y: 345.75 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+  ✓  1 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь (1.4s)
+Вера move { x: 245.5, y: 313.25 } { x: 245.5, y: 313.25 }
+Вера move { x: 325.5, y: 303.25 } { x: 325.5, y: 303.25 }
+Вера up { x: 147.5, y: 313.25 } { x: 325.5, y: 303.25 } { x: 325.5, y: 303.25 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Али move { x: 245.5, y: 313.25 } { x: 174.796875, y: 191.25 }
+Али up { x: 174.796875, y: 191.25 } { x: 245.5, y: 313.25 } { x: 174.796875, y: 191.25 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Лола move { x: 245.5, y: 313.25 } { x: 218.1875, y: 191.25 }
+Лола up { x: 218.1875, y: 191.25 } { x: 245.5, y: 313.25 } { x: 218.1875, y: 191.25 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Али move { x: 245.5, y: 321.140625 } { x: 196.5, y: 199.140625 }
+Али up { x: 196.5, y: 199.140625 } { x: 245.5, y: 321.140625 } { x: 196.5, y: 199.140625 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Лола move { x: 294.5, y: 253.140625 } { x: 294.5, y: 253.140625 }
+Лола up { x: 294.5, y: 199.140625 } { x: 294.5, y: 253.140625 } { x: 294.5, y: 253.140625 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+Зоя move { x: 98.5, y: 253.140625 } { x: 98.5, y: 253.140625 }
+Зоя up { x: 98.5, y: 199.140625 } { x: 98.5, y: 253.140625 } { x: 98.5, y: 253.140625 } [
+  { parentId: 'Вера', childId: 'Али' },
+  { parentId: 'Умар', childId: 'Али' }
+]
+  ✓  2 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · касание (1.3s)
+
+  2 passed (3.9s)

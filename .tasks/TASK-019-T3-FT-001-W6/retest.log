@@ -1,0 +1,88 @@
+
+Running 6 tests using 2 workers
+
+(node:85) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:33:16 http: TLS handshake error from 127.0.0.1:47184: remote error: tls: unknown certificate
+2026/12/29 20:33:16 http: TLS handshake error from 127.0.0.1:47200: remote error: tls: unknown certificate
+2026/12/29 20:33:16 http: TLS handshake error from 127.0.0.1:58816: remote error: tls: unknown certificate
+2026/12/29 20:33:16 http: TLS handshake error from 127.0.0.1:58822: remote error: tls: unknown certificate
+2026/12/29 20:33:16 http: TLS handshake error from 127.0.0.1:58824: remote error: tls: unknown certificate
+2026/12/29 20:33:16 http: TLS handshake error from 127.0.0.1:58832: remote error: tls: unknown certificate
+поиск [ '58a83bab-f9ae-4db9-9c69-d5bea92de0e9', 'c-a', 'c-b', 'c-c', 'c-e' ] [
+  { childId: '030dcf7e-e727-4589-b3d3-0d6d01a1170a', parentId: 'a' },
+  { childId: 'a', parentId: 'b' },
+  { childId: 'b', parentId: 'c' },
+  { childId: 'e', parentId: 'c' }
+]
+  ✓  2 link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · поиск (4.2s)
+{ width: 360, height: 740 } {"cards":[{"id":"6ecadd0c-429a-4d16-8239-3783326e9c6a","name":"","personId":"b4c2bd8b-6d22-406d-b4cb-2bd1a285ef12","revision":1,"variants":[]},{"id":"a4c1daad-3cda-4a6a-ad09-a9ff7c08624f","name":"Саид","personId":"13fc879e-55ec-465b-ab81-0184bf5c30e4","revision":1,"variants":[]},{"id":"d6bebfbc-dbab-4791-991e-41e3e084d3a3","name":"Зуҳро","personId":"e42df775-c22c-4184-ada8-20025bc0a56b","revision":1,"variants":[]},{"id":"df1f14e2-dd4e-49a1-8cd9-2960089fafde","name":"Лола","personId":"d0edd469-4453-4069-9227-10393c614cb8","revision":1,"variants":["Лоло","Lola"]}],"links":[{"childId":"13fc879e-55ec-465b-ab81-0184bf5c30e4","parentId":"b4c2bd8b-6d22-406d-b4cb-2bd1a285ef12"},{"childId":"b4c2bd8b-6d22-406d-b4cb-2bd1a285ef12","parentId":"d0edd469-4453-4069-9227-10393c614cb8"}],"marriages":[],"personId":"e42df775-c22c-4184-ada8-20025bc0a56b","treeId":"c50b47df-c945-47f8-bced-28d27822fe84"}
+2026/12/29 20:33:18 http: TLS handshake error from 127.0.0.1:57562: remote error: tls: unknown certificate
+2026/12/29 20:33:18 http: TLS handshake error from 127.0.0.1:57590: remote error: tls: unknown certificate
+2026/12/29 20:33:18 http: TLS handshake error from 127.0.0.1:57612: remote error: tls: unknown certificate
+{ width: 1440, height: 900 } {"cards":[{"id":"6ecadd0c-429a-4d16-8239-3783326e9c6a","name":"","personId":"b4c2bd8b-6d22-406d-b4cb-2bd1a285ef12","revision":1,"variants":[]},{"id":"a4c1daad-3cda-4a6a-ad09-a9ff7c08624f","name":"Саид","personId":"13fc879e-55ec-465b-ab81-0184bf5c30e4","revision":1,"variants":[]},{"id":"d6bebfbc-dbab-4791-991e-41e3e084d3a3","name":"Зуҳро","personId":"e42df775-c22c-4184-ada8-20025bc0a56b","revision":1,"variants":[]},{"id":"df1f14e2-dd4e-49a1-8cd9-2960089fafde","name":"Лола","personId":"d0edd469-4453-4069-9227-10393c614cb8","revision":1,"variants":["Лоло","Lola"]}],"links":[{"childId":"13fc879e-55ec-465b-ab81-0184bf5c30e4","parentId":"b4c2bd8b-6d22-406d-b4cb-2bd1a285ef12"},{"childId":"b4c2bd8b-6d22-406d-b4cb-2bd1a285ef12","parentId":"d0edd469-4453-4069-9227-10393c614cb8"}],"marriages":[],"personId":"e42df775-c22c-4184-ada8-20025bc0a56b","treeId":"c50b47df-c945-47f8-bced-28d27822fe84"}
+2026/12/29 20:33:20 http: TLS handshake error from 127.0.0.1:52746: remote error: tls: unknown certificate
+2026/12/29 20:33:20 http: TLS handshake error from 127.0.0.1:52772: remote error: tls: unknown certificate
+2026/12/29 20:33:20 http: TLS handshake error from 127.0.0.1:52782: remote error: tls: unknown certificate
+  ✓  1 add-relative.spec.ts:7:1 › FT-001-AC-014 · Три поколения через безымянную карточку (6.7s)
+ветвь [ '8e016487-25b6-43ee-b975-34b83866bb77', 'c-a', 'c-b', 'c-c', 'c-e' ] [
+  { childId: '31ff53c7-54aa-412b-a476-c7e63a7aaee1', parentId: 'a' },
+  { childId: 'a', parentId: 'b' },
+  { childId: 'b', parentId: 'c' },
+  { childId: 'e', parentId: 'c' }
+]
+  ✓  3 link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · ветвь (3.6s)
+2026/12/29 20:33:22 http: TLS handshake error from 127.0.0.1:47162: remote error: tls: unknown certificate
+2026/12/29 20:33:22 http: TLS handshake error from 127.0.0.1:47170: remote error: tls: unknown certificate
+2026/12/29 20:33:22 http: TLS handshake error from 127.0.0.1:47180: remote error: tls: unknown certificate
+2026/12/29 20:33:22 http: TLS handshake error from 127.0.0.1:47190: remote error: tls: unknown certificate
+2026/12/29 20:33:23 http: TLS handshake error from 127.0.0.1:40888: remote error: tls: unknown certificate
+2026/12/29 20:33:23 http: TLS handshake error from 127.0.0.1:40906: remote error: tls: unknown certificate
+2026/12/29 20:33:23 http: TLS handshake error from 127.0.0.1:40922: remote error: tls: unknown certificate
+2026/12/29 20:33:23 http: TLS handshake error from 127.0.0.1:40950: remote error: tls: unknown certificate
+2026/12/29 20:33:24 http: TLS handshake error from 127.0.0.1:40962: remote error: tls: unknown certificate
+  ✓  4 person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (4.5s)
+Pixel 5, cards 4 portraits 3
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 35.29999999701977
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 27.200000002980232
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 31.200000002980232
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 38.29999999701977
+account switch c → d, delayed 200 after logout hidden, replay 401
+  ✓  5 relative-search.spec.ts:9:1 › FT-001-AC-016 · Имя и вариант в свёрнутой ветви и смена аккаунта (5.9s)
+  ✓  6 relative-search.spec.ts:170:1 › FT-001-AC-016 · Отказ маячка закрывает только текущую выдачу (793ms)
+
+  6 passed (17.1s)

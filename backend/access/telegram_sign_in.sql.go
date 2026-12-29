@@ -70,7 +70,7 @@ func (q *Queries) CurrentAccount(ctx context.Context, arg CurrentAccountParams) 
 }
 
 const findAccount = `-- name: FindAccount :one
-SELECT id FROM accounts WHERE telegram_id = $1
+SELECT id FROM accounts WHERE telegram_id = $1::bigint
 `
 
 func (q *Queries) FindAccount(ctx context.Context, telegramID int64) (int64, error) {
@@ -140,7 +140,7 @@ func (q *Queries) KnownDevice(ctx context.Context, arg KnownDeviceParams) (bool,
 }
 
 const registerAccount = `-- name: RegisterAccount :one
-INSERT INTO accounts (telegram_id) VALUES ($1)
+INSERT INTO accounts (telegram_id) VALUES ($1::bigint)
 ON CONFLICT (telegram_id) DO UPDATE SET telegram_id = EXCLUDED.telegram_id
 RETURNING id
 `

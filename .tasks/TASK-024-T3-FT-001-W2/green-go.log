@@ -1,0 +1,41 @@
+=== RUN   TestHeartbeatFT001AC018
+2026/12/29 16:56:46 OK   00001_telegram_sign_in.sql (4.01ms)
+2026/12/29 16:56:46 OK   00002_start_tree.sql (7.54ms)
+2026/12/29 16:56:46 OK   00003_admin_sessions.sql (875.7µs)
+2026/12/29 16:56:46 goose: successfully migrated database to version: 3
+2026/12/29 16:56:46 OK   00004_last_heartbeat.sql (723.53µs)
+2026/12/29 16:56:46 goose: successfully migrated database to version: 4
+    record_heartbeat_test.go:60: 2026-12-29 16:56:46.244 +05 [190] LOG:  execute stmtcache_f2523b19fd2127903e589f50e6ae2f62110f6cf38b255474: -- name: UpdateLastHeartbeat :execrows
+    record_heartbeat_test.go:60: 	UPDATE accounts
+    record_heartbeat_test.go:60: 	SET last_heartbeat_at = greatest(last_heartbeat_at, $1::timestamptz)
+    record_heartbeat_test.go:60: 	WHERE id = (
+    record_heartbeat_test.go:60: 	    SELECT account_id FROM account_sessions
+    record_heartbeat_test.go:60: 	    WHERE channel = 'site' AND session_hash = $2
+    record_heartbeat_test.go:60: 	      AND revoked_at IS NULL AND expires_at > $1
+    record_heartbeat_test.go:60: 	    FOR SHARE
+    record_heartbeat_test.go:60: 	)
+    record_heartbeat_test.go:60: 	
+    record_heartbeat_test.go:60: 2026-12-29 16:56:46.244 +05 [190] LOG:  execute stmtcache_f2523b19fd2127903e589f50e6ae2f62110f6cf38b255474: -- name: UpdateLastHeartbeat :execrows
+    record_heartbeat_test.go:60: 	UPDATE accounts
+    record_heartbeat_test.go:60: 	SET last_heartbeat_at = greatest(last_heartbeat_at, $1::timestamptz)
+    record_heartbeat_test.go:60: 	WHERE id = (
+    record_heartbeat_test.go:60: 	    SELECT account_id FROM account_sessions
+    record_heartbeat_test.go:60: 	    WHERE channel = 'site' AND session_hash = $2
+    record_heartbeat_test.go:60: 	      AND revoked_at IS NULL AND expires_at > $1
+    record_heartbeat_test.go:60: 	    FOR SHARE
+    record_heartbeat_test.go:60: 	)
+    record_heartbeat_test.go:60: 	
+    record_heartbeat_test.go:74: owner 1 last 2027-11-30 17:30:00 +0500 +05 other unchanged
+    record_heartbeat_test.go:78: owner 1 last 2027-11-30 17:35:00 +0500 +05 other unchanged
+    record_heartbeat_test.go:81: owner 1 last 2027-11-30 17:35:00 +0500 +05 other unchanged
+    record_heartbeat_test.go:92: missing header 403; no cookie, admin, revoked and expired at original deadline 401
+    record_heartbeat_test.go:93: owner 1 last 2027-11-30 17:35:00 +0500 +05 other unchanged
+2026/12/29 16:56:46 goose: no migrations to run. current version: 4
+    record_heartbeat_test.go:100: === RUN   TestReadHeartbeatAfterRestart
+            record_heartbeat_test.go:121: new Go process 1 2027-11-30 17:35:00 +0500 +05
+        --- PASS: TestReadHeartbeatAfterRestart (0.00s)
+        PASS
+        
+--- PASS: TestHeartbeatFT001AC018 (0.78s)
+PASS
+ok  	rodnik/access	0.778s

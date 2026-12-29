@@ -1,0 +1,163 @@
+
+> test:tree
+> vitest run src/tree && playwright test tree-layout.spec.ts --reporter=list --output=/home/serg/Projects/RODNIK/.tasks/TASK-009-T2-FT-001-W3/green
+
+
+ RUN  v5.1.2 /home/serg/Projects/RODNIK/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:21:20
+   Duration  285ms (transform 62%, import 18%, tests 12%, worker 8%)
+
+
+Running 1 test using 1 worker
+
+(node:150) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+151.0.7922.34 {
+  userAgent: 'Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.7922.34 Mobile Safari/537.36',
+  viewport: { width: 393, height: 727 },
+  screen: { width: 393, height: 851 },
+  deviceScaleFactor: 2.75,
+  isMobile: true,
+  hasTouch: true,
+  defaultBrowserType: 'chromium'
+}
+{
+  index: 0,
+  run: 1,
+  total: 8,
+  ms: 226.29999999701977,
+  visible: 8,
+  selectable: true,
+  imageBytes: 378114,
+  coords: [
+    { name: 'Али', x: 196.5, y: 258.296875, d: 70 },
+    { name: 'Зуҳро', x: 274.5, y: 258.296875, d: 50.390625 },
+    { name: 'Лола', x: 118.5, y: 258.296875, d: 50.390625 },
+    { name: 'Вера', x: 352.5, y: 258.296875, d: 50.390625 },
+    { name: 'Ҷамшед', x: 196.5, y: 136.296875, d: 50.390625 },
+    { name: 'Елена', x: 157.5, y: 380.296875, d: 50.390625 },
+    { name: 'Умар', x: 235.5, y: 380.296875, d: 50.390625 },
+    { name: 'Саида', x: 196.5, y: 502.296875, d: 50.390625 }
+  ]
+}
+{
+  index: 1,
+  run: 1,
+  total: 8,
+  ms: 99.20000000298023,
+  visible: 8,
+  selectable: true,
+  imageBytes: 378114,
+  coords: [
+    { name: 'Али', x: 174.796875, y: 258.296875, d: 70 },
+    { name: 'Зуҳро', x: 218.1875, y: 258.296875, d: 70 },
+    { name: 'Лола', x: 296.1875, y: 258.296875, d: 50.390625 },
+    { name: 'Вера', x: 96.796875, y: 258.296875, d: 50.390625 },
+    { name: 'Ҷамшед', x: 196.5, y: 136.296875, d: 50.390625 },
+    { name: 'Елена', x: 157.5, y: 380.296875, d: 50.390625 },
+    { name: 'Умар', x: 235.5, y: 380.296875, d: 50.390625 },
+    { name: 'Саида', x: 196.5, y: 502.296875, d: 50.390625 }
+  ]
+}
+{
+  index: 1,
+  run: 2,
+  total: 8,
+  ms: 97.89999999850988,
+  visible: 8,
+  selectable: true,
+  imageBytes: 378114,
+  coords: [
+    { name: 'Али', x: 174.796875, y: 258.296875, d: 70 },
+    { name: 'Зуҳро', x: 218.1875, y: 258.296875, d: 70 },
+    { name: 'Лола', x: 296.1875, y: 258.296875, d: 50.390625 },
+    { name: 'Вера', x: 96.796875, y: 258.296875, d: 50.390625 },
+    { name: 'Ҷамшед', x: 196.5, y: 136.296875, d: 50.390625 },
+    { name: 'Елена', x: 157.5, y: 380.296875, d: 50.390625 },
+    { name: 'Умар', x: 235.5, y: 380.296875, d: 50.390625 },
+    { name: 'Саида', x: 196.5, y: 502.296875, d: 50.390625 }
+  ]
+}
+{
+  index: 1,
+  run: 3,
+  total: 8,
+  ms: 99.70000000298023,
+  visible: 8,
+  selectable: true,
+  imageBytes: 378114,
+  coords: [
+    { name: 'Али', x: 174.796875, y: 258.296875, d: 70 },
+    { name: 'Зуҳро', x: 218.1875, y: 258.296875, d: 70 },
+    { name: 'Лола', x: 296.1875, y: 258.296875, d: 50.390625 },
+    { name: 'Вера', x: 96.796875, y: 258.296875, d: 50.390625 },
+    { name: 'Ҷамшед', x: 196.5, y: 136.296875, d: 50.390625 },
+    { name: 'Елена', x: 157.5, y: 380.296875, d: 50.390625 },
+    { name: 'Умар', x: 235.5, y: 380.296875, d: 50.390625 },
+    { name: 'Саида', x: 196.5, y: 502.296875, d: 50.390625 }
+  ]
+}
+{
+  index: 1,
+  run: 4,
+  total: 8,
+  ms: 93.39999999850988,
+  visible: 8,
+  selectable: true,
+  imageBytes: 449674,
+  coords: [
+    { name: 'Али', x: 689, y: 329.796875, d: 100 },
+    { name: 'Зуҳро', x: 751, y: 329.796875, d: 100 },
+    { name: 'Лола', x: 859, y: 329.796875, d: 72 },
+    { name: 'Вера', x: 581, y: 329.796875, d: 72 },
+    { name: 'Ҷамшед', x: 720, y: 177.796875, d: 72 },
+    { name: 'Елена', x: 666, y: 481.796875, d: 72 },
+    { name: 'Умар', x: 774, y: 481.796875, d: 72 },
+    { name: 'Саида', x: 720, y: 633.796875, d: 72 }
+  ]
+}
+{
+  index: 2,
+  run: 1,
+  total: 8,
+  ms: 92.5,
+  visible: 8,
+  selectable: true,
+  imageBytes: 378114,
+  coords: [
+    { name: 'Али', x: 196.5, y: 258.296875, d: 70 },
+    { name: 'Зуҳро', x: 274.5, y: 258.296875, d: 50.390625 },
+    { name: 'Лола', x: 118.5, y: 258.296875, d: 50.390625 },
+    { name: 'Вера', x: 352.5, y: 258.296875, d: 50.390625 },
+    { name: 'Ҷамшед', x: 196.5, y: 136.296875, d: 50.390625 },
+    { name: 'Елена', x: 157.5, y: 380.296875, d: 50.390625 },
+    { name: 'Умар', x: 235.5, y: 380.296875, d: 50.390625 },
+    { name: 'Саида', x: 196.5, y: 502.296875, d: 50.390625 }
+  ]
+}
+{
+  index: 3,
+  run: 1,
+  total: 8,
+  ms: 98.5,
+  visible: 8,
+  selectable: true,
+  imageBytes: 378114,
+  coords: [
+    { name: 'Зуҳро', x: 174.796875, y: 221.96875, d: 70 },
+    { name: 'Али', x: 218.1875, y: 221.96875, d: 70 },
+    { name: 'Лола', x: 296.1875, y: 221.96875, d: 50.390625 },
+    { name: 'Вера', x: 96.796875, y: 221.96875, d: 50.390625 },
+    { name: 'Ҷамшед', x: 196.5, y: 99.96875, d: 50.390625 },
+    { name: 'Елена', x: 157.5, y: 343.96875, d: 50.390625 },
+    { name: 'Умар', x: 235.5, y: 343.96875, d: 50.390625 },
+    { name: 'Саида', x: 196.5, y: 465.96875, d: 50.390625 }
+  ]
+}
+  ✓  1 tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева (4.3s)
+
+  1 passed (5.5s)

@@ -1,0 +1,21 @@
+=== RUN   TestFindRelativeFT001AC016
+2026/12/29 19:57:52 OK   00001_telegram_sign_in.sql (8.96ms)
+2026/12/29 19:57:52 OK   00002_start_tree.sql (14.11ms)
+2026/12/29 19:57:52 OK   00003_admin_sessions.sql (2.39ms)
+2026/12/29 19:57:52 OK   00004_last_heartbeat.sql (946.57µs)
+2026/12/29 19:57:52 OK   00005_person_name.sql (3.8ms)
+2026/12/29 19:57:52 goose: successfully migrated database to version: 5
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D2%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]},{"id":"two","name":"Ҷамшед","personId":"b","revision":1,"variants":[]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%A7%D1%83%D0%B6%D0%BE%D0%B9 → 200 []
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%25 → 200 []
+    find_relative_test.go:80: GET /api/tree/search?treeId=away&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:81: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:82: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4&treeId=away → 400 
+    find_relative_test.go:83: GET /api/tree/search?treeId=home&name=%20 → 400 
+    find_relative_test.go:84: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+    find_relative_test.go:85: POST /api/access/logout → 204 
+    find_relative_test.go:86: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+--- PASS: TestFindRelativeFT001AC016 (1.15s)
+PASS
+ok  	rodnik/cmd/rodnik	1.153s

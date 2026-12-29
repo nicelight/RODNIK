@@ -1,0 +1,137 @@
+{
+  "id": "TASK-032-T3-FT-002-W3",
+  "title": "Принять управление карточкой, нажав «Это я»",
+  "status": "planned",
+  "wave": "W3",
+  "feature": "FT-002",
+  "tier": "T3",
+  "reqs": [
+    "REQ-002",
+    "REQ-009",
+    "REQ-025",
+    "REQ-026",
+    "REQ-027"
+  ],
+  "depends_on": [
+    "TASK-030-T3-FT-002-W2",
+    "TASK-031-T3-FT-002-W2",
+    "TASK-015-T3-FT-001-W5"
+  ],
+  "purpose": "Передать человеку собранную о нём историю без дублей, изменения чужих прав и потери данных.",
+  "success_outcome": "Первое допустимое подтверждение атомарно даёт членство и управление выбранной карточкой. Отказ или откат сохраняет прежние права.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-001",
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-004",
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-007",
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-008",
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-009",
+    ".memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-010",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-008",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/http-api.md#ссылки-приглашений",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/architecture/frontend-architecture.md#приглашение-в-дерево",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/architecture/system-architecture.md#ad-006",
+    ".memory-bank/domains/family-tree.md#человек-и-карточка",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/contracts/http-api.md#операции-с-приглашением",
+    ".memory-bank/domains/account-access.md#приглашение-в-дерево",
+    ".memory-bank/prd.md#приглашение-в-дерево",
+    ".memory-bank/domains/family-tree.md#сведения-для-приглашения",
+    ".memory-bank/domains/family-tree.md#начало-дерева",
+    ".memory-bank/domains/family-tree.md#уточнение-имени",
+    ".memory-bank/contracts/resource-access.md#авторство-и-вход",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/prd.md#карточка-ребёнка",
+    ".memory-bank/invariants.md#родство-и-права-на-правку",
+    ".memory-bank/testing/postgresql-integration.md#сохранность-данных",
+    ".memory-bank/features/FT-002-tree-invitation.md#проверка-со-смежными-функциями",
+    ".memory-bank/contracts/http-api.md#обработчики-go"
+  ],
+  "touched_files": [
+    "backend/tree/accept_invitation.go",
+    "backend/access/accept_invitation.go",
+    "backend/access/accept_invitation.sql",
+    "backend/access/tree_membership.go",
+    "backend/cmd/rodnik/accept_invitation_test.go",
+    "frontend/src/access/TreeInvitation.vue",
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/accept-invitation.spec.ts",
+    "frontend/package.json",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/record-api.d.ts",
+    "frontend/src/stage.ts"
+  ],
+  "constraints": [
+    "«Дерево» (backend/tree/) ведёт общую транзакцию и передаёт текущие факты о карточке. «Доступ» (backend/access/) повторно проверяет условия, пишет членство, привязку и погашение. Аккаунт берётся из сеанса, цель из приглашения. Не менять семейные записи. Отдельно указать непроверенные сквозные сценарии FT-005, FT-009 и FT-018, не подменять их результат фикстурами.",
+    "Права проверяет «Доступ». HTTP и cmd/rodnik только передают данные и подключают зависимости. Запрещены запись в чужие таблицы и обратные вызовы из «Доступа» в «Дерево».",
+    "Общий OpenAPI, Fetch с X-Rodnik для POST, русские тексты в i18next. Не включать токены, cookie и полные ссылки в журналы и доказательства. Для проверок использовать только вымышленные контакты."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go, границы модулей и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Сайт и типы Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Сценарии сайта",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "Для каждого прогона заново поднять временный PostgreSQL с Goose, вымышленными данными и подменой Telegram. Повторить на чистой БД, остановить кластер и убрать каталог даже при сбое. Перечитать PostgreSQL через pgx/sqlc после перезапуска Go.",
+    "Проверить HTTP через маршруты Go и экран в Playwright в мобильном и широком профилях. Включить новый сценарий в test:smoke. Проверить TestModuleImportsFT001AC013 без ослабления границ.",
+    "FT-002-AC-001 — Принять после регистрации и из существующего аккаунта без дерева. В двух отдельных сценариях сверить заполненную и новую карточки до и после принятия, затем изменить имя от владельца и от прежнего редактора. Прервать транзакцию между записями.",
+    "FT-002-AC-004 — Открыть ссылку в двух сеансах без дерева, подтвердить со второго. С новой ссылкой синхронно подтвердить с двух соединений.",
+    "FT-002-AC-007 — Отправить accept из аккаунта с деревом, затем из свободного. Проверить две ссылки на одну карточку и гонку с началом дерева на другом устройстве.",
+    "FT-002-AC-008 — После просмотра установить дату рождения в карточке. Подтвердить за день до 14 лет и в день рождения. Повторить без даты.",
+    "FT-002-AC-009 — Использовать токен другого назначения из тестовых данных при просмотре и принятии с сеансом и без него.",
+    "FT-002-AC-010 — Отозвать ссылку после просмотра. Повторить использованную после потери ответа и от другого человека. На двух соединениях проверить оба порядка фиксации отзыва и принятия."
+  ],
+  "evidence_required": [
+    "FT-002-AC-001 — RED: После «Это я» нет управления, возник дубль, потеря данных или частичная запись. GREEN: После фиксации одна прежняя карточка с теми же ID, ревизией, фото, связями, историей, авторами и всеми доступными полями. Правку применяет только владелец. Откат сохраняет действующую ссылку без новой привязки и членства. Артефакт — снимки pgx до правки и после сбоя, протокол правки и экрана.",
+    "FT-002-AC-004 — RED: Просмотр резервирует карточку или в гонке нарушена единственность победителя. GREEN: В первом случае побеждает второй, в гонке ровно один успех и одна привязка к подтвердившему аккаунту. У проигравшего нет доступа. Артефакт — пары ответов и выборка членства по аккаунтам.",
+    "FT-002-AC-007 — RED: Получены две семьи, сменился прежний владелец или отказ погасил ссылку. GREEN: Чужие данные прежние, у аккаунта одно членство, у карточки один владелец. После отказа из-за своего дерева свободный аккаунт может принять ссылку. Артефакт — сравнение обеих семей и состояний ссылок.",
+    "FT-002-AC-008 — RED: Сервер разрешил принятие до 14 лет или требует заполнить дату. GREEN: До 14 лет отказ без изменения прав и ссылки. С 14 лет и без даты принятие доступно. Артефакт — протокол управляемых часов, ответов и состояний БД.",
+    "FT-002-AC-009 — RED: Токен интервью открывает карточку или даёт права в дереве. GREEN: Нет сведений, членства и управления. Гостевую беседу проверить отдельно при FT-018. Артефакт — ответы API и выборка прав.",
+    "FT-002-AC-010 — RED: Закрытая ссылка дала доступ или обе операции завершились успехом. GREEN: Один конечный переход, погашенная ссылка не даёт новых прав. После потери ответа открывается уже полученное дерево. Артефакт — таблица переходов и снимок повторного открытия."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Выкладка, реальные аккаунты, рассылка приглашений, внешние сервисы и рабочие БД."
+    ]
+  }
+}

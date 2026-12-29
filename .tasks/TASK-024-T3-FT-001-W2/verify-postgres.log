@@ -1,0 +1,22 @@
+=== RUN   TestVerifyHeartbeat
+2026/12/29 17:00:33 OK   00001_telegram_sign_in.sql (4.41ms)
+2026/12/29 17:00:33 OK   00002_start_tree.sql (8.02ms)
+2026/12/29 17:00:33 OK   00003_admin_sessions.sql (956.15µs)
+2026/12/29 17:00:33 goose: successfully migrated database to version: 3
+2026/12/29 17:00:33 OK   00004_last_heartbeat.sql (497.25µs)
+2026/12/29 17:00:33 goose: successfully migrated database to version: 4
+2026/12/29 17:00:33 goose: no migrations to run. current version: 4
+    verify_heartbeat_test.go:110: dataset 7000: concurrent 204s + replay, A=600s B=300s, GET 405 / header 403 / mixed, unknown, revoked, expired 401. Original deadlines preserved.
+    verify_heartbeat_test.go:116: cluster removed /tmp/rodnik-2438291153
+2026/12/29 17:00:34 OK   00001_telegram_sign_in.sql (3.93ms)
+2026/12/29 17:00:34 OK   00002_start_tree.sql (7.41ms)
+2026/12/29 17:00:34 OK   00003_admin_sessions.sql (1.01ms)
+2026/12/29 17:00:34 OK   00004_last_heartbeat.sql (512.22µs)
+2026/12/29 17:00:34 goose: successfully migrated database to version: 4
+2026/12/29 17:00:34 goose: no migrations to run. current version: 4
+2026/12/29 17:00:34 goose: no migrations to run. current version: 4
+    verify_heartbeat_test.go:110: dataset 9000: concurrent 204s + replay, A=600s B=300s, GET 405 / header 403 / mixed, unknown, revoked, expired 401. Original deadlines preserved.
+    verify_heartbeat_test.go:116: cluster removed /tmp/rodnik-80721367
+--- PASS: TestVerifyHeartbeat (1.74s)
+PASS
+ok  	rodnik/access	1.741s

@@ -1,0 +1,37 @@
+=== RUN   TestModuleImportsFT001AC013
+    module_imports_test.go:76: tree/bad.go: forbidden import rodnik/access/internal/accounts. Only tree → access.ForTreeStart, JoinNewTree, ForTreeRead is permitted
+    module_imports_test.go:76: tree/bad.go: do not access New directly. Use access.ForTreeRead or access.ForTreeStart and JoinNewTree
+--- PASS: TestModuleImportsFT001AC013 (0.00s)
+PASS
+ok  	rodnik	0.004s
+=== RUN   TestStartTreeFT001AC013
+2026/12/29 16:31:14 OK   00001_telegram_sign_in.sql (4.17ms)
+2026/12/29 16:31:14 goose: successfully migrated database to version: 1
+2026/12/29 16:31:14 OK   00002_start_tree.sql (7.83ms)
+2026/12/29 16:31:14 goose: successfully migrated database to version: 2
+    start_tree_test.go:86: GET /api/tree → 200 {"tree":null}
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:94: POST /api/tree → 401 
+    start_tree_test.go:95: GET /api/tree → 401 
+    start_tree_test.go:98: POST /api/tree → 503 
+    start_tree_test.go:99: trees, people, cards, memberships and bindings: 0 each
+    start_tree_test.go:107: POST /api/tree → 200 {"cardId":"fe72a952-64b3-43f6-97e3-0510b1510dee","treeId":"494141b0-eb49-4028-b058-fdf6f8013e14"}
+    start_tree_test.go:107: POST /api/tree → 200 {"cardId":"fe72a952-64b3-43f6-97e3-0510b1510dee","treeId":"494141b0-eb49-4028-b058-fdf6f8013e14"}
+2026/12/29 16:31:14 goose: no migrations to run. current version: 2
+    start_tree_test.go:121: trees, people, cards, memberships and bindings: 1 each
+    start_tree_test.go:128: POST /api/tree → 200 {"cardId":"fe72a952-64b3-43f6-97e3-0510b1510dee","treeId":"494141b0-eb49-4028-b058-fdf6f8013e14"}
+    start_tree_test.go:138: GET /api/tree → 200 {"tree":{"cards":[{"id":"fe72a952-64b3-43f6-97e3-0510b1510dee","name":"Зуҳро","personId":"b7338c4e-7f7a-4e31-bf96-495463de48ce","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"b7338c4e-7f7a-4e31-bf96-495463de48ce","treeId":"494141b0-eb49-4028-b058-fdf6f8013e14"}}
+    start_tree_test.go:143: trees, people, cards, memberships and bindings: 1 each
+    start_tree_test.go:144: POST /api/tree → 200 {"cardId":"0f81c63b-87e7-423c-91b2-82b9b360760d","treeId":"b393f7b6-c358-4acf-b861-5a57486c7dcc"}
+    start_tree_test.go:145: GET /api/tree?treeId=494141b0-eb49-4028-b058-fdf6f8013e14 → 403 
+    start_tree_test.go:148: GET /api/tree → 200 {"tree":{"cards":[{"id":"0f81c63b-87e7-423c-91b2-82b9b360760d","name":"Лола","personId":"f84cbb80-eb46-482c-8cc4-273004e487dc","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"f84cbb80-eb46-482c-8cc4-273004e487dc","treeId":"b393f7b6-c358-4acf-b861-5a57486c7dcc"}}
+    start_tree_test.go:157: GET /api/tree → 200 {"tree":{"cards":[{"id":"6671b71d-63c2-4aed-8bd9-0d1a9aa8e131","name":"","personId":"p2","revision":1,"variants":[]},{"id":"9ef0b960-7539-444f-b6d8-a1b4d9508c14","name":"","personId":"p4","revision":1,"variants":[]},{"id":"af71708f-5c04-4adf-bedd-ba98f03643cc","name":"","personId":"p3","revision":1,"variants":[]},{"id":"fe72a952-64b3-43f6-97e3-0510b1510dee","name":"Зуҳро","personId":"b7338c4e-7f7a-4e31-bf96-495463de48ce","revision":1,"variants":[]}],"links":[{"childId":"b7338c4e-7f7a-4e31-bf96-495463de48ce","parentId":"p2"}],"marriages":[{"active":false,"firstId":"b7338c4e-7f7a-4e31-bf96-495463de48ce","id":"518ee8c6-798d-489f-bc1c-48a35fc18fca","secondId":"p4"},{"active":true,"firstId":"b7338c4e-7f7a-4e31-bf96-495463de48ce","id":"62afb306-71f4-4b25-9253-bf7e56fa9520","secondId":"p2"},{"active":true,"firstId":"b7338c4e-7f7a-4e31-bf96-495463de48ce","id":"b299c28b-d209-473c-9387-ba587b8b541d","secondId":"p3"}],"personId":"b7338c4e-7f7a-4e31-bf96-495463de48ce","treeId":"494141b0-eb49-4028-b058-fdf6f8013e14"}}
+    start_tree_test.go:167: POST /api/access/logout → 204 
+    start_tree_test.go:168: GET /api/tree → 401 
+--- PASS: TestStartTreeFT001AC013 (0.65s)
+PASS
+ok  	rodnik/cmd/rodnik	0.650s

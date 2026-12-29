@@ -8,6 +8,7 @@ package access
 import (
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/oapi-codegen/runtime"
 )
@@ -17,9 +18,30 @@ const (
 	RodnikN1 Rodnik = "1"
 )
 
+// Defines values for SignInAdminParamsXRodnik.
+const (
+	SignInAdminParamsXRodnikN1 SignInAdminParamsXRodnik = "1"
+)
+
+// Defines values for ListAccountsParamsGroup.
+const (
+	Online     ListAccountsParamsGroup = "online"
+	Registered ListAccountsParamsGroup = "registered"
+)
+
+// Defines values for RecordHeartbeatParamsXRodnik.
+const (
+	RecordHeartbeatParamsXRodnikN1 RecordHeartbeatParamsXRodnik = "1"
+)
+
 // Defines values for EndSessionParamsXRodnik.
 const (
 	EndSessionParamsXRodnikN1 EndSessionParamsXRodnik = "1"
+)
+
+// Defines values for SignInStageParamsXRodnik.
+const (
+	SignInStageParamsXRodnikN1 SignInStageParamsXRodnik = "1"
 )
 
 // Defines values for BeginTelegramParamsXRodnik.
@@ -39,11 +61,61 @@ const (
 
 // Defines values for RegisterTelegramParamsXRodnik.
 const (
-	RegisterTelegramParamsXRodnikN1 RegisterTelegramParamsXRodnik = "1"
+	N1 RegisterTelegramParamsXRodnik = "1"
 )
+
+// AccountActivity defines model for AccountActivity.
+type AccountActivity struct {
+	Id              string     `json:"id"`
+	LastHeartbeatAt *time.Time `json:"lastHeartbeatAt"`
+}
+
+// AccountCounts defines model for AccountCounts.
+type AccountCounts struct {
+	Online     int64 `json:"online"`
+	Registered int64 `json:"registered"`
+}
+
+// AccountPage defines model for AccountPage.
+type AccountPage struct {
+	Accounts []AccountActivity `json:"accounts"`
+	Page     int64             `json:"page"`
+	Total    int64             `json:"total"`
+}
+
+// Credentials defines model for Credentials.
+type Credentials struct {
+	Login    string `json:"login"`
+	Password string `json:"password"`
+}
 
 // Rodnik defines model for Rodnik.
 type Rodnik string
+
+// SignInAdminParams defines parameters for SignInAdmin.
+type SignInAdminParams struct {
+	XRodnik SignInAdminParamsXRodnik `json:"X-Rodnik"`
+}
+
+// SignInAdminParamsXRodnik defines parameters for SignInAdmin.
+type SignInAdminParamsXRodnik string
+
+// ListAccountsParams defines parameters for ListAccounts.
+type ListAccountsParams struct {
+	Group ListAccountsParamsGroup `form:"group" json:"group"`
+	Page  *int64                  `form:"page,omitempty" json:"page,omitempty"`
+}
+
+// ListAccountsParamsGroup defines parameters for ListAccounts.
+type ListAccountsParamsGroup string
+
+// RecordHeartbeatParams defines parameters for RecordHeartbeat.
+type RecordHeartbeatParams struct {
+	XRodnik RecordHeartbeatParamsXRodnik `json:"X-Rodnik"`
+}
+
+// RecordHeartbeatParamsXRodnik defines parameters for RecordHeartbeat.
+type RecordHeartbeatParamsXRodnik string
 
 // EndSessionParams defines parameters for EndSession.
 type EndSessionParams struct {
@@ -52,6 +124,14 @@ type EndSessionParams struct {
 
 // EndSessionParamsXRodnik defines parameters for EndSession.
 type EndSessionParamsXRodnik string
+
+// SignInStageParams defines parameters for SignInStage.
+type SignInStageParams struct {
+	XRodnik SignInStageParamsXRodnik `json:"X-Rodnik"`
+}
+
+// SignInStageParamsXRodnik defines parameters for SignInStage.
+type SignInStageParamsXRodnik string
 
 // BeginTelegramParams defines parameters for BeginTelegram.
 type BeginTelegramParams struct {
@@ -95,6 +175,12 @@ type RegisterTelegramParams struct {
 // RegisterTelegramParamsXRodnik defines parameters for RegisterTelegram.
 type RegisterTelegramParamsXRodnik string
 
+// SignInAdminJSONRequestBody defines body for SignInAdmin for application/json ContentType.
+type SignInAdminJSONRequestBody = Credentials
+
+// SignInStageJSONRequestBody defines body for SignInStage for application/json ContentType.
+type SignInStageJSONRequestBody = Credentials
+
 // ConfirmTelegramJSONRequestBody defines body for ConfirmTelegram for application/json ContentType.
 type ConfirmTelegramJSONRequestBody ConfirmTelegramJSONBody
 
@@ -104,11 +190,29 @@ type RegisterTelegramJSONRequestBody RegisterTelegramJSONBody
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 
+	// (GET /api/access/admin)
+	ReadAdminSession(w http.ResponseWriter, r *http.Request)
+
+	// (POST /api/access/admin)
+	SignInAdmin(w http.ResponseWriter, r *http.Request, params SignInAdminParams)
+
+	// (GET /api/access/admin/accounts)
+	ListAccounts(w http.ResponseWriter, r *http.Request, params ListAccountsParams)
+
+	// (GET /api/access/admin/counts)
+	ReadAccountCounts(w http.ResponseWriter, r *http.Request)
+
+	// (POST /api/access/heartbeat)
+	RecordHeartbeat(w http.ResponseWriter, r *http.Request, params RecordHeartbeatParams)
+
 	// (POST /api/access/logout)
 	EndSession(w http.ResponseWriter, r *http.Request, params EndSessionParams)
 
 	// (GET /api/access/session)
 	ReadSession(w http.ResponseWriter, r *http.Request)
+
+	// (POST /api/access/stage)
+	SignInStage(w http.ResponseWriter, r *http.Request, params SignInStageParams)
 
 	// (POST /api/access/telegram)
 	BeginTelegram(w http.ResponseWriter, r *http.Request, params BeginTelegramParams)
@@ -131,6 +235,164 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// ReadAdminSession operation middleware
+func (siw *ServerInterfaceWrapper) ReadAdminSession(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadAdminSession(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignInAdmin operation middleware
+func (siw *ServerInterfaceWrapper) SignInAdmin(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SignInAdminParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik SignInAdminParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignInAdmin(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAccounts operation middleware
+func (siw *ServerInterfaceWrapper) ListAccounts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAccountsParams
+
+	// ------------- Required query parameter "group" -------------
+
+	if paramValue := r.URL.Query().Get("group"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "group"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "group", r.URL.Query(), &params.Group)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "group", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", r.URL.Query(), &params.Page)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "page", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAccounts(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadAccountCounts operation middleware
+func (siw *ServerInterfaceWrapper) ReadAccountCounts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadAccountCounts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RecordHeartbeat operation middleware
+func (siw *ServerInterfaceWrapper) RecordHeartbeat(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RecordHeartbeatParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik RecordHeartbeatParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RecordHeartbeat(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // EndSession operation middleware
 func (siw *ServerInterfaceWrapper) EndSession(w http.ResponseWriter, r *http.Request) {
@@ -181,6 +443,50 @@ func (siw *ServerInterfaceWrapper) ReadSession(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ReadSession(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignInStage operation middleware
+func (siw *ServerInterfaceWrapper) SignInStage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SignInStageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik SignInStageParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignInStage(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -486,8 +792,14 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 		ErrorHandlerFunc:   options.ErrorHandlerFunc,
 	}
 
+	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin", wrapper.ReadAdminSession)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/admin", wrapper.SignInAdmin)
+	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/accounts", wrapper.ListAccounts)
+	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/counts", wrapper.ReadAccountCounts)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/heartbeat", wrapper.RecordHeartbeat)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/logout", wrapper.EndSession)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/session", wrapper.ReadSession)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/stage", wrapper.SignInStage)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/telegram", wrapper.BeginTelegram)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/telegram/cancel", wrapper.CancelTelegram)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/telegram/confirm", wrapper.ConfirmTelegram)

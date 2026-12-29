@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import StageSignIn from './StageSignIn.vue'
+import FamilyTree from '../tree/FamilyTree.vue'
+import { usePresenceHeartbeat } from './presenceHeartbeat'
 import { onMounted, ref } from 'vue'
 import { t } from 'i18next'
 import type { operations, paths } from '../record-api'
@@ -14,7 +17,9 @@ declare global {
   interface Window { Telegram?: { Login?: Login } }
 }
 
-const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'retry'>('waiting')
+const props = defineProps<{ stage?: boolean }>()
+const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry'>('waiting')
+const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { screen.value = 'changed' })
 const message = ref('')
 let attempt: Attempt
 
@@ -36,6 +41,10 @@ async function prepare() {
       return
     }
     if (session.status !== 401) throw new Error()
+    if (props.stage) {
+      screen.value = 'login'
+      return
+    }
     const response = await post('/api/access/telegram')
     if (!response.ok) throw new Error()
     attempt = await response.json()
@@ -73,8 +82,10 @@ async function complete(action: Promise<Response>) {
   try {
     const response = await action
     if (response.status === 202) screen.value = 'warning'
-    else if (response.status === 204) screen.value = 'account'
-    else screen.value = 'retry'
+    else if (response.status === 204) {
+      notifySession('login')
+      screen.value = 'account'
+    } else screen.value = 'retry'
   } catch {
     screen.value = 'retry'
   }
@@ -100,6 +111,7 @@ async function logout() {
   try {
     const response = await post('/api/access/logout')
     if (!response.ok && response.status !== 401) throw new Error()
+    notifySession('logout')
     await prepare()
   } catch {
     screen.value = 'account'
@@ -113,7 +125,8 @@ onMounted(prepare)
 <template>
   <section aria-live="polite">
     <p v-if="message">{{ message }}</p>
-    <button v-if="screen === 'login'" @click="login">{{ t('signIn') }}</button>
+    <StageSignIn v-if="stage && screen === 'login'" @signed-in="notifySession('login'); screen = 'account'" />
+    <button v-else-if="screen === 'login'" @click="login">{{ t('signIn') }}</button>
     <template v-else-if="screen === 'warning'">
       <p>{{ t('warning') }}</p>
       <button @click="complete(post('/api/access/telegram/register', { nonce: attempt.nonce }))">
@@ -122,14 +135,21 @@ onMounted(prepare)
       <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
     </template>
     <template v-else-if="screen === 'account'">
-      <p>{{ t('signedIn') }}</p>
+      <FamilyTree @expired="prepare" />
       <button class="secondary" @click="logout">{{ t('signOut') }}</button>
+    </template>
+    <template v-else-if="screen === 'changed'">
+      <p>{{ t('sessionChanged') }}</p>
+      <button @click="prepare">{{ t('retry') }}</button>
     </template>
     <template v-else-if="screen === 'retry'">
       <p>{{ t('unavailable') }}</p>
       <button @click="prepare">{{ t('retry') }}</button>
     </template>
     <p v-else>{{ t('waiting') }}</p>
+    <a v-if="screen === 'login' || screen === 'retry'" :href="stage ? '/' : '/stage'">
+      {{ t(stage ? 'signIn' : 'stageSignIn') }}
+    </a>
   </section>
 </template>
 
@@ -143,6 +163,7 @@ section {
   font: 400 var(--text)/var(--leading) 'IBM Plex Sans', sans-serif;
   text-align: center;
 }
+a { color: #fff7e8; text-underline-offset: .2em }
 p {
   background: #071925e6;
   max-width: 38ch;

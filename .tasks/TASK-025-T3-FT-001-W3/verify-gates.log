@@ -1,0 +1,42 @@
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [63.4ms]
++ diff -qr backend /home/serg/Projects/RODNIK/backend --exclude=.gitignore --exclude=README.md --exclude=rodnik
++ cmp frontend/src/record-api.d.ts /home/serg/Projects/RODNIK/frontend/src/record-api.d.ts
++ go -C backend test -count=1 ./...
+ok  	rodnik	0.009s
+ok  	rodnik/access	3.706s
+ok  	rodnik/cmd/rodnik	4.584s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.314s
+?   	rodnik/tree	[no test files]
++ npm --prefix frontend run build:stage
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 43 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-GxsFTZS9.css              1.09 kB │ gzip:  0.50 kB
+dist-stage/assets/index-krRqMHlV.css                    5.48 kB │ gzip:  1.87 kB
+dist-stage/assets/AdminSignIn-B3bbIL3p.js               2.02 kB │ gzip:  1.00 kB
+dist-stage/assets/index-D9n8g_N-.js                   147.84 kB │ gzip: 53.96 kB
+
+✓ built in 239ms

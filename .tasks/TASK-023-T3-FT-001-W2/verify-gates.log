@@ -1,0 +1,93 @@
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [61.3ms]
+Generated Go, sqlc, Fetch identical
+ok  	rodnik	0.005s
+ok  	rodnik/access	1.110s
+ok  	rodnik/cmd/rodnik	3.830s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.285s
+?   	rodnik/tree	[no test files]
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 41 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-Bei-3RIS.css              0.85 kB │ gzip:  0.41 kB
+dist-stage/assets/index-CmLAJDm9.css                    3.69 kB │ gzip:  1.42 kB
+dist-stage/assets/AdminSignIn-C4_HgZwx.js               1.71 kB │ gzip:  0.90 kB
+dist-stage/assets/index-DH5i-tPJ.js                   142.65 kB │ gzip: 51.94 kB
+
+✓ built in 223ms
+=== RUN   TestAdminFT001AC017
+2026/12/29 16:49:34 OK   00001_telegram_sign_in.sql (4.31ms)
+2026/12/29 16:49:34 OK   00002_start_tree.sql (8.77ms)
+2026/12/29 16:49:34 goose: successfully migrated database to version: 2
+2026/12/29 16:49:34 OK   00003_admin_sessions.sql (936.05µs)
+2026/12/29 16:49:34 goose: successfully migrated database to version: 3
+2026/12/29 16:49:34 OK   00001_telegram_sign_in.sql (3.91ms)
+2026/12/29 16:49:34 OK   00002_start_tree.sql (8.04ms)
+2026/12/29 16:49:34 OK   00003_admin_sessions.sql (1.27ms)
+2026/12/29 16:49:34 goose: successfully migrated database to version: 3
+=== RUN   TestAdminFT001AC017/local_credentials
+    admin_sign_in_test.go:92: stage | POST /api/access/admin | 204
+    admin_sign_in_test.go:93: prod | POST /api/access/admin | 204
+    admin_sign_in_test.go:98: anonymous | GET /api/access/admin | 401
+    admin_sign_in_test.go:99: family + forged role | GET /api/access/admin?role=admin | 403
+    admin_sign_in_test.go:100: forged role | POST /api/access/admin | 400
+    admin_sign_in_test.go:101: wrong login | POST /api/access/admin | 401
+    admin_sign_in_test.go:102: wrong password | POST /api/access/admin | 401
+    admin_sign_in_test.go:103: prod password | POST /api/access/admin | 401
+    admin_sign_in_test.go:104: stage password | POST /api/access/admin | 401
+    admin_sign_in_test.go:105: prod cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:106: stage cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:107: no login | POST /api/access/admin | 401
+    admin_sign_in_test.go:108: no password | POST /api/access/admin | 401
+    admin_sign_in_test.go:110: admin as family | GET /api/access/session | 401
+    admin_sign_in_test.go:111: admin tree | GET /api/tree | 401
+    admin_sign_in_test.go:112: prod valid | GET /api/access/admin | 204
+2026/12/29 16:49:34 goose: no migrations to run. current version: 3
+    admin_sign_in_test.go:117: recreated handler | GET /api/access/admin | 204
+    admin_sign_in_test.go:118: logout | POST /api/access/logout | 204
+    admin_sign_in_test.go:119: revoked | GET /api/access/admin | 401
+    admin_sign_in_test.go:120: relogin | POST /api/access/admin | 204
+    admin_sign_in_test.go:121: new cookie | GET /api/access/admin | 204
+    admin_sign_in_test.go:122: old cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:126: expired | GET /api/access/admin | 401
+    admin_sign_in_test.go:132: accounts=2, memberships=0, bindings=0
+    admin_sign_in_test.go:132: accounts=0, memberships=0, bindings=0
+--- PASS: TestAdminFT001AC017 (1.25s)
+    --- PASS: TestAdminFT001AC017/local_credentials (0.01s)
+PASS
+ok  	rodnik/cmd/rodnik	1.250s
+
+Running 1 test using 1 worker
+
+(node:1096) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 16:49:38 http: TLS handshake error from 127.0.0.1:52466: remote error: tls: unknown certificate
+2026/12/29 16:49:38 http: TLS handshake error from 127.0.0.1:52480: remote error: tls: unknown certificate
+2026/12/29 16:49:38 http: TLS handshake error from 127.0.0.1:52492: remote error: tls: unknown certificate
+2026/12/29 16:49:38 http: TLS handshake error from 127.0.0.1:46484: remote error: tls: unknown certificate
+2026/12/29 16:49:38 http: TLS handshake error from 127.0.0.1:46502: remote error: tls: unknown certificate
+2026/12/29 16:49:39 http: TLS handshake error from 127.0.0.1:46520: remote error: tls: unknown certificate
+2026/12/29 16:49:39 http: TLS handshake error from 127.0.0.1:46530: remote error: tls: unknown certificate
+  ✓  1 admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход (2.5s)
+
+  1 passed (3.7s)

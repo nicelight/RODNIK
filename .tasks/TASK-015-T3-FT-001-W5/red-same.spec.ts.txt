@@ -1,0 +1,102 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { test, expect } from '@playwright/test'
+import { run } from './browser-site'
+import type { components } from './src/record-api'
+
+test('FT-001-AC-002 · Уточнение имени и сохранение ввода', async ({ browser }, info) => {
+  test.setTimeout(90000)
+  const binary = info.outputPath('access.test')
+  execFileSync('go', ['-C', 'backend', 'test', '-c', '-o', binary, './access'], { cwd: '..' })
+  let socket = '', count = '', buttons = 0
+  type Family = NonNullable<components['schemas']['FamilyTree']>
+  const name = 'Зуҳро'
+  await run(binary, '', async directory => {
+    socket = directory
+    await run(binary, directory, async address => {
+      const viewport = { width: 1280, height: 800 }
+      const context = await browser.newContext({ viewport, ignoreHTTPSErrors: true, hasTouch: true })
+      try {
+        await context.route('**/*', route => {
+          const url = new URL(route.request().url())
+          if (url.origin === address) return route.continue()
+          if (url.href !== 'https://oauth.telegram.org/js/telegram-login.js') return route.abort()
+          return route.fulfill({ contentType: 'text/javascript', body: `
+            window.Telegram = { Login: { auth: async (options, done) => {
+              const response = await fetch('/fake-login', { method: 'POST', body: options.nonce })
+              done({ id_token: await response.text() })
+            } } }
+          ` })
+        })
+        const page = await context.newPage()
+        page.setDefaultTimeout(5000)
+        await page.goto(address)
+        console.log('Local browser site',address,viewport)
+        const button = (name: string) => page.getByRole('button', { name, exact: true })
+        await button('Войти через Telegram').click()
+        await button('Создать аккаунт').click()
+        await page.getByLabel('Как вас зовут?').fill(name)
+        await button('Начать дерево').click()
+        await button('Добавить родителя').click()
+        await button('Родитель').click()
+        await page.getByLabel('Имя мамы или папы').fill('Лола')
+        await button('Добавить родителя').click()
+        await button('Лола').click()
+        await button('Родитель').click()
+        const read = async (): Promise<Family> => (await (await context.request.get(address + '/api/tree')).json()).tree
+        const before = await read()
+        const middle = before.cards.find(c => !c.name)!
+        const sql = (query: string) => execFileSync('psql', ['-XAt', '-v', 'ON_ERROR_STOP=1', '-h', directory, '-p', '5432', '-d', 'postgres', '-c', query], { encoding: 'utf8' }).trim()
+        expect(sql('SHOW data_directory')).toBe(directory + '/data')
+        await button('Уточнить имя').click()
+        const field = page.getByLabel('Имя в карточке')
+        const save = async (value: string, status: number) => {
+          await field.fill(value)
+          const response = page.waitForResponse(r => r.request().method() === 'PATCH')
+          await button('Сохранить имя').click()
+          const patch = await response
+          expect(patch.status()).toBe(status)
+          expect(patch.url()).toBe(address + '/api/tree/cards/' + middle.id)
+          expect(patch.request().postDataJSON()).toEqual({ revision: status === 200 ? 1 : 2, name: value, ...(status === 200 ? {} : {variants:['Саидбек','Said']}) })
+          if (status === 403) expect(await patch.json()).toEqual({ code: 'approval_required' })
+        }
+        await save('Саид', 200)
+        await button('Саид').click()
+        for (const name of ['Зуҳро','Саид','Лола','Саид']) {
+          await button('Перейти — ' + name).click()
+          await expect(button(name)).toHaveAttribute('aria-pressed','true')
+        }
+        console.log('Both links navigable in both directions')
+        middle.name = 'Саид'
+        middle.revision++
+        expect(await read()).toEqual(before)
+        await button('Уточнить имя').click()
+        const variants = page.getByLabel(/Каждый вариант/)
+        await variants.fill('Said')
+        await button('Сохранить имя').click()
+        await expect(button('Уточнить имя')).toBeVisible()
+        await button('Уточнить имя').click()
+        await expect(variants).toHaveValue('Said')
+        await variants.fill('Said\nСаидҷон')
+        await variants.fill('Said\n')
+        buttons=await button('Сохранить имя').count()
+        console.log("Unchanged list. Save button:",await button('Сохранить имя').count())
+        if(await button('Сохранить имя').count()){
+           const p=page.waitForResponse(r=>r.request().method()==='PATCH')
+           await button('Сохранить имя').click()
+           const done=await p
+           console.log('Patch:',done.request().postDataJSON(),'status:',done.status())
+           console.log('Stored revisions:', sql('SELECT revision,old_name,new_name,old_variants,new_variants FROM card_name_history ORDER BY revision'))
+           const concurrent = await context.request.patch(address + '/api/tree/cards/' + middle.id, {
+             headers: { 'X-Rodnik': '1' }, data: { revision: 3, name: 'Саидбек' },
+           })
+           console.log("Other editor's request to save the name:",concurrent.status())
+        }
+        count = sql('SELECT count(*) FROM card_name_history')
+      } finally { await context.close() }
+    })
+  })
+  expect(existsSync(socket)).toBe(false)
+  console.log('cluster removed')
+  expect({ count, buttons }).toEqual({count:'2',buttons:0})
+})

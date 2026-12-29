@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"net/http"
 	"os"
 	"os/user"
 	"path/filepath"
@@ -27,6 +28,7 @@ func TestStage(t *testing.T) {
 		t.Fatal("missing PGHOST must not select a default server")
 	}
 
+	var running http.Handler
 	err = testpostgres.WithCluster(func(dir string) error {
 		t.Setenv("PGHOST", dir)
 		db, err := stageDB()
@@ -59,6 +61,7 @@ func TestStage(t *testing.T) {
 			return err
 		}
 		h := stageRoutes(db, static)
+		running = h
 		request(t, h, "POST", "/api/access/telegram", "", "1", 200)
 		if w := request(t, h, "GET", "/", "", "", 200); w.Body.String() != "stage" {
 			t.Error("stage page missing")
@@ -105,7 +108,10 @@ func TestStage(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	w := request(t, stageRoutes(db, t.TempDir()), "GET", "/readyz", "", "", 503)
+	if _, err := initializeStage(db, t.TempDir(), "", ""); err == nil {
+		t.Fatal("must not serve while stage sessions cannot be revoked")
+	}
+	w := request(t, running, "GET", "/readyz", "", "", 503)
 	if w.Body.String() != "unavailable\n" {
 		t.Error("unexpected failure response")
 	}

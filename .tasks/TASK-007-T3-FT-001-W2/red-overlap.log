@@ -1,0 +1,18 @@
+=== RUN   TestRedTreeOverlap
+2026/12/29 16:41:45 OK   00001_telegram_sign_in.sql (4.05ms)
+2026/12/29 16:41:45 OK   00002_start_tree.sql (7.71ms)
+2026/12/29 16:41:45 goose: successfully migrated database to version: 2
+    red_tree_overlap_test.go:65: waiting: BindPerson
+    red_tree_overlap_test.go:65: waiting: LockFounder
+    red_tree_overlap_test.go:77: GET /api/tree → 200 {"tree":null}
+    red_tree_overlap_test.go:85: first POST canceled before commit, status 503
+    red_tree_overlap_test.go:65: waiting: BindPerson
+    red_tree_overlap_test.go:95: second POST 200 {e6f61c93-e31b-4a26-8ca3-9f9db652fbf8 0469c571-5781-4535-a4ab-2ba561e718c9}
+    red_tree_overlap_test.go:111: fresh pgx: 1 row per table, sqlc: only second name
+    red_tree_overlap_test.go:113: POST /api/tree → 200 {"cardId":"e6f61c93-e31b-4a26-8ca3-9f9db652fbf8","treeId":"0469c571-5781-4535-a4ab-2ba561e718c9"}
+    red_tree_overlap_test.go:117: GET /api/tree → 200 {"tree":{"cards":[{"id":"e6f61c93-e31b-4a26-8ca3-9f9db652fbf8","name":"Зарина","personId":"f09ffb02-b11e-400f-bbd4-c85792165928","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"f09ffb02-b11e-400f-bbd4-c85792165928","treeId":"0469c571-5781-4535-a4ab-2ba561e718c9"}}
+    red_tree_overlap_test.go:121: GET /api/tree?treeId=0469c571-5781-4535-a4ab-2ba561e718c9 → 403 
+    red_tree_overlap_test.go:132: disposable cluster removed
+--- PASS: TestRedTreeOverlap (0.64s)
+PASS
+ok  	rodnik/cmd/rodnik	0.639s

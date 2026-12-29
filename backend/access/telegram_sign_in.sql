@@ -15,10 +15,10 @@ WHERE attempt_hash = $1 AND nonce = $2 AND verified_id IS NOT NULL AND expires_a
 RETURNING verified_id;
 
 -- name: FindAccount :one
-SELECT id FROM accounts WHERE telegram_id = $1;
+SELECT id FROM accounts WHERE telegram_id = sqlc.arg(telegram_id)::bigint;
 
 -- name: RegisterAccount :one
-INSERT INTO accounts (telegram_id) VALUES ($1)
+INSERT INTO accounts (telegram_id) VALUES (sqlc.arg(telegram_id)::bigint)
 ON CONFLICT (telegram_id) DO UPDATE SET telegram_id = EXCLUDED.telegram_id
 RETURNING id;
 

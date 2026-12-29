@@ -1,0 +1,14 @@
+
+Running 1 test using 1 worker
+
+(node:16) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:39:06 http: TLS handshake error from 127.0.0.1:58796: remote error: tls: unknown certificate
+2026/12/29 19:39:06 http: TLS handshake error from 127.0.0.1:58806: remote error: tls: unknown certificate
+Local browser site https://127.0.0.1:43779 { width: 1280, height: 800 }
+Both links navigable in both directions
+Unchanged list. Save button: 0
+cluster removed
+  ✓  1 same.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (2.7s)
+
+  1 passed (3.9s)

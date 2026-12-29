@@ -1,0 +1,45 @@
+
+Running 1 test using 1 worker
+
+(node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:36:56 http: TLS handshake error from 127.0.0.1:39986: remote error: tls: unknown certificate
+2026/12/29 19:36:56 http: TLS handshake error from 127.0.0.1:40004: remote error: tls: unknown certificate
+Local browser site https://127.0.0.1:41991 { width: 1280, height: 800 }
+Both links navigable in both directions
+Unchanged list. Save button: 1
+Patch: { revision: 3, variants: [ 'Said' ] } status: 200
+Stored revisions: 2||Саид|{}|{}
+3|Саид|Саид|{}|{Said}
+4|Саид|Саид|{Said}|{Said}
+Other editor's request to save the name: 409
+cluster removed
+  ✘  1 same.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (2.6s)
+
+
+  1) same.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода ─────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "buttons": 0,
+    -   "count": "2",
+    +   "buttons": 1,
+    +   "count": "3",
+      }
+
+       99 |   expect(existsSync(socket)).toBe(false)
+      100 |   console.log('cluster removed')
+    > 101 |   expect({ count, buttons }).toEqual({count:'2',buttons:0})
+          |                              ^
+      102 | })
+      103 |
+        at /tmp/rodnik-red015.5ADxAOdd/frontend/same.spec.ts:101:30
+
+    Error Context: test-results/same-FT-001-AC-002-·-Уточнение-имени-и-сохранение-ввода/error-context.md
+
+  1 failed
+    same.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода ──────────────────────────

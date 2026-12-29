@@ -1,0 +1,50 @@
+
+Running 1 test using 1 worker
+
+(node:85) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:01:10 http: TLS handshake error from 127.0.0.1:53064: remote error: tls: unknown certificate
+2026/12/29 20:01:10 http: TLS handshake error from 127.0.0.1:53078: remote error: tls: unknown certificate
+2026/12/29 20:01:10 http: TLS handshake error from 127.0.0.1:53092: remote error: tls: unknown certificate
+Pixel 5, cards 4 portraits 3
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 33.29999999701977
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 42.899999998509884
+Ҷамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 30.400000005960464
+Джамшед [
+  {
+    id: 'c-c',
+    name: 'Ҷамшед',
+    personId: 'c',
+    revision: 1,
+    variants: [ 'Джамшед' ]
+  }
+] input to frame ms 30.899999998509884
+2026/12/29 20:01:12 http: TLS handshake error from 127.0.0.1:53104: remote error: tls: unknown certificate
+account switch c → d, delayed 200 after logout hidden, replay 401
+  ✓  1 relative-search.spec.ts:9:1 › FT-001-AC-016 · Имя и вариант в свёрнутой ветви и смена аккаунта (5.0s)
+
+  1 passed (7.1s)

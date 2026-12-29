@@ -1,0 +1,12 @@
+=== RUN   TestRedHeartbeatLogout
+2026/12/29 17:03:18 OK   00001_telegram_sign_in.sql (4.14ms)
+2026/12/29 17:03:18 OK   00002_start_tree.sql (7.86ms)
+2026/12/29 17:03:18 OK   00003_admin_sessions.sql (1.14ms)
+2026/12/29 17:03:18 OK   00004_last_heartbeat.sql (638.57µs)
+2026/12/29 17:03:18 goose: successfully migrated database to version: 4
+    red_heartbeat_logout_test.go:84: observed lock wait, logout commit=false, POST and GET=204, last=+5m0s, expires=+1h0m0s, revoked=false
+    red_heartbeat_logout_test.go:84: observed lock wait, logout commit=true, POST and GET=401, last=+5m0s, expires=+1h0m0s, revoked=true
+    red_heartbeat_logout_test.go:91: disposable cluster removed
+--- PASS: TestRedHeartbeatLogout (0.70s)
+PASS
+ok  	rodnik/access	0.699s

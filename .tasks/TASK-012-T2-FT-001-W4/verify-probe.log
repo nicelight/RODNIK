@@ -1,0 +1,76 @@
+151.0.7922.34 { width: 1440, height: 900 } [ 100, 100, 72, 72 ]
+wheel Вера -222.22222 false [ 111.11, 111.11, 80, 80 ]
+wheel Умар 900 true [ 111.11, 111.11, 40, 80 ]
+wheel Умар -1900 true [ 111.11, 111.11, 160, 80 ]
+wheel Али 500 true [ 111.11, 111.11, 160, 80 ]
+wheel Лола -500 true [ 111.11, 111.11, 160, 80 ]
+wheel Вера 400 false [ 91.11, 91.11, 131.2, 65.6 ]
+reads [
+  [
+    'clientWidth',
+    'scale(0.911111)',
+    'scale(0.9111111068725586)',
+    '293.378px'
+  ],
+  [
+    'scrollWidth',
+    'scale(0.911111)',
+    'scale(0.9111111068725586)',
+    '293.378px'
+  ],
+  [
+    'clientHeight',
+    'scale(0.911111)',
+    'scale(0.9111111068725586)',
+    '293.378px'
+  ],
+  [
+    'scrollWidth',
+    'scale(1.01111)',
+    'scale(1.0111111068725587)',
+    '325.578px'
+  ],
+  [
+    'clientWidth',
+    'scale(1.01111)',
+    'scale(1.0111111068725587)',
+    '325.578px'
+  ],
+  [
+    'clientHeight',
+    'scale(1.01111)',
+    'scale(1.0111111068725587)',
+    '325.578px'
+  ],
+  [
+    'scrollWidth',
+    'scale(1.01111)',
+    'scale(1.0111111068725587)',
+    '325.578px'
+  ],
+  [
+    'clientWidth',
+    'scale(1.01111)',
+    'scale(1.0111111068725587)',
+    '325.578px'
+  ],
+  [
+    'clientHeight',
+    'scale(1.01111)',
+    'scale(1.0111111068725587)',
+    '325.578px'
+  ]
+] widths [ 101.11, 101.11, 145.6, 72.8 ] tree API [ 'GET' ]
+151.0.7922.34 { width: 393, height: 727 } [ 70, 70, 50.39, 50.39 ]
+reads [
+  [ 'clientWidth', 'scale(1)', 'scale(1)', '256px' ],
+  [ 'scrollWidth', 'scale(1)', 'scale(1)', '256px' ],
+  [ 'clientHeight', 'scale(1)', 'scale(1)', '256px' ],
+  [ 'scrollWidth', 'scale(1.1)', 'scale(1.1)', '281.6px' ],
+  [ 'clientWidth', 'scale(1.1)', 'scale(1.1)', '281.6px' ],
+  [ 'clientHeight', 'scale(1.1)', 'scale(1.1)', '281.6px' ],
+  [ 'scrollWidth', 'scale(1.1)', 'scale(1.1)', '281.6px' ],
+  [ 'clientWidth', 'scale(1.1)', 'scale(1.1)', '281.6px' ],
+  [ 'clientHeight', 'scale(1.1)', 'scale(1.1)', '281.6px' ]
+] widths [ 77, 77, 55.43, 55.43 ] tree API [ 'GET' ]
+minus [ 70, 70, 50.39, 50.39 ]

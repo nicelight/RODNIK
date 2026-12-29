@@ -1,0 +1,5 @@
+151.0.7922.34
+{"viewport":{"width":393,"height":727},"name":"Ева","height":18,"calls":0,"curves":0,"allEdges":6}
+{"viewport":{"width":393,"height":727},"name":"Евгения Миронова","height":36,"layout":"function c6(e,t,n=new Set,{labelHeights:r=new Map,width:i=1/0,positions:a}=","calls":1,"bezier":"({parentId:e,childId:t})=>{let n=y.get(t),r=y.get(e);if(!n||!r)return[];let","curves":6,"allEdges":6}
+{"viewport":{"width":1440,"height":900},"name":"Ева","height":24,"calls":0,"curves":0,"allEdges":6}
+{"viewport":{"width":1440,"height":900},"name":"Евгения Миронова","height":48,"layout":"function c6(e,t,n=new Set,{labelHeights:r=new Map,width:i=1/0,positions:a}=","calls":1,"bezier":"({parentId:e,childId:t})=>{let n=y.get(t),r=y.get(e);if(!n||!r)return[];let","curves":6,"allEdges":6}

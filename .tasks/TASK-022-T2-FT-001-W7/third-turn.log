@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+{"label":"upright","width":393,"people":[{"id":"Али","selected":false,"x":196.765625,"y":295.125},{"id":"Аня","selected":true,"x":98.765625,"y":173.125},{"id":"Борис","selected":true,"x":196.765625,"y":173.125},{"id":"Яна","selected":false,"x":294.765625,"y":173.125}],"paths":[[{"x":98.765625,"y":173.125},{"x":196.765625,"y":295.125}],[{"x":196.765625,"y":173.125},{"x":196.765625,"y":295.125}],[{"x":294.765625,"y":173.125},{"x":196.765625,"y":295.125}]]}
+{"label":"held","width":393,"people":[{"id":"Али","selected":false,"x":196.765625,"y":295.125},{"id":"Аня","selected":true,"x":98.765625,"y":213.125},{"id":"Борис","selected":true,"x":196.765625,"y":213.125},{"id":"Яна","selected":false,"x":294.765625,"y":173.125}],"paths":[[{"x":98.765625,"y":213.125},{"x":196.765625,"y":295.125}],[{"x":196.765625,"y":213.125},{"x":196.765625,"y":295.125}],[{"x":294.765625,"y":173.125},{"x":196.765625,"y":295.125}]]}
+{"label":"landscape","width":727,"people":[{"id":"Али","selected":false,"x":363.5,"y":279.734375},{"id":"Аня","selected":true,"x":223.5,"y":167.734375},{"id":"Борис","selected":true,"x":363.5,"y":167.734375},{"id":"Яна","selected":false,"x":503.5,"y":127.734375}],"paths":[[{"x":223.5,"y":167.734375},{"x":363.5,"y":279.734375}],[{"x":363.5,"y":167.734375},{"x":363.5,"y":279.734375}],[{"x":503.5,"y":127.734375},{"x":363.5,"y":279.734375}]]}
+{"label":"collision","width":727,"people":[{"id":"Али","selected":false,"x":363.5,"y":279.734375},{"id":"Аня","selected":true,"x":223.5,"y":167.734375},{"id":"Борис","selected":true,"x":363.5,"y":167.734375},{"id":"Яна","selected":false,"x":503.5,"y":127.734375}],"paths":[[{"x":223.5,"y":167.734375},{"x":363.5,"y":279.734375}],[{"x":363.5,"y":167.734375},{"x":363.5,"y":279.734375}],[{"x":503.5,"y":127.734375},{"x":363.5,"y":279.734375}]]}
+  ✘  1 tree-lines.spec.ts:232:1 › FT-001-AC-012 · поворот при удержании группы и во время её возврата (629ms)
+
+
+  1) tree-lines.spec.ts:232:1 › FT-001-AC-012 · поворот при удержании группы и во время её возврата 
+
+    Error: expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 152
+    Received: 40
+
+    Expected precision:    1
+    Expected difference: < 0.05
+    Received difference:   112
+
+      290 |     await touch('touchMove', turned.distance)
+      291 |     await page.clock.runFor(32)
+    > 292 |     expect((await inspect('collision')).delta).toBeCloseTo(turned.distance, 1)
+          |                                                ^
+      293 |     await touch('touchEnd')
+      294 |     await page.clock.runFor(128)
+      295 |     const returning = await inspect('return')
+        at /home/serg/Projects/RODNIK/frontend/tree-lines.spec.ts:292:48
+
+    Error Context: test-results/tree-lines-FT-001-AC-012-·-b2e7a-уппы-и-во-время-её-возврата/error-context.md
+
+  1 failed
+    tree-lines.spec.ts:232:1 › FT-001-AC-012 · поворот при удержании группы и во время её возврата ─

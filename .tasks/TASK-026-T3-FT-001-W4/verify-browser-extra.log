@@ -1,0 +1,27 @@
+
+Running 1 test using 1 worker
+
+(node:18) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:18:12 http: TLS handshake error from 127.0.0.1:46858: remote error: tls: unknown certificate
+2026/12/29 19:18:12 http: TLS handshake error from 127.0.0.1:46872: remote error: tls: unknown certificate
+2026/12/29 19:18:12 http: TLS handshake error from 127.0.0.1:46878: remote error: tls: unknown certificate
+2026/12/29 19:18:12 http: TLS handshake error from 127.0.0.1:46882: remote error: tls: unknown certificate
+online 0 registered, rows 0
+2026/12/29 19:18:13 http: TLS handshake error from 127.0.0.1:47604: remote error: tls: unknown certificate
+2026/12/29 19:18:13 http: TLS handshake error from 127.0.0.1:47626: remote error: tls: unknown certificate
+2026/12/29 19:18:13 http: TLS handshake error from 127.0.0.1:47628: remote error: tls: unknown certificate
+2026/12/29 19:18:13 http: TLS handshake error from 127.0.0.1:47666: remote error: tls: unknown certificate
+2026/12/29 19:18:13 http: TLS handshake error from 127.0.0.1:47672: remote error: tls: unknown certificate
+2026/12/29 19:18:13 http: TLS handshake error from 127.0.0.1:47652: remote error: tls: unknown certificate
+online 100 registered, rows 50
+page 2 401 body empty, list, counters and navigation cleared
+2026/12/29 19:18:14 http: TLS handshake error from 127.0.0.1:40086: remote error: tls: unknown certificate
+2026/12/29 19:18:14 http: TLS handshake error from 127.0.0.1:40096: remote error: tls: unknown certificate
+2026/12/29 19:18:14 http: TLS handshake error from 127.0.0.1:40112: remote error: tls: unknown certificate
+online 101 registered, rows 50
+reselect online via keyboard returned to page 1
+page 2 403 body empty, list, counters and navigation cleared
+  ✓  1 verify-admin-pages.spec.ts:7:1 › AC-020 online boundaries, repeat and denial (3.9s)
+
+  1 passed (5.1s)

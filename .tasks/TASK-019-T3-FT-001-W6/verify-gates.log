@@ -1,0 +1,108 @@
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+access/telegram_http.go:3: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+internal/localcheck/record_api.go:14: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+tree/tree_http.go:3: running "go": exit status 1
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [147.2ms]
+Source and generated files match
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+src/StageShell.vue(2,38): error TS2307: Cannot find module '../../docs/design/rodnik-preferences.json' or its corresponding type declarations.
+src/tree/FamilyTree.vue(4,37): error TS2307: Cannot find module '../../../docs/design/rodnik-preferences.json' or its corresponding type declarations.
+src/tree/KinshipCurve.vue(2,22): error TS2307: Cannot find module '../../../docs/design/rodnik-preferences.json' or its corresponding type declarations.
+src/tree/familyLayout.ts(1,25): error TS2307: Cannot find module '../../../docs/design/rodnik-preferences.json' or its corresponding type declarations.
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [150.8ms]
+Source and generated files match
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 59 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-25QDP46F.css              2.09 kB │ gzip:  0.80 kB
+dist-stage/assets/index-2kOmP_6y.css                    7.83 kB │ gzip:  2.44 kB
+dist-stage/assets/AdminSignIn-DOmlDXQD.js               4.30 kB │ gzip:  1.90 kB
+dist-stage/assets/index-qyiNb0SO.js                   171.41 kB │ gzip: 61.96 kB
+
+✓ built in 669ms
+ok  	rodnik	0.015s
+ok  	rodnik/access	9.160s
+ok  	rodnik/cmd/rodnik	13.094s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	2.471s
+?   	rodnik/tree	[no test files]
+ok  	rodnik/tree/kinship	0.003s
+=== RUN   TestLinkRelativesFT001AC003
+2026/12/29 20:36:15 OK   00001_telegram_sign_in.sql (4.87ms)
+2026/12/29 20:36:15 OK   00002_start_tree.sql (10.36ms)
+2026/12/29 20:36:15 OK   00003_admin_sessions.sql (1.26ms)
+2026/12/29 20:36:15 OK   00004_last_heartbeat.sql (1.02ms)
+2026/12/29 20:36:15 OK   00005_person_name.sql (2.16ms)
+2026/12/29 20:36:15 goose: successfully migrated database to version: 5
+    link_relatives_test.go:88: POST /api/tree/links → 401 
+    link_relatives_test.go:89: POST /api/tree/links → 403 
+    link_relatives_test.go:90: POST /api/tree/links → 403 
+    link_relatives_test.go:91: POST /api/tree/links → 403 
+    link_relatives_test.go:92: POST /api/tree/links → 403 
+    link_relatives_test.go:93: POST /api/tree/links → 400 
+    link_relatives_test.go:94: POST /api/tree/links → 400 
+    link_relatives_test.go:95: before: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:b ChildID:owner}] Away:[]}
+    link_relatives_test.go:97: POST /api/tree/links → 200 {"childId":"owner","parentId":"a"}
+    link_relatives_test.go:98: POST /api/tree/links → 200 {"childId":"owner","parentId":"a"}
+    link_relatives_test.go:99: POST /api/access/logout → 204 
+    link_relatives_test.go:100: POST /api/tree/links → 401 
+    link_relatives_test.go:101: after: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:a ChildID:owner} {ParentID:b ChildID:owner}] Away:[]}
+--- PASS: TestLinkRelativesFT001AC003 (0.96s)
+PASS
+ok  	rodnik/cmd/rodnik	0.964s
+
+Running 2 tests using 1 worker
+
+(node:1179) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 20:36:21 http: TLS handshake error from 127.0.0.1:53712: remote error: tls: unknown certificate
+2026/12/29 20:36:21 http: TLS handshake error from 127.0.0.1:53724: remote error: tls: unknown certificate
+поиск [ 'c-a', 'c-b', 'c-c', 'c-e', 'cd4b401a-3743-4033-bb31-cadd344b6477' ] [
+  { childId: '9c8002e9-ff76-472b-be5b-cd05d10664bc', parentId: 'a' },
+  { childId: 'a', parentId: 'b' },
+  { childId: 'b', parentId: 'c' },
+  { childId: 'e', parentId: 'c' }
+]
+  ✓  1 link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · поиск (4.4s)
+2026/12/29 20:36:26 http: TLS handshake error from 127.0.0.1:56072: remote error: tls: unknown certificate
+2026/12/29 20:36:26 http: TLS handshake error from 127.0.0.1:56088: remote error: tls: unknown certificate
+2026/12/29 20:36:26 http: TLS handshake error from 127.0.0.1:56100: remote error: tls: unknown certificate
+ветвь [ '021423f1-ae9e-4fcc-a440-be1578342185', 'c-a', 'c-b', 'c-c', 'c-e' ] [
+  { childId: '08a8bd91-b0cb-43b3-ae74-58d1de4403e5', parentId: 'a' },
+  { childId: 'a', parentId: 'b' },
+  { childId: 'b', parentId: 'c' },
+  { childId: 'e', parentId: 'c' }
+]
+  ✓  2 link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · ветвь (4.4s)
+
+  2 passed (11.1s)

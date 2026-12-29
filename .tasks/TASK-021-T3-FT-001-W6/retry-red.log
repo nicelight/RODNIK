@@ -1,0 +1,37 @@
+2026/12/29 21:04:28 OK   00001_telegram_sign_in.sql (6.5ms)
+2026/12/29 21:04:28 OK   00002_start_tree.sql (10.92ms)
+2026/12/29 21:04:28 OK   00003_admin_sessions.sql (1.1ms)
+2026/12/29 21:04:28 OK   00004_last_heartbeat.sql (578.19µs)
+2026/12/29 21:04:28 OK   00005_person_name.sql (2.21ms)
+2026/12/29 21:04:28 OK   00006_stage_accounts.sql (1.58ms)
+2026/12/29 21:04:28 goose: successfully migrated database to version: 6
+--- FAIL: TestStageSessionRevocation (1.01s)
+    --- FAIL: TestStageSessionRevocation/enabled_disabled_enabled (0.06s)
+        stage_families_test.go:275: PATCH /api/tree/cards/662907a2-15ad-450f-9ff3-c3a6b21e7b5c → 200 {"revision":2}
+        stage_families_test.go:277: GET /api/access/session → 204 
+        stage_families_test.go:280: GET /api/access/session → 204 
+        stage_families_test.go:280: wanted 401
+        stage_families_test.go:281: POST /api/access/heartbeat → 204 
+        stage_families_test.go:281: wanted 401
+        stage_families_test.go:282: GET /api/tree → 200 {"tree":{"cards":[{"id":"32d8fc12-4d1f-4821-9a26-c004bbb4fda4","name":"Алишер","personId":"stage-person-2","revision":1,"variants":[]},{"id":"44cd75a8-d37a-4aa9-81ea-dbb14c91f762","name":"Фарид","personId":"stage-person-4","revision":1,"variants":[]},{"id":"662907a2-15ad-450f-9ff3-c3a6b21e7b5c","name":"Лола","personId":"stage-person-1","revision":2,"variants":[]},{"id":"6ec40a0a-b527-4271-a36d-ba3e13e3ac44","name":"Саид","personId":"stage-person-7","revision":1,"variants":[]},{"id":"815f05d7-13a5-41a9-99a9-cb6f84908d03","name":"Нигина","personId":"stage-person-5","revision":1,"variants":[]},{"id":"8abdc289-f7a1-4972-a53e-b63278918bb9","name":"Умар","personId":"stage-person-8","revision":1,"variants":[]},{"id":"91d106d3-be96-4946-9e86-e1ab105f04b3","name":"Ширин","personId":"stage-person-6","revision":1,"variants":[]},{"id":"ff8b28d9-1e44-46d4-b6d2-61c6632ce73f","name":"Рано","personId":"stage-person-3","revision":1,"variants":[]}],"links":[{"childId":"stage-person-3","parentId":"stage-person-1"},{"childId":"stage-person-4","parentId":"stage-person-1"},{"childId":"stage-person-3","parentId":"stage-person-2"},{"childId":"stage-person-4","parentId":"stage-person-2"},{"childId":"stage-person-5","parentId":"stage-person-3"},{"childId":"stage-person-6","parentId":"stage-person-3"},{"childId":"stage-person-7","parentId":"stage-person-4"},{"childId":"stage-person-8","parentId":"stage-person-4"}],"marriages":[],"personId":"stage-person-1","treeId":"stage-family-1"}}
+        stage_families_test.go:282: wanted 401
+        stage_families_test.go:280: GET /api/access/session → 204 
+        stage_families_test.go:280: wanted 401
+        stage_families_test.go:281: POST /api/access/heartbeat → 204 
+        stage_families_test.go:281: wanted 401
+        stage_families_test.go:282: GET /api/tree → 200 {"tree":{"cards":[{"id":"8f758cea-4083-4e92-bcbb-ff99d8b318ae","name":"Дарья","personId":"stage-person-14","revision":1,"variants":[]},{"id":"aa13d571-e0a4-435b-a789-7ec0e15508ad","name":"Пётр","personId":"stage-person-15","revision":1,"variants":[]},{"id":"ab8da487-9f4b-44dd-9946-27e704fe3233","name":"Надежда","personId":"stage-person-11","revision":1,"variants":[]},{"id":"bf026ba3-87f7-41c7-8317-e828c793ad31","name":"Вера","personId":"stage-person-9","revision":1,"variants":[]},{"id":"c35ca51a-bc6b-43c2-95d2-552d3a0d0e62","name":"Анна","personId":"stage-person-16","revision":1,"variants":[]},{"id":"c41bbaf9-896d-46c8-955f-ed5628fa76b3","name":"Иван","personId":"stage-person-10","revision":1,"variants":[]},{"id":"c8a45a99-ec9b-4997-b302-01c63cef17f3","name":"Лев","personId":"stage-person-12","revision":1,"variants":[]},{"id":"eeba67c9-aec6-45af-8757-e031695b5413","name":"Ольга","personId":"stage-person-13","revision":1,"variants":[]}],"links":[{"childId":"stage-person-11","parentId":"stage-person-10"},{"childId":"stage-person-12","parentId":"stage-person-10"},{"childId":"stage-person-13","parentId":"stage-person-11"},{"childId":"stage-person-14","parentId":"stage-person-11"},{"childId":"stage-person-15","parentId":"stage-person-12"},{"childId":"stage-person-16","parentId":"stage-person-12"},{"childId":"stage-person-11","parentId":"stage-person-9"},{"childId":"stage-person-12","parentId":"stage-person-9"}],"marriages":[],"personId":"stage-person-9","treeId":"stage-family-2"}}
+        stage_families_test.go:282: wanted 401
+        stage_families_test.go:284: PATCH /api/tree/cards/662907a2-15ad-450f-9ff3-c3a6b21e7b5c → 200 {"revision":3}
+        stage_families_test.go:284: wanted 401
+        stage_families_test.go:285: GET /api/access/session → 204 
+        stage_families_test.go:286: POST /api/access/heartbeat → 204 
+        stage_families_test.go:287: GET /api/access/admin → 204 
+        stage_families_test.go:289: GET /api/access/session → 204 
+        stage_families_test.go:289: wanted 401
+        stage_families_test.go:290: GET /api/tree → 200 {"tree":{"cards":[{"id":"8f758cea-4083-4e92-bcbb-ff99d8b318ae","name":"Дарья","personId":"stage-person-14","revision":1,"variants":[]},{"id":"aa13d571-e0a4-435b-a789-7ec0e15508ad","name":"Пётр","personId":"stage-person-15","revision":1,"variants":[]},{"id":"ab8da487-9f4b-44dd-9946-27e704fe3233","name":"Надежда","personId":"stage-person-11","revision":1,"variants":[]},{"id":"bf026ba3-87f7-41c7-8317-e828c793ad31","name":"Вера","personId":"stage-person-9","revision":1,"variants":[]},{"id":"c35ca51a-bc6b-43c2-95d2-552d3a0d0e62","name":"Анна","personId":"stage-person-16","revision":1,"variants":[]},{"id":"c41bbaf9-896d-46c8-955f-ed5628fa76b3","name":"Иван","personId":"stage-person-10","revision":1,"variants":[]},{"id":"c8a45a99-ec9b-4997-b302-01c63cef17f3","name":"Лев","personId":"stage-person-12","revision":1,"variants":[]},{"id":"eeba67c9-aec6-45af-8757-e031695b5413","name":"Ольга","personId":"stage-person-13","revision":1,"variants":[]}],"links":[{"childId":"stage-person-11","parentId":"stage-person-10"},{"childId":"stage-person-12","parentId":"stage-person-10"},{"childId":"stage-person-13","parentId":"stage-person-11"},{"childId":"stage-person-14","parentId":"stage-person-11"},{"childId":"stage-person-15","parentId":"stage-person-12"},{"childId":"stage-person-16","parentId":"stage-person-12"},{"childId":"stage-person-11","parentId":"stage-person-9"},{"childId":"stage-person-12","parentId":"stage-person-9"}],"marriages":[],"personId":"stage-person-9","treeId":"stage-family-2"}}
+        stage_families_test.go:290: wanted 401
+        stage_families_test.go:292: GET /api/access/session → 204 
+        stage_families_test.go:297: unexpected card, history or heartbeat change <nil>
+FAIL
+FAIL	rodnik/cmd/rodnik	1.016s
+FAIL

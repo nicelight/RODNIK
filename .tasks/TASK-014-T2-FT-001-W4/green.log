@@ -1,0 +1,20 @@
+
+Running 3 tests using 1 worker
+
+(node:89) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+three [ 'Аня', 'Борис', 'Яна' ]
+two [ 'Аня', 'Яна' ]
+clear []
+one [ 'Борис' ]
+escape []
+  ✓  1 tree-selection.spec.ts:4:3 › FT-001-AC-009 · рамка (2.2s)
+spouses [ 'Вера', 'Лола' ]
+  ✓  2 tree-selection.spec.ts:4:3 › FT-001-AC-009 · два брака (556ms)
+touch [ 'И11', 'И12' ]
+back [ 'И11', 'И12' ]
+toggle [ 'И12' ]
+done []
+  ✓  3 tree-selection.spec.ts:4:3 › FT-001-AC-009 · касание (2.6s)
+
+  3 passed (6.5s)

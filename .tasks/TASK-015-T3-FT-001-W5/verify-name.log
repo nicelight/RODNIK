@@ -1,0 +1,67 @@
+=== RUN   TestPersonNameFT001AC002
+2026/12/29 19:33:12 OK   00001_telegram_sign_in.sql (4.91ms)
+2026/12/29 19:33:12 OK   00002_start_tree.sql (8.64ms)
+2026/12/29 19:33:12 OK   00003_admin_sessions.sql (1.04ms)
+2026/12/29 19:33:12 OK   00004_last_heartbeat.sql (904.16µs)
+2026/12/29 19:33:12 goose: successfully migrated database to version: 4
+2026/12/29 19:33:12 OK   00005_person_name.sql (1.62ms)
+2026/12/29 19:33:12 goose: successfully migrated database to version: 5
+    update_person_name_test.go:94: card=c-middle person=middle revision=1 name= variants=[] links=[{grand middle} {middle author} {parent child}] history=0
+    update_person_name_test.go:98: PATCH /api/tree/cards/c-middle → 401 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:102: PATCH /api/tree/cards/c-middle → 200 {"revision":2}
+    update_person_name_test.go:106: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+2026/12/29 19:33:12 goose: no migrations to run. current version: 5
+    update_person_name_test.go:116: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:126: PATCH /api/tree/cards/c-middle → 403 {"code":"approval_required"}
+    update_person_name_test.go:129: PATCH /api/tree/cards/c-middle → 409 
+    update_person_name_test.go:130: PATCH /api/tree/cards/c-middle → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-child → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-grand → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-parent → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-other → 403 
+    update_person_name_test.go:141: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:145: PATCH /api/tree/cards/c-middle → 503 
+    update_person_name_test.go:149: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:165: race [200 409]
+    update_person_name_test.go:169: card=c-middle person=middle revision=3 name=Лола variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=2
+    update_person_name_test.go:170: PATCH /api/tree/cards/c-middle → 200 {"revision":4}
+    update_person_name_test.go:171: card=c-middle person=middle revision=4 name=Лола variants=[] links=[{grand middle} {middle author} {parent child}] history=3
+    update_person_name_test.go:173: PATCH /api/tree/cards/c-child → 200 {"revision":2}
+    update_person_name_test.go:174: PATCH /api/tree/cards/c-author → 200 {"revision":2}
+--- PASS: TestPersonNameFT001AC002 (0.66s)
+=== RUN   TestVerifyName
+2026/12/29 19:33:13 OK   00001_telegram_sign_in.sql (3.83ms)
+2026/12/29 19:33:13 OK   00002_start_tree.sql (7.68ms)
+2026/12/29 19:33:13 OK   00003_admin_sessions.sql (1.03ms)
+2026/12/29 19:33:13 OK   00004_last_heartbeat.sql (521.42µs)
+2026/12/29 19:33:13 OK   00005_person_name.sql (1.51ms)
+2026/12/29 19:33:13 goose: successfully migrated database to version: 5
+    verify_name_test.go:66: PATCH /api/tree/cards/card-B → 403 
+    verify_name_test.go:66: PATCH /api/tree/cards/card-aunt → 403 
+    verify_name_test.go:66: PATCH /api/tree/cards/card-child → 403 
+    verify_name_test.go:66: PATCH /api/tree/cards/card-unknown → 403 
+    verify_name_test.go:66: PATCH /api/tree/cards/card-child → 200 {"revision":2}
+    verify_name_test.go:66: PATCH /api/tree/cards/card-child → 200 {"revision":3}
+    verify_name_test.go:66: PATCH /api/tree/cards/card-G → 403 {"code":"approval_required"}
+    verify_name_test.go:66: PATCH /api/tree/cards/card-G → 409 
+    verify_name_test.go:90: Active mother, inactive paternal aunt. Two distinct authors race with different names.
+    verify_name_test.go:123: {200 B} {409 A} 2:B:B1:Вариант B1:1
+    verify_name_test.go:123: {200 B} {409 A} 3:B:B2:Вариант B2:2
+    verify_name_test.go:123: {200 B} {409 A} 4:B:B3:Вариант B3:3
+    verify_name_test.go:123: {200 A} {409 B} 5:A:A4:Вариант A4:4
+    verify_name_test.go:123: {200 A} {409 B} 6:A:A5:Вариант A5:5
+    verify_name_test.go:123: {200 A} {409 B} 7:A:A6:Вариант A6:6
+    verify_name_test.go:123: {200 B} {409 A} 8:B:B7:Вариант B7:7
+    verify_name_test.go:123: {200 B} {409 A} 9:B:B8:Вариант B8:8
+    verify_name_test.go:123: {200 B} {409 A} 10:B:B9:Вариант B9:9
+    verify_name_test.go:123: {200 B} {409 A} 11:B:B10:Вариант B10:10
+    verify_name_test.go:66: PATCH /api/tree/cards/card-G → 503 
+    verify_name_test.go:135: All rows identical after AFTER INSERT failure
+    verify_name_test.go:144: cluster removed
+--- PASS: TestVerifyName (0.65s)
+PASS
+ok  	rodnik/cmd/rodnik	1.312s

@@ -287,7 +287,7 @@ func TestBrowserCluster(t *testing.T) {
 	}))
 }
 
-func TestBrowserSite(t *testing.T) {
+func RunBrowserSite(t *testing.T, register func(*http.ServeMux, *sql.DB, *Service)) {
 	if os.Getenv("RODNIK_BROWSER_TEST") != "site" {
 		return
 	}
@@ -297,6 +297,7 @@ func TestBrowserSite(t *testing.T) {
 	goose.SetLogger(goose.NopLogger())
 	must(t, goose.Up(db, "../migrations"))
 	f := setup(t, db, client)
+	register(f.mux, db, f.service)
 	f.mux.Handle("GET /", http.FileServer(http.Dir("../../frontend/dist-stage")))
 	f.mux.HandleFunc("POST /fake-login", func(w http.ResponseWriter, r *http.Request) {
 		b, err := io.ReadAll(r.Body)
@@ -309,8 +310,34 @@ func TestBrowserSite(t *testing.T) {
 	server := httptest.NewTLSServer(f.mux)
 	defer server.Close()
 	fmt.Println(server.URL)
-	_, err = io.Copy(io.Discard, os.Stdin)
+	expected, err := io.ReadAll(os.Stdin)
 	must(t, err)
+	if len(expected) > 0 {
+		var saved struct{ TreeID, CardID, PersonID, Name, ParentID, ParentCardID, ParentName string }
+		must(t, json.Unmarshal(expected, &saved))
+		fresh, err := testpostgres.Open(os.Getenv("RODNIK_TEST_SOCKET"))
+		must(t, err)
+		defer fresh.Close()
+		wantCards := 1
+		if saved.ParentID != "" {
+			wantCards++
+			var id, card, name string
+			must(t, fresh.QueryRow(`SELECT parent_id,id,name FROM parent_links l JOIN cards c
+              ON c.tree_id=l.tree_id AND c.person_id=l.parent_id
+              WHERE l.tree_id=$1 AND child_id=$2 AND (SELECT count(*) FROM parent_links)=1`, saved.TreeID, saved.PersonID).Scan(&id, &card, &name))
+			if id != saved.ParentID || card != saved.ParentCardID || name != saved.ParentName {
+				t.Fatal("parent differs from database")
+			}
+			fmt.Fprintf(os.Stderr, "database parent=%s card=%s name=%s child=%s\n", id, card, name, saved.PersonID)
+		}
+		var treeID, cardID, personID, name string
+		must(t, fresh.QueryRow(`SELECT tree_id,id,person_id,name FROM cards JOIN tree_bindings USING(tree_id,person_id)
+ JOIN tree_memberships USING(tree_id,account_id) WHERE account_id=1 AND (SELECT count(*) FROM cards)=$1 AND (SELECT count(*) FROM family_trees)=1`, wantCards).Scan(&treeID, &cardID, &personID, &name))
+		if saved.TreeID != treeID || saved.CardID != cardID || saved.PersonID != personID || saved.Name != name {
+			t.Fatal("browser IDs differ from database")
+		}
+		fmt.Fprintf(os.Stderr, "database tree=%s card=%s person=%s name=%s\n", treeID, cardID, personID, name)
+	}
 	var count int
 	must(t, db.QueryRow("SELECT count(*) FROM accounts").Scan(&count))
 	if count != 1 {

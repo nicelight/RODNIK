@@ -1,0 +1,64 @@
+https://127.0.0.1:41059 151.0.7922.34
+2026/12/29 18:24:43 http: TLS handshake error from 127.0.0.1:41508: remote error: tls: unknown certificate
+2026/12/29 18:24:43 http: TLS handshake error from 127.0.0.1:41524: remote error: tls: unknown certificate
+2026/12/29 18:24:43 http: TLS handshake error from 127.0.0.1:41528: remote error: tls: unknown certificate
+2026/12/29 18:24:43 http: TLS handshake error from 127.0.0.1:41538: remote error: tls: unknown certificate
+2026/12/29 18:24:43 http: TLS handshake error from 127.0.0.1:41532: remote error: tls: unknown certificate
+tab 1 owner Зуҳро tree 8a109c9b-c8e5-412e-88ad-bbb75cc2d6d4
+tab 2 after logout then registration owner Лола tree 87311457-98a7-4773-8cfe-9fd82bfd67f2
+before [[{"id": "13473359-858a-49de-93e2-15f27d1920ac", "name": "Лола", "tree_id": "87311457-98a7-4773-8cfe-9fd82bfd67f2", "revision": 1, "variants": [], "person_id": "f60e7165-23f7-45bf-ab15-88cdf0f181c0"}, {"id": "691bbacb-7b57-4e09-b61b-cb37490a2aea", "name": "Зуҳро", "tree_id": "8a109c9b-c8e5-412e-88ad-bbb75cc2d6d4", "revision": 1, "variants": [], "person_id": "874de9b3-be53-4728-bedf-50e0ff9a5d64"}], [{"id": "874de9b3-be53-4728-bedf-50e0ff9a5d64"}, {"id": "f60e7165-23f7-45bf-ab15-88cdf0f181c0"}], null]
+tab 1 before submit [ 'Зуҳро' ] Саид
+tab 1 POST {"treeId":"8a109c9b-c8e5-412e-88ad-bbb75cc2d6d4","name":"Саид","variants":["Саидҷон"]} 403
+pgx [{"tree_id":"87311457-98a7-4773-8cfe-9fd82bfd67f2","name":"Лола","variants":[]}, 
+ {"tree_id":"8a109c9b-c8e5-412e-88ad-bbb75cc2d6d4","name":"Зуҳро","variants":[]}]
+removed true
+response.text: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+    at /home/serg/Projects/RODNIK/.tasks/TASK-010-T3-FT-001-W4/retry/verify-tabs.cjs:65:17
+    at async run (/tmp/verify-010b-3nZYff/run.cjs:22:20)
+    at async /home/serg/Projects/RODNIK/.tasks/TASK-010-T3-FT-001-W4/retry/verify-tabs.cjs:11:2
+    at async run (/tmp/verify-010b-3nZYff/run.cjs:22:20)
+    at async /home/serg/Projects/RODNIK/.tasks/TASK-010-T3-FT-001-W4/retry/verify-tabs.cjs:9:1 {
+  log: [],
+  name: 'Error'
+}
+https://127.0.0.1:33737 151.0.7922.34
+2026/12/29 18:24:50 http: TLS handshake error from 127.0.0.1:43338: remote error: tls: unknown certificate
+2026/12/29 18:24:50 http: TLS handshake error from 127.0.0.1:43350: remote error: tls: unknown certificate
+tab 1 owner Зуҳро tree f68aa9ce-b5d1-42f4-88ea-a047d22f4aaf
+tab 2 after logout then registration owner Лола tree 41950402-d277-46d9-99c4-38daa46b7215
+before [[{"id": "6b00da9e-9b59-4ad9-ab26-71a001a8922d", "name": "Лола", "tree_id": "41950402-d277-46d9-99c4-38daa46b7215", "revision": 1, "variants": [], "person_id": "24a4e085-7a4d-43c4-bac2-5dc2b26b1084"}, {"id": "9cd1d4f6-e872-467c-a114-e94c89967be3", "name": "Зуҳро", "tree_id": "f68aa9ce-b5d1-42f4-88ea-a047d22f4aaf", "revision": 1, "variants": [], "person_id": "7e85b609-1317-44a9-9dea-4c301157f5b3"}], [{"id": "24a4e085-7a4d-43c4-bac2-5dc2b26b1084"}, {"id": "7e85b609-1317-44a9-9dea-4c301157f5b3"}], null]
+tab 1 before submit [ 'Зуҳро' ] Саид
+tab 1 POST {"treeId":"f68aa9ce-b5d1-42f4-88ea-a047d22f4aaf","name":"Саид","variants":["Саидҷон"]} 403
+alert Нет доступа к дереву. 
+2026/12/29 18:24:51 http: TLS handshake error from 127.0.0.1:43372: remote error: tls: unknown certificate
+2026/12/29 18:24:51 http: TLS handshake error from 127.0.0.1:43388: remote error: tls: unknown certificate
+tab 2 after reload {"cards":[{"id":"6b00da9e-9b59-4ad9-ab26-71a001a8922d","name":"Лола","personId":"24a4e085-7a4d-43c4-bac2-5dc2b26b1084","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"24a4e085-7a4d-43c4-bac2-5dc2b26b1084","treeId":"41950402-d277-46d9-99c4-38daa46b7215"}
+both trees unchanged, empty 403
+fresh form saved {"cards":[{"id":"69d71383-e7ed-4817-8e61-00c5b8ba3694","name":"Дилбар","personId":"13e9d55e-a71d-4fba-9427-db170f156fa7","revision":1,"variants":[]},{"id":"6b00da9e-9b59-4ad9-ab26-71a001a8922d","name":"Лола","personId":"24a4e085-7a4d-43c4-bac2-5dc2b26b1084","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"24a4e085-7a4d-43c4-bac2-5dc2b26b1084","treeId":"41950402-d277-46d9-99c4-38daa46b7215"}
+pgx [{"tree_id":"41950402-d277-46d9-99c4-38daa46b7215","name":"Дилбар","variants":[]}, 
+ {"tree_id":"41950402-d277-46d9-99c4-38daa46b7215","name":"Лола","variants":[]}, 
+ {"tree_id":"f68aa9ce-b5d1-42f4-88ea-a047d22f4aaf","name":"Зуҳро","variants":[]}]
+removed true
+https://127.0.0.1:42725 151.0.7922.34
+2026/12/29 18:25:10 http: TLS handshake error from 127.0.0.1:35264: remote error: tls: unknown certificate
+2026/12/29 18:25:10 http: TLS handshake error from 127.0.0.1:35272: remote error: tls: unknown certificate
+2026/12/29 18:25:10 http: TLS handshake error from 127.0.0.1:35302: remote error: tls: unknown certificate
+tab 1 owner Зуҳро tree 7b36cc0d-abfd-441f-a209-5f1fb0d6e737
+2026/12/29 18:25:11 http: TLS handshake error from 127.0.0.1:35324: remote error: tls: unknown certificate
+tab 2 after logout then registration owner Лола tree b3d12f4f-76f3-4ccd-902e-b5360e39765a
+before [[{"id": "79b79904-c24d-4d05-a320-eb6f74da1191", "name": "Зуҳро", "tree_id": "7b36cc0d-abfd-441f-a209-5f1fb0d6e737", "revision": 1, "variants": [], "person_id": "df277266-9310-48e3-a607-5269a2a81ce3"}, {"id": "ee118656-490d-4ffc-babd-a3995b05c5e7", "name": "Лола", "tree_id": "b3d12f4f-76f3-4ccd-902e-b5360e39765a", "revision": 1, "variants": [], "person_id": "9b916b0b-b27c-4d57-9a7b-f8654735182f"}], [{"id": "9b916b0b-b27c-4d57-9a7b-f8654735182f"}, {"id": "df277266-9310-48e3-a607-5269a2a81ce3"}], null]
+tab 1 before submit [ 'Зуҳро' ] Саид
+tab 1 POST {"treeId":"7b36cc0d-abfd-441f-a209-5f1fb0d6e737","name":"Саид","variants":["Саидҷон"]} 403
+alert Нет доступа к дереву. 
+2026/12/29 18:25:11 http: TLS handshake error from 127.0.0.1:35326: remote error: tls: unknown certificate
+2026/12/29 18:25:11 http: TLS handshake error from 127.0.0.1:35340: remote error: tls: unknown certificate
+2026/12/29 18:25:11 http: TLS handshake error from 127.0.0.1:35346: remote error: tls: unknown certificate
+tab 2 after reload {"cards":[{"id":"ee118656-490d-4ffc-babd-a3995b05c5e7","name":"Лола","personId":"9b916b0b-b27c-4d57-9a7b-f8654735182f","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"9b916b0b-b27c-4d57-9a7b-f8654735182f","treeId":"b3d12f4f-76f3-4ccd-902e-b5360e39765a"}
+foreign tree GET empty 403
+both trees unchanged, empty 403
+fresh form saved {"cards":[{"id":"7085742e-439e-42ba-a839-c96f9980de9f","name":"Дилбар","personId":"6605c37e-5bc4-48e1-a605-98cb5e7befa9","revision":1,"variants":[]},{"id":"ee118656-490d-4ffc-babd-a3995b05c5e7","name":"Лола","personId":"9b916b0b-b27c-4d57-9a7b-f8654735182f","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"9b916b0b-b27c-4d57-9a7b-f8654735182f","treeId":"b3d12f4f-76f3-4ccd-902e-b5360e39765a"}
+pgx [{"tree_id":"7b36cc0d-abfd-441f-a209-5f1fb0d6e737","name":"Зуҳро","variants":[]}, 
+ {"tree_id":"b3d12f4f-76f3-4ccd-902e-b5360e39765a","name":"Дилбар","variants":[]}, 
+ {"tree_id":"b3d12f4f-76f3-4ccd-902e-b5360e39765a","name":"Лола","variants":[]}]
+removed true

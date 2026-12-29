@@ -1,0 +1,505 @@
+=== RUN   TestModuleImportsFT001AC013
+    module_imports_test.go:76: tree/bad.go: forbidden import rodnik/access/internal/accounts. Only tree → access participation and permission operations (ForTreeRead, CheckNameEdit) are permitted
+    module_imports_test.go:76: tree/bad.go: do not access New directly. Use public operations such as access.Service.ForTreeRead and CheckNameEdit
+--- PASS: TestModuleImportsFT001AC013 (0.01s)
+PASS
+ok  	rodnik	0.008s
+=== RUN   TestCountsFT001AC019
+=== RUN   TestCountsFT001AC019/two_environments
+2026/12/29 22:21:44 OK   00001_telegram_sign_in.sql (4.89ms)
+2026/12/29 22:21:44 OK   00002_start_tree.sql (8.05ms)
+2026/12/29 22:21:44 OK   00003_admin_sessions.sql (1.11ms)
+2026/12/29 22:21:44 OK   00004_last_heartbeat.sql (532.56µs)
+2026/12/29 22:21:44 OK   00005_person_name.sql (1.76ms)
+2026/12/29 22:21:44 OK   00006_stage_accounts.sql (1.47ms)
+2026/12/29 22:21:44 goose: successfully migrated database to version: 6
+2026/12/29 22:21:44 OK   00001_telegram_sign_in.sql (4.19ms)
+2026/12/29 22:21:44 OK   00002_start_tree.sql (7.73ms)
+2026/12/29 22:21:44 OK   00003_admin_sessions.sql (929.81µs)
+2026/12/29 22:21:44 OK   00004_last_heartbeat.sql (457.18µs)
+2026/12/29 22:21:44 OK   00005_person_name.sql (1.42ms)
+2026/12/29 22:21:44 OK   00006_stage_accounts.sql (1.25ms)
+2026/12/29 22:21:44 goose: successfully migrated database to version: 6
+    account_counts_test.go:83: t=0s GET counts 200 {"online":0,"registered":0}
+    account_counts_test.go:94: t=359s GET counts 200 {"online":2,"registered":3}
+    account_counts_test.go:95: t=0s GET counts 200 {"online":0,"registered":1}
+    account_counts_test.go:96: t=359s GET counts 401 
+    account_counts_test.go:97: t=359s GET counts 403 
+    account_counts_test.go:98: t=359s GET counts 401 
+    account_counts_test.go:99: t=0s GET counts 401 
+    account_counts_test.go:101: t=360s GET counts 200 {"online":1,"registered":3}
+    account_counts_test.go:107: === RUN   TestCountsRestart
+        2026/12/29 22:21:45 goose: no migrations to run. current version: 6
+        2026/12/29 22:21:45 goose: no migrations to run. current version: 6
+            account_counts_test.go:133: latest across devices 2027-11-30 17:30:01 +0500 +05
+            account_counts_test.go:135: t=359s GET counts 200 {"online":2,"registered":3}
+            account_counts_test.go:137: t=360s GET counts 200 {"online":1,"registered":3}
+            account_counts_test.go:138: t=0s GET counts 200 {"online":0,"registered":1}
+        --- PASS: TestCountsRestart (0.21s)
+        PASS
+        
+    account_counts_test.go:110: t=360s GET counts 200 {"online":2,"registered":3}
+    account_counts_test.go:112: t=360s GET counts 401 
+--- PASS: TestCountsFT001AC019 (1.69s)
+    --- PASS: TestCountsFT001AC019/two_environments (0.37s)
+=== RUN   TestCountsRestart
+--- PASS: TestCountsRestart (0.00s)
+=== RUN   TestCountsBrowser
+--- PASS: TestCountsBrowser (0.00s)
+=== RUN   TestListsFT001AC020
+=== RUN   TestListsFT001AC020/lists
+2026/12/29 22:21:46 OK   00001_telegram_sign_in.sql (4.43ms)
+2026/12/29 22:21:46 OK   00002_start_tree.sql (7.7ms)
+2026/12/29 22:21:46 OK   00003_admin_sessions.sql (942.58µs)
+2026/12/29 22:21:46 OK   00004_last_heartbeat.sql (561.52µs)
+2026/12/29 22:21:46 OK   00005_person_name.sql (1.45ms)
+2026/12/29 22:21:46 OK   00006_stage_accounts.sql (1.16ms)
+2026/12/29 22:21:46 goose: successfully migrated database to version: 6
+2026/12/29 22:21:46 OK   00001_telegram_sign_in.sql (4.55ms)
+2026/12/29 22:21:46 OK   00002_start_tree.sql (8.81ms)
+2026/12/29 22:21:46 OK   00003_admin_sessions.sql (1.07ms)
+2026/12/29 22:21:46 OK   00004_last_heartbeat.sql (696.12µs)
+2026/12/29 22:21:46 OK   00005_person_name.sql (1.76ms)
+2026/12/29 22:21:46 OK   00006_stage_accounts.sql (1.41ms)
+2026/12/29 22:21:46 goose: successfully migrated database to version: 6
+    list_accounts_test.go:82: group=registered 200 {"accounts":[],"page":1,"total":0}
+        
+    list_accounts_test.go:87: group=online 200 {"accounts":[{"id":"1","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"3","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"5","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"7","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"9","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"11","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"13","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"15","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"17","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"19","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"21","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"23","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"25","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"27","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"29","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"31","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"33","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"35","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"37","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"39","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"41","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"43","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"45","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"47","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"49","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"51","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"53","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"55","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"57","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"59","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"61","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"63","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"65","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"67","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"69","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"71","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"73","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"75","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"77","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"79","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"81","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"83","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"85","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"87","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"89","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"91","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"93","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"95","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"97","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"99","lastHeartbeatAt":"2027-11-30T12:24:01Z"}],"page":1,"total":51}
+        
+    list_accounts_test.go:87: group=online&page=2 200 {"accounts":[{"id":"101","lastHeartbeatAt":"2027-11-30T12:24:01Z"}],"page":2,"total":51}
+        
+    list_accounts_test.go:87: group=online&page=3 200 {"accounts":[],"page":3,"total":51}
+        
+    list_accounts_test.go:87: group=online&page=4 200 {"accounts":[],"page":4,"total":51}
+        
+    list_accounts_test.go:89: group=online 200 {"accounts":[{"id":"1","lastHeartbeatAt":"2027-11-30T12:24:01Z"}],"page":1,"total":1}
+        
+    list_accounts_test.go:87: group=registered 200 {"accounts":[{"id":"1","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"2","lastHeartbeatAt":"2027-11-30T12:24:00Z"},{"id":"3","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"4","lastHeartbeatAt":null},{"id":"5","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"6","lastHeartbeatAt":null},{"id":"7","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"8","lastHeartbeatAt":null},{"id":"9","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"10","lastHeartbeatAt":null},{"id":"11","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"12","lastHeartbeatAt":null},{"id":"13","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"14","lastHeartbeatAt":null},{"id":"15","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"16","lastHeartbeatAt":null},{"id":"17","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"18","lastHeartbeatAt":null},{"id":"19","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"20","lastHeartbeatAt":null},{"id":"21","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"22","lastHeartbeatAt":null},{"id":"23","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"24","lastHeartbeatAt":null},{"id":"25","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"26","lastHeartbeatAt":null},{"id":"27","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"28","lastHeartbeatAt":null},{"id":"29","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"30","lastHeartbeatAt":null},{"id":"31","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"32","lastHeartbeatAt":null},{"id":"33","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"34","lastHeartbeatAt":null},{"id":"35","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"36","lastHeartbeatAt":null},{"id":"37","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"38","lastHeartbeatAt":null},{"id":"39","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"40","lastHeartbeatAt":null},{"id":"41","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"42","lastHeartbeatAt":null},{"id":"43","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"44","lastHeartbeatAt":null},{"id":"45","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"46","lastHeartbeatAt":null},{"id":"47","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"48","lastHeartbeatAt":null},{"id":"49","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"50","lastHeartbeatAt":null}],"page":1,"total":101}
+        
+    list_accounts_test.go:87: group=registered&page=2 200 {"accounts":[{"id":"51","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"52","lastHeartbeatAt":null},{"id":"53","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"54","lastHeartbeatAt":null},{"id":"55","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"56","lastHeartbeatAt":null},{"id":"57","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"58","lastHeartbeatAt":null},{"id":"59","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"60","lastHeartbeatAt":null},{"id":"61","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"62","lastHeartbeatAt":null},{"id":"63","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"64","lastHeartbeatAt":null},{"id":"65","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"66","lastHeartbeatAt":null},{"id":"67","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"68","lastHeartbeatAt":null},{"id":"69","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"70","lastHeartbeatAt":null},{"id":"71","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"72","lastHeartbeatAt":null},{"id":"73","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"74","lastHeartbeatAt":null},{"id":"75","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"76","lastHeartbeatAt":null},{"id":"77","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"78","lastHeartbeatAt":null},{"id":"79","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"80","lastHeartbeatAt":null},{"id":"81","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"82","lastHeartbeatAt":null},{"id":"83","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"84","lastHeartbeatAt":null},{"id":"85","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"86","lastHeartbeatAt":null},{"id":"87","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"88","lastHeartbeatAt":null},{"id":"89","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"90","lastHeartbeatAt":null},{"id":"91","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"92","lastHeartbeatAt":null},{"id":"93","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"94","lastHeartbeatAt":null},{"id":"95","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"96","lastHeartbeatAt":null},{"id":"97","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"98","lastHeartbeatAt":null},{"id":"99","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"100","lastHeartbeatAt":null}],"page":2,"total":101}
+        
+    list_accounts_test.go:87: group=registered&page=3 200 {"accounts":[{"id":"101","lastHeartbeatAt":"2027-11-30T12:24:01Z"}],"page":3,"total":101}
+        
+    list_accounts_test.go:87: group=registered&page=4 200 {"accounts":[],"page":4,"total":101}
+        
+    list_accounts_test.go:89: group=registered 200 {"accounts":[{"id":"1","lastHeartbeatAt":"2027-11-30T12:24:01Z"}],"page":1,"total":1}
+        
+    list_accounts_test.go:91: group=registered&page=368934881474191034 200 {"accounts":[],"page":368934881474191034,"total":101}
+        
+    list_accounts_test.go:95: group=online 200 {"accounts":[],"page":1,"total":0}
+        
+    list_accounts_test.go:98:  400 
+    list_accounts_test.go:98: group=unknown 400 
+    list_accounts_test.go:98: group=online&page=0 400 
+    list_accounts_test.go:98: group=registered&page=-1 400 
+    list_accounts_test.go:98: group=registered&page=1.5 400 
+    list_accounts_test.go:98: group=online&page= 400 
+    list_accounts_test.go:98: group=online&page=x 400 
+    list_accounts_test.go:98: group=online&page=1&page=2 400 
+    list_accounts_test.go:101: group=registered&page=2 401 
+    list_accounts_test.go:102: group=registered&page=2 403 
+    list_accounts_test.go:103: group=registered&page=2 401 
+    list_accounts_test.go:104: group=registered&page=2 401 
+    list_accounts_test.go:107: group=online 200 {"accounts":[{"id":"1","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"3","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"5","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"7","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"9","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"11","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"13","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"15","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"17","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"19","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"21","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"23","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"25","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"27","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"29","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"31","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"33","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"35","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"37","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"39","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"41","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"43","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"45","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"47","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"49","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"51","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"53","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"55","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"57","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"59","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"61","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"63","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"65","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"67","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"69","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"71","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"73","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"75","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"77","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"79","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"81","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"83","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"85","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"87","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"89","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"91","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"93","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"95","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"97","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"99","lastHeartbeatAt":"2027-11-30T12:24:01Z"}],"page":1,"total":50}
+        
+    list_accounts_test.go:108: group=online&page=2 200 {"accounts":[],"page":2,"total":50}
+        
+    list_accounts_test.go:109: group=registered 200 {"accounts":[{"id":"1","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"2","lastHeartbeatAt":"2027-11-30T12:24:00Z"},{"id":"3","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"4","lastHeartbeatAt":null},{"id":"5","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"6","lastHeartbeatAt":null},{"id":"7","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"8","lastHeartbeatAt":null},{"id":"9","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"10","lastHeartbeatAt":null},{"id":"11","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"12","lastHeartbeatAt":null},{"id":"13","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"14","lastHeartbeatAt":null},{"id":"15","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"16","lastHeartbeatAt":null},{"id":"17","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"18","lastHeartbeatAt":null},{"id":"19","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"20","lastHeartbeatAt":null},{"id":"21","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"22","lastHeartbeatAt":null},{"id":"23","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"24","lastHeartbeatAt":null},{"id":"25","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"26","lastHeartbeatAt":null},{"id":"27","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"28","lastHeartbeatAt":null},{"id":"29","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"30","lastHeartbeatAt":null},{"id":"31","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"32","lastHeartbeatAt":null},{"id":"33","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"34","lastHeartbeatAt":null},{"id":"35","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"36","lastHeartbeatAt":null},{"id":"37","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"38","lastHeartbeatAt":null},{"id":"39","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"40","lastHeartbeatAt":null},{"id":"41","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"42","lastHeartbeatAt":null},{"id":"43","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"44","lastHeartbeatAt":null},{"id":"45","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"46","lastHeartbeatAt":null},{"id":"47","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"48","lastHeartbeatAt":null},{"id":"49","lastHeartbeatAt":"2027-11-30T12:24:01Z"},{"id":"50","lastHeartbeatAt":null}],"page":1,"total":101}
+        
+    list_accounts_test.go:111: group=registered&page=2 401 
+    list_accounts_test.go:112: group=registered&page=3 200 {"accounts":[{"id":"101","lastHeartbeatAt":null}],"page":3,"total":101}
+        
+--- PASS: TestListsFT001AC020 (1.45s)
+    --- PASS: TestListsFT001AC020/lists (0.19s)
+=== RUN   TestHeartbeatFT001AC018
+2026/12/29 22:21:47 OK   00001_telegram_sign_in.sql (4.74ms)
+2026/12/29 22:21:47 OK   00002_start_tree.sql (8.39ms)
+2026/12/29 22:21:47 OK   00003_admin_sessions.sql (1.14ms)
+2026/12/29 22:21:47 goose: successfully migrated database to version: 3
+2026/12/29 22:21:47 OK   00004_last_heartbeat.sql (645.55µs)
+2026/12/29 22:21:47 OK   00005_person_name.sql (1.91ms)
+2026/12/29 22:21:47 OK   00006_stage_accounts.sql (1.45ms)
+2026/12/29 22:21:47 goose: successfully migrated database to version: 6
+    record_heartbeat_test.go:60: 2026-12-29 22:21:47.574 +05 [810] LOG:  execute stmtcache_f2523b19fd2127903e589f50e6ae2f62110f6cf38b255474: -- name: UpdateLastHeartbeat :execrows
+    record_heartbeat_test.go:60: 	UPDATE accounts
+    record_heartbeat_test.go:60: 	SET last_heartbeat_at = greatest(last_heartbeat_at, $1::timestamptz)
+    record_heartbeat_test.go:60: 	WHERE id = (
+    record_heartbeat_test.go:60: 	    SELECT account_id FROM account_sessions
+    record_heartbeat_test.go:60: 	    WHERE channel = 'site' AND session_hash = $2
+    record_heartbeat_test.go:60: 	      AND revoked_at IS NULL AND expires_at > $1
+    record_heartbeat_test.go:60: 	    FOR SHARE
+    record_heartbeat_test.go:60: 	)
+    record_heartbeat_test.go:60: 	
+    record_heartbeat_test.go:60: 2026-12-29 22:21:47.574 +05 [810] LOG:  execute stmtcache_f2523b19fd2127903e589f50e6ae2f62110f6cf38b255474: -- name: UpdateLastHeartbeat :execrows
+    record_heartbeat_test.go:60: 	UPDATE accounts
+    record_heartbeat_test.go:60: 	SET last_heartbeat_at = greatest(last_heartbeat_at, $1::timestamptz)
+    record_heartbeat_test.go:60: 	WHERE id = (
+    record_heartbeat_test.go:60: 	    SELECT account_id FROM account_sessions
+    record_heartbeat_test.go:60: 	    WHERE channel = 'site' AND session_hash = $2
+    record_heartbeat_test.go:60: 	      AND revoked_at IS NULL AND expires_at > $1
+    record_heartbeat_test.go:60: 	    FOR SHARE
+    record_heartbeat_test.go:60: 	)
+    record_heartbeat_test.go:60: 	
+    record_heartbeat_test.go:74: owner 1 last 2027-11-30 17:30:00 +0500 +05 other unchanged
+    record_heartbeat_test.go:78: owner 1 last 2027-11-30 17:35:00 +0500 +05 other unchanged
+    record_heartbeat_test.go:81: owner 1 last 2027-11-30 17:35:00 +0500 +05 other unchanged
+    record_heartbeat_test.go:92: missing header 403; no cookie, admin, revoked and expired at original deadline 401
+    record_heartbeat_test.go:93: owner 1 last 2027-11-30 17:35:00 +0500 +05 other unchanged
+2026/12/29 22:21:47 goose: no migrations to run. current version: 6
+    record_heartbeat_test.go:100: === RUN   TestReadHeartbeatAfterRestart
+            record_heartbeat_test.go:121: new Go process 1 2027-11-30 17:35:00 +0500 +05
+        --- PASS: TestReadHeartbeatAfterRestart (0.00s)
+        PASS
+        
+--- PASS: TestHeartbeatFT001AC018 (0.81s)
+=== RUN   TestReadHeartbeatAfterRestart
+--- PASS: TestReadHeartbeatAfterRestart (0.00s)
+=== RUN   TestTelegramSite
+2026/12/29 22:21:48 OK   00001_telegram_sign_in.sql (4.47ms)
+2026/12/29 22:21:48 OK   00002_start_tree.sql (8.21ms)
+2026/12/29 22:21:48 OK   00003_admin_sessions.sql (1.01ms)
+2026/12/29 22:21:48 OK   00004_last_heartbeat.sql (489.68µs)
+2026/12/29 22:21:48 OK   00005_person_name.sql (1.56ms)
+2026/12/29 22:21:48 OK   00006_stage_accounts.sql (1.24ms)
+2026/12/29 22:21:48 goose: successfully migrated database to version: 6
+=== RUN   TestTelegramSite/signed_identity,_explicit_registration_and_revocation
+    telegram_sign_in_test.go:184: invalid proofs, replay, cancellation and expiry: no accounts or sessions
+2026/12/29 22:21:48 goose: no migrations to run. current version: 6
+    telegram_sign_in_test.go:267: account 2 unchanged across concurrent registration, migration, logout and repeat login
+    telegram_sign_in_test.go:274: November 30 -> February 29: expired exactly at three months
+--- PASS: TestTelegramSite (1.00s)
+    --- PASS: TestTelegramSite/signed_identity,_explicit_registration_and_revocation (0.34s)
+=== RUN   TestBrowserCluster
+--- PASS: TestBrowserCluster (0.00s)
+=== RUN   TestBrowserSite
+--- PASS: TestBrowserSite (0.00s)
+PASS
+ok  	rodnik/access	4.943s
+=== RUN   TestAddParentFT001AC001
+2026/12/29 22:21:44 OK   00001_telegram_sign_in.sql (4.11ms)
+2026/12/29 22:21:44 OK   00002_start_tree.sql (8.28ms)
+2026/12/29 22:21:44 OK   00003_admin_sessions.sql (1.27ms)
+2026/12/29 22:21:44 OK   00004_last_heartbeat.sql (522.14µs)
+2026/12/29 22:21:44 OK   00005_person_name.sql (1.55ms)
+2026/12/29 22:21:44 OK   00006_stage_accounts.sql (1.18ms)
+2026/12/29 22:21:44 goose: successfully migrated database to version: 6
+    add_parent_test.go:34: POST /api/tree → 200 {"cardId":"411b94b1-d790-49f2-8e0a-cc3daf7e932e","treeId":"b50a1fe6-9813-4bae-b5f4-65b6475bd227"}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"411b94b1-d790-49f2-8e0a-cc3daf7e932e","name":"Зуҳро","personId":"0a5886ad-bc12-4318-b935-d5372e66014d","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"0a5886ad-bc12-4318-b935-d5372e66014d","treeId":"b50a1fe6-9813-4bae-b5f4-65b6475bd227"}}
+    add_parent_test.go:39: POST /api/tree/parents → 403 
+    add_parent_test.go:40: POST /api/tree → 200 {"cardId":"37645b35-7db8-4179-8482-445b5fbbd623","treeId":"75f9a97e-5d6b-4eac-8340-9303df11288f"}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"37645b35-7db8-4179-8482-445b5fbbd623","name":"Саид","personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","treeId":"75f9a97e-5d6b-4eac-8340-9303df11288f"}}
+    add_parent_test.go:64: POST /api/tree/parents → 401 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:66: POST /api/tree/parents → 400 
+    add_parent_test.go:69: POST /api/tree/parents → 403 
+    add_parent_test.go:69: POST /api/tree/parents → 403 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"411b94b1-d790-49f2-8e0a-cc3daf7e932e","name":"Зуҳро","personId":"0a5886ad-bc12-4318-b935-d5372e66014d","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"0a5886ad-bc12-4318-b935-d5372e66014d","treeId":"b50a1fe6-9813-4bae-b5f4-65b6475bd227"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"37645b35-7db8-4179-8482-445b5fbbd623","name":"Саид","personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","treeId":"75f9a97e-5d6b-4eac-8340-9303df11288f"}}
+    add_parent_test.go:72: database people=2 cards=2 links=0
+    add_parent_test.go:77: POST /api/tree/parents → 503 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"411b94b1-d790-49f2-8e0a-cc3daf7e932e","name":"Зуҳро","personId":"0a5886ad-bc12-4318-b935-d5372e66014d","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"0a5886ad-bc12-4318-b935-d5372e66014d","treeId":"b50a1fe6-9813-4bae-b5f4-65b6475bd227"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"37645b35-7db8-4179-8482-445b5fbbd623","name":"Саид","personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","treeId":"75f9a97e-5d6b-4eac-8340-9303df11288f"}}
+    add_parent_test.go:78: database people=2 cards=2 links=0
+    add_parent_test.go:83: POST /api/tree/parents → 200 {"card":{"id":"adb601be-c947-4154-a1c0-2d4bcd5ad22d","name":"Лола","personId":"7c7e7a5c-7d10-47af-bd25-963880c40c58","revision":1,"variants":[]},"link":{"childId":"0a5886ad-bc12-4318-b935-d5372e66014d","parentId":"7c7e7a5c-7d10-47af-bd25-963880c40c58"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"411b94b1-d790-49f2-8e0a-cc3daf7e932e","name":"Зуҳро","personId":"0a5886ad-bc12-4318-b935-d5372e66014d","revision":1,"variants":[]},{"id":"adb601be-c947-4154-a1c0-2d4bcd5ad22d","name":"Лола","personId":"7c7e7a5c-7d10-47af-bd25-963880c40c58","revision":1,"variants":[]}],"links":[{"childId":"0a5886ad-bc12-4318-b935-d5372e66014d","parentId":"7c7e7a5c-7d10-47af-bd25-963880c40c58"}],"marriages":[],"personId":"0a5886ad-bc12-4318-b935-d5372e66014d","treeId":"b50a1fe6-9813-4bae-b5f4-65b6475bd227"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"37645b35-7db8-4179-8482-445b5fbbd623","name":"Саид","personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","treeId":"75f9a97e-5d6b-4eac-8340-9303df11288f"}}
+    add_parent_test.go:98: database people=3 cards=3 links=1
+    add_parent_test.go:99: POST /api/access/logout → 204 
+    add_parent_test.go:100: POST /api/tree/parents → 401 
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"411b94b1-d790-49f2-8e0a-cc3daf7e932e","name":"Зуҳро","personId":"0a5886ad-bc12-4318-b935-d5372e66014d","revision":1,"variants":[]},{"id":"adb601be-c947-4154-a1c0-2d4bcd5ad22d","name":"Лола","personId":"7c7e7a5c-7d10-47af-bd25-963880c40c58","revision":1,"variants":[]}],"links":[{"childId":"0a5886ad-bc12-4318-b935-d5372e66014d","parentId":"7c7e7a5c-7d10-47af-bd25-963880c40c58"}],"marriages":[],"personId":"0a5886ad-bc12-4318-b935-d5372e66014d","treeId":"b50a1fe6-9813-4bae-b5f4-65b6475bd227"}}
+    add_parent_test.go:29: GET /api/tree → 200 {"tree":{"cards":[{"id":"37645b35-7db8-4179-8482-445b5fbbd623","name":"Саид","personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"6ff499e5-2724-4f17-87b8-2e36b76b5784","treeId":"75f9a97e-5d6b-4eac-8340-9303df11288f"}}
+    add_parent_test.go:101: database people=3 cards=3 links=1
+--- PASS: TestAddParentFT001AC001 (0.70s)
+=== RUN   TestAddRelativeFT001AC014
+2026/12/29 22:21:45 OK   00001_telegram_sign_in.sql (4.35ms)
+2026/12/29 22:21:45 OK   00002_start_tree.sql (8.31ms)
+2026/12/29 22:21:45 OK   00003_admin_sessions.sql (1.04ms)
+2026/12/29 22:21:45 OK   00004_last_heartbeat.sql (612.71µs)
+2026/12/29 22:21:45 OK   00005_person_name.sql (2.16ms)
+2026/12/29 22:21:45 OK   00006_stage_accounts.sql (1.41ms)
+2026/12/29 22:21:45 goose: successfully migrated database to version: 6
+    add_relative_test.go:36: POST /api/tree → 200 {"cardId":"c29ce14a-7068-47c6-af01-603037fb7f4c","treeId":"be9000e6-46f5-4c39-9eb0-a6a0f13b55d9"}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"c29ce14a-7068-47c6-af01-603037fb7f4c","name":"Асия","personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","treeId":"be9000e6-46f5-4c39-9eb0-a6a0f13b55d9"}}
+    add_relative_test.go:42: POST /api/tree/cards → 200 {"card":{"id":"db51c54c-34bc-4da6-a864-b5b07f896360","name":"Саид","personId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","revision":1,"variants":[]}}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"c29ce14a-7068-47c6-af01-603037fb7f4c","name":"Асия","personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","revision":1,"variants":[]},{"id":"db51c54c-34bc-4da6-a864-b5b07f896360","name":"Саид","personId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","treeId":"be9000e6-46f5-4c39-9eb0-a6a0f13b55d9"}}
+    add_relative_test.go:42: POST /api/tree/cards → 200 {"card":{"id":"8b151976-bc46-499a-966e-f1d251cbd9b4","name":"","personId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","revision":1,"variants":[]},"link":{"childId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","parentId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d"}}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"8b151976-bc46-499a-966e-f1d251cbd9b4","name":"","personId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","revision":1,"variants":[]},{"id":"c29ce14a-7068-47c6-af01-603037fb7f4c","name":"Асия","personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","revision":1,"variants":[]},{"id":"db51c54c-34bc-4da6-a864-b5b07f896360","name":"Саид","personId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","revision":1,"variants":[]}],"links":[{"childId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","parentId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d"}],"marriages":[],"personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","treeId":"be9000e6-46f5-4c39-9eb0-a6a0f13b55d9"}}
+    add_relative_test.go:42: POST /api/tree/cards → 200 {"card":{"id":"a2adda41-b7af-43b1-a62f-e979bbd5411e","name":"Лола","personId":"762e81ee-f756-42ac-9545-9ab7434be9ab","revision":1,"variants":["Лоло","Lola"]},"link":{"childId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","parentId":"762e81ee-f756-42ac-9545-9ab7434be9ab"}}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"8b151976-bc46-499a-966e-f1d251cbd9b4","name":"","personId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","revision":1,"variants":[]},{"id":"a2adda41-b7af-43b1-a62f-e979bbd5411e","name":"Лола","personId":"762e81ee-f756-42ac-9545-9ab7434be9ab","revision":1,"variants":["Лоло","Lola"]},{"id":"c29ce14a-7068-47c6-af01-603037fb7f4c","name":"Асия","personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","revision":1,"variants":[]},{"id":"db51c54c-34bc-4da6-a864-b5b07f896360","name":"Саид","personId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","revision":1,"variants":[]}],"links":[{"childId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","parentId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d"},{"childId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","parentId":"762e81ee-f756-42ac-9545-9ab7434be9ab"}],"marriages":[],"personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","treeId":"be9000e6-46f5-4c39-9eb0-a6a0f13b55d9"}}
+    add_relative_test.go:42: POST /api/tree/cards → 200 {"card":{"id":"ded9cfe1-bed7-4aea-94a1-590fc2b43011","name":"","personId":"031ead0f-4f7f-4c9f-8208-22ad02426a03","revision":1,"variants":[]},"link":{"childId":"031ead0f-4f7f-4c9f-8208-22ad02426a03","parentId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac"}}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"8b151976-bc46-499a-966e-f1d251cbd9b4","name":"","personId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","revision":1,"variants":[]},{"id":"a2adda41-b7af-43b1-a62f-e979bbd5411e","name":"Лола","personId":"762e81ee-f756-42ac-9545-9ab7434be9ab","revision":1,"variants":["Лоло","Lola"]},{"id":"c29ce14a-7068-47c6-af01-603037fb7f4c","name":"Асия","personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","revision":1,"variants":[]},{"id":"db51c54c-34bc-4da6-a864-b5b07f896360","name":"Саид","personId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","revision":1,"variants":[]},{"id":"ded9cfe1-bed7-4aea-94a1-590fc2b43011","name":"","personId":"031ead0f-4f7f-4c9f-8208-22ad02426a03","revision":1,"variants":[]}],"links":[{"childId":"031ead0f-4f7f-4c9f-8208-22ad02426a03","parentId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac"},{"childId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","parentId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d"},{"childId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","parentId":"762e81ee-f756-42ac-9545-9ab7434be9ab"}],"marriages":[],"personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","treeId":"be9000e6-46f5-4c39-9eb0-a6a0f13b55d9"}}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"8b151976-bc46-499a-966e-f1d251cbd9b4","name":"","personId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","revision":1,"variants":[]},{"id":"a2adda41-b7af-43b1-a62f-e979bbd5411e","name":"Лола","personId":"762e81ee-f756-42ac-9545-9ab7434be9ab","revision":1,"variants":["Лоло","Lola"]},{"id":"c29ce14a-7068-47c6-af01-603037fb7f4c","name":"Асия","personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","revision":1,"variants":[]},{"id":"db51c54c-34bc-4da6-a864-b5b07f896360","name":"Саид","personId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","revision":1,"variants":[]},{"id":"ded9cfe1-bed7-4aea-94a1-590fc2b43011","name":"","personId":"031ead0f-4f7f-4c9f-8208-22ad02426a03","revision":1,"variants":[]}],"links":[{"childId":"031ead0f-4f7f-4c9f-8208-22ad02426a03","parentId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac"},{"childId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","parentId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d"},{"childId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","parentId":"762e81ee-f756-42ac-9545-9ab7434be9ab"}],"marriages":[],"personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","treeId":"be9000e6-46f5-4c39-9eb0-a6a0f13b55d9"}}
+    add_relative_test.go:79: POST /api/tree/cards → 403 
+    add_relative_test.go:80: POST /api/tree → 200 {"cardId":"16620b9c-242a-4e7a-bdd6-ce22bd28996f","treeId":"33e794cf-5651-4244-9430-9281932a5575"}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"16620b9c-242a-4e7a-bdd6-ce22bd28996f","name":"Самира","personId":"01489fb0-a7b3-4636-b02d-6a623d1259d0","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"01489fb0-a7b3-4636-b02d-6a623d1259d0","treeId":"33e794cf-5651-4244-9430-9281932a5575"}}
+    add_relative_test.go:84: POST /api/tree/cards → 403 
+    add_relative_test.go:88: POST /api/tree/cards → 400 
+    add_relative_test.go:88: POST /api/tree/cards → 400 
+    add_relative_test.go:88: POST /api/tree/cards → 400 
+    add_relative_test.go:42: POST /api/tree/cards → 400 
+    add_relative_test.go:42: POST /api/tree/cards → 400 
+    add_relative_test.go:42: POST /api/tree/cards → 400 
+    add_relative_test.go:42: POST /api/tree/cards → 400 
+    add_relative_test.go:42: POST /api/tree/cards → 400 
+    add_relative_test.go:42: POST /api/tree/cards → 400 
+    add_relative_test.go:42: POST /api/tree/cards → 400 
+    add_relative_test.go:42: POST /api/tree/cards → 403 
+    add_relative_test.go:42: POST /api/tree/cards → 403 
+    add_relative_test.go:42: POST /api/tree/cards → 503 
+    add_relative_test.go:104: POST /api/access/logout → 204 
+    add_relative_test.go:42: POST /api/tree/cards → 401 
+    add_relative_test.go:124: after failures people=6 family cards=[{ID:8b151976-bc46-499a-966e-f1d251cbd9b4 PersonID:53bff9c3-2ce6-4b9c-888e-9d7af043909d Name: Variants:[] Revision:1} {ID:a2adda41-b7af-43b1-a62f-e979bbd5411e PersonID:762e81ee-f756-42ac-9545-9ab7434be9ab Name:Лола Variants:["Лоло","Lola"] Revision:1} {ID:c29ce14a-7068-47c6-af01-603037fb7f4c PersonID:2bc7666a-b6a0-4324-9fa1-bf988dfa76ac Name:Асия Variants:[] Revision:1} {ID:db51c54c-34bc-4da6-a864-b5b07f896360 PersonID:16a27d0b-17a7-4286-8abb-4f5b9ce08a39 Name:Саид Variants:[] Revision:1} {ID:ded9cfe1-bed7-4aea-94a1-590fc2b43011 PersonID:031ead0f-4f7f-4c9f-8208-22ad02426a03 Name: Variants:[] Revision:1}] links=[{ParentID:2bc7666a-b6a0-4324-9fa1-bf988dfa76ac ChildID:031ead0f-4f7f-4c9f-8208-22ad02426a03} {ParentID:53bff9c3-2ce6-4b9c-888e-9d7af043909d ChildID:16a27d0b-17a7-4286-8abb-4f5b9ce08a39} {ParentID:762e81ee-f756-42ac-9545-9ab7434be9ab ChildID:53bff9c3-2ce6-4b9c-888e-9d7af043909d}]
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"8b151976-bc46-499a-966e-f1d251cbd9b4","name":"","personId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","revision":1,"variants":[]},{"id":"a2adda41-b7af-43b1-a62f-e979bbd5411e","name":"Лола","personId":"762e81ee-f756-42ac-9545-9ab7434be9ab","revision":1,"variants":["Лоло","Lola"]},{"id":"c29ce14a-7068-47c6-af01-603037fb7f4c","name":"Асия","personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","revision":1,"variants":[]},{"id":"db51c54c-34bc-4da6-a864-b5b07f896360","name":"Саид","personId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","revision":1,"variants":[]},{"id":"ded9cfe1-bed7-4aea-94a1-590fc2b43011","name":"","personId":"031ead0f-4f7f-4c9f-8208-22ad02426a03","revision":1,"variants":[]}],"links":[{"childId":"031ead0f-4f7f-4c9f-8208-22ad02426a03","parentId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac"},{"childId":"16a27d0b-17a7-4286-8abb-4f5b9ce08a39","parentId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d"},{"childId":"53bff9c3-2ce6-4b9c-888e-9d7af043909d","parentId":"762e81ee-f756-42ac-9545-9ab7434be9ab"}],"marriages":[],"personId":"2bc7666a-b6a0-4324-9fa1-bf988dfa76ac","treeId":"be9000e6-46f5-4c39-9eb0-a6a0f13b55d9"}}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"16620b9c-242a-4e7a-bdd6-ce22bd28996f","name":"Самира","personId":"01489fb0-a7b3-4636-b02d-6a623d1259d0","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"01489fb0-a7b3-4636-b02d-6a623d1259d0","treeId":"33e794cf-5651-4244-9430-9281932a5575"}}
+--- PASS: TestAddRelativeFT001AC014 (0.71s)
+=== RUN   TestAdminFT001AC017
+2026/12/29 22:21:46 OK   00001_telegram_sign_in.sql (4.68ms)
+2026/12/29 22:21:46 OK   00002_start_tree.sql (8.04ms)
+2026/12/29 22:21:46 goose: successfully migrated database to version: 2
+2026/12/29 22:21:46 OK   00003_admin_sessions.sql (929.47µs)
+2026/12/29 22:21:46 OK   00004_last_heartbeat.sql (511.86µs)
+2026/12/29 22:21:46 OK   00005_person_name.sql (1.68ms)
+2026/12/29 22:21:46 OK   00006_stage_accounts.sql (1.44ms)
+2026/12/29 22:21:46 goose: successfully migrated database to version: 6
+2026/12/29 22:21:46 OK   00001_telegram_sign_in.sql (4.28ms)
+2026/12/29 22:21:46 OK   00002_start_tree.sql (8.19ms)
+2026/12/29 22:21:46 OK   00003_admin_sessions.sql (920.98µs)
+2026/12/29 22:21:46 OK   00004_last_heartbeat.sql (518.4µs)
+2026/12/29 22:21:46 OK   00005_person_name.sql (1.57ms)
+2026/12/29 22:21:46 OK   00006_stage_accounts.sql (1.3ms)
+2026/12/29 22:21:46 goose: successfully migrated database to version: 6
+=== RUN   TestAdminFT001AC017/local_credentials
+    admin_sign_in_test.go:92: stage | POST /api/access/admin | 204
+    admin_sign_in_test.go:93: prod | POST /api/access/admin | 204
+    admin_sign_in_test.go:98: anonymous | GET /api/access/admin | 401
+    admin_sign_in_test.go:99: family + forged role | GET /api/access/admin?role=admin | 403
+    admin_sign_in_test.go:100: forged role | POST /api/access/admin | 400
+    admin_sign_in_test.go:101: wrong login | POST /api/access/admin | 401
+    admin_sign_in_test.go:102: wrong password | POST /api/access/admin | 401
+    admin_sign_in_test.go:103: prod password | POST /api/access/admin | 401
+    admin_sign_in_test.go:104: stage password | POST /api/access/admin | 401
+    admin_sign_in_test.go:105: prod cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:106: stage cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:107: no login | POST /api/access/admin | 401
+    admin_sign_in_test.go:108: no password | POST /api/access/admin | 401
+    admin_sign_in_test.go:110: admin as family | GET /api/access/session | 401
+    admin_sign_in_test.go:111: admin tree | GET /api/tree | 401
+    admin_sign_in_test.go:112: prod valid | GET /api/access/admin | 204
+2026/12/29 22:21:46 goose: no migrations to run. current version: 6
+    admin_sign_in_test.go:117: recreated handler | GET /api/access/admin | 204
+    admin_sign_in_test.go:118: logout | POST /api/access/logout | 204
+    admin_sign_in_test.go:119: revoked | GET /api/access/admin | 401
+    admin_sign_in_test.go:120: relogin | POST /api/access/admin | 204
+    admin_sign_in_test.go:121: new cookie | GET /api/access/admin | 204
+    admin_sign_in_test.go:122: old cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:126: expired | GET /api/access/admin | 401
+    admin_sign_in_test.go:132: accounts=2, memberships=0, bindings=0
+    admin_sign_in_test.go:132: accounts=0, memberships=0, bindings=0
+--- PASS: TestAdminFT001AC017 (1.32s)
+    --- PASS: TestAdminFT001AC017/local_credentials (0.01s)
+=== RUN   TestAdminBrowser
+--- PASS: TestAdminBrowser (0.00s)
+=== RUN   TestFindRelativeFT001AC016
+2026/12/29 22:21:47 OK   00001_telegram_sign_in.sql (5.09ms)
+2026/12/29 22:21:47 OK   00002_start_tree.sql (7.77ms)
+2026/12/29 22:21:47 OK   00003_admin_sessions.sql (896.57µs)
+2026/12/29 22:21:47 OK   00004_last_heartbeat.sql (474.17µs)
+2026/12/29 22:21:47 OK   00005_person_name.sql (1.66ms)
+2026/12/29 22:21:47 OK   00006_stage_accounts.sql (1.26ms)
+2026/12/29 22:21:47 goose: successfully migrated database to version: 6
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D2%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]},{"id":"two","name":"Ҷамшед","personId":"b","revision":1,"variants":[]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 200 [{"id":"one","name":"Ҷамшед","personId":"a","revision":1,"variants":["Джамшед","Ҷамшед"]}]
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%D0%A7%D1%83%D0%B6%D0%BE%D0%B9 → 200 []
+    find_relative_test.go:67: GET /api/tree/search?treeId=home&name=%25 → 200 []
+    find_relative_test.go:80: GET /api/tree/search?treeId=away&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:81: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 403 
+    find_relative_test.go:82: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4&treeId=away → 400 
+    find_relative_test.go:83: GET /api/tree/search?treeId=home&name=%20 → 400 
+    find_relative_test.go:84: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+    find_relative_test.go:85: POST /api/access/logout → 204 
+    find_relative_test.go:86: GET /api/tree/search?treeId=home&name=%D0%94%D0%B6%D0%B0%D0%BC%D1%88%D0%B5%D0%B4 → 401 
+--- PASS: TestFindRelativeFT001AC016 (0.68s)
+=== RUN   TestLinkRelativesFT001AC003
+2026/12/29 22:21:47 OK   00001_telegram_sign_in.sql (4.01ms)
+2026/12/29 22:21:47 OK   00002_start_tree.sql (8.97ms)
+2026/12/29 22:21:47 OK   00003_admin_sessions.sql (896.04µs)
+2026/12/29 22:21:47 OK   00004_last_heartbeat.sql (478.61µs)
+2026/12/29 22:21:47 OK   00005_person_name.sql (1.75ms)
+2026/12/29 22:21:47 OK   00006_stage_accounts.sql (1.37ms)
+2026/12/29 22:21:47 goose: successfully migrated database to version: 6
+    link_relatives_test.go:88: POST /api/tree/links → 401 
+    link_relatives_test.go:89: POST /api/tree/links → 403 
+    link_relatives_test.go:90: POST /api/tree/links → 403 
+    link_relatives_test.go:91: POST /api/tree/links → 403 
+    link_relatives_test.go:92: POST /api/tree/links → 403 
+    link_relatives_test.go:93: POST /api/tree/links → 400 
+    link_relatives_test.go:94: POST /api/tree/links → 400 
+    link_relatives_test.go:95: before: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:b ChildID:owner}] Away:[]}
+    link_relatives_test.go:97: POST /api/tree/links → 200 {"childId":"owner","parentId":"a"}
+    link_relatives_test.go:98: POST /api/tree/links → 200 {"childId":"owner","parentId":"a"}
+    link_relatives_test.go:99: POST /api/access/logout → 204 
+    link_relatives_test.go:100: POST /api/tree/links → 401 
+    link_relatives_test.go:101: after: {People:["a", "b", "other", "owner"] Cards:[{ID:me PersonID:owner Name:Лола Variants:[] Revision:1} {ID:one PersonID:a Name:Ҷамшед Variants:["Джамшед"] Revision:1} {ID:two PersonID:b Name:Саида Variants:[] Revision:1} {ID:foreign PersonID:other Name:Ҷамшед Variants:["Джамшед"] Revision:1}] Home:[{ParentID:a ChildID:owner} {ParentID:b ChildID:owner}] Away:[]}
+--- PASS: TestLinkRelativesFT001AC003 (0.73s)
+=== RUN   TestLocalServer
+=== RUN   TestLocalServer/local-only
+=== RUN   TestLocalServer/records
+    local_server_test.go:94: POST, GET and single DB row match after refusals: {01a6435b-6eb6-4d90-8012-9f2a6531acd0 пример 42}
+--- PASS: TestLocalServer (0.66s)
+    --- PASS: TestLocalServer/local-only (0.00s)
+    --- PASS: TestLocalServer/records (0.00s)
+=== RUN   TestStageFamilies
+2026/12/29 22:21:49 OK   00001_telegram_sign_in.sql (4.45ms)
+2026/12/29 22:21:49 OK   00002_start_tree.sql (7.43ms)
+2026/12/29 22:21:49 OK   00003_admin_sessions.sql (866.42µs)
+2026/12/29 22:21:49 OK   00004_last_heartbeat.sql (481.26µs)
+2026/12/29 22:21:49 OK   00005_person_name.sql (1.54ms)
+2026/12/29 22:21:49 OK   00006_stage_accounts.sql (1.24ms)
+2026/12/29 22:21:49 goose: successfully migrated database to version: 6
+=== RUN   TestStageFamilies/stage_preparation_and_sign_in
+2026/12/29 22:21:49 goose: no migrations to run. current version: 6
+--- PASS: TestStageFamilies (0.69s)
+    --- PASS: TestStageFamilies/stage_preparation_and_sign_in (0.04s)
+=== RUN   TestStageUpgrade
+2026/12/29 22:21:49 OK   00001_telegram_sign_in.sql (4.86ms)
+2026/12/29 22:21:49 OK   00002_start_tree.sql (8.38ms)
+2026/12/29 22:21:49 OK   00003_admin_sessions.sql (1.45ms)
+2026/12/29 22:21:49 OK   00004_last_heartbeat.sql (785µs)
+2026/12/29 22:21:49 OK   00005_person_name.sql (1.61ms)
+2026/12/29 22:21:49 goose: successfully migrated database to version: 5
+2026/12/29 22:21:49 OK   00006_stage_accounts.sql (1.7ms)
+2026/12/29 22:21:49 goose: successfully migrated database to version: 6
+2026/12/29 22:21:49 goose: no migrations to run. current version: 6
+=== RUN   TestStageUpgrade/existing_family,_no_stage_credentials
+--- PASS: TestStageUpgrade (0.74s)
+    --- PASS: TestStageUpgrade/existing_family,_no_stage_credentials (0.00s)
+=== RUN   TestStageSessionRevocation
+2026/12/29 22:21:50 OK   00001_telegram_sign_in.sql (3.87ms)
+2026/12/29 22:21:50 OK   00002_start_tree.sql (7.46ms)
+2026/12/29 22:21:50 OK   00003_admin_sessions.sql (878.41µs)
+2026/12/29 22:21:50 OK   00004_last_heartbeat.sql (509.1µs)
+2026/12/29 22:21:50 OK   00005_person_name.sql (1.47ms)
+2026/12/29 22:21:50 OK   00006_stage_accounts.sql (1.12ms)
+2026/12/29 22:21:50 goose: successfully migrated database to version: 6
+=== RUN   TestStageSessionRevocation/enabled_disabled_enabled
+    stage_families_test.go:275: PATCH /api/tree/cards/6293af9c-4942-428f-9b1e-dc284fa4fdde → 200 {"revision":2}
+    stage_families_test.go:277: GET /api/access/session → 204 
+    stage_families_test.go:280: GET /api/access/session → 401 
+    stage_families_test.go:281: POST /api/access/heartbeat → 401 
+    stage_families_test.go:282: GET /api/tree → 401 
+    stage_families_test.go:280: GET /api/access/session → 401 
+    stage_families_test.go:281: POST /api/access/heartbeat → 401 
+    stage_families_test.go:282: GET /api/tree → 401 
+    stage_families_test.go:284: PATCH /api/tree/cards/6293af9c-4942-428f-9b1e-dc284fa4fdde → 401 
+    stage_families_test.go:285: GET /api/access/session → 204 
+    stage_families_test.go:286: POST /api/access/heartbeat → 204 
+    stage_families_test.go:287: GET /api/access/admin → 204 
+    stage_families_test.go:289: GET /api/access/session → 401 
+    stage_families_test.go:290: GET /api/tree → 401 
+    stage_families_test.go:292: GET /api/access/session → 204 
+--- PASS: TestStageSessionRevocation (0.68s)
+    --- PASS: TestStageSessionRevocation/enabled_disabled_enabled (0.03s)
+=== RUN   TestStage
+2026/12/29 22:21:51 OK   00001_telegram_sign_in.sql (3.97ms)
+2026/12/29 22:21:51 OK   00002_start_tree.sql (7.58ms)
+2026/12/29 22:21:51 OK   00003_admin_sessions.sql (1.3ms)
+2026/12/29 22:21:51 OK   00004_last_heartbeat.sql (600.47µs)
+2026/12/29 22:21:51 OK   00005_person_name.sql (1.92ms)
+2026/12/29 22:21:51 OK   00006_stage_accounts.sql (1.21ms)
+2026/12/29 22:21:51 goose: successfully migrated database to version: 6
+2026/12/29 22:21:51 goose: no migrations to run. current version: 6
+2026/12/29 22:21:51 OK   00001_release_marker.sql (664.87µs)
+2026/12/29 22:21:51 goose: successfully migrated database to version: 1
+2026/12/29 22:21:51 goose: no migrations to run. current version: 1
+--- PASS: TestStage (1.27s)
+=== RUN   TestStartTreeFT001AC013
+2026/12/29 22:21:52 OK   00001_telegram_sign_in.sql (4.14ms)
+2026/12/29 22:21:52 goose: successfully migrated database to version: 1
+2026/12/29 22:21:52 OK   00002_start_tree.sql (7.39ms)
+2026/12/29 22:21:52 OK   00003_admin_sessions.sql (849.26µs)
+2026/12/29 22:21:52 OK   00004_last_heartbeat.sql (449.69µs)
+2026/12/29 22:21:52 OK   00005_person_name.sql (1.43ms)
+2026/12/29 22:21:52 OK   00006_stage_accounts.sql (1.16ms)
+2026/12/29 22:21:52 goose: successfully migrated database to version: 6
+    start_tree_test.go:86: GET /api/tree → 200 {"tree":null}
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:90: POST /api/tree → 400 
+    start_tree_test.go:94: POST /api/tree → 401 
+    start_tree_test.go:95: GET /api/tree → 401 
+    start_tree_test.go:98: POST /api/tree → 503 
+    start_tree_test.go:99: trees, people, cards, memberships and bindings: 0 each
+    start_tree_test.go:107: POST /api/tree → 200 {"cardId":"36957988-8226-49bb-b186-d80304361ca5","treeId":"8cd5d680-c72b-4c68-a577-ed36598e4a7d"}
+    start_tree_test.go:107: POST /api/tree → 200 {"cardId":"36957988-8226-49bb-b186-d80304361ca5","treeId":"8cd5d680-c72b-4c68-a577-ed36598e4a7d"}
+2026/12/29 22:21:52 goose: no migrations to run. current version: 6
+    start_tree_test.go:121: trees, people, cards, memberships and bindings: 1 each
+    start_tree_test.go:128: POST /api/tree → 200 {"cardId":"36957988-8226-49bb-b186-d80304361ca5","treeId":"8cd5d680-c72b-4c68-a577-ed36598e4a7d"}
+    start_tree_test.go:138: GET /api/tree → 200 {"tree":{"cards":[{"id":"36957988-8226-49bb-b186-d80304361ca5","name":"Зуҳро","personId":"7700ecec-2f61-416f-bd7d-346ff6e23948","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"7700ecec-2f61-416f-bd7d-346ff6e23948","treeId":"8cd5d680-c72b-4c68-a577-ed36598e4a7d"}}
+    start_tree_test.go:143: trees, people, cards, memberships and bindings: 1 each
+    start_tree_test.go:144: POST /api/tree → 200 {"cardId":"17d21535-d117-4baa-93cc-a66342dae1b8","treeId":"f6868009-6370-43c6-858e-288e201d1d70"}
+    start_tree_test.go:145: GET /api/tree?treeId=8cd5d680-c72b-4c68-a577-ed36598e4a7d → 403 
+    start_tree_test.go:148: GET /api/tree → 200 {"tree":{"cards":[{"id":"17d21535-d117-4baa-93cc-a66342dae1b8","name":"Лола","personId":"faad9814-ca29-4881-bed1-74f6de9ac02e","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"faad9814-ca29-4881-bed1-74f6de9ac02e","treeId":"f6868009-6370-43c6-858e-288e201d1d70"}}
+    start_tree_test.go:157: GET /api/tree → 200 {"tree":{"cards":[{"id":"0669bd47-33de-4743-b820-575dd4c89f0b","name":"","personId":"p2","revision":1,"variants":[]},{"id":"36957988-8226-49bb-b186-d80304361ca5","name":"Зуҳро","personId":"7700ecec-2f61-416f-bd7d-346ff6e23948","revision":1,"variants":[]},{"id":"8359dc75-3b77-4806-b01a-ba3a688d498e","name":"","personId":"p4","revision":1,"variants":[]},{"id":"aba21d24-0a04-46ab-9b7e-e6f7d8c4b53c","name":"","personId":"p3","revision":1,"variants":[]}],"links":[{"childId":"7700ecec-2f61-416f-bd7d-346ff6e23948","parentId":"p2"}],"marriages":[{"active":false,"firstId":"7700ecec-2f61-416f-bd7d-346ff6e23948","id":"42d42428-a1c4-490f-bd6b-f901df3e4fc1","secondId":"p4"},{"active":true,"firstId":"7700ecec-2f61-416f-bd7d-346ff6e23948","id":"7ff04db0-27d6-48d6-8f73-3966cfab2f08","secondId":"p2"},{"active":true,"firstId":"7700ecec-2f61-416f-bd7d-346ff6e23948","id":"baf4e4ad-bf49-4e29-b142-254d6a16d546","secondId":"p3"}],"personId":"7700ecec-2f61-416f-bd7d-346ff6e23948","treeId":"8cd5d680-c72b-4c68-a577-ed36598e4a7d"}}
+    start_tree_test.go:167: POST /api/access/logout → 204 
+    start_tree_test.go:168: GET /api/tree → 401 
+--- PASS: TestStartTreeFT001AC013 (0.68s)
+=== RUN   TestPersonNameFT001AC002
+2026/12/29 22:21:53 OK   00001_telegram_sign_in.sql (4.76ms)
+2026/12/29 22:21:53 OK   00002_start_tree.sql (8.18ms)
+2026/12/29 22:21:53 OK   00003_admin_sessions.sql (882.18µs)
+2026/12/29 22:21:53 OK   00004_last_heartbeat.sql (440.71µs)
+2026/12/29 22:21:53 goose: successfully migrated database to version: 4
+2026/12/29 22:21:53 OK   00005_person_name.sql (1.97ms)
+2026/12/29 22:21:53 OK   00006_stage_accounts.sql (1.17ms)
+2026/12/29 22:21:53 goose: successfully migrated database to version: 6
+    update_person_name_test.go:94: card=c-middle person=middle revision=1 name= variants=[] links=[{grand middle} {middle author} {parent child}] history=0
+    update_person_name_test.go:98: PATCH /api/tree/cards/c-middle → 401 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:100: PATCH /api/tree/cards/c-middle → 400 
+    update_person_name_test.go:102: PATCH /api/tree/cards/c-middle → 200 {"revision":2}
+    update_person_name_test.go:106: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+2026/12/29 22:21:53 goose: no migrations to run. current version: 6
+    update_person_name_test.go:116: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:126: PATCH /api/tree/cards/c-middle → 403 {"code":"approval_required"}
+    update_person_name_test.go:129: PATCH /api/tree/cards/c-middle → 409 
+    update_person_name_test.go:130: PATCH /api/tree/cards/c-middle → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-child → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-grand → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-parent → 403 
+    update_person_name_test.go:134: PATCH /api/tree/cards/c-other → 403 
+    update_person_name_test.go:141: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:145: PATCH /api/tree/cards/c-middle → 503 
+    update_person_name_test.go:149: card=c-middle person=middle revision=2 name=Зуҳро variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=1
+    update_person_name_test.go:165: race [200 409]
+    update_person_name_test.go:169: card=c-middle person=middle revision=3 name=Лола variants=["Zuhro","Зуҳроҷон"] links=[{grand middle} {middle author} {parent child}] history=2
+    update_person_name_test.go:170: PATCH /api/tree/cards/c-middle → 200 {"revision":4}
+    update_person_name_test.go:171: card=c-middle person=middle revision=4 name=Лола variants=[] links=[{grand middle} {middle author} {parent child}] history=3
+    update_person_name_test.go:173: PATCH /api/tree/cards/c-child → 200 {"revision":2}
+    update_person_name_test.go:174: PATCH /api/tree/cards/c-author → 200 {"revision":2}
+--- PASS: TestPersonNameFT001AC002 (0.68s)
+PASS
+ok  	rodnik/cmd/rodnik	9.544s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+=== RUN   TestIsolation
+    test_cluster_test.go:43: unexpected PostgreSQL data_directory "/tmp/rodnik-3746908184/data", expected "/tmp/rodnik-3746908184/alias/data"
+    test_cluster_test.go:63: failure=false, cluster stopped and removed: /tmp/rodnik-3746908184
+    test_cluster_test.go:43: unexpected PostgreSQL data_directory "/tmp/rodnik-1970663455/data", expected "/tmp/rodnik-1970663455/alias/data"
+    test_cluster_test.go:63: failure=true, cluster stopped and removed: /tmp/rodnik-1970663455
+--- PASS: TestIsolation (1.31s)
+PASS
+ok  	rodnik/internal/testpostgres	1.309s
+?   	rodnik/tree	[no test files]
+=== RUN   TestOlderOnSide
+--- PASS: TestOlderOnSide (0.00s)
+PASS
+ok  	rodnik/tree/kinship	0.001s

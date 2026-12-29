@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+(node:86) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:25:32 http: TLS handshake error from 127.0.0.1:46150: remote error: tls: unknown certificate
+2026/12/29 19:25:32 http: TLS handshake error from 127.0.0.1:46174: remote error: tls: unknown certificate
+  ✘  1 person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (7.2s)
+
+
+  1) person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода ──────────────────
+
+    TimeoutError: locator.click: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Уточнить имя', exact: true })
+
+
+      49 |             const sql = (query: string) => execFileSync('psql', ['-XAt', '-v', 'ON_ERROR_STOP=1', '-h', directory, '-p', '5432', '-d', 'postgres', '-c', query], { encoding: 'utf8' }).trim()
+      50 |             expect(sql('SHOW data_directory')).toBe(directory + '/data')
+    > 51 |             await button('Уточнить имя').click()
+         |                                          ^
+      52 |             const field = page.getByLabel('Имя в карточке')
+      53 |             const save = async (value: string, status: number) => {
+      54 |               await field.fill(value)
+        at /home/serg/Projects/RODNIK/frontend/person-name.spec.ts:51:42
+        at run (/home/serg/Projects/RODNIK/frontend/browser-site.ts:20:16)
+        at /home/serg/Projects/RODNIK/frontend/person-name.spec.ts:17:7
+        at run (/home/serg/Projects/RODNIK/frontend/browser-site.ts:20:16)
+        at /home/serg/Projects/RODNIK/frontend/person-name.spec.ts:14:3
+
+    Error Context: test-results/person-name-FT-001-AC-002--478ee-ие-имени-и-сохранение-ввода/error-context.md
+
+  1 failed
+    person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода ───────────────────

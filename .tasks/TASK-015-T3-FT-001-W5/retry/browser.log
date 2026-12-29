@@ -1,0 +1,21 @@
+
+Running 2 tests using 2 workers
+
+(node:1021) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 19:38:52 http: TLS handshake error from 127.0.0.1:48734: remote error: tls: unknown certificate
+2026/12/29 19:38:52 http: TLS handshake error from 127.0.0.1:48744: remote error: tls: unknown certificate
+2026/12/29 19:38:52 http: TLS handshake error from 127.0.0.1:47398: remote error: tls: unknown certificate
+2026/12/29 19:38:52 http: TLS handshake error from 127.0.0.1:47418: remote error: tls: unknown certificate
+{ width: 360, height: 740 } {"cards":[{"id":"1a0b4fa4-cc5b-4bba-870e-2688589328d9","name":"Саид","personId":"9770ee71-d2bf-4992-9f1d-fca20811b893","revision":1,"variants":[]},{"id":"25ff6872-8c41-4ed8-bbcc-077ce003d810","name":"","personId":"a032225b-40b9-428f-beca-1e65e4551795","revision":1,"variants":[]},{"id":"2ff41a29-2ec7-42b8-81bd-7ba0d1f62aa3","name":"Лола","personId":"406db767-9821-42c5-9174-92dcd96c305a","revision":1,"variants":["Лоло","Lola"]},{"id":"dcea1b03-89d2-4209-99f0-2bccd9309c85","name":"Зуҳро","personId":"a23924db-9828-4b24-9dd0-1674e6d04dd7","revision":1,"variants":[]}],"links":[{"childId":"a032225b-40b9-428f-beca-1e65e4551795","parentId":"406db767-9821-42c5-9174-92dcd96c305a"},{"childId":"9770ee71-d2bf-4992-9f1d-fca20811b893","parentId":"a032225b-40b9-428f-beca-1e65e4551795"}],"marriages":[],"personId":"a23924db-9828-4b24-9dd0-1674e6d04dd7","treeId":"e3a592db-c9e8-4e5d-80a6-557fcb60d1b8"}
+2026/12/29 19:38:53 http: TLS handshake error from 127.0.0.1:47656: remote error: tls: unknown certificate
+2026/12/29 19:38:53 http: TLS handshake error from 127.0.0.1:47666: remote error: tls: unknown certificate
+2026/12/29 19:38:53 http: TLS handshake error from 127.0.0.1:47680: remote error: tls: unknown certificate
+2026/12/29 19:38:53 http: TLS handshake error from 127.0.0.1:47696: remote error: tls: unknown certificate
+  ✓  1 person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (3.2s)
+{ width: 1440, height: 900 } {"cards":[{"id":"1a0b4fa4-cc5b-4bba-870e-2688589328d9","name":"Саид","personId":"9770ee71-d2bf-4992-9f1d-fca20811b893","revision":1,"variants":[]},{"id":"25ff6872-8c41-4ed8-bbcc-077ce003d810","name":"","personId":"a032225b-40b9-428f-beca-1e65e4551795","revision":1,"variants":[]},{"id":"2ff41a29-2ec7-42b8-81bd-7ba0d1f62aa3","name":"Лола","personId":"406db767-9821-42c5-9174-92dcd96c305a","revision":1,"variants":["Лоло","Lola"]},{"id":"dcea1b03-89d2-4209-99f0-2bccd9309c85","name":"Зуҳро","personId":"a23924db-9828-4b24-9dd0-1674e6d04dd7","revision":1,"variants":[]}],"links":[{"childId":"a032225b-40b9-428f-beca-1e65e4551795","parentId":"406db767-9821-42c5-9174-92dcd96c305a"},{"childId":"9770ee71-d2bf-4992-9f1d-fca20811b893","parentId":"a032225b-40b9-428f-beca-1e65e4551795"}],"marriages":[],"personId":"a23924db-9828-4b24-9dd0-1674e6d04dd7","treeId":"e3a592db-c9e8-4e5d-80a6-557fcb60d1b8"}
+  ✓  2 add-relative.spec.ts:7:1 › FT-001-AC-014 · Три поколения через безымянную карточку (3.9s)
+
+  2 passed (5.1s)

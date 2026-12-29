@@ -104,6 +104,42 @@
     {
       "id": "TASK-026-T3-FT-001-W4",
       "file": "TASK-026-T3-FT-001-W4.task.json"
+    },
+    {
+      "id": "TASK-027-T2-FT-001-W8",
+      "file": "TASK-027-T2-FT-001-W8.task.json"
+    },
+    {
+      "id": "TASK-028-T3-FT-002-W1",
+      "file": "TASK-028-T3-FT-002-W1.task.json"
+    },
+    {
+      "id": "TASK-029-T3-FT-002-W1",
+      "file": "TASK-029-T3-FT-002-W1.task.json"
+    },
+    {
+      "id": "TASK-030-T3-FT-002-W2",
+      "file": "TASK-030-T3-FT-002-W2.task.json"
+    },
+    {
+      "id": "TASK-031-T3-FT-002-W2",
+      "file": "TASK-031-T3-FT-002-W2.task.json"
+    },
+    {
+      "id": "TASK-032-T3-FT-002-W3",
+      "file": "TASK-032-T3-FT-002-W3.task.json"
+    },
+    {
+      "id": "TASK-033-T3-FT-002-W4",
+      "file": "TASK-033-T3-FT-002-W4.task.json"
+    },
+    {
+      "id": "TASK-034-T3-FT-002-W5",
+      "file": "TASK-034-T3-FT-002-W5.task.json"
+    },
+    {
+      "id": "TASK-035-T3-FT-002-W6",
+      "file": "TASK-035-T3-FT-002-W6.task.json"
     }
   ]
 }

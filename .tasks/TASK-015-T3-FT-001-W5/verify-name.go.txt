@@ -1,0 +1,145 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"rodnik/internal/testpostgres"
+	"strings"
+	"testing"
+)
+
+func TestVerifyName(t *testing.T) {
+	var socket string
+	err := testpostgres.WithCluster(func(dir string) error {
+		socket = dir
+		db, err := testpostgres.Open(dir)
+		if err != nil {
+			return err
+		}
+		defer db.Close()
+		if err = migrateStage(db, "../../migrations"); err != nil {
+			return err
+		}
+		if err = seedSessions(db); err != nil {
+			return err
+		}
+		exec := func(s string) {
+			t.Helper()
+			if _, err := db.Exec(s); err != nil {
+				t.Fatal(err)
+			}
+		}
+		exec(`BEGIN;
+  INSERT INTO family_trees VALUES ('home'),('else');
+  INSERT INTO people VALUES ('A'),('B'),('F'),('M'),('G'),('U'),('child'),('aunt'),('unknown');
+  INSERT INTO cards(id,tree_id,person_id,name) SELECT 'card-'||id,CASE id WHEN 'unknown' THEN 'else' ELSE 'home' END,id,CASE id WHEN 'G' THEN '' ELSE id END FROM people;
+  INSERT INTO parent_links VALUES ('home','G','F'),('home','F','A'),('home','F','B'),('home','M','A'),('home','M','B'),('home','U','G'),('home','G','aunt'),('home','B','child');
+  INSERT INTO accounts(telegram_id,last_heartbeat_at) VALUES(9333,now()),(9444,now()-interval '61 days');
+  INSERT INTO tree_memberships VALUES(1,'home'),(2,'home'),(3,'home'),(4,'home');
+  INSERT INTO tree_bindings VALUES(1,'home','A'),(2,'home','B'),(3,'home','M'),(4,'home','aunt');
+  UPDATE cards SET birth_date=current_date-interval '13 years' WHERE person_id='child'; COMMIT;`)
+		fresh, err := testpostgres.Open(dir)
+		if err != nil {
+			return err
+		}
+		defer fresh.Close()
+		read := func(query string) string {
+			t.Helper()
+			var s string
+			if err := fresh.QueryRow(query).Scan(&s); err != nil {
+				t.Fatal(err)
+			}
+			return s
+		}
+		snapshot := func() string {
+			return read(`SELECT json_build_array(
+    (SELECT json_agg(c ORDER BY id) FROM cards c),
+    (SELECT json_agg(l ORDER BY parent_id,child_id) FROM parent_links l),
+    (SELECT json_agg(b ORDER BY account_id) FROM tree_bindings b),
+    (SELECT json_agg(m ORDER BY account_id) FROM tree_memberships m),
+    (SELECT json_agg(h ORDER BY card_id,revision) FROM card_name_history h))::text`)
+		}
+		h := stageRoutes(db, t.TempDir())
+		patch := func(key, id string, r int, status int) string {
+			return treeRequest(t, h, key, "PATCH", "/api/tree/cards/card-"+id, fmt.Sprintf(`{"revision":%d,"name":"Тест"}`, r), status)
+		}
+		before := snapshot()
+		for _, id := range []string{"B", "aunt", "child", "unknown"} {
+			if patch("mobile", id, 1, 403) != "" {
+				t.Fatal("nonempty denial", id)
+			}
+		}
+		if before != snapshot() {
+			t.Fatal("denied writes")
+		}
+		patch("other", "child", 1, 200)
+		exec("UPDATE cards SET birth_date=current_date-interval '14 years' WHERE person_id='child'")
+		patch("mobile", "child", 2, 200)
+		exec("UPDATE accounts SET last_heartbeat_at=now()-interval '59 days' WHERE id=4")
+		before = snapshot()
+		if strings.TrimSpace(patch("mobile", "G", 1, 403)) != `{"code":"approval_required"}` {
+			t.Fatal("active aunt")
+		}
+		patch("mobile", "G", 2, 409)
+		if before != snapshot() {
+			t.Fatal("denied or conflict mutated data")
+		}
+		exec("UPDATE accounts SET last_heartbeat_at=now()-interval '61 days' WHERE id=4")
+		t.Log("Active mother, inactive paternal aunt. Two distinct authors race with different names.")
+		for rev := 1; rev <= 10; rev++ {
+			start := make(chan struct{})
+			type result struct {
+				code   int
+				author string
+			}
+			results := make(chan result, 2)
+			for key, who := range map[string]string{"mobile": "A", "other": "B"} {
+				go func() {
+					req := httptest.NewRequest("PATCH", "/api/tree/cards/card-G", strings.NewReader(fmt.Sprintf(`{"revision":%d,"name":"%s%d","variants":["Вариант %s%d"]}`, rev, who, rev, who, rev)))
+					req.AddCookie(&http.Cookie{Name: "__Host-rodnik-session", Value: key})
+					req.Header.Set("Content-Type", "application/json")
+					req.Header.Set("X-Rodnik", "1")
+					w := httptest.NewRecorder()
+					<-start
+					h.ServeHTTP(w, req)
+					results <- result{w.Code, who}
+				}()
+			}
+			close(start)
+			winner, loser := <-results, <-results
+			if winner.code != 200 {
+				winner, loser = loser, winner
+			}
+			if winner.code != 200 || loser.code != 409 {
+				t.Fatal(winner, loser)
+			}
+			got := read(`SELECT concat(c.revision,':',h.author_id,':',c.name,':',c.variants[1],':',(SELECT count(*) FROM card_name_history WHERE card_id='card-G')) FROM cards c JOIN card_name_history h ON c.id=h.card_id AND c.revision=h.revision WHERE c.id='card-G' AND c.person_id='G' AND c.variants=h.new_variants AND c.name=h.new_name AND h.changed_at IS NOT NULL AND (SELECT count(*) FROM parent_links WHERE parent_id='G' OR child_id='G')=3`)
+			expected := fmt.Sprintf("%d:%s:%s%d:Вариант %s%d:%d", rev+1, winner.author, winner.author, rev, winner.author, rev, rev)
+			if got != expected {
+				t.Fatal(got, expected)
+			}
+			t.Log(winner, loser, got)
+		}
+		if read(`SELECT count(*)::text FROM card_name_history h LEFT JOIN card_name_history p ON p.card_id=h.card_id AND p.revision=h.revision-1 WHERE h.card_id='card-G' AND (h.old_name<>coalesce(p.new_name,'') OR h.old_variants<>coalesce(p.new_variants,'{}'))`) != "0" {
+			t.Fatal("history chain")
+		}
+		exec(`CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'stop'; END $$;
+  CREATE TRIGGER refuse AFTER INSERT ON card_name_history FOR EACH ROW EXECUTE FUNCTION refuse()`)
+		before = snapshot()
+		patch("other", "G", 11, 503)
+		if before != snapshot() {
+			t.Fatal("rollback incomplete")
+		}
+		t.Log("All rows identical after AFTER INSERT failure")
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(socket); !os.IsNotExist(err) {
+		t.Fatal("cluster cleanup")
+	}
+	t.Log("cluster removed")
+}

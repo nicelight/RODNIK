@@ -1,7 +1,7 @@
 {
   "id": "TASK-025-T3-FT-001-W3",
   "title": "Показать в админке «Онлайн / Зарегистрировано»",
-  "status": "planned",
+  "status": "done",
   "wave": "W3",
   "feature": "FT-001",
   "tier": "T3",
@@ -86,7 +86,12 @@
   "evidence_required": [
     "FT-001-AC-019 — RED: неверный итог, двойной учёт или раскрытие чисел постороннему. GREEN: снимки и ответы API показывают 0 / 0, 2 / 3, 1 / 3, снова 2 / 3, раздельные итоги сред и отказ без счётчиков при недостаточных правах."
   ],
-  "verify": [],
+  "verify": [
+    "VERDICT: PASS\nFT-001-AC-019, REQ-043/044. Playwright и Go подтвердили 0 / 0, 2 / 3, 1 / 3 на 360 с и снова 2 / 3. Две изолированные БД, перезапуск, запрет для обычного, чужого, отозванного и истёкшего сеанса, без изменений при чтении. Все четыре команды прошли. .protocols/TASK-025-T3-FT-001-W3/verification.md, .tasks/TASK-025-T3-FT-001-W3/verify-gates.log, .tasks/TASK-025-T3-FT-001-W3/verify-browser.log, .tasks/TASK-025-T3-FT-001-W3/verify-postgres.log",
+    "VERDICT: PASS\nпопытка 2, FT-001-AC-019, REQ-043/044. Оба числа скрываются в двух вкладках после выхода, даже при поздней доставке ответа 200. Подтверждены 0 / 0, 2 / 3, 1 / 3, 2 / 3, изоляция сред, отказы 401/403, все четыре команды. .protocols/TASK-025-T3-FT-001-W3/verification.md#попытка-2, .tasks/TASK-025-T3-FT-001-W3/verify2-delayed.log, .tasks/TASK-025-T3-FT-001-W3/verify2-browser.log, .tasks/TASK-025-T3-FT-001-W3/verify2-postgres.log, .tasks/TASK-025-T3-FT-001-W3/verify2-gates.log",
+    "SEMANTIC_VERDICT: semantic-pass\n.protocols/TASK-025-T3-FT-001-W3/red-verification.md",
+    "Закрыто по итогам независимой проверки. Счётчики и граница 360 секунд проверены. После выхода данные убираются в обеих вкладках, запоздавший ответ их не возвращает. .protocols/TASK-025-T3-FT-001-W3/handoff.md"
+  ],
   "runtime_context": {
     "forbidden_scope": [
       "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."

@@ -1,24 +1,48 @@
 # FT-001 · /autopilot · 2026-12-29
 
-STATE: RUNNING
+STATE: SUCCESS
 
-[Foundation W1](../TASK-005-T3-FT-000-W1/handoff.md) завершён, [итоговая задача](../../.memory-bank/tasks/TASK-005-T3-FT-000-W1.task.json) закрыта. [План](../../.memory-bank/tasks/plans/IMPL-FT-001.md) и [Backbone](../../.memory-bank/spec-backbone.md#global-backbone-status) на ревизии 2. [Ревью всех 21 задач](../../.tasks/TASK-MB-REVIEW-TASKS-PLAN/TASK-MB-REVIEW-TASKS-PLAN-S-TASKS-FT-001-final-report-docs-01.md) APPROVE после исправления двух замечаний. Независимая сверка шести документов подтвердила исправления. mb-doctor --strict прошёл.
+[Foundation W1](../TASK-005-T3-FT-000-W1/handoff.md) завершён, [итоговая задача](../../.memory-bank/tasks/TASK-005-T3-FT-000-W1.task.json) закрыта. [План](../../.memory-bank/tasks/plans/IMPL-FT-001.md) и [Backbone](../../.memory-bank/spec-backbone.md#global-backbone-status) на ревизии 2. [Ревью плана с учётом TASK-027](../../.tasks/TASK-MB-REVIEW-TASKS-PLAN/TASK-MB-REVIEW-TASKS-PLAN-S-TASKS-FT-001-final-report-docs-01.md) APPROVE. mb-doctor --strict прошёл.
 
-Последовательно, свежие контексты. Реализация — Astra 6.3 medium, независимые проверки — Astra 6.3 high, исследование и простые операции — Sol 6.2 high. Пропуски и принятие рисков не заявлены. Только локальные проверки с вымышленными данными, без выкладки.
+Последовательно, свежие контексты. Реализация — Astra 6.3 medium, независимые проверки — Astra 6.3 high, исследование и простые операции — Sol 6.2 high. По решению владельца все проверки на физических устройствах в FT-001 отложены. Мобильные сценарии и замеры в браузерной эмуляции сохраняются. Фактическая скорость и плавность на телефоне не оценены. Только локальные проверки с вымышленными данными, без выкладки.
 
 ## Решения и лимиты
 
 Оба вопроса закрыты владельцем. [TASK-021](../../.memory-bank/contracts/resource-access.md#подготовка-тестовых-семей-на-stage) — внутренняя подготовка только на stage без HTTP. [TASK-015](../../.memory-bank/contracts/http-api.md#прямая-правка-имени) — до FT-009 только прямая правка, при необходимости согласования объяснить и сохранить ввод без отправки.
 
-- max_retries_per_task: 2, использовано 0
+- max_retries_per_task: 2, см. попытки ниже
 - max_consecutive_failures: 3, подряд 0
 - max_open_blockers: 3, открыто 0
 
+
+## История повторов
+
+Все исправления проверены. Для каждой задачи указано число повторов после первой попытки.
+
+- [TASK-009-T2-FT-001-W3](../../.memory-bank/tasks/TASK-009-T2-FT-001-W3.task.json) — 1 из 2.
+- [TASK-010-T3-FT-001-W4](../../.memory-bank/tasks/TASK-010-T3-FT-001-W4.task.json) — 1 из 2.
+- [TASK-011-T2-FT-001-W4](../../.memory-bank/tasks/TASK-011-T2-FT-001-W4.task.json) — 1 из 2.
+- [TASK-012-T2-FT-001-W4](../../.memory-bank/tasks/TASK-012-T2-FT-001-W4.task.json) — 1 из 2.
+- [TASK-013-T2-FT-001-W4](../../.memory-bank/tasks/TASK-013-T2-FT-001-W4.task.json) — 1 из 2.
+- [TASK-015-T3-FT-001-W5](../../.memory-bank/tasks/TASK-015-T3-FT-001-W5.task.json) — 1 из 2.
+- [TASK-016-T3-FT-001-W5](../../.memory-bank/tasks/TASK-016-T3-FT-001-W5.task.json) — 1 из 2.
+- [TASK-021-T3-FT-001-W6](../../.memory-bank/tasks/TASK-021-T3-FT-001-W6.task.json) — 1 из 2.
+- [TASK-022-T2-FT-001-W7](../../.memory-bank/tasks/TASK-022-T2-FT-001-W7.task.json) — 2 из 2.
+- [TASK-025-T3-FT-001-W3](../../.memory-bank/tasks/TASK-025-T3-FT-001-W3.task.json) — 1 из 2.
+
+В TASK-009 уточнение метода после второй попытки не потребовало повторной реализации. Владелец отложил все проверки на физических устройствах. [План](../../.memory-bank/tasks/plans/IMPL-FT-001.md#проверка) и целевые сценарии согласованы.
+
+[Первая сквозная проверка FT-001](../../.tasks/FT-001/FT-001-before-TASK-027-c29e111.md) выявила нарушение AC-011/015/016 после переноса группы за нижний край. В TASK-027 исправили обе вертикальные границы без изменения объёма функции. После исправления все 16 переходов на двух масштабах прошли. [Повторная проверка](../../.tasks/FT-001/FT-001-S-RED-VERIFY-final-report-docs-01.md) — semantic-pass.
+
+Решение /autopilot по FT-001 — lifecycle verified. Все критерии подтверждены в принятом объёме разработки. [Итоговый прогон](../../.tasks/FT-001/final-checks/summary.md) и повторное семантическое ревью прошли. Физические устройства отложены владельцем.
+
+[Функция](../../.memory-bank/features/FT-001-first-family-tree.md#semantic-verification) и все 13 строк [RTM](../../.memory-bank/requirements.md#traceability-rtm) синхронизированы. mb-doctor --strict — 0 ошибок и предупреждений. Открытых решений нет. Возобновление не требуется. Реального входа через Telegram и выкладки на stage не проводили. В мобильной эмуляции отмечались пропуски кадров.
+
 ## Очередь
 
-[Реестр](../../.memory-bank/tasks/index.json) · 1 in_progress, 20 planned из 21.
+[Реестр](../../.memory-bank/tasks/index.json) · 22 done из 22 (21 по плану и одна коррекция).
 
-- current task: TASK-006-T3-FT-001-W1
-- current stage: verify
-- last durable child verdict/handoff: .protocols/TASK-006-T3-FT-001-W1/handoff.md
-- next action: /verify TASK-006-T3-FT-001-W1
+- current task: none
+- current stage: wave-boundary
+- last durable child verdict/handoff: /mb-sync FT-001 · verified, .tasks/FT-001/final-checks/summary.md · PASS, mb-doctor --strict PASS
+- next action: none
