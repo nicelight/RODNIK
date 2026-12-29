@@ -478,6 +478,35 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
         '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/invitations:
+    post:
+      tags: [tree]
+      operationId: createInvitation
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, cardId]
+              properties:
+                treeId: {type: string, minLength: 1}
+                cardId: {type: string, minLength: 1}
+      responses:
+        '201':
+          description: Одноразовый токен выдан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationIssued'
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
   /api/tree/cards/{cardId}:
     patch:
       tags: [tree]
@@ -585,6 +614,12 @@ components:
           type: string
           minLength: 1
 
+    InvitationIssued:
+      type: object
+      required: [id, token]
+      properties:
+        id: {type: string}
+        token: {type: string}
     RelativeAdded:
       type: object
       required: [card]

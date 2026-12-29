@@ -173,3 +173,24 @@ func (h site) LinkRelatives(w http.ResponseWriter, r *http.Request, p LinkRelati
 	result, err := h.service.LinkRelatives(r.Context(), session(r), body)
 	reply(w, result, err)
 }
+
+func (h site) CreateInvitation(w http.ResponseWriter, r *http.Request, p CreateInvitationParams) {
+	w.Header().Set("Cache-Control", "no-store")
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body CreateInvitationJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"treeId": &body.TreeId, "cardId": &body.CardId}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.CreateInvitation(r.Context(), session(r), body)
+	if err != nil {
+		reply(w, nil, err)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	json.NewEncoder(w).Encode(result)
+}

@@ -293,6 +293,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tree/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tree/cards/{cardId}": {
         parameters: {
             query?: never;
@@ -339,6 +355,10 @@ export interface components {
         TestRecord: {
             id: string;
             value: string;
+        };
+        InvitationIssued: {
+            id: string;
+            token: string;
         };
         RelativeAdded: {
             card: components["schemas"]["FamilyCard"];
@@ -1358,6 +1378,63 @@ export interface operations {
                 };
             };
             /** @description Проверьте имя */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа или отсутствует X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось подтвердить сохранение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    cardId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Одноразовый токен выдан */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationIssued"];
+                };
+            };
+            /** @description Неверный запрос */
             400: {
                 headers: {
                     [name: string]: unknown;

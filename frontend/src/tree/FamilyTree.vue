@@ -4,6 +4,7 @@ import { t } from 'i18next'
 import { glow, size, overlap } from '../../../docs/design/rodnik-preferences.json'
 import { useNameEditor } from './useNameEditor'
 import RelativeSearch from './RelativeSearch.vue'
+import InviteRelative from './InviteRelative.vue'
 import TreePortrait from './TreePortrait.vue'
 import KinshipCurve from './KinshipCurve.vue'
 import { selectionBox, portraitsInside } from './portraitSelection'
@@ -20,6 +21,8 @@ const emit = defineEmits<{ expired: [] }>()
 const family = ref<Family>()
 const owner = computed(() => family.value?.cards.find(c => c.personId === family.value?.personId))
 const selected = ref<string>()
+const newCard = ref<string>()
+const invitationCard = computed(() => selected.value ? target.value : family.value?.cards.find(c => c.id === newCard.value))
 const target = computed(() => family.value?.cards.find(c => c.personId === selected.value) ?? owner.value)
 const { draft, changed, conflict, openEditor, saveName, cancelEdit } = useNameEditor(family, target, () => emit('expired'))
 const role = ref<'parent' | 'child' | 'separate'>('parent')
@@ -35,6 +38,7 @@ function chooseResult(card: components['schemas']['FamilyCard']) {
 }
 function choose(id: string) {
   selected.value = id
+  newCard.value = undefined
   if (!anchor.value) role.value = 'parent'
   name.value = ''
   variants.value = ''
@@ -475,6 +479,10 @@ async function load(input?: Start | Relative | Link, path = family.value ? '/api
         }
         return failure(response.status)
       }
+      if (path === '/api/tree/cards') {
+        const saved: components['schemas']['RelativeAdded'] = await response.json()
+        newCard.value = saved.card.id
+      }
       if (anchor.value) {
         const link: components['schemas']['ParentLink'] = await response.json()
         revealed.value.add(link.parentId)
@@ -604,6 +612,8 @@ onMounted(() => load())
     </button>
   </form>
   <button v-else-if="owner" :disabled="busy" @click="choose(owner.personId)">{{ t('addPerson') }}</button>
+  <InviteRelative v-if="family && invitationCard && !draft && !anchor" :key="invitationCard.id"
+    :tree-id="family.treeId" :card-id="invitationCard.id" :card-name="invitationCard.name || relation(invitationCard.personId)" :busy="busy" @expired="emit('expired')" />
   <div v-if="error" role="alert">
     {{ error }}
     <button v-if="family === undefined" @click="load()">{{ t('retry') }}</button>
