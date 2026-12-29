@@ -1,0 +1,19 @@
+Final cloud QA
+Code commit: 8d6523161d38b66069487c0e16598907dc39c414
+Code tree: a50f5e817eacfb747d9a673e8065ee4ca09bdbf4
+go-generation: EXIT=0
+api-generation: EXIT=0
+go-non-pg: EXIT=0
+stage-build: EXIT=0
+production-build: EXIT=0
+unit-src: EXIT=0
+smoke-list: EXIT=0
+tree-browser-list: EXIT=0
+mb-doctor: EXIT=0
+diff-check: EXIT=0
+tracked-source-diff: EXIT=0
+
+12 non-PG tests PASS (all packages compile); Vitest 7 files / 15 tests PASS.
+29 smoke and 25 tree Playwright scenarios discovered only; no browser runtime.
+MB strict PASS (0 errors, 0 warnings); tracked generation diff empty.
+No real PostgreSQL/Playwright runtime, actual RED/GREEN, or T3 closure.

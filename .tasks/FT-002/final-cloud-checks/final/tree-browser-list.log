@@ -1,0 +1,31 @@
+$ bash -c cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ test\ tree-layout.spec.ts\ tree-navigation.spec.ts\ tree-zoom.spec.ts\ portrait-drag.spec.ts\ portrait-return.spec.ts\ tree-selection.spec.ts\ group-resize.spec.ts\ group-drag.spec.ts\ tree-lines.spec.ts\ --list
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Listing tests:
+  group-drag.spec.ts:16:3 › FT-001-AC-011 · мышь reduce
+  group-drag.spec.ts:16:3 › FT-001-AC-011 · мышь no-preference
+  group-drag.spec.ts:16:3 › FT-001-AC-011 · касание reduce
+  group-drag.spec.ts:16:3 › FT-001-AC-011 · касание no-preference
+  group-drag.spec.ts:142:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника
+  group-resize.spec.ts:12:3 › FT-001-AC-010 · колесо
+  group-resize.spec.ts:12:3 › FT-001-AC-010 · касание
+  portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь
+  portrait-drag.spec.ts:5:3 › FT-001-AC-006 · касание
+  portrait-return.spec.ts:4:3 › FT-001-AC-007 · reduce
+  portrait-return.spec.ts:4:3 › FT-001-AC-007 · no-preference
+  tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева
+  tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 393
+  tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440
+  tree-lines.spec.ts:30:3 › FT-001-AC-012 · широкое окно
+  tree-lines.spec.ts:30:3 › FT-001-AC-012 · Pixel 5
+  tree-lines.spec.ts:170:1 › FT-001-AC-012 · вход из-за границы отрисовки при переносе и возврате без прокрутки
+  tree-lines.spec.ts:232:1 › FT-001-AC-012 · поворот при удержании группы и во время её возврата
+  tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393
+  tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440
+  tree-selection.spec.ts:4:3 › FT-001-AC-009 · рамка
+  tree-selection.spec.ts:4:3 › FT-001-AC-009 · два брака
+  tree-selection.spec.ts:4:3 › FT-001-AC-009 · касание
+  tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl
+  tree-zoom.spec.ts:12:3 › FT-001-AC-005 · кнопки
+Total: 25 tests in 9 files
+
+EXIT=0

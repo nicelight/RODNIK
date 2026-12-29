@@ -6,8 +6,8 @@
 
 ## Исполнение
 
-current stage: execute
-next action: ручная реализация TASK-035-T3-FT-002-W6 по решению владельца
+current stage: verify-deferred
+next action: итоговая локальная проверка всей ветки с Unix sockets, PostgreSQL и Playwright по final-handoff.md
 
 TASK-028 — реализация eaee534, тесты 14dfb43, статус in_progress. Независимая локальная проверка ожидается.
 
@@ -26,3 +26,7 @@ TASK-032 — реализация 86abba1, статус planned. Независ�
 TASK-033 — реализация 7f8f5cf, статус planned. Независимая проверка 032 86abba1: 7 non-PG tests PASS, существенных дефектов нет. Test-only caf7275 дополняет неоднозначные роли, загрузку миниатюры/selector denial, сохранность history; compile/unit PASS.
 
 TASK-034 — реализация 91399f9, статус planned. TASK-033 независимая проверка 7f8f5cf: 3 non-PG tests PASS, production issues не обнаружены. Регрессии тестовых фикстур после обязательного журналирования и устаревший browser expectation исправлены 18d5dd0, targeted non-PG PASS.
+
+TASK-035 — реализация 6fc863f, статус planned. Независимая проверка TASK-034 91399f9: проверка служебного доступа, проекции, фильтра/пагинации и verified username, 5 non-PG tests PASS. Независимая проверка TASK-035 6fc863f: 6 non-PG tests PASS; найденная гонка устаревшего ключа обращения при сбое входа исправлена 8d652316. Повторная независимая проверка: синхронная активация popup, ожидание записи сбоя, revision/token guards, invalidation callback, сохранение ключа действующего 401, подготовлены оба браузерных сценария; новых материальных дефектов не найдено.
+
+Итоговая облачная QA на 8d652316: Go/TS generation, 12 non-PG, Vue type/build (stage и production), 15 Vitest, Playwright discovery 29 smoke + 25 tree, mb-doctor --strict 0 errors/warnings, diff clean. Полный PostgreSQL и Playwright runtime не выполнялись. [Итоговый handoff](final-handoff.md), [логи](../../.tasks/FT-002/final-cloud-checks/final/summary.txt). Статусы 028/029 in_progress, 030–035 planned; никакого T3 PASS или closure не заявляем.
