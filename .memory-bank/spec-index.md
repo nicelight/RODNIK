@@ -25,8 +25,8 @@ source_of_truth:
 | invariants | [.memory-bank/invariants.md](invariants.md) | active | Сохранность истории, родство, права на правку и доступ в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | foundation | [.memory-bank/foundation.md](foundation.md) | active | Сквозная проверка Vue, Go и PostgreSQL до первой функции. | /spec-design |
-| data | [.memory-bank/domains/account-access.md](domains/account-access.md) | active | Данные входа, сеанса, членства, служебных записей и активности. | /feature-to-tasks |
-| data | [.memory-bank/domains/family-tree.md](domains/family-tree.md) | active | Хранение карточек и связей, начало дерева и уточнение имени. | /feature-to-tasks |
+| data | [.memory-bank/domains/account-access.md](domains/account-access.md) | active | Данные входа, сеанса, членства, приглашений, журнала проблем, служебных записей и активности. | /feature-to-tasks |
+| data | [.memory-bank/domains/family-tree.md](domains/family-tree.md) | active | Хранение карточек и связей, начало дерева, сведения для приглашения и уточнение имени. | /feature-to-tasks |
 | contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | active | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
 | contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, сеансы, дерево, маячки, админка, ссылки приглашений, генерация из OpenAPI и контроль ревизии карточки. | /spec-design |
 | contract | [.memory-bank/contracts/telegram-bot.md](contracts/telegram-bot.md) | active | Webhook Telegram, выбор беседы, приём голоса и доставка напоминаний. | /spec-design |
