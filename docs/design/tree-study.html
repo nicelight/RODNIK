@@ -9,6 +9,7 @@
   <link rel="icon" href="rodnik-mark.svg">
   <link rel="stylesheet" href="design-study.css">
   <link rel="stylesheet" href="tree-study.css">
+  <link rel="stylesheet" href="person-card.css">
   <script type="module" src="tree-study.js"></script>
 </head>
 <body>
@@ -16,22 +17,42 @@
     <header></header>
     <main id="top">
       <h1 class="sr-only">Семейное дерево</h1>
-      <div id="scene">
-        <svg id="links" aria-hidden="true"></svg>
-        <div id="relatives"></div>
-      </div>
-      <div class="tools">
-        <button id="reset-scene" title="Вернуть исходную раскладку и масштаб">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4"/><circle cx="12" cy="12" r="3.5"/></svg>
-          <span>К центру</span>
-        </button>
-        <output id="relation" aria-live="polite"></output>
-        <div class="zoom">
-          <button id="far" aria-label="Отдалить дерево"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-          <button id="scale" aria-label="Вернуть масштаб 100 %">100%</button>
-          <button id="near" aria-label="Приблизить дерево"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button>
+      <div class="tree">
+        <div id="scene">
+          <svg id="links" aria-hidden="true"></svg>
+          <div id="relatives"></div>
+        </div>
+        <div class="tools">
+          <button id="reset-scene" title="Вернуть исходную раскладку и масштаб">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4"/><circle cx="12" cy="12" r="3.5"/></svg>
+            <span>К центру</span>
+          </button>
+          <button id="open-card" aria-controls="card" hidden>
+            <span id="relation" aria-live="polite"></span>
+            <span>Карточка<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+          </button>
+          <div class="zoom">
+            <button id="far" aria-label="Отдалить дерево"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button id="scale" aria-label="Вернуть масштаб 100 %">100%</button>
+            <button id="near" aria-label="Приблизить дерево"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button>
+          </div>
         </div>
       </div>
+      <div id="kin-path" aria-label="Путь родства" role="group"></div>
+      <aside id="card" aria-labelledby="person-name" hidden>
+        <button id="lift" aria-label="Развернуть карточку" aria-expanded="false"></button>
+        <button id="close-card" aria-label="Закрыть карточку">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+        </button>
+        <div id="card-body"></div>
+      </aside>
+      <dialog id="photograph" aria-label="Вера у окна">
+        <form method="dialog">
+          <span>Душанбе, июнь 1976 · Снял Лев</span>
+          <button aria-label="Закрыть снимок" autofocus>×</button>
+        </form>
+        <img alt="Вера у кухонного окна с абрикосом в руке">
+      </dialog>
       <dialog id="search">
         <form method="dialog">
           <label for="query">Кого ищем?</label>

@@ -1,7 +1,7 @@
 // Запуск из корня проекта: node docs/design/design-preview.mjs
 import { createServer } from 'node:http'
 import { lstatSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { rules } from './design-options.js'
+import { cardDefaults, rules } from './design-options.js'
 
 const port = Number(process.env.PORT ?? 18476)
 const preferences = new URL('rodnik-preferences.json', import.meta.url)
@@ -17,9 +17,9 @@ const types = new Map(Object.entries({
 
 function valid(settings) {
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return false
-  if (Object.keys(settings).length !== Object.keys(rules).length) return false
+  if (Object.keys(settings).some(key => !Object.hasOwn(rules, key))) return false
   return Object.entries(rules).every(([key, rule]) => {
-    if (!Object.hasOwn(settings, key)) return false
+    if (!Object.hasOwn(settings, key)) return Object.hasOwn(cardDefaults, key)
     const value = settings[key]
     if (Array.isArray(rule)) return rule.includes(value)
     return Number.isInteger(value) && value >= rule.min && value <= rule.max &&
@@ -62,7 +62,9 @@ createServer(async (req, res) => {
       } catch {
         return json(400, { error: 'Ошибка формата JSON' })
       }
-      if (!valid(settings)) return json(400, { error: 'Проверьте параметры оформления' })
+      if (!valid(settings) || Object.keys(settings).length !== Object.keys(rules).length) {
+        return json(400, { error: 'Обновите страницу и проверьте параметры оформления' })
+      }
       const temp = new URL(`rodnik-preferences.${crypto.randomUUID()}.tmp`, import.meta.url)
       writeFileSync(temp, JSON.stringify(settings, null, 2) + '\n', { flag: 'wx' })
       renameSync(temp, preferences)

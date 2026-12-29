@@ -7,7 +7,7 @@ status: active
 ## Навигация
 
 - [Конституция RODNIK](constitution.md) — сохранность данных, KISS, допустимые ошибки, самостоятельность агентов и критерии готовности.
-- [Дизайн RODNIK](guides/design.md) — дерево жизни, [тестовые страницы и сохранённый выбор](guides/design.md#как-выбрать-оформление), [цвет и шрифт](guides/design.md#цвет-и-шрифт), навигация и золотое сечение.
+- [Дизайн RODNIK](guides/design.md) — дерево жизни, [тестовые страницы и сохранённый выбор](guides/design.md#как-выбрать-оформление), [эскиз карточки человека](guides/design.md#эскиз-карточки-человека), [цвет и шрифт](guides/design.md#цвет-и-шрифт), навигация и золотое сечение.
 - [.memory-bank/mbb/index.md](mbb/index.md): Правила ведения Memory Bank (MBB).
 - [.memory-bank/roles/orchestrator.md](roles/orchestrator.md): Orchestrator role contract.
 - [.memory-bank/roles/executor.md](roles/executor.md): Executor role contract.

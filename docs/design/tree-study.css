@@ -1,7 +1,8 @@
 @container (aspect-ratio < 1/1) {
   .preview::before { background-image:url(river-tree-mobile.webp) }
 }
-#top { display:flex; flex-direction:column }
+#top { display:flex }
+.tree { display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; isolation:isolate }
 #scene {
   position:relative; flex:1; min-height:0; user-select:none; touch-action:none;
   --lit:color-mix(in srgb,var(--accent) var(--glow), transparent);
@@ -38,6 +39,7 @@
 .person.lock:not(.initial) .photo { transform:scaleX(-1) }
 .person[aria-pressed=true], .person:focus-visible { z-index:3 }
 .person:not(.group):focus-visible { outline:none }
+.person:focus-visible .name { outline:2px solid var(--accent); outline-offset:1px; background:var(--surface) }
 .person[aria-pressed=true] .frame,.person:focus-visible .frame {
   outline:2px solid var(--accent);outline-offset:4px;
   box-shadow:var(--halo); border-color:var(--accent)
@@ -63,7 +65,9 @@
 #reset-scene { padding-inline:16px }
 .zoom { gap:0; font-variant-numeric:tabular-nums }
 #scale { width:58px; padding:0 }
-#relation:not(:empty) { background:#061927eb; border-radius:22px; padding:8px 18px; text-align:center; color:var(--accent) }
+#open-card { background:#061927f5; border:1px solid var(--accent); padding:0 12px 0 17px; line-height:1.25 }
+#open-card span:last-child { display:flex; align-items:center; color:var(--accent); border-left:1px solid var(--edge); padding-left:12px; margin-left:4px }
+#open-card svg { width:18px }
 dialog {
   background:var(--night); color:var(--ink);
   border:1px solid var(--edge); border-radius:20px; padding:16px 21px; width:min(400px,94%);
@@ -81,10 +85,10 @@ dialog input { width:100%; min-height:48px; padding:8px 13px; border:1px solid v
 @container (width < 700px) {
   .tools { padding:8px 16px max(16px,env(safe-area-inset-bottom)) }
   #reset-scene { padding:0 11px }
-  #relation:not(:empty) { max-width:calc(100% - 60px); line-height:1.25; font-size:15px }
-  .tools:has(#relation:not(:empty)) .zoom { display:none }
-  .tools:has(#relation:not(:empty)) #reset-scene span { display:none }
-  .tools:has(#relation:not(:empty)) #reset-scene { padding:0 }
+  #open-card { min-height:46px; font-size:15px; padding:2px 6px 2px 12px; gap:3px }
+  .tools:has(#open-card:not([hidden])) .zoom { display:none }
+  .tools:has(#open-card:not([hidden])) #reset-scene span { display:none }
+  .tools:has(#open-card:not([hidden])) #reset-scene { padding:0 }
   .person.lock .frame { padding:2px }
 }
 @container (height < 610px) {
@@ -94,6 +98,6 @@ dialog input { width:100%; min-height:48px; padding:8px 13px; border:1px solid v
   #reset-scene { padding:0 }
 }
 @container (height < 375px) {
-  .tools { display:none }
+  .tools:has(#open-card[hidden]) { display:none }
   .person.lock .frame { padding:1px }
 }

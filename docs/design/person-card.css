@@ -1,0 +1,183 @@
+/* Сравнение размеров карточки доступно только в мастерской. */
+#card-options { display:none }
+body:has(#card:not([hidden])) #card-options { display:grid; gap:13px; border-bottom:1px solid var(--edge); padding-bottom:16px }
+#card-options .choices { font-size:15px }
+body:not(:has(#enlarge)) #card-options fieldset { display:none }
+#kin-path,#lift { display:none }
+.preview:has(#card:not([hidden]))::before { right:var(--card-width,38%); background-position:50% 50% }
+.preview:has(#card:not([hidden]))::after {
+  background:linear-gradient(#021321d9,transparent 22%,transparent 78%,#02111cb8),
+    linear-gradient(90deg,transparent calc(98% - var(--card-width)),var(--surface) calc(100% - var(--card-width)));
+}
+#card {
+  position:relative; container-type:inline-size;
+  width:var(--card-width,38%); min-height:0;
+  border-left:1px solid color-mix(in srgb,var(--accent) 19%,transparent);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--surface) 91%,var(--accent)),var(--surface) 57%);
+  animation:reveal-card .26s ease-out;
+}
+@keyframes reveal-card { from { opacity:0; translate:13px 0 } }
+#card-scroll {
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--edge) transparent;
+  padding:0 var(--pad) max(55px,env(safe-area-inset-bottom)); scroll-padding-block:13px;
+}
+#card-body {
+  --pad:clamp(18px,7cqw,55px);
+  display:flex; flex-direction:column; height:100%; max-width:34em; margin:auto;
+  font-size:var(--text); line-height:var(--leading); overflow-wrap:anywhere;
+}
+#close-card {
+  position:absolute; z-index:1; top:12px; right:12px;
+  padding:0; background:var(--surface); color:var(--muted); border:1px solid var(--edge);
+}
+.identity {
+  display:flex; align-items:center; gap:clamp(13px,4cqw,26px);
+  padding:clamp(21px,5cqw,34px) max(62px,var(--pad)) 21px var(--pad);
+}
+.identity > div { display:flex; align-items:baseline; flex-wrap:wrap; column-gap:13px }
+.identity .born { width:100%; line-height:1.35 }
+.identity :is(.photo,.letter) {
+  width:clamp(76px,20cqw,118px); height:auto; aspect-ratio:1;
+  border:2px solid var(--accent); outline:1px solid color-mix(in srgb,var(--accent) 42%,transparent); outline-offset:4px;
+}
+.letter {
+  display:grid; place-items:center; border-radius:50%; background:#193849;
+  font:500 1.2em var(--title); color:var(--ink); flex:none;
+}
+.kin { display:block; color:var(--accent); font-size:max(16px,.87em) }
+#person-name { margin:0 0 5px; font:500 clamp(30px,8.2cqw,2.25em)/1.08 var(--title); letter-spacing:-.025em }
+.born,figcaption,.author,.sources p,.story small,.years li,.all-years {
+  font-size:max(16px,.85em); color:var(--muted);
+}
+.biography { margin:0 0 21px; text-wrap:pretty }
+#card :is(summary,.story) { display:flex; align-items:center; gap:13px; font-weight:500; color:var(--accent); min-height:55px; line-height:1.3 }
+#card svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none }
+#card :is(summary,.story) svg:last-child { margin-left:auto; width:19px }
+#card summary { list-style:none }
+#card summary::-webkit-details-marker { display:none }
+#card details { padding:0; margin:0; border-bottom:1px solid var(--edge) }
+#card details[open] summary svg:last-child { rotate:180deg }
+#card figure { margin:21px 0 }
+#enlarge {
+  width:100%; padding:0; overflow:hidden; position:relative; border-radius:8px;
+  cursor:zoom-in; background:var(--surface); display:block;
+}
+#enlarge img { width:100%; height:auto; display:block; aspect-ratio:2/1; object-fit:cover; object-position:50% 31% }
+[data-framing=full] #enlarge img { aspect-ratio:3/2 }
+#card #enlarge svg { position:absolute; right:10px; bottom:10px; width:34px; height:34px; padding:8px; background:#031523b3; border-radius:50% }
+#card figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:3px 13px; margin-top:8px }
+#card blockquote { margin:21px 0 8px; text-wrap:pretty }
+.author { padding:0 5px 0 0; gap:10px; color:var(--accent); font-weight:400 }
+.author :is(.photo,.letter) { width:36px; height:36px }
+#card .author svg { width:16px }
+#card .story { border-top:1px solid var(--edge); margin-top:21px; padding:16px 0 }
+#card .story small { margin-top:3px; display:block; font-weight:400 }
+.sources p { padding-bottom:21px }
+.family { margin-top:26px }
+.family h3 { margin:0 0 13px; font:500 1.16em var(--title) }
+.family div { display:flex; flex-wrap:wrap; gap:13px }
+.family button,#kin-path button { flex-direction:column; padding:0; gap:5px; font-size:17px; line-height:1.3; border-radius:8px }
+.family button { min-width:62px; padding-block:4px }
+.family :is(.photo,.letter) { width:55px; height:55px; border:1px solid var(--edge) }
+#photograph { width:fit-content; max-width:94%; padding:0; border:none; background:transparent; border-radius:0; overflow:visible }
+#photograph::backdrop { background:#020d16f2 }
+#photograph img { display:block; max-width:100%; max-height:calc(95dvh - 66px); margin:auto }
+#photograph form { font:400 17px/1.25 Plex,sans-serif; gap:13px }
+#photograph form button { padding:0 }
+
+/* Врезка в карточке показывает только личные события выбранного человека. */
+.all-years { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; width:fit-content; accent-color:var(--accent) }
+.years ol {
+  --track:44px;
+  list-style:none; margin:13px 0 21px; padding:0;
+}
+.years li {
+  display:grid; align-items:center; grid-template-columns:var(--track) 1fr; gap:16px;
+  padding:8px 0; position:relative; color:var(--ink); line-height:1.32;
+}
+.years li::before {
+  content:""; width:1px; background:var(--accent); position:absolute; top:0; bottom:0; left:calc(var(--track) / 2);
+}
+.years li:first-child::before { top:50% }
+.years li:last-child::before { bottom:50% }
+.year { display:block; color:var(--muted); margin-bottom:3px }
+.important .year { color:var(--accent) }
+.marker {
+  display:grid; place-items:center; position:relative; justify-self:center; width:9px; height:9px;
+  background:var(--accent); border-radius:50%; color:var(--accent); transition:width .24s,height .24s;
+}
+.marker > * { display:none }
+.marker .letter { width:100%; height:100% }
+.important .marker,.years:has(:checked) .marker {
+  width:44px; height:44px; background:var(--surface); border:1px solid var(--accent);
+}
+.important .marker > *,.years:has(:checked) .marker > * { display:grid }
+.years:has(:checked) ol { --track:66px }
+.years:has(:checked) .important .marker { width:66px; height:66px }
+@media (hover:hover) and (pointer:fine) {
+  #open-card:hover,#close-card:hover { color:var(--ink); background:#193849 }
+  #card .story:hover span { text-decoration:underline }
+}
+@container (width < 395px) {
+  #card-body { --pad:18px }
+  .identity { gap:13px }
+  .identity :is(.photo,.letter) { width:68px }
+  #close-card { top:8px; right:8px }
+  #card :is(summary,.story) { gap:10px }
+}
+@container preview (width < 900px) {
+  .preview:has(#card:not([hidden]))::before { right:0 }
+  .preview:has(#card:not([hidden]))::after { background:linear-gradient(#021321bd,transparent 55%) }
+  .preview:has(#card:not([hidden])) header { display:flex; justify-content:space-between }
+  .preview:has(#card:not([hidden])) nav,
+  #top:has(#card:not([hidden])) .tree { display:none }
+  #top:has(#card:not([hidden])) { flex-direction:column }
+  #top:has(#card:not([hidden])) #kin-path {
+    display:flex; align-items:center; justify-content:center; gap:clamp(16px,6cqw,55px);
+    flex:1; min-height:0; overflow:hidden; container:lineage / size;
+  }
+  #kin-path button { position:relative; font-family:var(--title); text-shadow:0 1px 5px #020c14,0 0 10px #020c14 }
+  #kin-path button svg {
+    position:absolute; width:clamp(16px,6cqw,55px); height:auto; right:100%; top:calc(50% - 13px);
+    transform:translateY(-50%); stroke-width:var(--line); stroke:var(--accent); pointer-events:none;
+  }
+  #kin-path :is(.photo,.letter) {
+    width:clamp(44px,min(18cqw,45cqh),110px); aspect-ratio:1; height:auto; border:2px solid var(--ink);
+  }
+  #kin-path [aria-current] { color:var(--accent) }
+  #kin-path [aria-current] :is(.photo,.letter) { outline:2px solid var(--accent); outline-offset:3px; border-color:var(--accent) }
+  #card {
+    width:100%; height:var(--sheet-height,62cqh); max-height:100%; border-left:0;
+    border-top:1px solid var(--edge); border-radius:24px 24px 0 0;
+    box-shadow:0 -13px 34px #04111c6b; animation-name:sheet-up;
+  }
+  #lift { display:flex; position:absolute; z-index:1; top:0; left:50%; transform:translateX(-50%); width:100px; align-items:flex-start; padding-top:10px; touch-action:none }
+  #lift::before { content:""; width:44px; height:4px; border-radius:3px; background:var(--muted) }
+  #card:has(#lift[aria-expanded=true]) { height:100% }
+  .identity { padding-block:24px 13px }
+  .identity > :is(.photo,.letter) { display:none }
+  .biography { margin-bottom:16px }
+}
+@keyframes sheet-up { from { opacity:0; translate:0 21px } }
+@container lineage (height < 88px) {
+  #kin-path button { font-size:0; gap:0 }
+  #kin-path button svg { top:50% }
+  #kin-path .letter { font-size:18px }
+}
+@container lineage (height < 56px) {
+  #kin-path button { display:none }
+}
+@container preview (height < 525px) {
+  .identity { padding-block:13px }
+  #card .identity > :is(.photo,.letter) { width:55px }
+  #person-name { font-size:26px }
+  #card .identity .kin { font-size:16px }
+}
+@media (height < 501px) {
+  @container preview (width < 900px) {
+    #top:has(#card:not([hidden])) #kin-path { display:none }
+    #card { flex:1 }
+    #lift { display:none }
+    .identity > :is(.photo,.letter) { display:grid }
+  }
+}

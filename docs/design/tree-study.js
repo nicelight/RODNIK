@@ -1,10 +1,17 @@
 import './design-study.js'
 import { baseline } from './design-options.js'
+import { personCard } from './person-card.js'
 
 const scene = document.querySelector('#scene')
 const links = document.querySelector('#links')
 const relatives = document.querySelector('#relatives')
 const relation = document.querySelector('#relation')
+const openCard = document.querySelector('#open-card')
+const card = document.querySelector('#card')
+const content = document.querySelector('#card-body')
+const kinPath = document.querySelector('#kin-path')
+const photograph = document.querySelector('#photograph')
+const lift = document.querySelector('#lift')
 const marriages = document.querySelector('#marriages')
 const noPhoto = document.querySelector('#initials')
 const backdrop = document.querySelector('#backdrop')
@@ -13,14 +20,21 @@ const names = ['Елена','Фарид','Миша','Лиза','Вера','Ле�
 const roles = ['это вы','муж','сын','дочь','мама','папа','отец Фарида','мама Фарида',
   'мама Веры','отец Веры','мама Льва','отец Льва','мама Саида','отец Саида','мама Зуҳро','отец Зуҳро','муж']
 const parent = [null,0,0,0,0,0,1,1,4,4,5,5,6,6,7,7,0]
+const households = [[0,1,2,3,16],[4,5,0],[6,7,1],[8,9,4],[10,11,5],[12,13,6],[14,15,7]]
 let settings = baseline
-let zoom = 1
-let selected = null
-let branch = null
+// Возврат из хроники восстанавливает только эту запись истории вкладки.
+const previous = history.state?.view
+if (previous) {
+  marriages.value = previous.marriages
+  noPhoto.checked = previous.noPhoto
+}
+let zoom = previous?.zoom ?? 1
+let selected = previous?.selected ?? null
+let branch = previous?.branch ?? null
 let drag = null
 let returnFrame = 0
-const offsets = new Map()
-const factors = new Map()
+const offsets = new Map(previous?.offsets)
+const factors = new Map(previous?.factors)
 const positions = new Map()
 const nodes = new Map()
 const pair = () => marriages.value === '1'
@@ -36,7 +50,10 @@ for (const [id,name] of names.entries()) {
   button.innerHTML = `<span class="frame">${photo(id)}</span><span class="name">${name}</span>`
   button.addEventListener('pointerdown', e => startMove(e,id))
   button.addEventListener('click', e => {
-    if (!e.detail || !button.moved) choose(id)
+    if (!e.detail || !button.moved) {
+      choose(id)
+      if (!e.detail && !openCard.hidden) openCard.focus()
+    }
     button.moved = false
   })
   relatives.append(button)
@@ -46,18 +63,152 @@ for (const side of [0,1]) {
   const button = document.createElement('button')
   button.className = 'person group'
   button.setAttribute('aria-label','Показать предков ' + (side ? 'Фарида' : 'Елены'))
-  button.onclick = () => { branch = side; selected = null; layout() }
+  button.onclick = () => { branch = side; if (card.hidden) selected = null; layout() }
   relatives.append(button)
   nodes.set(17 + side, button)
 }
 
-function choose(id) {
-  if (selected === id) id = null
+function choose(id, fromSearch = false) {
+  if (!card.hidden) return showCard(id)
+  if (!fromSearch && selected === id) id = null
   selected = id
-  if (id !== null && zoom > 1) scale(1)
+  if (fromSearch && zoom > 1) scale(1)
   if (id !== null && id >= 8 && id < 16) branch = id < 12 ? 0 : 1
   layout()
 }
+
+function pathTo(id) {
+  const chain = []
+  for (let i=id; i != null; i=parent[i]) chain.unshift(i)
+  return chain
+}
+
+function readingPosition() {
+  return {
+    scroll:content.querySelector('#card-scroll').scrollTop,
+    expanded:lift.getAttribute('aria-expanded') === 'true',
+    years:content.querySelector('.years')?.open,
+    all:content.querySelector('.all-years input')?.checked,
+    sources:content.querySelector('.sources')?.open,
+  }
+}
+
+function restoreReading(position) {
+  expandSheet(position.expanded)
+  if (position.years) content.querySelector('.years').open = true
+  if (position.all) content.querySelector('.all-years input').checked = true
+  if (position.sources) content.querySelector('.sources').open = true
+  content.querySelector('#card-scroll').scrollTop = position.scroll
+}
+
+function drawCard() {
+  const family = households.filter(row => row.includes(selected)).flat()
+    .filter(i => i !== selected && active(i))
+  content.innerHTML = personCard(selected, { names, roles, photo, initials:noPhoto.checked, family })
+  kinPath.innerHTML = pathTo(selected).map((i,step) => {
+    const face = noPhoto.checked || i === 16 ? `<span class="letter">${names[i][0]}</span>` : photo(i)
+    const wire = step ? '<svg viewBox="0 -20 100 40" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 0C38 20 62 -20 100 0"/></svg>' : ''
+    return `<button data-relative="${i}" aria-label="${names[i]}" ${i === selected ? 'aria-current="true"' : ''}>${wire}${face}${names[i]}</button>`
+  }).join('')
+}
+
+function showCard(id, fromHistory = false) {
+  const opening = card.hidden
+  selected = id
+  if (id >= 8 && id < 16) branch = id < 12 ? 0 : 1
+  backdrop.checked = false
+  card.hidden = false
+  drawCard()
+  if (!fromHistory) {
+    const url = '?card=' + id
+    if (opening) history.pushState({fromTree:true}, '', url)
+    else history.replaceState({fromTree:history.state?.fromTree}, '', url)
+  }
+  layout()
+  if (!fromHistory) document.querySelector('#person-name').focus({preventScroll:true})
+}
+
+function closeCard(fromHistory = false) {
+  if (card.hidden) return
+  card.hidden = true
+  expandSheet(false)
+  if (!fromHistory) {
+    if (history.state?.fromTree) history.back()
+    else history.replaceState(null, '', location.pathname)
+  }
+  layout()
+  const origin = nodes.get(selected)
+  if (origin && !origin.hidden) origin.focus({preventScroll:true})
+  else if (!openCard.hidden) openCard.focus()
+}
+
+function expandSheet(on) {
+  lift.setAttribute('aria-expanded', String(on))
+  lift.setAttribute('aria-label', on ? 'Свернуть карточку' : 'Развернуть карточку')
+}
+let sheetDrag
+lift.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return
+  lift.setPointerCapture(e.pointerId)
+  sheetDrag = { y:e.clientY, height:card.offsetHeight }
+}
+lift.onpointermove = e => {
+  if (!sheetDrag || !lift.hasPointerCapture(e.pointerId)) return
+  const distance = sheetDrag.y - e.clientY
+  if (Math.abs(distance) < 5) return
+  sheetDrag.moved = true
+  card.style.height = Math.max(100, sheetDrag.height + distance) + 'px'
+}
+lift.onpointercancel = () => { card.style.height = ''; sheetDrag = null }
+lift.onpointerup = e => {
+  if (!sheetDrag || !sheetDrag.moved) return
+  card.style.height = ''
+  if (sheetDrag.y - e.clientY > 34) expandSheet(true)
+  if (e.clientY - sheetDrag.y > 34) {
+    if (lift.getAttribute('aria-expanded') === 'true') expandSheet(false)
+    else closeCard()
+  }
+}
+lift.onclick = e => {
+  if (!e.detail || !sheetDrag?.moved) expandSheet(lift.getAttribute('aria-expanded') !== 'true')
+  sheetDrag = null
+}
+document.querySelector('#sheetHeight').addEventListener('input', () => expandSheet(false))
+document.querySelector('#card-options').addEventListener('change', e => {
+  if (e.target.name === 'framing') content.querySelector('figure')?.scrollIntoView({block:'nearest'})
+})
+new ResizeObserver(() => {
+  document.querySelector('#cardWidth').parentElement.hidden = !scene.clientWidth
+  document.querySelector('#sheetHeight').parentElement.hidden = !lift.clientWidth
+}).observe(card)
+openCard.onclick = () => showCard(selected)
+document.querySelector('#close-card').onclick = () => closeCard()
+document.querySelector('nav a[aria-current]').onclick = e => {
+  e.preventDefault()
+  closeCard()
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('a[href="type-study.html"]')) return
+  const view = { selected, branch, zoom, offsets, factors, marriages:marriages.value, noPhoto:noPhoto.checked }
+  if (!card.hidden) view.reading = readingPosition()
+  history.replaceState({view, fromTree:history.state?.fromTree}, '')
+})
+document.querySelector('#top').addEventListener('click', e => {
+  const link = e.target.closest('[data-relative]')
+  if (link) showCard(Number(link.dataset.relative))
+  if (e.target.closest('#enlarge')) {
+    photograph.querySelector('img').src = content.querySelector('figure img').src
+    photograph.showModal()
+  }
+})
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) closeCard()
+})
+window.addEventListener('popstate', () => {
+  const id = new URLSearchParams(location.search).get('card')
+  if (id !== null && names[+id] && active(+id)) showCard(+id,true)
+  else closeCard(true)
+})
 
 function layout() {
   cancelAnimationFrame(returnFrame)
@@ -135,13 +286,13 @@ function layout() {
     node.classList.toggle('lock', !node.hidden && fixed(id))
   }
   relation.textContent = selected === null || backdrop.checked ? '' : names[selected] + ' · ' + roles[selected]
+  openCard.hidden = !card.hidden || !relation.textContent
   connect()
 }
 
 // Отдельные узлы и точки разветвления. При перемещении путь следует за фото.
 function connect() {
-  const path = new Set()
-  for (let i=selected; i != null; i=parent[i]) path.add(i)
+  const path = new Set(pathTo(selected))
   const point = id => positions.get(id)
   const middle = (a,b) => ({x:(a.x+b.x)/2, y:(a.y+b.y)/2})
   const out = []
@@ -245,6 +396,7 @@ function scale(value) {
   layout()
 }
 function original() {
+  closeCard()
   selected = branch = null
   offsets.clear()
   factors.clear()
@@ -265,14 +417,25 @@ scene.addEventListener('wheel',e => {
   scale(zoom - Math.sign(e.deltaY)*.05)
 },{passive:false})
 scene.onclick = e => {
-  if(e.target === scene) { selected = branch = null; layout() }
+  if(e.target !== scene) return
+  if (!card.hidden) return closeCard()
+  selected = branch = null
+  layout()
 }
 document.querySelector('#reset-scene').onclick = original
 document.querySelector('#near').onclick = () => scale(zoom+.1)
 document.querySelector('#far').onclick = () => scale(zoom-.1)
 document.querySelector('#scale').onclick = () => scale(1)
 marriages.onchange = original
-noPhoto.onchange = backdrop.onchange = layout
+noPhoto.onchange = () => {
+  if (!card.hidden) {
+    const position = readingPosition()
+    drawCard()
+    restoreReading(position)
+  }
+  layout()
+}
+backdrop.onchange = () => { if (backdrop.checked) closeCard(); layout() }
 document.querySelector('.preview').addEventListener('design', e => { settings = e.detail; layout() })
 
 const search = document.querySelector('#search')
@@ -287,8 +450,7 @@ function matches() {
     button.onclick = () => {
       search.close()
       backdrop.checked = false
-      selected = null
-      choose(id)
+      choose(id,true)
     }
     results.append(button)
   })
@@ -296,7 +458,16 @@ function matches() {
 }
 document.querySelector('#find').onclick = () => { query.value = ''; matches(); search.showModal() }
 query.oninput = matches
-const person = new URLSearchParams(location.search).get('person')
-if (person === '4') selected = 4
-layout()
+const params = new URLSearchParams(location.search)
+const id = Number(params.get('card'))
+if (params.has('card') && names[id] && active(id)) {
+  showCard(id,true)
+  if (previous?.reading) {
+    document.querySelector('.preview').addEventListener('design', async () => {
+      await document.fonts.ready
+      if (selected === previous.selected) restoreReading(previous.reading)
+    }, {once:true})
+  }
+} else if (!previous && params.get('person') === '4') selected = 4
+scale(zoom)
 new ResizeObserver(layout).observe(scene)

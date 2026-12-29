@@ -9,9 +9,16 @@ export const rules = {
   line: { min: 10, max: 35, step: 1 },
   glow: { min: 0, max: 100, step: 1 },
   leading: { min: 135, max: 185, step: 1 },
+  cardWidth: { min: 32, max: 48, step: 1 },
+  sheetHeight: { min: 52, max: 82, step: 1 },
+  framing: ['wide', 'full'],
 }
+
+// Ранее сохранённое оформление могло ещё не содержать проб карточки.
+export const cardDefaults = { cardWidth: 38, sheetHeight: 62, framing: 'wide' }
 
 export const baseline = {
   palette: 'honey', light: 51, type: 'serif', text: 18,
   size: 100, overlap: 38, line: 18, glow: 45, leading: 155,
+  ...cardDefaults,
 }

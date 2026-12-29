@@ -22,6 +22,21 @@ header.innerHTML = `
     </button>
   </div>`
 
+// С рассказа Веры возвращаемся к открытой карточке, если пришли из неё.
+if (!tree && document.referrer && history.length > 1) {
+  const from = new URL(document.referrer)
+  if (from.origin === location.origin && from.searchParams.get('card') === '4') {
+    const byline = document.querySelector('.byline')
+    byline.title = 'Вернуться к карточке Веры'
+    byline.href = from.href
+    byline.onclick = e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      history.back()
+    }
+  }
+}
+
 const key = 'rodnik-design-draft'
 const panel = document.createElement('aside')
 panel.id = 'panel'
@@ -33,19 +48,25 @@ function showPanel(open) {
   panel.hidden = !open
   tune.setAttribute('aria-expanded', String(open))
   document.body.classList.toggle('editing', open)
-  if (open) panel.querySelector('#close').focus({preventScroll: true})
+  if (open) {
+    panel.querySelector('.scroll').scrollTop = 0
+    panel.querySelector('#close').focus({preventScroll: true})
+  }
   else tune.focus()
 }
 
 function render(options) {
   preview.dataset.palette = options.palette
   preview.dataset.type = options.type
+  preview.dataset.framing = options.framing
   const values = {
     light: options.light / 100,
     text: options.text + 'px',
     line: options.line / 10 + 'px',
     leading: options.leading / 100,
     glow: options.glow + '%',
+    'card-width': options.cardWidth + '%',
+    'sheet-height': options.sheetHeight + 'cqh',
   }
   for (const [name,value] of Object.entries(values)) preview.style.setProperty('--' + name, value)
   preview.dispatchEvent(new CustomEvent('design', {detail: options}))
@@ -61,6 +82,9 @@ const fields = {
   overlap: ['Перекрытие пары', '%'],
   line: ['Толщина связей', ' px'],
   glow: ['Свечение', '%'],
+  cardWidth: ['Ширина карточки', '%'],
+  sheetHeight: ['Высота карточки', '%'],
+  framing: ['Снимок в карточке', ['Широкий кадр', 'Целиком']],
 }
 function field(name) {
   const rule = rules[name]
@@ -78,7 +102,8 @@ panel.innerHTML = `
   <div class="bar"><h2>Оформление</h2><button id="close" aria-label="Закрыть настройки">×</button></div>
   <div class="scroll">
     <form id="options">
-      ${['palette','light','type','text', ...tree ? ['size','overlap','line','glow'] : ['leading']].map(field).join('')}
+      ${tree ? `<div id="card-options">${['cardWidth','sheetHeight','framing'].map(field).join('')}</div>` : ''}
+      ${['palette','light','type','text','leading', ...tree ? ['size','overlap','line','glow'] : []].map(field).join('')}
     </form>
     ${tree ? `<fieldset id="sample"><legend>Только для просмотра</legend>
       <label>Браки владельца
@@ -86,7 +111,8 @@ panel.innerHTML = `
       </label>
       <label><input type="checkbox" id="initials">Без фотографий</label>
       <label><input type="checkbox" id="backdrop">Только пейзаж</label>
-      <p>Нажмите на имя или фото, чтобы увидеть родство. Тяните любой портрет за пределами центра. Ctrl и колесо меняют его размер. «К центру» вернёт исходную раскладку.</p>
+      <p>Выберите портрет, затем нажмите «Карточка». Попробуйте открыть Веру. У неё есть снимок и рассказ о первом доме.</p>
+      <p>Тяните любой портрет за пределами центра. Ctrl и колесо меняют его размер. «К центру» вернёт исходную раскладку.</p>
     </fieldset>` : ''}
     <p>Общие настройки действуют на обеих страницах. Вымышленные имена, снимки и рассказ служат примером.</p>
     <button id="download">Скачать параметры JSON</button>
@@ -125,7 +151,7 @@ function paint(message) {
     if (input.type === 'radio') input.checked = input.value === value
     else {
       input.value = value
-      const golden = input.name === 'overlap' && value === baseline.overlap
+      const golden = ['overlap','cardWidth','sheetHeight'].includes(input.name) && value === baseline[input.name]
       input.previousElementSibling.textContent = (input.name === 'line' ? (value/10).toFixed(1).replace('.', ',') : value) + fields[input.name][1] + (golden ? ' · φ' : '')
     }
     input.disabled = comparing || saving
@@ -185,7 +211,10 @@ panel.querySelector('#download').onclick = () => {
 tune.onclick = () => showPanel(panel.hidden)
 panel.querySelector('#close').onclick = () => showPanel(false)
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !panel.hidden && !document.querySelector('dialog[open]')) showPanel(false)
+  if (e.key === 'Escape' && !panel.hidden && !document.querySelector('dialog[open]')) {
+    e.preventDefault()
+    showPanel(false)
+  }
 })
 
 async function load() {
@@ -193,6 +222,7 @@ async function load() {
     const response = await fetch('/settings')
     if (!response.ok) throw new Error()
     saved = await response.json()
+    if (saved) saved = { ...baseline, ...saved }
     connected = true
   } catch { /* Статический просмотр поддерживает экспорт. */ }
   draft = { ...(saved ?? baseline) }
