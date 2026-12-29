@@ -21,7 +21,7 @@
 
 ## Проверки
 Из корня, `source /tmp/rodnik-tools.AuyyRwy2/env`. Успешно прошли `go -C backend generate ./...`, `npm --prefix frontend run generate:api`, `go -C backend test -count=1 ./...`, `npm --prefix frontend run build:stage` ([gates.log](../../.tasks/TASK-010-T3-FT-001-W4/gates.log)), `git diff --check`.
-- `npm --prefix frontend run test:smoke` — 8/8. В [browser.log](../../.tasks/TASK-010-T3-FT-001-W4/browser.log) одинаковые ID четырёх карточек и две связи через безымянную карточку на [360×740](../../.tasks/TASK-010-T3-FT-001-W4/phone.png) и после перезапуска Go в новом контексте [1440×900](../../.tasks/TASK-010-T3-FT-001-W4/desktop.png). В каждом направлении выбраны все три поколения.
+- `npm --prefix frontend run test:smoke` — 8/8. В [browser.log](../../.tasks/TASK-010-T3-FT-001-W4/browser.log) одинаковые ID четырёх карточек и две связи через безымянную карточку на 360×740 (снимок удалён) и после перезапуска Go в новом контексте 1440×900 (снимок удалён). В каждом направлении выбраны все три поколения.
 - `npm --prefix frontend run test:tree` — Vitest 3/3 и Playwright 3/3 ([tree.log](../../.tasks/TASK-010-T3-FT-001-W4/tree.log)).
 
 ## Попытка 2

@@ -213,6 +213,11 @@ Naming:
 
 ## Verification and acceptance
 
+После завершения браузерных тестов удаляй созданные для прогона скриншоты и
+сырые трассировки, включая сжатые копии. До закрытия задачи сохраняй в
+протоколе команду запуска, результат и существенные замеры. Скриншоты и
+трассировки держи локально до окончания диагностики и не добавляй в Git.
+
 Choose applicable project-native lint, typecheck, build and tests from task,
 spec, PRD and repository evidence. Prefer `/mb-doctor --strict` for automated
 queues. Never report an omitted check as passed. An operator may explicitly
