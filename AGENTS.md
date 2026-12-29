@@ -11,6 +11,8 @@ real dependencies and enough context to resume. Respect explicit skips.
 Use current workflows for framework defaults in older generated guides.
 Preserve explicit project rules and operator decisions.
 
+Не занимайся провайдерами и юридическими вопросами без явной просьбы оператора.
+
 Stop affected work for any material architecture choice without a concrete
 accepted answer, even under broad autonomy. When the answer is settled, an
 authorized writer can update the owning spec directly during implementation.

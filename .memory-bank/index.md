@@ -19,10 +19,11 @@ status: active
 - [Требования V1](requirements.md) — [общие условия приёмки](requirements.md#общие-условия-приёмки), [границы запуска](requirements.md#out-of-scope) и [связь требований с проверками](requirements.md#traceability-rtm).
 - [Эпики V1](epics/) — [дерево и родство](epics/EP-001-family-tree.md), [карточки и архив](epics/EP-002-personal-archive.md), [управление карточкой](epics/EP-003-card-stewardship.md), [события и хроника](epics/EP-004-family-events.md), [интервью](epics/EP-005-voice-interviews.md), [переписка](epics/EP-006-family-conversations.md).
 - [Функции V1](features/) — ожидаемый результат для семьи, критерии приёмки и способы проверки, включая [смену номера для входа](features/FT-025-phone-number-change.md), [подключение Telegram](features/FT-026-telegram-account-linking.md) и [привязку номера после регистрации в Mini App](features/FT-027-login-without-telegram.md). Для [иностранного аккаунта](features/FT-028-foreign-account-registration.md) действуют отдельные условия входа.
-- [.memory-bank/behavior-specs/](behavior-specs/): Optional JSON behavior examples linked from feature docs and task `source_artifacts`.
+- Для необязательных примеров поведения в JSON предусмотрен каталог `behavior-specs/`. Ссылки на примеры указывают в описаниях функций и в `source_artifacts` задач.
 - [.memory-bank/tasks/index.json](tasks/index.json): Authoritative JSON task record index.
 - [.memory-bank/schemas/task.schema.json](schemas/task.schema.json): JSON schema for task records.
 - [.memory-bank/workflows/index.md](workflows/index.md): Workflow router and shared SDD/execution policies.
+- [Изменения Memory Bank](changelog.md) — основные изменения правил и возможностей проекта.
 
 - [.memory-bank/spec-index.md](spec-index.md): Pure SDD spec registry and planned-spec index.
 - [Основания декомпозиции V1](spec-backbone.md#decomposition-inputs) — [сценарии пилота](prd.md#как-проверить-замысел), [вопросы проектирования](spec-backbone.md#open-design-questions) и [готовность архитектуры](spec-backbone.md#global-backbone-status).
@@ -42,11 +43,9 @@ status: active
 - [.memory-bank/guides/](guides/): Valid HOW docs для использования, запуска и troubleshooting.
 - [.memory-bank/adrs/](adrs/): ADR решения.
 
-- [.memory-bank/domains/](domains/): Subject-based domain models, storage, schemas, migrations, and persistence rules.
 - [.memory-bank/contracts/](contracts/): Контракты и boundary specs (prefer when present).
 - [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md): Canonical accepted module/change-unit dependency graph and boundary contracts.
-- [.memory-bank/states/](states/): Lifecycle/state rules (prefer when present).
-- [.memory-bank/runbooks/](runbooks/): Runbooks и operational procedures.
+- [Планируемые спецификации](spec-index.md#planned-specs) — модели и хранение данных в `domains/`, жизненные циклы в `states/`, эксплуатационные инструкции в `runbooks/`.
 - [.memory-bank/testing/index.md](testing/index.md): Router for testing documentation.
 - [Проверки PostgreSQL](testing/postgresql-integration.md) — изоляция базы и сверка семейных данных после миграций и сбоев.
 - [.memory-bank/skills/index.md](skills/index.md): Skill registry.

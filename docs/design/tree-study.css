@@ -1,0 +1,84 @@
+@container (aspect-ratio < 1/1) {
+  .preview::before { background-image:url(river-tree-mobile.webp) }
+}
+#top { display:flex; flex-direction:column }
+#scene {
+  position:relative; flex:1; min-height:0; user-select:none; touch-action:none;
+  --lit:color-mix(in srgb,var(--accent) var(--glow), transparent);
+  --halo:0 0 20px var(--lit);
+}
+#links,#relatives { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none }
+#links { filter:drop-shadow(0 1px 2px #03101d) }
+#links path { fill:none; stroke:#e2e6dfb3; stroke-width:var(--line); stroke-linecap:round }
+#links circle { fill:var(--ink); stroke:#19333b }
+#links .bright { stroke:var(--accent); filter:drop-shadow(0 0 4px var(--lit)) }
+#links circle.bright { fill:var(--accent) }
+.person {
+  pointer-events:auto; position:absolute; transform:translate(-50%,-50%);
+  border-radius:50%; padding:0; min-height:0; min-width:0; color:var(--ink);
+  background:var(--surface); border:2px solid #f0ede2;
+  box-shadow:0 3px 12px #03101dbd; cursor:grab;
+  transition:border-color .15s,box-shadow .15s;
+}
+.person::before { content:""; position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); min-width:44px; min-height:44px; border-radius:50% }
+.person .photo { transition:scale .4s; display:grid; place-items:center; font:500 1.4em var(--title) }
+.person .frame { width:100%;height:100%; border-radius:50%;overflow:hidden }
+.person.lock { cursor:pointer; padding:3px; border-color:var(--accent); box-shadow:var(--halo),0 0 2px #0b141c,0 5px 21px #04121fe0 }
+.person.lock .frame { border:1px solid var(--accent) }
+/* В этом вымышленном альбоме разворачиваем взгляды пары друг к другу. */
+.person.lock:not(.initial) .photo { transform:scaleX(-1) }
+.person[aria-pressed=true], .person:focus-visible {
+  z-index:3; outline:2px solid var(--accent);outline-offset:4px;
+  box-shadow:var(--halo); border-color:var(--accent)
+}
+.person[aria-pressed=true] .name { color:var(--accent) }
+.person.drag { cursor:grabbing; z-index:4; box-shadow:var(--halo) }
+.person .name {
+  position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%);
+  font:500 1em/1.25 var(--title); white-space:nowrap; pointer-events:none;
+  text-shadow:0 2px 3px #021322,0 0 5px #021322,0 0 10px #021322,0 0 16px #021322;
+}
+.person.lock .name { margin-left:var(--label-offset) }
+.name::before { content:""; position:absolute; inset:-3px -14px; background:radial-gradient(ellipse,#041523c9,transparent 72%); z-index:-1 }
+.initial .photo { background:#193849 }
+.group { border-color:var(--accent); color:var(--accent); background:#0b202e; font-size:17px; cursor:pointer }
+.group .photo { position:absolute; border:1px solid #ede6d4; width:90%;height:90%; z-index:-1 }
+.group .photo:first-child { left:-95% }
+.group .photo:nth-child(2) { left:-48% }
+.group b { width:100%;height:100%;display:grid;place-items:center;background:#0b202e;border-radius:50%;font-weight:500 }
+.tools { justify-content:space-between; padding:8px var(--gutter) max(21px,env(safe-area-inset-bottom)); z-index:1; pointer-events:none; position:relative }
+.tools button,.tools .zoom { pointer-events:auto }
+#reset-scene { padding-inline:16px }
+.zoom { gap:0; font-variant-numeric:tabular-nums }
+#scale { width:58px; padding:0 }
+#relation:not(:empty) { background:#061927eb; border-radius:22px; padding:8px 18px; text-align:center; color:var(--accent) }
+dialog {
+  background:var(--night); color:var(--ink);
+  border:1px solid var(--edge); border-radius:20px; padding:16px 21px; width:min(400px,94%);
+}
+dialog::backdrop { background:#02142280 }
+dialog form { display:flex; align-items:center;justify-content:space-between; margin-bottom:10px; font:500 21px var(--title) }
+dialog input { width:100%; min-height:48px; padding:8px 13px; border:1px solid var(--edge);border-radius:8px;background:#193546 }
+#results { margin-top:13px; max-height:40dvh; overflow:auto }
+#results button { display:block; width:100%; text-align:left; line-height:1.3; padding-block:6px }
+#results span { color:var(--muted);font-weight:400 }
+@media (hover:hover) and (pointer:fine) {
+  .person:hover .photo { scale:1.025; transition-duration:.6s }
+  .person:hover { border-color:var(--accent); box-shadow:var(--halo) }
+}
+@container (width < 700px) {
+  .tools { padding:8px 16px max(16px,env(safe-area-inset-bottom)) }
+  #reset-scene { padding:0 11px }
+  #relation:not(:empty) { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); width:max-content; max-width:94%; font-size:15px }
+  .person.lock { padding:2px }
+}
+@container (height < 610px) {
+  .tools { padding:3px 10px 5px }
+  .person .name { top:calc(100% + 3px) }
+  #reset-scene span { display:none }
+  #reset-scene { padding:0 }
+}
+@container (height < 375px) {
+  .tools { display:none }
+  .person.lock { padding:1px }
+}
