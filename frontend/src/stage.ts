@@ -9,6 +9,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: TelegramSignIn },
+    { path: '/stage', component: TelegramSignIn, props: { stage: true } },
     { path: '/admin', component: () => import('./admin/AdminSignIn.vue') },
   ],
 })
@@ -18,6 +19,7 @@ void i18next.init({
   fallbackLng: false,
   resources: {
     ru: { translation: {
+      stageSignIn: 'Вход для тестовой семьи',
       adminSignIn: 'Вход для администратора',
       login: 'Логин',
       password: 'Пароль',

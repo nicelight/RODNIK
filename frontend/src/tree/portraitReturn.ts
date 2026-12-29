@@ -2,12 +2,16 @@ import type { dragScene, Point } from './portraitDrag'
 
 type Scene = ReturnType<typeof dragScene>
 
-export function overlapsNeighbor(scene: Scene, id: string, sizes: ReadonlyMap<string, number>) {
-  const person = scene.points.get(id)!
+export function overlapsNeighbor(scene: Scene, origins: ReadonlyMap<string, Point>, sizes: ReadonlyMap<string, number>) {
   const radius = (p: Scene['people'][number]) => p.diameter * (p.central ? 1 : sizes.get(p.card.personId) ?? 1) / 2
-  const r = radius(person)
-  return scene.people.some(other => other.card.personId !== id &&
-    (other.x - person.x) ** 2 + (other.y - person.y) ** 2 < (r + radius(other)) ** 2)
+  for (const id of origins.keys()) {
+    const person = scene.points.get(id)
+    if (!person) continue
+    const r = radius(person)
+    if (scene.people.some(other => !origins.has(other.card.personId) &&
+      (other.x - person.x) ** 2 + (other.y - person.y) ** 2 < (r + radius(other)) ** 2)) return true
+  }
+  return false
 }
 
 export const returnDuration = 2000

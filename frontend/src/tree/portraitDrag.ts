@@ -34,11 +34,29 @@ export function dragScene(view: View, positions: ReadonlyMap<string, Point>) {
   return { ...view, width, people, paths, points, incident }
 }
 
-export function movePortrait(scene: ReturnType<typeof dragScene>, id: string, position: Point) {
-  const person = scene.points.get(id)
-  if (!person || person.central) return
-  Object.assign(person, position)
-  for (const edge of scene.incident.get(id) ?? []) {
-    Object.assign(edge, familyCurve(scene.points.get(edge.childId)!, scene.points.get(edge.parentId)!))
+type Scene = ReturnType<typeof dragScene>
+
+export function dragOrigins(scene: Scene, id: string, group: ReadonlySet<string>) {
+  const origins = new Map<string, Point>()
+  for (const key of group.has(id) ? group : [id]) {
+    const person = scene.points.get(key)
+    if (person && !person.central) origins.set(key, { x: person.x, y: person.y })
+  }
+  return origins
+}
+
+export function movePortraits(scene: Scene, origins: ReadonlyMap<string, Point>, delta: Point) {
+  for (const [id, origin] of origins) {
+    const person = scene.points.get(id)
+    if (!person || person.central) continue
+    person.x = origin.x + delta.x
+    person.y = origin.y + delta.y
+  }
+  // Обновляем общую линию один раз, когда оба её конца уже на месте.
+  for (const id of origins.keys()) {
+    for (const edge of scene.incident.get(id) ?? []) {
+      if (id === edge.parentId && origins.has(edge.childId)) continue
+      Object.assign(edge, familyCurve(scene.points.get(edge.childId)!, scene.points.get(edge.parentId)!))
+    }
   }
 }

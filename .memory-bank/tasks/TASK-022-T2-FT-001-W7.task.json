@@ -1,7 +1,7 @@
 {
   "id": "TASK-022-T2-FT-001-W7",
   "title": "Сохранить изгиб и толщину линий при всех движениях",
-  "status": "planned",
+  "status": "ready",
   "wave": "W7",
   "feature": "FT-001",
   "tier": "T2",

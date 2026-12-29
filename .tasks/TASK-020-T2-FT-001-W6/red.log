@@ -1,0 +1,162 @@
+
+Running 4 tests using 1 worker
+
+(node:18) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  initial: [
+    [ 500, 194.734375 ],
+    [ 640, 194.734375 ],
+    [ 780, 194.734375 ],
+    [ 609, 346.734375 ],
+    [ 671, 346.734375 ]
+  ],
+  outside: [
+    [ 1290, 194.734375 ],
+    [ 640, 194.734375 ],
+    [ 780, 194.734375 ],
+    [ 609, 346.734375 ],
+    [ 671, 346.734375 ]
+  ]
+}
+  ✘  1 group-drag.spec.ts:12:3 › FT-001-AC-011 · мышь reduce (1.2s)
+(node:93) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  initial: [
+    [ 500, 194.734375 ],
+    [ 640, 194.734375 ],
+    [ 780, 194.734375 ],
+    [ 609, 346.734375 ],
+    [ 671, 346.734375 ]
+  ],
+  outside: [
+    [ 1290, 194.734375 ],
+    [ 640, 194.734375 ],
+    [ 780, 194.734375 ],
+    [ 609, 346.734375 ],
+    [ 671, 346.734375 ]
+  ]
+}
+  ✘  2 group-drag.spec.ts:12:3 › FT-001-AC-011 · мышь no-preference (1.2s)
+(node:170) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  initial: [
+    [ 98.765625, 173.125 ],
+    [ 196.765625, 173.125 ],
+    [ 294.765625, 173.125 ],
+    [ 175.0625, 295.125 ],
+    [ 218.453125, 295.125 ]
+  ],
+  outside: [
+    [ 403, 173.125 ],
+    [ 196.765625, 173.125 ],
+    [ 294.765625, 173.125 ],
+    [ 175.0625, 295.125 ],
+    [ 218.453125, 295.125 ]
+  ]
+}
+  ✘  3 group-drag.spec.ts:12:3 › FT-001-AC-011 · касание reduce (1.5s)
+(node:248) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  initial: [
+    [ 98.765625, 173.125 ],
+    [ 196.765625, 173.125 ],
+    [ 294.765625, 173.125 ],
+    [ 175.0625, 295.125 ],
+    [ 218.453125, 295.125 ]
+  ],
+  outside: [
+    [ 403, 173.125 ],
+    [ 196.765625, 173.125 ],
+    [ 294.765625, 173.125 ],
+    [ 175.0625, 295.125 ],
+    [ 218.453125, 295.125 ]
+  ]
+}
+  ✘  4 group-drag.spec.ts:12:3 › FT-001-AC-011 · касание no-preference (1.4s)
+
+
+  1) group-drag.spec.ts:12:3 › FT-001-AC-011 · мышь reduce ─────────────────────────────────────────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   790
+
+      50 |         expect(points.slice(3)).toEqual(initial.slice(3))
+      51 |         for (const [i, [x, y]] of points.slice(0, 3).entries()) {
+    > 52 |           expect(Math.abs(x - initial[i][0] - dx)).toBeLessThan(1)
+         |                                                    ^
+      53 |           expect(Math.abs(y - initial[i][1] - dy)).toBeLessThan(1)
+      54 |         }
+      55 |       }
+        at check (/home/serg/Projects/RODNIK/frontend/group-drag.spec.ts:52:52)
+        at /home/serg/Projects/RODNIK/frontend/group-drag.spec.ts:61:7
+
+    Error Context: test-results/group-drag-FT-001-AC-011-·-мышь-reduce/error-context.md
+
+  2) group-drag.spec.ts:12:3 › FT-001-AC-011 · мышь no-preference ──────────────────────────────────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   790
+
+      50 |         expect(points.slice(3)).toEqual(initial.slice(3))
+      51 |         for (const [i, [x, y]] of points.slice(0, 3).entries()) {
+    > 52 |           expect(Math.abs(x - initial[i][0] - dx)).toBeLessThan(1)
+         |                                                    ^
+      53 |           expect(Math.abs(y - initial[i][1] - dy)).toBeLessThan(1)
+      54 |         }
+      55 |       }
+        at check (/home/serg/Projects/RODNIK/frontend/group-drag.spec.ts:52:52)
+        at /home/serg/Projects/RODNIK/frontend/group-drag.spec.ts:61:7
+
+    Error Context: test-results/group-drag-FT-001-AC-011-·-мышь-no-preference/error-context.md
+
+  3) group-drag.spec.ts:12:3 › FT-001-AC-011 · касание reduce ──────────────────────────────────────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   304.234375
+
+      50 |         expect(points.slice(3)).toEqual(initial.slice(3))
+      51 |         for (const [i, [x, y]] of points.slice(0, 3).entries()) {
+    > 52 |           expect(Math.abs(x - initial[i][0] - dx)).toBeLessThan(1)
+         |                                                    ^
+      53 |           expect(Math.abs(y - initial[i][1] - dy)).toBeLessThan(1)
+      54 |         }
+      55 |       }
+        at check (/home/serg/Projects/RODNIK/frontend/group-drag.spec.ts:52:52)
+        at /home/serg/Projects/RODNIK/frontend/group-drag.spec.ts:61:7
+
+    Error Context: test-results/group-drag-FT-001-AC-011-·-касание-reduce/error-context.md
+
+  4) group-drag.spec.ts:12:3 › FT-001-AC-011 · касание no-preference ───────────────────────────────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   304.234375
+
+      50 |         expect(points.slice(3)).toEqual(initial.slice(3))
+      51 |         for (const [i, [x, y]] of points.slice(0, 3).entries()) {
+    > 52 |           expect(Math.abs(x - initial[i][0] - dx)).toBeLessThan(1)
+         |                                                    ^
+      53 |           expect(Math.abs(y - initial[i][1] - dy)).toBeLessThan(1)
+      54 |         }
+      55 |       }
+        at check (/home/serg/Projects/RODNIK/frontend/group-drag.spec.ts:52:52)
+        at /home/serg/Projects/RODNIK/frontend/group-drag.spec.ts:61:7
+
+    Error Context: test-results/group-drag-FT-001-AC-011-·-касание-no-preference/error-context.md
+
+  4 failed
+    group-drag.spec.ts:12:3 › FT-001-AC-011 · мышь reduce ──────────────────────────────────────────
+    group-drag.spec.ts:12:3 › FT-001-AC-011 · мышь no-preference ───────────────────────────────────
+    group-drag.spec.ts:12:3 › FT-001-AC-011 · касание reduce ───────────────────────────────────────
+    group-drag.spec.ts:12:3 › FT-001-AC-011 · касание no-preference ────────────────────────────────

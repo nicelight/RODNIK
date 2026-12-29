@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { familyLayout } from './familyLayout'
 import { visibleFamily } from './visibleFamily'
-import { dragScene, movePortrait } from './portraitDrag'
+import { dragScene, dragOrigins, movePortraits } from './portraitDrag'
 import { overlapsNeighbor, returnPosition } from './portraitReturn'
 
 test('Проверяем только переносимый круг по текущим радиусам, касание разрешено', () => {
@@ -12,16 +12,19 @@ test('Проверяем только переносимый круг по те�
     links: ['c', 'd'].map(parentId => ({ childId: 'a', parentId })),
   }, 100)
   const scene = dragScene(visibleFamily(layout, layout.initial), new Map())
+  const moving = new Map([['c', { x: 0, y: 0 }]])
   const sizes = new Map([['c', .5], ['d', 2]])
   const { x, y } = scene.points.get('d')!
-  movePortrait(scene, 'c', { x: x + 54, y: y + 72 })
-  expect(overlapsNeighbor(scene, 'c', sizes)).toBe(false)
-  movePortrait(scene, 'c', { x: x + 54, y: y + 71 })
-  expect(overlapsNeighbor(scene, 'c', sizes)).toBe(true)
+  movePortraits(scene, moving, { x: x + 54, y: y + 72 })
+  expect(overlapsNeighbor(scene, moving, sizes)).toBe(false)
+  movePortraits(scene, moving, { x: x + 54, y: y + 71 })
+  expect(overlapsNeighbor(scene, moving, sizes)).toBe(true)
+  const group = dragOrigins(scene, 'd', new Set(['c', 'd']))
+  expect(overlapsNeighbor(scene, group, sizes)).toBe(false)
   for (const id of ['a', 'b']) {
     const center = scene.points.get(id)!
-    movePortrait(scene, 'c', { x: center.x * 2, y: center.y })
-    expect(overlapsNeighbor(scene, 'c', sizes)).toBe(true)
+    movePortraits(scene, moving, { x: center.x * 2, y: center.y })
+    expect(overlapsNeighbor(scene, group, sizes)).toBe(true)
   }
 })
 

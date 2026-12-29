@@ -36,7 +36,7 @@ for (const variant of ['рамка', 'два брака', 'касание']) {
         await expect(page.locator('article [aria-pressed=true], form strong, dialog[open]')).toHaveCount(0)
       }
       if (mobile) {
-        const select = page.getByRole('button', { name: 'Выбрать' })
+        const select = page.getByRole('button', { name: 'Выбрать', exact: true })
         await expect(select).toBeVisible()
         await select.tap()
         for (const id of ['И11', 'И12', 'Лола', 'Али']) await portrait(id).tap()

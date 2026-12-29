@@ -39,6 +39,11 @@ const (
 	EndSessionParamsXRodnikN1 EndSessionParamsXRodnik = "1"
 )
 
+// Defines values for SignInStageParamsXRodnik.
+const (
+	SignInStageParamsXRodnikN1 SignInStageParamsXRodnik = "1"
+)
+
 // Defines values for BeginTelegramParamsXRodnik.
 const (
 	BeginTelegramParamsXRodnikN1 BeginTelegramParamsXRodnik = "1"
@@ -56,7 +61,7 @@ const (
 
 // Defines values for RegisterTelegramParamsXRodnik.
 const (
-	RegisterTelegramParamsXRodnikN1 RegisterTelegramParamsXRodnik = "1"
+	N1 RegisterTelegramParamsXRodnik = "1"
 )
 
 // AccountActivity defines model for AccountActivity.
@@ -78,14 +83,14 @@ type AccountPage struct {
 	Total    int64             `json:"total"`
 }
 
-// Rodnik defines model for Rodnik.
-type Rodnik string
-
-// SignInAdminJSONBody defines parameters for SignInAdmin.
-type SignInAdminJSONBody struct {
+// Credentials defines model for Credentials.
+type Credentials struct {
 	Login    string `json:"login"`
 	Password string `json:"password"`
 }
+
+// Rodnik defines model for Rodnik.
+type Rodnik string
 
 // SignInAdminParams defines parameters for SignInAdmin.
 type SignInAdminParams struct {
@@ -119,6 +124,14 @@ type EndSessionParams struct {
 
 // EndSessionParamsXRodnik defines parameters for EndSession.
 type EndSessionParamsXRodnik string
+
+// SignInStageParams defines parameters for SignInStage.
+type SignInStageParams struct {
+	XRodnik SignInStageParamsXRodnik `json:"X-Rodnik"`
+}
+
+// SignInStageParamsXRodnik defines parameters for SignInStage.
+type SignInStageParamsXRodnik string
 
 // BeginTelegramParams defines parameters for BeginTelegram.
 type BeginTelegramParams struct {
@@ -163,7 +176,10 @@ type RegisterTelegramParams struct {
 type RegisterTelegramParamsXRodnik string
 
 // SignInAdminJSONRequestBody defines body for SignInAdmin for application/json ContentType.
-type SignInAdminJSONRequestBody SignInAdminJSONBody
+type SignInAdminJSONRequestBody = Credentials
+
+// SignInStageJSONRequestBody defines body for SignInStage for application/json ContentType.
+type SignInStageJSONRequestBody = Credentials
 
 // ConfirmTelegramJSONRequestBody defines body for ConfirmTelegram for application/json ContentType.
 type ConfirmTelegramJSONRequestBody ConfirmTelegramJSONBody
@@ -194,6 +210,9 @@ type ServerInterface interface {
 
 	// (GET /api/access/session)
 	ReadSession(w http.ResponseWriter, r *http.Request)
+
+	// (POST /api/access/stage)
+	SignInStage(w http.ResponseWriter, r *http.Request, params SignInStageParams)
 
 	// (POST /api/access/telegram)
 	BeginTelegram(w http.ResponseWriter, r *http.Request, params BeginTelegramParams)
@@ -424,6 +443,50 @@ func (siw *ServerInterfaceWrapper) ReadSession(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ReadSession(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignInStage operation middleware
+func (siw *ServerInterfaceWrapper) SignInStage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SignInStageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik SignInStageParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignInStage(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -736,6 +799,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/heartbeat", wrapper.RecordHeartbeat)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/logout", wrapper.EndSession)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/session", wrapper.ReadSession)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/stage", wrapper.SignInStage)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/telegram", wrapper.BeginTelegram)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/telegram/cancel", wrapper.CancelTelegram)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/telegram/confirm", wrapper.ConfirmTelegram)

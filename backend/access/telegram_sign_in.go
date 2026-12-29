@@ -21,6 +21,8 @@ var denied = errors.New("access denied")
 var unavailable = errors.New("Telegram Login not configured")
 
 type Service struct {
+	stageLogins               []string
+	stagePassword             string
 	adminLogin, adminPassword string
 	db                        *sql.DB
 	now                       func() time.Time
@@ -137,6 +139,11 @@ func (s *Service) finish(ctx context.Context, tx *sql.Tx, attempt, nonce, device
 			return nil, err
 		}
 	}
+	return issueSiteSession(ctx, tx, device, account, now)
+}
+
+func issueSiteSession(ctx context.Context, tx *sql.Tx, device string, account int64, now time.Time) (*session, error) {
+	q := New(tx)
 	known, err := q.KnownDevice(ctx, KnownDeviceParams{AccountID: account, DeviceHash: digest(device)})
 	if err != nil {
 		return nil, err

@@ -150,7 +150,11 @@ func TestAdminBrowser(t *testing.T) {
 	if err = migrateStage(db, "../migrations"); err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewTLSServer(stageRoutes(db, "../../frontend/dist-stage"))
+	h, err := initializeStage(db, "../../frontend/dist-stage", os.Getenv("STAGE_LOGINS"), os.Getenv("STAGE_PASSWORD"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewTLSServer(h)
 	defer server.Close()
 	fmt.Println(server.URL)
 	if _, err = io.Copy(io.Discard, os.Stdin); err != nil {

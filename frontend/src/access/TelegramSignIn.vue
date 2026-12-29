@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StageSignIn from './StageSignIn.vue'
 import FamilyTree from '../tree/FamilyTree.vue'
 import { usePresenceHeartbeat } from './presenceHeartbeat'
 import { onMounted, ref } from 'vue'
@@ -16,6 +17,7 @@ declare global {
   interface Window { Telegram?: { Login?: Login } }
 }
 
+const props = defineProps<{ stage?: boolean }>()
 const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry'>('waiting')
 const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { screen.value = 'changed' })
 const message = ref('')
@@ -39,6 +41,10 @@ async function prepare() {
       return
     }
     if (session.status !== 401) throw new Error()
+    if (props.stage) {
+      screen.value = 'login'
+      return
+    }
     const response = await post('/api/access/telegram')
     if (!response.ok) throw new Error()
     attempt = await response.json()
@@ -119,7 +125,8 @@ onMounted(prepare)
 <template>
   <section aria-live="polite">
     <p v-if="message">{{ message }}</p>
-    <button v-if="screen === 'login'" @click="login">{{ t('signIn') }}</button>
+    <StageSignIn v-if="stage && screen === 'login'" @signed-in="notifySession('login'); screen = 'account'" />
+    <button v-else-if="screen === 'login'" @click="login">{{ t('signIn') }}</button>
     <template v-else-if="screen === 'warning'">
       <p>{{ t('warning') }}</p>
       <button @click="complete(post('/api/access/telegram/register', { nonce: attempt.nonce }))">
@@ -140,6 +147,9 @@ onMounted(prepare)
       <button @click="prepare">{{ t('retry') }}</button>
     </template>
     <p v-else>{{ t('waiting') }}</p>
+    <a v-if="screen === 'login' || screen === 'retry'" :href="stage ? '/' : '/stage'">
+      {{ t(stage ? 'signIn' : 'stageSignIn') }}
+    </a>
   </section>
 </template>
 
@@ -153,6 +163,7 @@ section {
   font: 400 var(--text)/var(--leading) 'IBM Plex Sans', sans-serif;
   text-align: center;
 }
+a { color: #fff7e8; text-underline-offset: .2em }
 p {
   background: #071925e6;
   max-width: 38ch;

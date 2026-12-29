@@ -8,7 +8,7 @@ import TreePortrait from './TreePortrait.vue'
 import KinshipCurve from './KinshipCurve.vue'
 import { selectionBox, portraitsInside } from './portraitSelection'
 import { overlapsNeighbor, returnDuration, returnPosition } from './portraitReturn'
-import { dragPosition, dragScene, movePortrait, type Point } from './portraitDrag'
+import { dragPosition, dragScene, dragOrigins, movePortraits, type Point } from './portraitDrag'
 import { inViewport, portraitWidth, visibleFamily } from './visibleFamily'
 import { treeScale, portraitScale, wheelPixels } from './treeZoom'
 import { familyLayout } from './familyLayout'
@@ -224,56 +224,54 @@ function endBox(event: PointerEvent) {
   hideBox()
 }
 
-const returns = new Map<string, number>()
-function stopReturn(id: string) {
-  const frame = returns.get(id)
-  if (frame !== undefined) cancelAnimationFrame(frame)
-  returns.delete(id)
-}
-function returnPortrait(scene: ReturnType<typeof dragScene>, id: string, origin: Point, released: Point) {
+const zero = { x: 0, y: 0 }
+const returns = new Map<Map<string, Point>, number>()
+function returnPortraits(scene: ReturnType<typeof dragScene>, origins: Map<string, Point>, released: Point) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    movePortrait(scene, id, origin)
+    movePortraits(scene, origins, zero)
     return
   }
   const start = performance.now()
   function tick() {
     const elapsed = performance.now() - start
-    movePortrait(scene, id, returnPosition(origin, released, elapsed))
-    if (elapsed < returnDuration) returns.set(id, requestAnimationFrame(tick))
-    else returns.delete(id)
+    movePortraits(scene, origins, returnPosition(zero, released, elapsed))
+    if (elapsed < returnDuration && origins.size) returns.set(origins, requestAnimationFrame(tick))
+    else returns.delete(origins)
   }
-  returns.set(id, requestAnimationFrame(tick))
+  returns.set(origins, requestAnimationFrame(tick))
 }
 onUnmounted(() => returns.forEach(frame => cancelAnimationFrame(frame)))
 
-let drag: { id: string, pointerId: number, origin: Point, down: Point, last: Point, moved: boolean, fixed: boolean } | undefined
+let drag: { pointerId: number, origins: Map<string, Point>, down: Point, last: Point, moved: boolean } | undefined
 let dragFrame = 0
 let suppressClick = false
 function startDrag(event: PointerEvent, id: string) {
   if (!event.isPrimary || event.button !== 0 || busy.value || drag) return
-  const person = fragment.value?.points.get(id)
-  if (!person) return
+  if (!fragment.value) return
   suppressClick = false
   const down = { x: event.clientX, y: event.clientY }
-  drag = { id, pointerId: event.pointerId, origin: { x: person.x, y: person.y }, down, last: down, moved: false, fixed: person.central }
+  const origins = dragOrigins(toRaw(fragment.value), id, group.value)
+  drag = { pointerId: event.pointerId, origins, down, last: down, moved: false }
   const button = event.currentTarget as HTMLElement
   button.setPointerCapture(event.pointerId)
 }
 function applyDrag() {
   dragFrame = 0
-  if (!drag || !fragment.value || drag.fixed || !drag.moved) return
-  const position = dragPosition(drag.origin, drag.down, drag.last, scale.value)
-  movePortrait(fragment.value, drag.id, position)
-  return position
+  if (!drag || !fragment.value || !drag.origins.size || !drag.moved) return
+  const delta = dragPosition(zero, drag.down, drag.last, scale.value)
+  movePortraits(fragment.value, drag.origins, delta)
+  return delta
 }
 function trackDrag(event: PointerEvent) {
   if (!drag || drag.pointerId !== event.pointerId) return
   drag.last = { x: event.clientX, y: event.clientY }
   if (!drag.moved && Math.hypot(event.clientX - drag.down.x, event.clientY - drag.down.y) >= 4) {
     drag.moved = true
-    stopReturn(drag.id)
+    for (const returning of returns.keys()) {
+      for (const id of drag.origins.keys()) returning.delete(id)
+    }
   }
-  if (event.type === 'pointermove' && drag.moved && !drag.fixed && !dragFrame) dragFrame = requestAnimationFrame(applyDrag)
+  if (event.type === 'pointermove' && drag.moved && drag.origins.size && !dragFrame) dragFrame = requestAnimationFrame(applyDrag)
 }
 function endDrag(event: PointerEvent) {
   if (!drag || drag.pointerId !== event.pointerId) return
@@ -281,17 +279,23 @@ function endDrag(event: PointerEvent) {
   cancelAnimationFrame(dragFrame)
   dragFrame = 0
   if (event.type === 'pointerup') {
-    if (frame && drag.moved && !drag.fixed) {
+    if (frame && drag.moved && drag.origins.size) {
       cancelAnimationFrame(frame)
       applyZoom()
     }
-    const position = applyDrag()
+    const delta = applyDrag()
     const scene = fragment.value
-    if (position && scene && overlapsNeighbor(toRaw(scene), drag.id, toRaw(sizes.value))) {
-      returnPortrait(scene, drag.id, drag.origin, position)
-    } else if (position && scene) {
-      positions.set(drag.id, position)
-      const nextWidth = portraitWidth(scene.points.get(drag.id)!)
+    const { origins } = drag
+    if (delta && scene && overlapsNeighbor(toRaw(scene), origins, toRaw(sizes.value))) {
+      returnPortraits(scene, origins, delta)
+    } else if (delta && scene) {
+      let nextWidth = scene.width
+      for (const id of origins.keys()) {
+        const person = scene.points.get(id)
+        if (!person || person.central) continue
+        positions.set(id, { x: person.x, y: person.y })
+        nextWidth = Math.max(nextWidth, portraitWidth(person))
+      }
       const el = viewport.value
       if (el && nextWidth > scene.width) {
         // При расширении холста оставляем ось дерева в той же точке окна.
@@ -301,7 +305,7 @@ function endDrag(event: PointerEvent) {
       }
     }
   } else if (fragment.value && drag.moved) {
-    movePortrait(fragment.value, drag.id, drag.origin)
+    movePortraits(fragment.value, drag.origins, zero)
   }
   suppressClick = drag.moved
   drag = undefined

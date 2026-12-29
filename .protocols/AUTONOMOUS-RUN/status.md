@@ -36,9 +36,9 @@ STATE: RUNNING
 
 ## Очередь
 
-[Реестр](../../.memory-bank/tasks/index.json) · 17 done, 1 in_progress, 2 ready, 1 planned из 21.
+[Реестр](../../.memory-bank/tasks/index.json) · 19 done, 1 in_progress, 1 ready из 21.
 
-- current task: TASK-019-T3-FT-001-W6
-- current stage: verify
-- last durable child verdict/handoff: .protocols/TASK-019-T3-FT-001-W6/handoff.md
-- next action: /verify TASK-019-T3-FT-001-W6
+- current task: TASK-021-T3-FT-001-W6
+- current stage: red-verify
+- last durable child verdict/handoff: .protocols/TASK-021-T3-FT-001-W6/verification.md
+- next action: /red-verify TASK-021-T3-FT-001-W6

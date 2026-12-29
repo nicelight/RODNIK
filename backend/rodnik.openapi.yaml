@@ -216,6 +216,31 @@ paths:
           description: Требуется служебный доступ
         '503':
           description: Статистика временно недоступна
+  /api/access/stage:
+    post:
+      tags: [access]
+      operationId: signInStage
+      description: Только для тестовых родственников на stage
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '204':
+          description: Установлены cookie пользовательского сеанса и метки
+        '400':
+          description: Неверная форма запроса
+        '401':
+          description: Вход отклонён
+        '403':
+          description: Нужен X-Rodnik
+        '404': {description: Тестовый вход отключён}
+        '503':
+          description: Вход временно недоступен
   /api/access/admin:
     post:
       tags: [access]
@@ -227,12 +252,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: false
-              required: [login, password]
-              properties:
-                login: {type: string, minLength: 1}
-                password: {type: string, format: password, minLength: 1}
+              $ref: '#/components/schemas/Credentials'
       responses:
         '204':
           description: Установлены cookie служебного сеанса и метки
@@ -519,6 +539,13 @@ components:
           schema:
             $ref: '#/components/schemas/TestRecord'
   schemas:
+    Credentials:
+      type: object
+      additionalProperties: false
+      required: [login, password]
+      properties:
+        login: {type: string, minLength: 1}
+        password: {type: string, format: password, minLength: 1}
     AccountPage:
       type: object
       additionalProperties: false

@@ -9,15 +9,11 @@ import (
 )
 
 func (h site) SignInAdmin(w http.ResponseWriter, r *http.Request, _ SignInAdminParams) {
-	media, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	var body SignInAdminJSONRequestBody
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
-	decoder.DisallowUnknownFields()
-	if media != "application/json" || decoder.Decode(&body) != nil || decoder.Decode(new(any)) != io.EOF || body.Login == "" || body.Password == "" {
-		w.WriteHeader(400)
+	login, password, ok := readCredentials(w, r)
+	if !ok {
 		return
 	}
-	result, err := h.service.signInAdmin(r.Context(), body.Login, body.Password)
+	result, err := h.service.signInAdmin(r.Context(), login, password)
 	if !fail(w, err) {
 		writeSession(w, result)
 	}
@@ -71,4 +67,16 @@ func (h site) ListAccounts(w http.ResponseWriter, r *http.Request, params ListAc
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(result)
 	}
+}
+
+func readCredentials(w http.ResponseWriter, r *http.Request) (string, string, bool) {
+	media, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	var body Credentials
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
+	decoder.DisallowUnknownFields()
+	if media != "application/json" || decoder.Decode(&body) != nil || decoder.Decode(new(any)) != io.EOF || body.Login == "" || body.Password == "" {
+		w.WriteHeader(400)
+		return "", "", false
+	}
+	return body.Login, body.Password, true
 }

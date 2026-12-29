@@ -41,9 +41,13 @@ func runStage(migrate bool) error {
 	if migrate {
 		return migrateStage(db, "backend/migrations")
 	}
+	handler, err := initializeStage(db, "frontend/dist-stage", os.Getenv("STAGE_LOGINS"), os.Getenv("STAGE_PASSWORD"))
+	if err != nil {
+		return err
+	}
 	server := &http.Server{
 		Addr:              ":8080",
-		Handler:           stageRoutes(db, "frontend/dist-stage"),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	return server.ListenAndServe()
@@ -53,16 +57,26 @@ func migrateStage(db *sql.DB, dir string) error {
 	return goose.Up(db, dir)
 }
 
-func stageRoutes(db *sql.DB, static string) *http.ServeMux {
+func initializeStage(db *sql.DB, static, logins, password string) (*http.ServeMux, error) {
 	service := access.NewService(db, os.Getenv("TELEGRAM_CLIENT_ID"), os.Getenv("ADMIN_LOGIN"), os.Getenv("ADMIN_PASSWORD"))
+	if logins != "" || password != "" {
+		if err := service.ConfigureStage(logins, password); err != nil {
+			return nil, errors.New("invalid stage family settings")
+		}
+		if err := tree.PrepareStageFamilies(context.Background(), db, service); err != nil {
+			return nil, errors.New("stage family preparation failed")
+		}
+	}
 	mux := http.NewServeMux()
 	access.Register(mux, service)
 	tree.Register(mux, db, service)
 	files := http.FileServer(http.Dir(static))
 	mux.Handle("GET /{$}", files)
-	mux.HandleFunc("GET /admin", func(w http.ResponseWriter, r *http.Request) {
+	serveIndex := func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, static+"/index.html")
-	})
+	}
+	mux.HandleFunc("GET /admin", serveIndex)
+	mux.HandleFunc("GET /stage", serveIndex)
 	mux.Handle("GET /assets/{file}", files)
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -74,5 +88,5 @@ func stageRoutes(db *sql.DB, static string) *http.ServeMux {
 		}
 		fmt.Fprintln(w, "ok")
 	})
-	return mux
+	return mux, nil
 }
