@@ -1,0 +1,12 @@
+2026/12/29 17:55:03 http: TLS handshake error from 127.0.0.1:51760: remote error: tls: unknown certificate
+2026/12/29 17:55:03 http: TLS handshake error from 127.0.0.1:51774: remote error: tls: unknown certificate
+2026/12/29 17:55:04 http: TLS handshake error from 127.0.0.1:51786: remote error: tls: unknown certificate
+2026/12/29 17:55:04 http: TLS handshake error from 127.0.0.1:51804: remote error: tls: unknown certificate
+2026/12/29 17:55:04 http: TLS handshake error from 127.0.0.1:51820: remote error: tls: unknown certificate
+2026/12/29 17:55:04 http: TLS handshake error from 127.0.0.1:51790: remote error: tls: unknown certificate
+2026/12/29 17:55:04 http: TLS handshake error from 127.0.0.1:51868: remote error: tls: unknown certificate
+Before logout [ '0', '3' ] [ '0', '3' ]
+POST logout 204
+After logout, GET counts 401 empty, first tab focused [] second tab []
+After reload []
+cluster removed

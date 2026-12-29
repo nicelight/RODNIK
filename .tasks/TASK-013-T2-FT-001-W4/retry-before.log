@@ -1,0 +1,102 @@
+151.0.7922.34 { width: 1440, height: 900 } { m: 1, touch: false }
+via u { x: 790, y: 335.75, d: 72 } initial() names on one move [ 'Али', 'Лола', 'Вера', 'Умар', 'Нина' ]
+next move [ 'Али', 'Лола', 'Вера', 'Умар', 'Нина' ]
+v { x: 650, y: 335.75, d: 72 } => { x: 1290, y: 305.75, d: 72 } [ 'av', 'au', 'vg' ]
+a { x: 689, y: 183.75, d: 100 } => { x: 689, y: 183.75, d: 100 } [ 'av', 'au', 'vg' ]
+Ctrl a 100 => 100
+l { x: 751, y: 183.75, d: 100 } => { x: 751, y: 183.75, d: 100 } [ 'av', 'au', 'vg' ]
+Ctrl l 100 => 100
+after tree zoom, go to Vera { x: 1290, y: 305.75, d: 72 } { x: 1632.0000610351562, y: 344.96876525878906, d: 115.2000732421875 } { x: 670.4000244140625, y: 149.7687530517578, d: 160 } { scrollLeft: 0, clientWidth: 1440, scrollWidth: 1440, active: 'v' } { visible: 0 }
+151.0.7922.34 { width: 1440, height: 900 } { m: 2, touch: false }
+via u { x: 790, y: 346.75, d: 72 } initial() names on one move [ 'Али', 'Лола', 'Зоя', 'Вера', 'Умар', 'Нина' ]
+next move [ 'Али', 'Лола', 'Зоя', 'Вера', 'Умар', 'Нина' ]
+v { x: 650, y: 346.75, d: 72 } => { x: 1290, y: 316.75, d: 72 } [ 'av', 'au', 'vg' ]
+a { x: 720, y: 194.75, d: 100 } => { x: 720, y: 194.75, d: 100 } [ 'av', 'au', 'vg' ]
+Ctrl a 100 => 100
+l { x: 860, y: 194.75, d: 72 } => { x: 860, y: 262.75, d: 72 } [ 'av', 'au', 'vg' ]
+Ctrl l 72 => 79.1875
+z { x: 580, y: 194.75, d: 72 } => { x: 580, y: 262.75, d: 72 } [ 'av', 'au', 'vg' ]
+Ctrl z 72 => 79.1875
+after tree zoom, go to Vera { x: 1290, y: 316.75, d: 72 } { x: 1632.0000610351562, y: 349.16876220703125, d: 115.2000732421875 } { x: 720, y: 153.96875, d: 160 } { scrollLeft: 0, clientWidth: 1440, scrollWidth: 1440, active: 'v' } { visible: 0 }
+151.0.7922.34 { width: 393, height: 727 } { m: 1, touch: true }
+via u { x: 245.5, y: 252.25, d: 50.390625 } initial() names on one move [ 'Али', 'Лола', 'Вера', 'Умар', 'Нина' ]
+next move [ 'Али', 'Лола', 'Вера', 'Умар', 'Нина' ]
+v { x: 147.5, y: 252.25, d: 50.390625 } => { x: 320, y: 222.25, d: 50.390625 } [ 'av', 'au', 'vg' ]
+a { x: 174.796875, y: 130.25, d: 70 } => { x: 174.796875, y: 130.25, d: 70 } [ 'av', 'au', 'vg' ]
+l { x: 218.1875, y: 130.25, d: 70 } => { x: 218.1875, y: 130.25, d: 70 } [ 'av', 'au', 'vg' ]
+151.0.7922.34 { width: 393, height: 727 } { m: 2, touch: true }
+via u { x: 245.5, y: 260.140625, d: 50.390625 } initial() names on one move [ 'Али', 'Лола', 'Зоя', 'Вера', 'Умар', 'Нина' ]
+next move [ 'Али', 'Лола', 'Зоя', 'Вера', 'Умар', 'Нина' ]
+v { x: 147.5, y: 260.140625, d: 50.390625 } => { x: 320, y: 230.140625, d: 50.390625 } [ 'av', 'au', 'vg' ]
+a { x: 196.5, y: 138.140625, d: 70 } => { x: 196.5, y: 138.140625, d: 70 } [ 'av', 'au', 'vg' ]
+l { x: 294.5, y: 138.140625, d: 50.390625 } => { x: 294.5, y: 206.140625, d: 50.390625 } [ 'av', 'au', 'vg' ]
+z { x: 98.5, y: 138.140625, d: 50.390625 } => { x: 98.5, y: 206.140625, d: 50.390625 } [ 'av', 'au', 'vg' ]
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     m: 1,
++     touch: false,
++     unrelatedNames: [
++       'Али',
++       'Лола',
++       'Умар',
++       'Нина'
++     ]
++   },
++   {
++     afterFocus: 'Вера',
++     m: 1,
++     touch: false,
++     visible: 0
++   },
++   {
++     m: 2,
++     touch: false,
++     unrelatedNames: [
++       'Али',
++       'Лола',
++       'Зоя',
++       'Умар',
++       'Нина'
++     ]
++   },
++   {
++     afterFocus: 'Вера',
++     m: 2,
++     touch: false,
++     visible: 0
++   },
++   {
++     m: 1,
++     touch: true,
++     unrelatedNames: [
++       'Али',
++       'Лола',
++       'Умар',
++       'Нина'
++     ]
++   },
++   {
++     m: 2,
++     touch: true,
++     unrelatedNames: [
++       'Али',
++       'Лола',
++       'Зоя',
++       'Умар',
++       'Нина'
++     ]
++   }
++ ]
+- []
+
+    at /home/serg/Projects/RODNIK/.tasks/TASK-013-T2-FT-001-W4/verify-drag.cjs:97:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}

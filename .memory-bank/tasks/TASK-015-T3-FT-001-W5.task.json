@@ -1,7 +1,7 @@
 {
   "id": "TASK-015-T3-FT-001-W5",
   "title": "Уточнить имя без потери карточки и связей",
-  "status": "planned",
+  "status": "ready",
   "wave": "W5",
   "feature": "FT-001",
   "tier": "T3",

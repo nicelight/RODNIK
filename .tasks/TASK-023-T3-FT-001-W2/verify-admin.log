@@ -1,0 +1,29 @@
+=== RUN   TestVerifyAdminIsolation
+2026/12/29 16:50:31 OK   00001_telegram_sign_in.sql (4.1ms)
+2026/12/29 16:50:31 OK   00002_start_tree.sql (7.91ms)
+2026/12/29 16:50:31 goose: successfully migrated database to version: 2
+    verify_admin_test.go:38: POST /api/tree → 200 {"cardId":"d843d98b-7b6c-4a09-93c2-843ea80bf921","treeId":"8a934823-cfa1-4f9c-8cc7-c3e9c623a670"}
+    verify_admin_test.go:39: GET /api/tree → 200 {"tree":{"cards":[{"id":"d843d98b-7b6c-4a09-93c2-843ea80bf921","name":"Тест","personId":"a268a060-5783-4d46-a92c-1add63b526f2","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"a268a060-5783-4d46-a92c-1add63b526f2","treeId":"8a934823-cfa1-4f9c-8cc7-c3e9c623a670"}}
+2026/12/29 16:50:31 OK   00003_admin_sessions.sql (1.01ms)
+2026/12/29 16:50:31 goose: successfully migrated database to version: 3
+    verify_admin_test.go:72: member GET /api/access/admin 403
+    verify_admin_test.go:72: no header POST /api/access/admin 403
+    verify_admin_test.go:72: wrong header POST /api/access/admin 403
+    verify_admin_test.go:72: bad pair POST /api/access/admin 401
+    verify_admin_test.go:72: missing field POST /api/access/admin 400
+    verify_admin_test.go:72: admin POST /api/access/admin 204
+    verify_admin_test.go:72: device alone GET /api/access/admin 401
+    verify_admin_test.go:72: admin cannot write tree POST /api/tree 401
+2026/12/29 16:50:31 goose: no migrations to run. current version: 3
+    verify_admin_test.go:72: no config GET /api/access/admin 401
+    verify_admin_test.go:72: after restart GET /api/access/admin 204
+    verify_admin_test.go:72: logout without header POST /api/access/logout 403
+    verify_admin_test.go:72: after rejected logout GET /api/access/admin 204
+    verify_admin_test.go:72: logout POST /api/access/logout 204
+    verify_admin_test.go:72: revoked GET /api/access/admin 401
+    verify_admin_test.go:124: GET /api/tree → 200 {"tree":{"cards":[{"id":"d843d98b-7b6c-4a09-93c2-843ea80bf921","name":"Тест","personId":"a268a060-5783-4d46-a92c-1add63b526f2","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"a268a060-5783-4d46-a92c-1add63b526f2","treeId":"8a934823-cfa1-4f9c-8cc7-c3e9c623a670"}}
+    verify_admin_test.go:127: One revoked 3-month session, original family records and access preserved
+    verify_admin_test.go:136: cluster removed
+--- PASS: TestVerifyAdminIsolation (0.64s)
+PASS
+ok  	rodnik/cmd/rodnik	0.640s

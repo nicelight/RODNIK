@@ -1,0 +1,27 @@
+=== RUN   TestVerifierFounders
+2026/12/29 16:39:19 OK   00001_telegram_sign_in.sql (3.8ms)
+2026/12/29 16:39:19 OK   00002_start_tree.sql (7.59ms)
+2026/12/29 16:39:19 goose: successfully migrated database to version: 2
+    verify_founders_test.go:53: POST /api/tree → 503 
+    verify_founders_test.go:54: fresh pgx: 0 each in all five tables
+    verify_founders_test.go:58: POST /api/tree → 200 {"cardId":"f98ed1ef-b207-47de-9484-4be06ee1f93f","treeId":"8d937e78-bb31-4f26-bc75-1469fea3e1e9"}
+    verify_founders_test.go:58: POST /api/tree → 200 {"cardId":"f98ed1ef-b207-47de-9484-4be06ee1f93f","treeId":"8d937e78-bb31-4f26-bc75-1469fea3e1e9"}
+    verify_founders_test.go:68: GET /api/tree?treeId=8d937e78-bb31-4f26-bc75-1469fea3e1e9 → 403 
+    verify_founders_test.go:68: POST /api/tree → 400 
+    verify_founders_test.go:74: fresh pgx: 1 each in all five tables
+    verify_founders_test.go:58: POST /api/tree → 200 {"cardId":"8140c7f7-f473-466d-8576-910019cb80fd","treeId":"33c6e934-70f9-4373-8e56-8631a4c9b012"}
+    verify_founders_test.go:68: GET /api/tree?treeId=33c6e934-70f9-4373-8e56-8631a4c9b012 → 403 
+    verify_founders_test.go:68: GET /api/tree?treeId=8d937e78-bb31-4f26-bc75-1469fea3e1e9 → 403 
+    verify_founders_test.go:81: POST /api/access/logout → 204 
+    verify_founders_test.go:68: POST /api/tree → 401 
+    verify_founders_test.go:68: GET /api/tree → 401 
+    verify_founders_test.go:68: GET /api/tree?treeId=33c6e934-70f9-4373-8e56-8631a4c9b012 → 401 
+    verify_founders_test.go:85: fresh pgx: 2 each in all five tables
+2026/12/29 16:39:19 goose: no migrations to run. current version: 2
+    verify_founders_test.go:58: POST /api/tree → 200 {"cardId":"f98ed1ef-b207-47de-9484-4be06ee1f93f","treeId":"8d937e78-bb31-4f26-bc75-1469fea3e1e9"}
+    verify_founders_test.go:101: GET /api/tree?treeId=8d937e78-bb31-4f26-bc75-1469fea3e1e9 → 200 {"tree":{"cards":[{"id":"f98ed1ef-b207-47de-9484-4be06ee1f93f","name":"Саид","personId":"82db0534-fbc6-4732-979c-2a84ec86777d","revision":3,"variants":["Said","Саъид"]}],"links":[],"marriages":[],"personId":"82db0534-fbc6-4732-979c-2a84ec86777d","treeId":"8d937e78-bb31-4f26-bc75-1469fea3e1e9"}}
+    verify_founders_test.go:101: GET /api/tree?treeId=33c6e934-70f9-4373-8e56-8631a4c9b012 → 200 {"tree":{"cards":[{"id":"8140c7f7-f473-466d-8576-910019cb80fd","name":"Саид","personId":"789f8337-57ba-4212-a178-5d9c52e4cd0a","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"789f8337-57ba-4212-a178-5d9c52e4cd0a","treeId":"33c6e934-70f9-4373-8e56-8631a4c9b012"}}
+    verify_founders_test.go:136: disposable cluster removed
+--- PASS: TestVerifierFounders (0.65s)
+PASS
+ok  	rodnik/cmd/rodnik	0.651s

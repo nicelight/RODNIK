@@ -1,0 +1,81 @@
+
+Running 1 test using 1 worker
+
+(node:92) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:37184: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:37200: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:37204: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:37210: remote error: tls: unknown certificate
+empty { online: 0, registered: 0 }
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:54992: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55002: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55024: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55056: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55072: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55076: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55082: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55090: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55114: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55138: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55136: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55162: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55170: remote error: tls: unknown certificate
+2026/12/29 17:54:21 http: TLS handshake error from 127.0.0.1:55186: remote error: tls: unknown certificate
+two-devices { online: 2, registered: 3 }
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:59420: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:59446: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:59464: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:35478: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:35492: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:35506: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:35522: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:35528: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:35542: remote error: tls: unknown certificate
+before { online: 2, registered: 3 }
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:52032: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:52056: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:52078: remote error: tls: unknown certificate
+boundary { online: 1, registered: 3 }
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:52082: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:52108: remote error: tls: unknown certificate
+2026/12/29 17:54:22 http: TLS handshake error from 127.0.0.1:52124: remote error: tls: unknown certificate
+2026/12/29 17:54:23 http: TLS handshake error from 127.0.0.1:52130: remote error: tls: unknown certificate
+resumed { online: 2, registered: 3 }
+2026/12/29 17:54:23 http: TLS handshake error from 127.0.0.1:52132: remote error: tls: unknown certificate
+  ✘  1 admin-counts.spec.ts:7:1 › FT-001-AC-019 · Онлайн и зарегистрированные (8.5s)
+
+
+  1) admin-counts.spec.ts:7:1 › FT-001-AC-019 · Онлайн и зарегистрированные ────────────────────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('dd')
+    Expected: 0
+    Received: 2
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 5000ms
+      - waiting for locator('dd')
+        14 × locator resolved to 2 elements
+           - unexpected value "2"
+
+
+      72 |             expect(denied.status()).toBe(401)
+      73 |             expect(await denied.text()).toBe('')
+    > 74 |             await expect(page.locator('dd')).toHaveCount(0)
+         |                                              ^
+      75 |             await page.bringToFront()
+      76 |             await expect(page.getByLabel('Логин')).toBeVisible()
+      77 |             await page.screenshot({ path: info.outputPath('after-logout.png') })
+        at run (/home/serg/Projects/RODNIK/frontend/admin-counts.spec.ts:74:46)
+        at run (/home/serg/Projects/RODNIK/frontend/browser-site.ts:20:16)
+        at /home/serg/Projects/RODNIK/frontend/admin-counts.spec.ts:38:9
+        at run (/home/serg/Projects/RODNIK/frontend/browser-site.ts:20:16)
+        at /home/serg/Projects/RODNIK/frontend/admin-counts.spec.ts:13:3
+
+    Error Context: test-results/admin-counts-FT-001-AC-019-·-Онлайн-и-зарегистрированные/error-context.md
+
+  1 failed
+    admin-counts.spec.ts:7:1 › FT-001-AC-019 · Онлайн и зарегистрированные ─────────────────────────

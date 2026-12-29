@@ -1,0 +1,96 @@
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 42 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-Bei-3RIS.css              0.85 kB │ gzip:  0.41 kB
+dist-stage/assets/index-CDquBNpv.css                    4.10 kB │ gzip:  1.56 kB
+dist-stage/assets/AdminSignIn-DEt305uh.js               1.71 kB │ gzip:  0.90 kB
+dist-stage/assets/index-DJy75bvn.js                   144.80 kB │ gzip: 52.72 kB
+
+✓ built in 219ms
+
+Running 1 test using 1 worker
+
+(node:93) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 17:09:44 http: TLS handshake error from 127.0.0.1:37182: remote error: tls: unknown certificate
+2026/12/29 17:09:44 http: TLS handshake error from 127.0.0.1:37202: remote error: tls: unknown certificate
+First link in automated mobile scenario (ms) 520
+{ width: 360, height: 740 } {
+  cards: [
+    {
+      id: 'b90ae31e-afdb-4e2e-94c3-486f092da503',
+      name: 'Лола',
+      personId: '946d9ff6-6dfe-4ad3-9f42-bac9c02ca0e8',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: 'c314309d-e684-44cf-b16f-49061f0506b7',
+      name: 'Зуҳро',
+      personId: '9d6757fe-6fbb-4f56-b785-5f3f849e73ad',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '9d6757fe-6fbb-4f56-b785-5f3f849e73ad',
+      parentId: '946d9ff6-6dfe-4ad3-9f42-bac9c02ca0e8'
+    }
+  ],
+  marriages: [],
+  personId: '9d6757fe-6fbb-4f56-b785-5f3f849e73ad',
+  treeId: '68ba797c-d8f0-4f6e-aca1-1ac69596b2e6'
+} substituted child 403
+database parent=946d9ff6-6dfe-4ad3-9f42-bac9c02ca0e8 card=b90ae31e-afdb-4e2e-94c3-486f092da503 name=Лола child=9d6757fe-6fbb-4f56-b785-5f3f849e73ad
+database tree=68ba797c-d8f0-4f6e-aca1-1ac69596b2e6 card=c314309d-e684-44cf-b16f-49061f0506b7 person=9d6757fe-6fbb-4f56-b785-5f3f849e73ad name=Зуҳро
+2026/12/29 17:09:44 http: TLS handshake error from 127.0.0.1:51480: remote error: tls: unknown certificate
+2026/12/29 17:09:44 http: TLS handshake error from 127.0.0.1:51490: remote error: tls: unknown certificate
+2026/12/29 17:09:45 http: TLS handshake error from 127.0.0.1:51502: remote error: tls: unknown certificate
+2026/12/29 17:09:45 http: TLS handshake error from 127.0.0.1:51510: remote error: tls: unknown certificate
+{ width: 1440, height: 900 } {
+  cards: [
+    {
+      id: 'b90ae31e-afdb-4e2e-94c3-486f092da503',
+      name: 'Лола',
+      personId: '946d9ff6-6dfe-4ad3-9f42-bac9c02ca0e8',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: 'c314309d-e684-44cf-b16f-49061f0506b7',
+      name: 'Зуҳро',
+      personId: '9d6757fe-6fbb-4f56-b785-5f3f849e73ad',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '9d6757fe-6fbb-4f56-b785-5f3f849e73ad',
+      parentId: '946d9ff6-6dfe-4ad3-9f42-bac9c02ca0e8'
+    }
+  ],
+  marriages: [],
+  personId: '9d6757fe-6fbb-4f56-b785-5f3f849e73ad',
+  treeId: '68ba797c-d8f0-4f6e-aca1-1ac69596b2e6'
+} substituted child 403
+database parent=946d9ff6-6dfe-4ad3-9f42-bac9c02ca0e8 card=b90ae31e-afdb-4e2e-94c3-486f092da503 name=Лола child=9d6757fe-6fbb-4f56-b785-5f3f849e73ad
+database tree=68ba797c-d8f0-4f6e-aca1-1ac69596b2e6 card=c314309d-e684-44cf-b16f-49061f0506b7 person=9d6757fe-6fbb-4f56-b785-5f3f849e73ad name=Зуҳро
+  ✓  1 first-parent.spec.ts:7:1 › FT-001-AC-001 · Первая связь на телефоне и после входа на компьютере (3.0s)
+
+  1 passed (4.2s)

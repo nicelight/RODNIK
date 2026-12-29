@@ -1,0 +1,53 @@
+
+Running 1 test using 1 worker
+
+(node:17) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+151.0.7922.34 { width: 360, height: 740 } https://127.0.0.1:42424 mock admin after 600001 ms []
+  ✘  1 verify-heartbeat.spec.ts:3:1 › FT-001-AC-018 • границы таймера и отсутствие отправок из админки (342ms)
+
+
+  1) verify-heartbeat.spec.ts:3:1 › FT-001-AC-018 • границы таймера и отсутствие отправок из админки 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+    -     0,
+    +     600044,
+          "POST",
+          "1",
+          true,
+        ],
+      ]
+
+      37 |   await expect(page.getByLabel('Как вас зовут?')).toBeVisible()
+      38 |   const beat=(ms:number)=>[ms,'POST','1',true]
+    > 39 |   expect(await calls()).toEqual([beat(0)])
+         |                         ^
+      40 |   for(const tick of [1,2]){
+      41 |     await page.clock.runFor(299999)
+      42 |     expect(await calls()).toHaveLength(tick)
+        at /tmp/v024.7v2owA/frontend/verify-heartbeat.spec.ts:39:25
+
+    Error Context: test-results/verify-heartbeat-FT-001-AC-489c8-утствие-отправок-из-админки/error-context.md
+
+  1 failed
+    verify-heartbeat.spec.ts:3:1 › FT-001-AC-018 • границы таймера и отсутствие отправок из админки 
+
+Running 1 test using 1 worker
+
+(node:17) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+151.0.7922.34 { width: 360, height: 740 } https://127.0.0.1:42424 mock admin after 600001 ms []
+user after 1200001ms: 204, offline, 401 then no further POST [
+  [ 0, 'POST', '1', true ],
+  [ 300000, 'POST', '1', true ],
+  [ 600000, 'POST', '1', true ]
+]
+  ✓  1 verify-heartbeat.spec.ts:3:1 › FT-001-AC-018 • границы таймера и отсутствие отправок из админки (318ms)
+
+  1 passed (1.5s)

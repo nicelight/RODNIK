@@ -1,0 +1,157 @@
+
+> test:smoke
+> playwright test record-smoke.spec.ts telegram-sign-in.spec.ts start-tree.spec.ts first-parent.spec.ts admin-sign-in.spec.ts presence-heartbeat.spec.ts --reporter=list
+
+
+Running 6 tests using 6 workers
+
+(node:773) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:775) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:774) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:771) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 1509 http://127.0.0.1:46031 /tmp/rodnik-2171005049
+POST 201 {
+  id: '1da223f1-0730-40b5-afdd-7717ea02c032',
+  value: 'Проверка 3f5e53f1-ca7c-4b8e-b715-790af434a1a4'
+}
+Go 1509 SIGTERM
+Go 1648 http://127.0.0.1:43243 /tmp/rodnik-2171005049
+GET 200 {
+  id: '1da223f1-0730-40b5-afdd-7717ea02c032',
+  value: 'Проверка 3f5e53f1-ca7c-4b8e-b715-790af434a1a4'
+}
+Go 1648 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-2171005049
+  ✓  3 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (2.2s)
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:48924: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:48928: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:45592: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:44704: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:45612: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:44722: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:44728: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:44736: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:58270: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:58280: remote error: tls: unknown certificate
+2026/12/29 17:10:16 http: TLS handshake error from 127.0.0.1:58292: remote error: tls: unknown certificate
+GET 200
+a 0 POST 204
+POST before lost response {
+  cardId: 'b5a2a323-2d9a-4d4d-a336-2d6f1a93b06d',
+  treeId: '2458394c-ee8c-4c34-9ba0-211cfb1d16a9'
+}
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:58300: remote error: tls: unknown certificate
+b 0 POST 204
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:56988: remote error: tls: unknown certificate
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:57008: remote error: tls: unknown certificate
+POST 200
+GET 200
+First link in automated mobile scenario (ms) 825
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:57028: remote error: tls: unknown certificate
+  ✘  1 start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере (3.4s)
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:47036: remote error: tls: unknown certificate
+a 300 POST 204
+b 300 POST 204
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:47058: remote error: tls: unknown certificate
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:47074: remote error: tls: unknown certificate
+a 600 POST 204
+b 600 POST 204
+{ width: 360, height: 740 } {
+  cards: [
+    {
+      id: '057fd147-329b-4e59-9b1f-e0558d28b25a',
+      name: 'Зуҳро',
+      personId: '0b388bae-1135-4648-832d-466bfd682842',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: '105ffdae-5dd6-481d-8baf-c1f001df40ae',
+      name: 'Лола',
+      personId: '65d6ef54-46bb-497c-adeb-18612566b1bd',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '0b388bae-1135-4648-832d-466bfd682842',
+      parentId: '65d6ef54-46bb-497c-adeb-18612566b1bd'
+    }
+  ],
+  marriages: [],
+  personId: '0b388bae-1135-4648-832d-466bfd682842',
+  treeId: '16ebb3f7-a14c-4f87-929a-242bdc810315'
+} substituted child 403
+database parent=65d6ef54-46bb-497c-adeb-18612566b1bd card=105ffdae-5dd6-481d-8baf-c1f001df40ae name=Лола child=0b388bae-1135-4648-832d-466bfd682842
+database tree=16ebb3f7-a14c-4f87-929a-242bdc810315 card=057fd147-329b-4e59-9b1f-e0558d28b25a person=0b388bae-1135-4648-832d-466bfd682842 name=Зуҳро
+b 600 POST 204
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:42160: remote error: tls: unknown certificate
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:42168: remote error: tls: unknown certificate
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:58662: remote error: tls: unknown certificate
+2026/12/29 17:10:17 http: TLS handshake error from 127.0.0.1:55230: remote error: tls: unknown certificate
+t=900s, signed out [ 401, 401 ] total POSTs 7
+2026/12/29 17:10:18 http: TLS handshake error from 127.0.0.1:55234: remote error: tls: unknown certificate
+2026/12/29 17:10:18 http: TLS handshake error from 127.0.0.1:55240: remote error: tls: unknown certificate
+2026/12/29 17:10:18 http: TLS handshake error from 127.0.0.1:55252: remote error: tls: unknown certificate
+  ✓  6 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (3.9s)
+  ✓  2 telegram-sign-in.spec.ts:6:1 › FT-001-AC-004 · Вход через Telegram на телефоне и компьютере (4.4s)
+  ✓  4 admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход (4.4s)
+{ width: 1440, height: 900 } {
+  cards: [
+    {
+      id: '057fd147-329b-4e59-9b1f-e0558d28b25a',
+      name: 'Зуҳро',
+      personId: '0b388bae-1135-4648-832d-466bfd682842',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: '105ffdae-5dd6-481d-8baf-c1f001df40ae',
+      name: 'Лола',
+      personId: '65d6ef54-46bb-497c-adeb-18612566b1bd',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '0b388bae-1135-4648-832d-466bfd682842',
+      parentId: '65d6ef54-46bb-497c-adeb-18612566b1bd'
+    }
+  ],
+  marriages: [],
+  personId: '0b388bae-1135-4648-832d-466bfd682842',
+  treeId: '16ebb3f7-a14c-4f87-929a-242bdc810315'
+} substituted child 403
+database parent=65d6ef54-46bb-497c-adeb-18612566b1bd card=105ffdae-5dd6-481d-8baf-c1f001df40ae name=Лола child=0b388bae-1135-4648-832d-466bfd682842
+database tree=16ebb3f7-a14c-4f87-929a-242bdc810315 card=057fd147-329b-4e59-9b1f-e0558d28b25a person=0b388bae-1135-4648-832d-466bfd682842 name=Зуҳро
+  ✓  5 first-parent.spec.ts:7:1 › FT-001-AC-001 · Первая связь на телефоне и после входа на компьютере (4.6s)
+
+
+  1) start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере 
+
+    Error: route.continue: Route is already handled!
+
+      22 |           await context.route('**/*', route => {
+      23 |             const url = new URL(route.request().url())
+    > 24 |             if (url.origin === address) return route.continue()
+         |                                                              ^
+      25 |             if (url.href !== 'https://oauth.telegram.org/js/telegram-login.js') return route.abort()
+      26 |             return route.fulfill({ contentType: 'text/javascript', body: `
+      27 |               window.Telegram = { Login: { auth: async (options, done) => {
+        at /home/serg/Projects/RODNIK/frontend/start-tree.spec.ts:24:62
+
+    Error Context: test-results/start-tree-FT-001-AC-013-·-cd822-твета-и-входа-на-компьютере/error-context.md
+
+  1 failed
+    start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере 
+  5 passed (6.5s)

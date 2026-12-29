@@ -9,8 +9,18 @@ sql:
         out: internal/localcheck
   - engine: postgresql
     schema: migrations
-    queries: access/telegram_sign_in.sql
+    queries: [access/telegram_sign_in.sql, access/tree_membership.sql, access/admin_sign_in.sql, access/record_heartbeat.sql, access/account_counts.sql, access/list_accounts.sql]
     gen:
       go:
         package: access
         out: access
+        omit_unused_structs: true
+  - engine: postgresql
+    schema: migrations
+    queries: [tree/start_tree.sql, tree/add_parent.sql]
+    gen:
+      go:
+        package: tree
+        out: tree
+        omit_unused_structs: true
+        emit_empty_slices: true

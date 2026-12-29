@@ -1,0 +1,10 @@
+=== RUN   TestRedSession
+2026/12/29 16:19:50 OK   00001_telegram_sign_in.sql (3.98ms)
+2026/12/29 16:19:50 goose: successfully migrated database to version: 1
+    red_session_test.go:57: Replaced pending attempt and cross-application registration rejected. No accounts, devices or sessions.
+    red_session_test.go:93: Concurrent confirmation by an existing account in second profile returned 204 + 401. Total one account, two sessions and two devices.
+    red_session_test.go:116: Logout isolated, old key rejected on restart and renewal. Refreshed profile retained device. December 1 login expired March 1 independently of December 2 login.
+    red_session_test.go:122: Cluster removed.
+--- PASS: TestRedSession (0.87s)
+PASS
+ok  	rodnik/access	0.876s

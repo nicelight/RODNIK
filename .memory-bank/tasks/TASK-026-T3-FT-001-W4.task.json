@@ -1,7 +1,7 @@
 {
   "id": "TASK-026-T3-FT-001-W4",
   "title": "Открывать списки по обоим числам страницами по 50",
-  "status": "planned",
+  "status": "done",
   "wave": "W4",
   "feature": "FT-001",
   "tier": "T3",
@@ -85,7 +85,11 @@
   "evidence_required": [
     "FT-001-AC-020 — RED: выбор не открывает нужную страницу, данные смешиваются или выдаются постороннему. GREEN: запись экрана и ответы показывают 50+1 и 50+50+1 без дублей и пропусков, возврат на первую, отсутствие лишних полей и строк при отказе."
   ],
-  "verify": [],
+  "verify": [
+    "VERDICT: PASS\nFT-001-AC-020, REQ-043/044. Go и Playwright подтвердили 50+1 и 50+50+1 без пропусков и дублей, сброс на первую, границу 360 с, изоляцию двух БД и очистку данных после отказов 401/403. Четыре обязательные команды прошли. .protocols/TASK-026-T3-FT-001-W4/verification.md, .tasks/TASK-026-T3-FT-001-W4/verify-gates.log, .tasks/TASK-026-T3-FT-001-W4/verify-postgres.log, .tasks/TASK-026-T3-FT-001-W4/verify-browser.log, .tasks/TASK-026-T3-FT-001-W4/verify-browser-extra.log",
+    "SEMANTIC_VERDICT: semantic-pass\n.protocols/TASK-026-T3-FT-001-W4/red-verification.md",
+    "Закрыто по итогам независимой проверки. Проверены 51 онлайн из 101, пустой список, ровно 50, смена страниц и потеря доступа. .protocols/TASK-026-T3-FT-001-W4/handoff.md"
+  ],
   "runtime_context": {
     "forbidden_scope": [
       "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."

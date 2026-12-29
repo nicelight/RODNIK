@@ -1,0 +1,45 @@
+
+Running 1 test using 1 worker
+
+(node:17) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 16:55:33 http: TLS handshake error from 127.0.0.1:39066: remote error: tls: unknown certificate
+2026/12/29 16:55:33 http: TLS handshake error from 127.0.0.1:39076: remote error: tls: unknown certificate
+2026/12/29 16:55:34 http: TLS handshake error from 127.0.0.1:39104: remote error: tls: unknown certificate
+2026/12/29 16:55:34 http: TLS handshake error from 127.0.0.1:39130: remote error: tls: unknown certificate
+  ✘  1 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (6.6s)
+
+
+  1) presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках ───────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "a0",
+    -   "b0",
+    - ]
+    + Array []
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      47 |         await b.goto(address)
+      48 |         await expect(b.getByLabel('Как вас зовут?')).toBeVisible()
+    > 49 |         await expect.poll(() => beats.slice().sort()).toEqual(['a0', 'b0'])
+         |                                                       ^
+      50 |         await a.getByLabel('Как вас зовут?').fill('Зуҳро')
+      51 |         await a.getByText('Начать дерево').click()
+      52 |         await expect(a.getByRole('article')).toBeVisible()
+        at /home/serg/Projects/RODNIK/frontend/presence-heartbeat.spec.ts:49:55
+        at run (/home/serg/Projects/RODNIK/frontend/browser-site.ts:19:16)
+        at /home/serg/Projects/RODNIK/frontend/presence-heartbeat.spec.ts:13:5
+        at run (/home/serg/Projects/RODNIK/frontend/browser-site.ts:19:16)
+        at /home/serg/Projects/RODNIK/frontend/presence-heartbeat.spec.ts:11:3
+
+    Error Context: test-results/presence-heartbeat-FT-001-AC-018-·-Маячки-в-двух-вкладках/error-context.md
+
+  1 failed
+    presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках ────────────────────────

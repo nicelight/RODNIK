@@ -1,0 +1,56 @@
+
+Running 2 tests using 1 worker
+
+(node:86) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Вера move { x: 790, y: 411.75 } { x: 650, y: 411.75 }
+  ✘  1 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь (358ms)
+(node:159) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Вера move { x: 245.5, y: 313.25 } { x: 147.5, y: 313.25 }
+  ✘  2 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · касание (391ms)
+
+
+  1) portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь ──────────────────────────────────────────────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   140
+
+      27 |       const frame = () => page.evaluate(() => new Promise(requestAnimationFrame))
+      28 |       const close = (actual: Point, expected: Point) => {
+    > 29 |         expect(Math.abs(actual.x - expected.x)).toBeLessThan(1)
+         |                                                 ^
+      30 |         expect(Math.abs(actual.y - expected.y)).toBeLessThan(1)
+      31 |       }
+      32 |       const lines = async () => {
+        at close (/home/serg/Projects/RODNIK/frontend/portrait-drag.spec.ts:29:49)
+        at drag (/home/serg/Projects/RODNIK/frontend/portrait-drag.spec.ts:58:11)
+        at /home/serg/Projects/RODNIK/frontend/portrait-drag.spec.ts:73:7
+
+    Error Context: test-results/portrait-drag-FT-001-AC-006-·-мышь/error-context.md
+
+  2) portrait-drag.spec.ts:5:3 › FT-001-AC-006 · касание ───────────────────────────────────────────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   98
+
+      27 |       const frame = () => page.evaluate(() => new Promise(requestAnimationFrame))
+      28 |       const close = (actual: Point, expected: Point) => {
+    > 29 |         expect(Math.abs(actual.x - expected.x)).toBeLessThan(1)
+         |                                                 ^
+      30 |         expect(Math.abs(actual.y - expected.y)).toBeLessThan(1)
+      31 |       }
+      32 |       const lines = async () => {
+        at close (/home/serg/Projects/RODNIK/frontend/portrait-drag.spec.ts:29:49)
+        at drag (/home/serg/Projects/RODNIK/frontend/portrait-drag.spec.ts:58:11)
+        at /home/serg/Projects/RODNIK/frontend/portrait-drag.spec.ts:73:7
+
+    Error Context: test-results/portrait-drag-FT-001-AC-006-·-касание/error-context.md
+
+  2 failed
+    portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь ───────────────────────────────────────────────
+    portrait-drag.spec.ts:5:3 › FT-001-AC-006 · касание ────────────────────────────────────────────

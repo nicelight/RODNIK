@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+(node:19) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+initial [ 'Али', 'Лола', 'Умар', 'Вера' ] [ 100, 100, 72, 72 ]
+half [ 'Али', 'Лола', 'Умар', 'Вера' ] [ 100, 100, 36, 72 ]
+scale at geometry reads [
+  'scale(1)',
+  'scale(1)',
+  'scale(1)',
+  'scale(1.11111)',
+  'scale(1.11111)',
+  'scale(1.11111)',
+  'scale(1.11111)',
+  'scale(1.11111)',
+  'scale(1.11111)'
+]
+  ✘  1 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl (412ms)
+
+
+  1) tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl ────────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      73 |         })
+      74 |         console.log('scale at geometry reads', reads)
+    > 75 |         expect(reads.every(s => s === 'scale(1)')).toBe(true)
+         |                                                    ^
+      76 |         expect((await measure('base')).slice(2).map(Math.round)).toEqual([80, 80])
+      77 |         await wheel('Умар', 1500)
+      78 |         const small = await measure('min')
+        at /home/serg/Projects/RODNIK/frontend/tree-zoom.spec.ts:75:52
+
+    Error Context: test-results/tree-zoom-FT-001-AC-005-·-колесо-и-Ctrl/error-context.md
+
+  1 failed
+    tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl ─────────────────────────────────────────

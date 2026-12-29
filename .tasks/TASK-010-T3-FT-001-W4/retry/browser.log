@@ -1,0 +1,227 @@
+
+> test:smoke
+> playwright test record-smoke.spec.ts telegram-sign-in.spec.ts start-tree.spec.ts first-parent.spec.ts add-relative.spec.ts admin-sign-in.spec.ts admin-counts.spec.ts presence-heartbeat.spec.ts --reporter=list
+
+
+Running 8 tests using 6 workers
+
+(node:1323) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1327) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 2069 http://127.0.0.1:44367 /tmp/rodnik-1827699139
+POST 201 {
+  id: 'c94a4768-b4e7-47f5-a975-a8e8fabf0985',
+  value: 'Проверка 50f5f5fc-4d48-443d-871f-ba05bf09174e'
+}
+Go 2069 SIGTERM
+Go 2172 http://127.0.0.1:41687 /tmp/rodnik-1827699139
+GET 200 {
+  id: 'c94a4768-b4e7-47f5-a975-a8e8fabf0985',
+  value: 'Проверка 50f5f5fc-4d48-443d-871f-ba05bf09174e'
+}
+Go 2172 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-1827699139
+  ✓  3 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (2.2s)
+2026/12/29 18:22:06 http: TLS handshake error from 127.0.0.1:35936: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:48280: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:47814: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:50592: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:35964: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:35954: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:35968: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:48288: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:47840: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:50598: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:48304: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:47854: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:47866: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:50612: remote error: tls: unknown certificate
+empty { online: 0, registered: 0 }
+a 0 POST 204
+b 0 POST 204
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:59646: remote error: tls: unknown certificate
+2026/12/29 18:22:07 http: TLS handshake error from 127.0.0.1:59668: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59694: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59706: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59724: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59728: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59732: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59750: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59766: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59814: remote error: tls: unknown certificate
+b 300 POST 204
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59832: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59820: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59798: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59838: remote error: tls: unknown certificate
+First link in automated mobile scenario (ms) 1243
+a 300 POST 204
+a 600 POST 204
+b 600 POST 204
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59880: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59892: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:57862: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59900: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59914: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:59918: remote error: tls: unknown certificate
+{ width: 360, height: 740 } {
+  cards: [
+    {
+      id: '50f621db-0cca-4ad5-983d-9d9ee8d28841',
+      name: 'Зуҳро',
+      personId: '3ca2676d-a4b9-4899-a60b-fcf08b85cd55',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: 'fe8b0c97-8aca-4561-b198-0c91dfbbb57e',
+      name: 'Лола',
+      personId: 'c24c30d3-1a53-4051-a2f0-7a989dce7c48',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '3ca2676d-a4b9-4899-a60b-fcf08b85cd55',
+      parentId: 'c24c30d3-1a53-4051-a2f0-7a989dce7c48'
+    }
+  ],
+  marriages: [],
+  personId: '3ca2676d-a4b9-4899-a60b-fcf08b85cd55',
+  treeId: '57a1683c-5668-4e60-8322-273181b54dc0'
+} substituted child 403
+b 600 POST 204
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:57882: remote error: tls: unknown certificate
+database parent=c24c30d3-1a53-4051-a2f0-7a989dce7c48 card=fe8b0c97-8aca-4561-b198-0c91dfbbb57e name=Лола child=3ca2676d-a4b9-4899-a60b-fcf08b85cd55
+database tree=57a1683c-5668-4e60-8322-273181b54dc0 card=50f621db-0cca-4ad5-983d-9d9ee8d28841 person=3ca2676d-a4b9-4899-a60b-fcf08b85cd55 name=Зуҳро
+two-devices { online: 2, registered: 3 }
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:57896: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:57902: remote error: tls: unknown certificate
+t=900s, signed out [ 401, 401 ] total POSTs 7
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:45328: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:45344: remote error: tls: unknown certificate
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:45362: remote error: tls: unknown certificate
+  ✓  5 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (4.4s)
+2026/12/29 18:22:08 http: TLS handshake error from 127.0.0.1:43910: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:43940: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:43950: remote error: tls: unknown certificate
+{ width: 360, height: 740 } {"cards":[{"id":"5b220dda-4d40-49f3-8fb1-fca5dbb30b3f","name":"","personId":"f01e3091-8d0e-4975-9aa4-163fea43bfd2","revision":1,"variants":[]},{"id":"60b1ae1e-7d50-4191-8eaf-8bc5b41a25fd","name":"Лола","personId":"6b437cb5-b0b4-4d6c-9a4f-0ae4d94360cb","revision":1,"variants":["Лоло","Lola"]},{"id":"98ed3e2c-106f-4b97-92cd-38cf9103605a","name":"Саид","personId":"79539398-7f54-414c-a65b-e90440ca1959","revision":1,"variants":[]},{"id":"f62a45dc-df3d-4279-898e-c539875690fc","name":"Зуҳро","personId":"eda254fe-dbac-4fd6-8f91-bfd01f441417","revision":1,"variants":[]}],"links":[{"childId":"f01e3091-8d0e-4975-9aa4-163fea43bfd2","parentId":"6b437cb5-b0b4-4d6c-9a4f-0ae4d94360cb"},{"childId":"79539398-7f54-414c-a65b-e90440ca1959","parentId":"f01e3091-8d0e-4975-9aa4-163fea43bfd2"}],"marriages":[],"personId":"eda254fe-dbac-4fd6-8f91-bfd01f441417","treeId":"52cbe2e5-c5e3-44a3-b3ac-b32ca97d6c8e"}
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:34158: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:47832: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:48012: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:34178: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:47852: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:48034: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:48036: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:48048: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:34196: remote error: tls: unknown certificate
+before { online: 2, registered: 3 }
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:39018: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:39036: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:38124: remote error: tls: unknown certificate
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:38136: remote error: tls: unknown certificate
+GET 200
+2026/12/29 18:22:09 http: TLS handshake error from 127.0.0.1:38154: remote error: tls: unknown certificate
+boundary { online: 1, registered: 3 }
+{ width: 1440, height: 900 } {
+  cards: [
+    {
+      id: '50f621db-0cca-4ad5-983d-9d9ee8d28841',
+      name: 'Зуҳро',
+      personId: '3ca2676d-a4b9-4899-a60b-fcf08b85cd55',
+      revision: 1,
+      variants: []
+    },
+    {
+      id: 'fe8b0c97-8aca-4561-b198-0c91dfbbb57e',
+      name: 'Лола',
+      personId: 'c24c30d3-1a53-4051-a2f0-7a989dce7c48',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [
+    {
+      childId: '3ca2676d-a4b9-4899-a60b-fcf08b85cd55',
+      parentId: 'c24c30d3-1a53-4051-a2f0-7a989dce7c48'
+    }
+  ],
+  marriages: [],
+  personId: '3ca2676d-a4b9-4899-a60b-fcf08b85cd55',
+  treeId: '57a1683c-5668-4e60-8322-273181b54dc0'
+} substituted child 403
+  ✓  6 admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход (5.4s)
+database parent=c24c30d3-1a53-4051-a2f0-7a989dce7c48 card=fe8b0c97-8aca-4561-b198-0c91dfbbb57e name=Лола child=3ca2676d-a4b9-4899-a60b-fcf08b85cd55
+database tree=57a1683c-5668-4e60-8322-273181b54dc0 card=50f621db-0cca-4ad5-983d-9d9ee8d28841 person=3ca2676d-a4b9-4899-a60b-fcf08b85cd55 name=Зуҳро
+  ✓  4 first-parent.spec.ts:7:1 › FT-001-AC-001 · Первая связь на телефоне и после входа на компьютере (5.6s)
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:38184: remote error: tls: unknown certificate
+POST before lost response {
+  cardId: 'a2fc1422-b80d-4984-b6ed-8e964ed19922',
+  treeId: '339f49eb-8ef5-4d98-b850-4d68b8843320'
+}
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:38208: remote error: tls: unknown certificate
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:38226: remote error: tls: unknown certificate
+POST 200
+GET 200
+resumed { online: 2, registered: 3 }
+GET { width: 360, height: 740 } {
+  cards: [
+    {
+      id: 'a2fc1422-b80d-4984-b6ed-8e964ed19922',
+      name: 'Зуҳро',
+      personId: '5d133d68-9ccd-432b-93cb-670a1c6420dd',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [],
+  marriages: [],
+  personId: '5d133d68-9ccd-432b-93cb-670a1c6420dd',
+  treeId: '339f49eb-8ef5-4d98-b850-4d68b8843320'
+}
+database tree=339f49eb-8ef5-4d98-b850-4d68b8843320 card=a2fc1422-b80d-4984-b6ed-8e964ed19922 person=5d133d68-9ccd-432b-93cb-670a1c6420dd name=Зуҳро
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:37372: remote error: tls: unknown certificate
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:37390: remote error: tls: unknown certificate
+{ width: 1440, height: 900 } {"cards":[{"id":"5b220dda-4d40-49f3-8fb1-fca5dbb30b3f","name":"","personId":"f01e3091-8d0e-4975-9aa4-163fea43bfd2","revision":1,"variants":[]},{"id":"60b1ae1e-7d50-4191-8eaf-8bc5b41a25fd","name":"Лола","personId":"6b437cb5-b0b4-4d6c-9a4f-0ae4d94360cb","revision":1,"variants":["Лоло","Lola"]},{"id":"98ed3e2c-106f-4b97-92cd-38cf9103605a","name":"Саид","personId":"79539398-7f54-414c-a65b-e90440ca1959","revision":1,"variants":[]},{"id":"f62a45dc-df3d-4279-898e-c539875690fc","name":"Зуҳро","personId":"eda254fe-dbac-4fd6-8f91-bfd01f441417","revision":1,"variants":[]}],"links":[{"childId":"f01e3091-8d0e-4975-9aa4-163fea43bfd2","parentId":"6b437cb5-b0b4-4d6c-9a4f-0ae4d94360cb"},{"childId":"79539398-7f54-414c-a65b-e90440ca1959","parentId":"f01e3091-8d0e-4975-9aa4-163fea43bfd2"}],"marriages":[],"personId":"eda254fe-dbac-4fd6-8f91-bfd01f441417","treeId":"52cbe2e5-c5e3-44a3-b3ac-b32ca97d6c8e"}
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:37406: remote error: tls: unknown certificate
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:37418: remote error: tls: unknown certificate
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:37444: remote error: tls: unknown certificate
+  ✓  2 add-relative.spec.ts:7:1 › FT-001-AC-014 · Три поколения через безымянную карточку (6.3s)
+GET 200
+shared logout: empty 401, both tabs cleared
+ordinary cookie: 403 on focus, summary cleared
+2026/12/29 18:22:10 http: TLS handshake error from 127.0.0.1:36228: remote error: tls: unknown certificate
+2026/12/29 18:22:11 http: TLS handshake error from 127.0.0.1:36246: remote error: tls: unknown certificate
+  ✓  1 admin-counts.spec.ts:7:1 › FT-001-AC-019 · Онлайн и зарегистрированные (6.6s)
+GET { width: 1440, height: 900 } {
+  cards: [
+    {
+      id: 'a2fc1422-b80d-4984-b6ed-8e964ed19922',
+      name: 'Зуҳро',
+      personId: '5d133d68-9ccd-432b-93cb-670a1c6420dd',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [],
+  marriages: [],
+  personId: '5d133d68-9ccd-432b-93cb-670a1c6420dd',
+  treeId: '339f49eb-8ef5-4d98-b850-4d68b8843320'
+}
+database tree=339f49eb-8ef5-4d98-b850-4d68b8843320 card=a2fc1422-b80d-4984-b6ed-8e964ed19922 person=5d133d68-9ccd-432b-93cb-670a1c6420dd name=Зуҳро
+  ✓  7 start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере (4.8s)
+2026/12/29 18:22:11 http: TLS handshake error from 127.0.0.1:46274: remote error: tls: unknown certificate
+2026/12/29 18:22:11 http: TLS handshake error from 127.0.0.1:46290: remote error: tls: unknown certificate
+  ✓  8 telegram-sign-in.spec.ts:6:1 › FT-001-AC-004 · Вход через Telegram на телефоне и компьютере (3.6s)
+
+  8 passed (9.8s)

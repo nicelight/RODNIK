@@ -21,8 +21,15 @@ type site struct{ service *Service }
 
 func Register(mux *http.ServeMux, service *Service) {
 	HandlerWithOptions(site{service}, StdHTTPServerOptions{
-		BaseRouter:       mux,
-		ErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, _ error) { w.WriteHeader(403) },
+		BaseRouter: mux,
+		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
+			w.Header().Set("Cache-Control", "no-store")
+			if r.Method == "GET" {
+				w.WriteHeader(400)
+				return
+			}
+			w.WriteHeader(403)
+		},
 		Middlewares: []MiddlewareFunc{func(next http.Handler) http.Handler {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Cache-Control", "no-store")

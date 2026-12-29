@@ -1,0 +1,96 @@
+
+Running 3 tests using 1 worker
+
+(node:15) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+three []
+  ✘  1 tree-selection.spec.ts:4:3 › FT-001-AC-009 · рамка (714ms)
+(node:88) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+spouses []
+  ✘  2 tree-selection.spec.ts:4:3 › FT-001-AC-009 · два брака (724ms)
+(node:164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tree-selection.spec.ts:4:3 › FT-001-AC-009 · касание (5.2s)
+
+
+  1) tree-selection.spec.ts:4:3 › FT-001-AC-009 · рамка ────────────────────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   "Аня",
+    -   "Борис",
+    -   "Яна",
+    - ]
+    + Array []
+
+      33 |         console.log(name, ids)
+      34 |         await page.screenshot({ path: info.outputPath(name + '.png') })
+    > 35 |         expect(ids).toEqual(expected.sort())
+         |                     ^
+      36 |         await expect(page.locator('article [aria-pressed=true], form strong, dialog[open]')).toHaveCount(0)
+      37 |       }
+      38 |       if (mobile) {
+        at check (/home/serg/Projects/RODNIK/frontend/tree-selection.spec.ts:35:21)
+        at /home/serg/Projects/RODNIK/frontend/tree-selection.spec.ts:70:7
+
+    Error Context: ../.tasks/TASK-014-T2-FT-001-W4/red/tree-selection-FT-001-AC-009-·-рамка/error-context.md
+
+  2) tree-selection.spec.ts:4:3 › FT-001-AC-009 · два брака ────────────────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "Вера",
+    -   "Лола",
+    - ]
+    + Array []
+
+      33 |         console.log(name, ids)
+      34 |         await page.screenshot({ path: info.outputPath(name + '.png') })
+    > 35 |         expect(ids).toEqual(expected.sort())
+         |                     ^
+      36 |         await expect(page.locator('article [aria-pressed=true], form strong, dialog[open]')).toHaveCount(0)
+      37 |       }
+      38 |       if (mobile) {
+        at check (/home/serg/Projects/RODNIK/frontend/tree-selection.spec.ts:35:21)
+        at /home/serg/Projects/RODNIK/frontend/tree-selection.spec.ts:69:40
+
+    Error Context: ../.tasks/TASK-014-T2-FT-001-W4/red/tree-selection-FT-001-AC-009-·-два-брака/error-context.md
+
+  3) tree-selection.spec.ts:4:3 › FT-001-AC-009 · касание ──────────────────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: 'Выбрать' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Выбрать' })
+
+
+      38 |       if (mobile) {
+      39 |         const select = page.getByRole('button', { name: 'Выбрать' })
+    > 40 |         await expect(select).toBeVisible()
+         |                              ^
+      41 |         await select.tap()
+      42 |         for (const id of ['И11', 'И12', 'Лола', 'Али']) await portrait(id).tap()
+      43 |         await check('touch', ['И11', 'И12'])
+        at /home/serg/Projects/RODNIK/frontend/tree-selection.spec.ts:40:30
+
+    Error Context: ../.tasks/TASK-014-T2-FT-001-W4/red/tree-selection-FT-001-AC-009-·-касание/error-context.md
+
+  3 failed
+    tree-selection.spec.ts:4:3 › FT-001-AC-009 · рамка ─────────────────────────────────────────────
+    tree-selection.spec.ts:4:3 › FT-001-AC-009 · два брака ─────────────────────────────────────────
+    tree-selection.spec.ts:4:3 › FT-001-AC-009 · касание ───────────────────────────────────────────

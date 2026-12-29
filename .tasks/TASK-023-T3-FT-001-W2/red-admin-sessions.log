@@ -1,0 +1,11 @@
+=== RUN   TestRedAdminSessions
+2026/12/29 16:53:12 OK   00001_telegram_sign_in.sql (4.65ms)
+2026/12/29 16:53:12 OK   00002_start_tree.sql (7.54ms)
+2026/12/29 16:53:12 OK   00003_admin_sessions.sql (1.09ms)
+2026/12/29 16:53:12 goose: successfully migrated database to version: 3
+    red_admin_sessions_test.go:66: Concurrent logout 204 + 401, revoked session denied, other session active
+    red_admin_sessions_test.go:78: 2027-11-30 to 2028-02-29, one microsecond before expiry 204, at expiry 401, both expiry dates unchanged, one revocation, zero accounts
+    red_admin_sessions_test.go:84: cluster removed
+--- PASS: TestRedAdminSessions (0.67s)
+PASS
+ok  	rodnik/access	0.674s

@@ -1,0 +1,25 @@
+=== RUN   TestRedCountsSessions
+=== RUN   TestRedCountsSessions/registration_and_logout_over_HTTP
+2026/12/29 17:51:37 OK   00001_telegram_sign_in.sql (3.92ms)
+2026/12/29 17:51:37 OK   00002_start_tree.sql (7.6ms)
+2026/12/29 17:51:37 OK   00003_admin_sessions.sql (1.05ms)
+2026/12/29 17:51:37 OK   00004_last_heartbeat.sql (486.1µs)
+2026/12/29 17:51:37 goose: successfully migrated database to version: 4
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":0,"registered":0}
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":0,"registered":0}
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":0,"registered":1}
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":0,"registered":1}
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":1,"registered":1}
+    red_counts_sessions_test.go:67: t=300s GET counts 401 
+    red_counts_sessions_test.go:68: t=300s GET counts 401 
+    red_counts_sessions_test.go:28: t=659s GET counts 200 {"online":1,"registered":1}
+    red_counts_sessions_test.go:28: t=660s GET counts 200 {"online":0,"registered":1}
+    red_counts_sessions_test.go:83: one server time per count, two user sessions revoked, last beat t=300s unchanged, second administrator active
+    red_counts_sessions_test.go:85: t=660s GET counts 401 
+    red_counts_sessions_test.go:86: disabled administrator denied
+=== NAME  TestRedCountsSessions
+    red_counts_sessions_test.go:93: temporary cluster removed
+--- PASS: TestRedCountsSessions (0.78s)
+    --- PASS: TestRedCountsSessions/registration_and_logout_over_HTTP (0.19s)
+PASS
+ok  	rodnik/access	0.782s

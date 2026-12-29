@@ -1,0 +1,9 @@
+2026/12/29 17:57:12 http: TLS handshake error from 127.0.0.1:45310: remote error: tls: unknown certificate
+2026/12/29 17:57:12 http: TLS handshake error from 127.0.0.1:45318: remote error: tls: unknown certificate
+2026/12/29 17:57:12 http: TLS handshake error from 127.0.0.1:45338: remote error: tls: unknown certificate
+2026/12/29 17:57:12 http: TLS handshake error from 127.0.0.1:45350: remote error: tls: unknown certificate
+2026/12/29 17:57:12 http: TLS handshake error from 127.0.0.1:45364: remote error: tls: unknown certificate
+Both tabs 0/3. Holding a real server response 200 for the first tab.
+Logout 204. Login forms in both tabs. GET 401 empty.
+Late 200 with 0/3 delivered. No counters in either tab.
+cluster removed

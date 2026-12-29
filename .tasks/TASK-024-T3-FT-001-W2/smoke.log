@@ -1,0 +1,114 @@
+
+> test:smoke
+> playwright test record-smoke.spec.ts telegram-sign-in.spec.ts start-tree.spec.ts admin-sign-in.spec.ts presence-heartbeat.spec.ts --reporter=list
+
+
+Running 5 tests using 5 workers
+
+(node:98) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:102) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:99) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 732 http://127.0.0.1:35577 /tmp/rodnik-2317930745
+POST 201 {
+  id: '3ee466f0-7013-4e8f-aeb0-fa48f980c6f5',
+  value: 'Проверка e323fe15-8e7d-4838-a29a-2c031a36979c'
+}
+Go 732 SIGTERM
+Go 836 http://127.0.0.1:45185 /tmp/rodnik-2317930745
+GET 200 {
+  id: '3ee466f0-7013-4e8f-aeb0-fa48f980c6f5',
+  value: 'Проверка e323fe15-8e7d-4838-a29a-2c031a36979c'
+}
+Go 836 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-2317930745
+  ✓  5 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (2.0s)
+2026/12/29 16:57:43 http: TLS handshake error from 127.0.0.1:58928: remote error: tls: unknown certificate
+2026/12/29 16:57:43 http: TLS handshake error from 127.0.0.1:51212: remote error: tls: unknown certificate
+2026/12/29 16:57:43 http: TLS handshake error from 127.0.0.1:58960: remote error: tls: unknown certificate
+2026/12/29 16:57:43 http: TLS handshake error from 127.0.0.1:51236: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:58550: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:58554: remote error: tls: unknown certificate
+a 0 POST 204
+GET 200
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:58970: remote error: tls: unknown certificate
+b 0 POST 204
+POST before lost response {
+  cardId: 'a93075ab-ca10-4b3e-aaca-c8549976c877',
+  treeId: 'c6c42734-28c7-4be4-8f8c-95fc34f3bcff'
+}
+a 300 POST 204
+b 300 POST 204
+POST 200
+GET 200
+a 600 POST 204
+b 600 POST 204
+GET { width: 360, height: 740 } {
+  cards: [
+    {
+      id: 'a93075ab-ca10-4b3e-aaca-c8549976c877',
+      name: 'Зуҳро',
+      personId: 'dbd024d3-6b81-4712-a0af-246ef20e121c',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [],
+  marriages: [],
+  personId: 'dbd024d3-6b81-4712-a0af-246ef20e121c',
+  treeId: 'c6c42734-28c7-4be4-8f8c-95fc34f3bcff'
+}
+database tree=c6c42734-28c7-4be4-8f8c-95fc34f3bcff card=a93075ab-ca10-4b3e-aaca-c8549976c877 person=dbd024d3-6b81-4712-a0af-246ef20e121c name=Зуҳро
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:53550: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:58982: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:58996: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:53572: remote error: tls: unknown certificate
+b 600 POST 204
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:33052: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:53582: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:33062: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:33078: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:33090: remote error: tls: unknown certificate
+2026/12/29 16:57:44 http: TLS handshake error from 127.0.0.1:33098: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:33428: remote error: tls: unknown certificate
+t=900s, signed out [ 401, 401 ] total POSTs 7
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:33440: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:33446: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:33454: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:33462: remote error: tls: unknown certificate
+  ✓  4 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (3.5s)
+GET 200
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:33124: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:33134: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:45370: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:45390: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:45414: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:45420: remote error: tls: unknown certificate
+2026/12/29 16:57:45 http: TLS handshake error from 127.0.0.1:45430: remote error: tls: unknown certificate
+  ✓  1 admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход (4.1s)
+GET { width: 1440, height: 900 } {
+  cards: [
+    {
+      id: 'a93075ab-ca10-4b3e-aaca-c8549976c877',
+      name: 'Зуҳро',
+      personId: 'dbd024d3-6b81-4712-a0af-246ef20e121c',
+      revision: 1,
+      variants: []
+    }
+  ],
+  links: [],
+  marriages: [],
+  personId: 'dbd024d3-6b81-4712-a0af-246ef20e121c',
+  treeId: 'c6c42734-28c7-4be4-8f8c-95fc34f3bcff'
+}
+database tree=c6c42734-28c7-4be4-8f8c-95fc34f3bcff card=a93075ab-ca10-4b3e-aaca-c8549976c877 person=dbd024d3-6b81-4712-a0af-246ef20e121c name=Зуҳро
+  ✓  3 telegram-sign-in.spec.ts:6:1 › FT-001-AC-004 · Вход через Telegram на телефоне и компьютере (4.2s)
+  ✓  2 start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере (4.3s)
+
+  5 passed (6.0s)

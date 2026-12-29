@@ -1,0 +1,102 @@
+
+Running 2 tests using 1 worker
+
+(node:15) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 (448ms)
+(node:91) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 (720ms)
+
+
+  1) tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 ──────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 22
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "Александр Миронов",
+    +     "Елизавета Николаева",
+    +   ],
+    +   Array [
+    +     "Александра Миронова",
+    +     "Е",
+    +   ],
+    +   Array [
+    +     "Александра Миронова",
+    +     "Виктория Кузнецова",
+    +   ],
+    +   Array [
+    +     "Виктория Кузнецова",
+    +     "Александра Миронова",
+    +   ],
+    +   Array [
+    +     "Елизавета Николаева",
+    +     "Александр Миронов",
+    +   ],
+    + ]
+
+      130 |       })
+      131 |       await page.screenshot({ path: info.outputPath('long-names.png'), scale: 'css' })
+    > 132 |       expect(collisions).toEqual([])
+          |                          ^
+      133 |       for (const name of labels.filter(Boolean)) {
+      134 |         await expect(page.getByRole('heading', { name, exact: true })).toBeInViewport({ ratio: 1 })
+      135 |       }
+        at /home/serg/Projects/RODNIK/frontend/tree-layout.spec.ts:132:26
+
+    Error Context: ../.tasks/TASK-009-T2-FT-001-W3/retry-red/tree-layout-FT-001-AC-008--43f5d-имена-пары-и-соседей-на-393/error-context.md
+
+  2) tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 ─────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 26
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "Александр Миронов",
+    +     "У",
+    +   ],
+    +   Array [
+    +     "Александр Миронов",
+    +     "Елизавета Николаева",
+    +   ],
+    +   Array [
+    +     "Александра Миронова",
+    +     "Е",
+    +   ],
+    +   Array [
+    +     "Александра Миронова",
+    +     "Виктория Кузнецова",
+    +   ],
+    +   Array [
+    +     "Виктория Кузнецова",
+    +     "Александра Миронова",
+    +   ],
+    +   Array [
+    +     "Елизавета Николаева",
+    +     "Александр Миронов",
+    +   ],
+    + ]
+
+      130 |       })
+      131 |       await page.screenshot({ path: info.outputPath('long-names.png'), scale: 'css' })
+    > 132 |       expect(collisions).toEqual([])
+          |                          ^
+      133 |       for (const name of labels.filter(Boolean)) {
+      134 |         await expect(page.getByRole('heading', { name, exact: true })).toBeInViewport({ ratio: 1 })
+      135 |       }
+        at /home/serg/Projects/RODNIK/frontend/tree-layout.spec.ts:132:26
+
+    Error Context: ../.tasks/TASK-009-T2-FT-001-W3/retry-red/tree-layout-FT-001-AC-008--23f81-мена-пары-и-соседей-на-1440/error-context.md
+
+  2 failed
+    tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 ───────────────
+    tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 ──────────────

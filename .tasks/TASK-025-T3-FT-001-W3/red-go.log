@@ -1,0 +1,19 @@
+=== RUN   TestCountsFT001AC019
+=== RUN   TestCountsFT001AC019/two_environments
+2026/12/29 17:44:08 OK   00001_telegram_sign_in.sql (3.97ms)
+2026/12/29 17:44:08 OK   00002_start_tree.sql (7.78ms)
+2026/12/29 17:44:08 OK   00003_admin_sessions.sql (958.26µs)
+2026/12/29 17:44:08 OK   00004_last_heartbeat.sql (495.68µs)
+2026/12/29 17:44:08 goose: successfully migrated database to version: 4
+2026/12/29 17:44:08 OK   00001_telegram_sign_in.sql (3.85ms)
+2026/12/29 17:44:08 OK   00002_start_tree.sql (7.63ms)
+2026/12/29 17:44:08 OK   00003_admin_sessions.sql (944.14µs)
+2026/12/29 17:44:08 OK   00004_last_heartbeat.sql (582.22µs)
+2026/12/29 17:44:08 goose: successfully migrated database to version: 4
+    account_counts_test.go:82: t=0s GET counts 404 404 page not found
+    account_counts_test.go:82: expected 200 no-store
+--- FAIL: TestCountsFT001AC019 (1.31s)
+    --- FAIL: TestCountsFT001AC019/two_environments (0.14s)
+FAIL
+FAIL	rodnik/access	1.315s
+FAIL

@@ -1,0 +1,25 @@
+=== RUN   TestVerifyFirstParent
+2026/12/29 17:13:37 OK   00001_telegram_sign_in.sql (3.98ms)
+2026/12/29 17:13:37 OK   00002_start_tree.sql (7.28ms)
+2026/12/29 17:13:37 OK   00003_admin_sessions.sql (840µs)
+2026/12/29 17:13:37 OK   00004_last_heartbeat.sql (432.25µs)
+2026/12/29 17:13:37 goose: successfully migrated database to version: 4
+    verify_parent_test.go:34: POST /api/tree → 200 {"cardId":"5a4f21dd-7f0b-4744-8019-c6b256761795","treeId":"4c48b740-de59-4c0a-9501-e815cc5d81c6"}
+    verify_parent_test.go:34: POST /api/tree → 200 {"cardId":"29e90e62-5efe-4f11-9f2d-54047d4bd2af","treeId":"71699b35-8b00-4d84-a76c-b6d38e06921c"}
+    verify_parent_test.go:38: GET /api/tree → 200 {"tree":{"cards":[{"id":"5a4f21dd-7f0b-4744-8019-c6b256761795","name":"Маърифат","personId":"d4826269-5800-4adf-ae54-d6f8cea99801","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"d4826269-5800-4adf-ae54-d6f8cea99801","treeId":"4c48b740-de59-4c0a-9501-e815cc5d81c6"}}
+    verify_parent_test.go:38: GET /api/tree → 200 {"tree":{"cards":[{"id":"29e90e62-5efe-4f11-9f2d-54047d4bd2af","name":"Маърифат","personId":"332ec670-460c-43a0-858b-8f849e55697a","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"332ec670-460c-43a0-858b-8f849e55697a","treeId":"71699b35-8b00-4d84-a76c-b6d38e06921c"}}
+    verify_parent_test.go:76: valid session X-Rodnik="" -> empty 403, unchanged
+    verify_parent_test.go:76: valid session X-Rodnik="0" -> empty 403, unchanged
+    verify_parent_test.go:78: POST /api/tree/parents → 403 
+    verify_parent_test.go:85: POST /api/tree/parents → 503 
+    verify_parent_test.go:88: cross-family denial and deferred commit failure preserved all five tables
+    verify_parent_test.go:93: POST /api/tree/parents → 200 {"card":{"id":"71f75e14-264d-407c-843c-3ff13fa9a649","name":"Маърифат","personId":"75069038-f265-4860-ad19-2c4e5835b2f0","revision":1,"variants":[]},"link":{"childId":"d4826269-5800-4adf-ae54-d6f8cea99801","parentId":"75069038-f265-4860-ad19-2c4e5835b2f0"}}
+2026/12/29 17:13:37 goose: no migrations to run. current version: 4
+    verify_parent_test.go:38: GET /api/tree → 200 {"tree":{"cards":[{"id":"5a4f21dd-7f0b-4744-8019-c6b256761795","name":"Маърифат","personId":"d4826269-5800-4adf-ae54-d6f8cea99801","revision":1,"variants":[]},{"id":"71f75e14-264d-407c-843c-3ff13fa9a649","name":"Маърифат","personId":"75069038-f265-4860-ad19-2c4e5835b2f0","revision":1,"variants":[]}],"links":[{"childId":"d4826269-5800-4adf-ae54-d6f8cea99801","parentId":"75069038-f265-4860-ad19-2c4e5835b2f0"}],"marriages":[],"personId":"d4826269-5800-4adf-ae54-d6f8cea99801","treeId":"4c48b740-de59-4c0a-9501-e815cc5d81c6"}}
+    verify_parent_test.go:107: POST /api/tree/parents → 403 
+    verify_parent_test.go:110: GET /api/tree?treeId=71699b35-8b00-4d84-a76c-b6d38e06921c → 403 
+    verify_parent_test.go:123: same spelling, different IDs, rights after reopen and sqlc link verified
+    verify_parent_test.go:132: disposable cluster removed
+--- PASS: TestVerifyFirstParent (0.69s)
+PASS
+ok  	rodnik/cmd/rodnik	0.688s

@@ -1,0 +1,64 @@
+
+Running 2 tests using 1 worker
+
+(node:86) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+initial [ 'Али', 'Лола', 'Умар', 'Вера' ] [ 100, 100, 72, 72 ]
+half [ 'Али', 'Лола', 'Умар', 'Вера' ] [ 100, 100, 72, 72 ]
+  ✘  1 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl (380ms)
+(node:160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+initial [ 'Али', 'Лола', 'Умар', 'Вера' ] [ 70, 70, 50.390625, 50.390625 ]
+  ✘  2 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · кнопки (1.9s)
+
+
+  1) tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl ────────────────────────────────────────
+
+    Error: expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 36
+    Received: 72
+
+    Expected precision:    1
+    Expected difference: < 0.05
+    Received difference:   36
+
+      39 |         }
+      40 |         await wheel('Умар', 1500)
+    > 41 |         expect((await measure('half'))[2]).toBeCloseTo(original[2]/2, 1)
+         |                                            ^
+      42 |         await wheel('Умар', -500)
+      43 |         await wheel('Вера', -2000 * (80/original[3] - 1), false)
+      44 |         expect((await measure('base')).slice(2).map(Math.round)).toEqual([80, 80])
+        at /home/serg/Projects/RODNIK/frontend/tree-zoom.spec.ts:41:44
+
+    Error Context: test-results/tree-zoom-FT-001-AC-005-·-колесо-и-Ctrl/error-context.md
+
+  2) tree-zoom.spec.ts:12:3 › FT-001-AC-005 · кнопки ───────────────────────────────────────────────
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator: getByRole('button', { name: 'Приблизить', exact: true })
+    Expected: in viewport
+    Timeout: 1500ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeInViewport" with timeout 1500ms
+      - waiting for getByRole('button', { name: 'Приблизить', exact: true })
+
+
+      60 |         const plus = button('Приблизить'), minus = button('Отдалить')
+      61 |         for (const control of [plus, minus]) {
+    > 62 |           await expect(control).toBeInViewport({ ratio: 1, timeout: 1500 })
+         |                                 ^
+      63 |           const box = (await control.boundingBox())!
+      64 |           expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+      65 |         }
+        at /home/serg/Projects/RODNIK/frontend/tree-zoom.spec.ts:62:33
+
+    Error Context: test-results/tree-zoom-FT-001-AC-005-·-кнопки/error-context.md
+
+  2 failed
+    tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl ─────────────────────────────────────────
+    tree-zoom.spec.ts:12:3 › FT-001-AC-005 · кнопки ────────────────────────────────────────────────

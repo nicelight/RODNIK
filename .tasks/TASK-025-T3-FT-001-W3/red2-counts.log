@@ -1,0 +1,36 @@
+=== RUN   TestRedCountsSessions
+=== RUN   TestRedCountsSessions/registration_and_logout_over_HTTP
+2026/12/29 17:59:20 OK   00001_telegram_sign_in.sql (4.38ms)
+2026/12/29 17:59:20 OK   00002_start_tree.sql (8.08ms)
+2026/12/29 17:59:20 OK   00003_admin_sessions.sql (905.67µs)
+2026/12/29 17:59:20 OK   00004_last_heartbeat.sql (501.68µs)
+2026/12/29 17:59:20 goose: successfully migrated database to version: 4
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":0,"registered":0}
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":0,"registered":0}
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":0,"registered":1}
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":0,"registered":1}
+    red_counts_sessions_test.go:28: t=0s GET counts 200 {"online":1,"registered":1}
+    red_counts_sessions_test.go:67: t=300s GET counts 401 
+    red_counts_sessions_test.go:68: t=300s GET counts 401 
+    red_counts_sessions_test.go:28: t=659s GET counts 200 {"online":1,"registered":1}
+    red_counts_sessions_test.go:28: t=660s GET counts 200 {"online":0,"registered":1}
+    red_counts_sessions_test.go:83: one server time per count, two user sessions revoked, last beat t=300s unchanged, second administrator active
+    red_counts_sessions_test.go:85: t=660s GET counts 401 
+    red_counts_sessions_test.go:86: disabled administrator denied
+=== NAME  TestRedCountsSessions
+    red_counts_sessions_test.go:93: temporary cluster removed
+--- PASS: TestRedCountsSessions (0.82s)
+    --- PASS: TestRedCountsSessions/registration_and_logout_over_HTTP (0.19s)
+PASS
+ok  	rodnik/access	0.819s
+2026/12/29 17:59:23 http: TLS handshake error from 127.0.0.1:40832: remote error: tls: unknown certificate
+2026/12/29 17:59:23 http: TLS handshake error from 127.0.0.1:40854: remote error: tls: unknown certificate
+2026/12/29 17:59:23 http: TLS handshake error from 127.0.0.1:40868: remote error: tls: unknown certificate
+2026/12/29 17:59:23 http: TLS handshake error from 127.0.0.1:40880: remote error: tls: unknown certificate
+2026/12/29 17:59:23 http: TLS handshake error from 127.0.0.1:40874: remote error: tls: unknown certificate
+Before logout [ '0', '3' ] [ '0', '3' ]
+POST logout 204
+After logout, GET counts 401 empty, first tab focused [] second tab []
+2026/12/29 17:59:23 http: TLS handshake error from 127.0.0.1:40926: remote error: tls: unknown certificate
+After reload []
+cluster removed

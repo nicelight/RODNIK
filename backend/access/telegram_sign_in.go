@@ -21,15 +21,18 @@ var denied = errors.New("access denied")
 var unavailable = errors.New("Telegram Login not configured")
 
 type Service struct {
-	db       *sql.DB
-	now      func() time.Time
-	clientID int64
-	verifier *oidc.IDTokenVerifier
+	adminLogin, adminPassword string
+	db                        *sql.DB
+	now                       func() time.Time
+	clientID                  int64
+	verifier                  *oidc.IDTokenVerifier
 }
 
-func NewService(db *sql.DB, clientID string) *Service {
+func NewService(db *sql.DB, clientID, adminLogin, adminPassword string) *Service {
 	ctx := oidc.ClientContext(context.Background(), &http.Client{Timeout: 8 * time.Second})
-	return newService(db, clientID, oidc.NewRemoteKeySet(ctx, issuer+"/.well-known/jwks.json"), time.Now)
+	s := newService(db, clientID, oidc.NewRemoteKeySet(ctx, issuer+"/.well-known/jwks.json"), time.Now)
+	s.adminLogin, s.adminPassword = adminLogin, adminPassword
+	return s
 }
 
 func newService(db *sql.DB, clientID string, keys oidc.KeySet, now func() time.Time) *Service {
@@ -162,7 +165,12 @@ func (s *Service) CurrentAccount(ctx context.Context, key string) (int64, error)
 }
 
 func (s *Service) logout(ctx context.Context, key string) error {
-	count, err := New(s.db).SignOut(ctx, SignOutParams{SessionHash: digest(key), NowAt: s.now()})
+	q := New(s.db)
+	now, hash := s.now(), digest(key)
+	count, err := q.SignOut(ctx, SignOutParams{SessionHash: hash, NowAt: now})
+	if err == nil && count == 0 {
+		count, err = q.SignOutAdmin(ctx, SignOutAdminParams{SessionHash: hash, NowAt: now})
+	}
 	if err == nil && count == 0 {
 		return denied
 	}

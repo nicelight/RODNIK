@@ -1,7 +1,7 @@
 {
   "id": "TASK-017-T2-FT-001-W5",
   "title": "Возвращать шарик при наложении на соседа",
-  "status": "planned",
+  "status": "ready",
   "wave": "W5",
   "feature": "FT-001",
   "tier": "T2",

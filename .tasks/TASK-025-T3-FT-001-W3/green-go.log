@@ -1,0 +1,36 @@
+=== RUN   TestCountsFT001AC019
+=== RUN   TestCountsFT001AC019/two_environments
+2026/12/29 17:45:30 OK   00001_telegram_sign_in.sql (4.15ms)
+2026/12/29 17:45:30 OK   00002_start_tree.sql (7.88ms)
+2026/12/29 17:45:30 OK   00003_admin_sessions.sql (921.14µs)
+2026/12/29 17:45:30 OK   00004_last_heartbeat.sql (486.95µs)
+2026/12/29 17:45:30 goose: successfully migrated database to version: 4
+2026/12/29 17:45:30 OK   00001_telegram_sign_in.sql (3.8ms)
+2026/12/29 17:45:30 OK   00002_start_tree.sql (7.82ms)
+2026/12/29 17:45:30 OK   00003_admin_sessions.sql (927.49µs)
+2026/12/29 17:45:30 OK   00004_last_heartbeat.sql (481.01µs)
+2026/12/29 17:45:30 goose: successfully migrated database to version: 4
+    account_counts_test.go:83: t=0s GET counts 200 {"online":0,"registered":0}
+    account_counts_test.go:94: t=359s GET counts 200 {"online":2,"registered":3}
+    account_counts_test.go:95: t=0s GET counts 200 {"online":0,"registered":1}
+    account_counts_test.go:96: t=359s GET counts 401 
+    account_counts_test.go:97: t=359s GET counts 403 
+    account_counts_test.go:98: t=359s GET counts 401 
+    account_counts_test.go:99: t=0s GET counts 401 
+    account_counts_test.go:101: t=360s GET counts 200 {"online":1,"registered":3}
+    account_counts_test.go:107: === RUN   TestCountsRestart
+        2026/12/29 17:45:30 goose: no migrations to run. current version: 4
+        2026/12/29 17:45:30 goose: no migrations to run. current version: 4
+            account_counts_test.go:133: latest across devices 2027-11-30 17:30:01 +0500 +05
+            account_counts_test.go:135: t=359s GET counts 200 {"online":2,"registered":3}
+            account_counts_test.go:137: t=360s GET counts 200 {"online":1,"registered":3}
+            account_counts_test.go:138: t=0s GET counts 200 {"online":0,"registered":1}
+        --- PASS: TestCountsRestart (0.13s)
+        PASS
+        
+    account_counts_test.go:110: t=360s GET counts 200 {"online":2,"registered":3}
+    account_counts_test.go:112: t=360s GET counts 401 
+--- PASS: TestCountsFT001AC019 (1.51s)
+    --- PASS: TestCountsFT001AC019/two_environments (0.32s)
+PASS
+ok  	rodnik/access	1.511s

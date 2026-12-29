@@ -1,0 +1,41 @@
+=== RUN   TestAdminFT001AC017
+2026/12/29 16:47:41 OK   00001_telegram_sign_in.sql (4.16ms)
+2026/12/29 16:47:41 OK   00002_start_tree.sql (7.43ms)
+2026/12/29 16:47:41 goose: successfully migrated database to version: 2
+2026/12/29 16:47:41 OK   00003_admin_sessions.sql (934.16µs)
+2026/12/29 16:47:41 goose: successfully migrated database to version: 3
+2026/12/29 16:47:41 OK   00001_telegram_sign_in.sql (4.16ms)
+2026/12/29 16:47:41 OK   00002_start_tree.sql (7.57ms)
+2026/12/29 16:47:41 OK   00003_admin_sessions.sql (979.93µs)
+2026/12/29 16:47:41 goose: successfully migrated database to version: 3
+=== RUN   TestAdminFT001AC017/local_credentials
+    admin_sign_in_test.go:92: stage | POST /api/access/admin | 204
+    admin_sign_in_test.go:93: prod | POST /api/access/admin | 204
+    admin_sign_in_test.go:98: anonymous | GET /api/access/admin | 401
+    admin_sign_in_test.go:99: family + forged role | GET /api/access/admin?role=admin | 403
+    admin_sign_in_test.go:100: forged role | POST /api/access/admin | 400
+    admin_sign_in_test.go:101: wrong login | POST /api/access/admin | 401
+    admin_sign_in_test.go:102: wrong password | POST /api/access/admin | 401
+    admin_sign_in_test.go:103: prod password | POST /api/access/admin | 401
+    admin_sign_in_test.go:104: stage password | POST /api/access/admin | 401
+    admin_sign_in_test.go:105: prod cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:106: stage cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:107: no login | POST /api/access/admin | 401
+    admin_sign_in_test.go:108: no password | POST /api/access/admin | 401
+    admin_sign_in_test.go:110: admin as family | GET /api/access/session | 401
+    admin_sign_in_test.go:111: admin tree | GET /api/tree | 401
+    admin_sign_in_test.go:112: prod valid | GET /api/access/admin | 204
+2026/12/29 16:47:41 goose: no migrations to run. current version: 3
+    admin_sign_in_test.go:117: recreated handler | GET /api/access/admin | 204
+    admin_sign_in_test.go:118: logout | POST /api/access/logout | 204
+    admin_sign_in_test.go:119: revoked | GET /api/access/admin | 401
+    admin_sign_in_test.go:120: relogin | POST /api/access/admin | 204
+    admin_sign_in_test.go:121: new cookie | GET /api/access/admin | 204
+    admin_sign_in_test.go:122: old cookie | GET /api/access/admin | 401
+    admin_sign_in_test.go:126: expired | GET /api/access/admin | 401
+    admin_sign_in_test.go:132: accounts=2, memberships=0, bindings=0
+    admin_sign_in_test.go:132: accounts=0, memberships=0, bindings=0
+--- PASS: TestAdminFT001AC017 (1.24s)
+    --- PASS: TestAdminFT001AC017/local_credentials (0.01s)
+PASS
+ok  	rodnik/cmd/rodnik	1.244s

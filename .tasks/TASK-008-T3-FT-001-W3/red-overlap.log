@@ -1,0 +1,22 @@
+=== RUN   TestRedParentOverlap
+2026/12/29 17:16:13 OK   00001_telegram_sign_in.sql (3.81ms)
+2026/12/29 17:16:13 OK   00002_start_tree.sql (7.54ms)
+2026/12/29 17:16:13 OK   00003_admin_sessions.sql (1.05ms)
+2026/12/29 17:16:13 OK   00004_last_heartbeat.sql (485.25µs)
+2026/12/29 17:16:13 goose: successfully migrated database to version: 4
+    red_parent_overlap_test.go:35: POST /api/tree → 200 {"cardId":"53d2782b-60af-4145-8455-84fc085a6c97","treeId":"30d020fd-2dcf-4552-8079-9f7a1cad0583"}
+    red_parent_overlap_test.go:36: GET /api/tree → 200 {"tree":{"cards":[{"id":"53d2782b-60af-4145-8455-84fc085a6c97","name":"Далер","personId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","treeId":"30d020fd-2dcf-4552-8079-9f7a1cad0583"}}
+    red_parent_overlap_test.go:71: waiting CreateParentLink
+    red_parent_overlap_test.go:71: waiting SignOut
+    red_parent_overlap_test.go:36: GET /api/tree → 200 {"tree":{"cards":[{"id":"53d2782b-60af-4145-8455-84fc085a6c97","name":"Далер","personId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","treeId":"30d020fd-2dcf-4552-8079-9f7a1cad0583"}}
+    red_parent_overlap_test.go:91: canceled write 503 logout 204
+    red_parent_overlap_test.go:95: POST /api/tree/parents → 401 
+    red_parent_overlap_test.go:36: GET /api/tree → 200 {"tree":{"cards":[{"id":"53d2782b-60af-4145-8455-84fc085a6c97","name":"Далер","personId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","treeId":"30d020fd-2dcf-4552-8079-9f7a1cad0583"}}
+    red_parent_overlap_test.go:126: fresh pgx + sqlc 1 1 0
+    red_parent_overlap_test.go:129: POST /api/tree/parents → 200 {"card":{"id":"59d36ebd-0916-4595-9be0-08fe9f539739","name":"Гулнора","personId":"4858969a-a457-4d05-a379-ca532803f135","revision":1,"variants":[]},"link":{"childId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","parentId":"4858969a-a457-4d05-a379-ca532803f135"}}
+    red_parent_overlap_test.go:126: fresh pgx + sqlc 2 2 1
+    red_parent_overlap_test.go:36: GET /api/tree → 200 {"tree":{"cards":[{"id":"53d2782b-60af-4145-8455-84fc085a6c97","name":"Далер","personId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","revision":1,"variants":[]},{"id":"59d36ebd-0916-4595-9be0-08fe9f539739","name":"Гулнора","personId":"4858969a-a457-4d05-a379-ca532803f135","revision":1,"variants":[]}],"links":[{"childId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","parentId":"4858969a-a457-4d05-a379-ca532803f135"}],"marriages":[],"personId":"fbca5de0-a8a0-4419-97d3-f9409abb0ddb","treeId":"30d020fd-2dcf-4552-8079-9f7a1cad0583"}}
+    red_parent_overlap_test.go:140: disposable cluster removed
+--- PASS: TestRedParentOverlap (0.67s)
+PASS
+ok  	rodnik/cmd/rodnik	0.678s

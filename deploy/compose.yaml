@@ -32,6 +32,8 @@ services:
     networks: [default, web]
     environment:
       PGHOST: db
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-}
+      ADMIN_PASSWORD: ${ADMIN_STAGE_PASSWORD:-}
       TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID:-}
       PGPORT: "5432"
       PGUSER: rodnik

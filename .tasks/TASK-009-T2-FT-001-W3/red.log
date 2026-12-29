@@ -1,0 +1,51 @@
+
+Running 1 test using 1 worker
+
+(node:15) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+151.0.7922.34 {
+  userAgent: 'Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.7922.34 Mobile Safari/537.36',
+  viewport: { width: 393, height: 727 },
+  screen: { width: 393, height: 851 },
+  deviceScaleFactor: 2.75,
+  isMobile: true,
+  hasTouch: true,
+  defaultBrowserType: 'chromium'
+}
+{
+  index: 0,
+  run: 1,
+  total: 8,
+  ms: 196.40000000596046,
+  visible: 3,
+  selectable: false,
+  imageBytes: 378114,
+  coords: [
+    { name: 'Али', x: 196.5, y: 209.703125, d: 90 },
+    { name: 'Елена', x: 140, y: 470.078125, d: 92 },
+    { name: 'Умар', x: 253, y: 470.078125, d: 92 }
+  ]
+}
+  ✘  1 tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева (937ms)
+
+
+  1) tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева ───────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining ["Али", "Зуҳро", "Лола", "Вера", "Ҷамшед", "Елена", "Умар", "Саида"]
+    Received: ["Али", "Елена", "Умар"]
+
+      61 |         if (run === 1 || desktop) await page.screenshot({ path: info.outputPath('family-' + index + '-' + run + '.png') })
+      62 |         const pos = (i: number) => coords.find(c => c.name === names[i])!
+    > 63 |         expect(coords.map(c => c.name)).toEqual(expect.arrayContaining(names))
+         |                                         ^
+      64 |         expect(pos(4).y).toBeLessThan(pos(0).y)
+      65 |         expect(pos(0).y).toBeLessThan(pos(5).y)
+      66 |         expect(pos(0).y).toBeLessThan(pos(6).y)
+        at /home/serg/Projects/RODNIK/frontend/tree-layout.spec.ts:63:41
+
+    Error Context: ../.tasks/TASK-009-T2-FT-001-W3/red/tree-layout-FT-001-AC-008-·-поколения-и-центр-дерева/error-context.md
+
+  1 failed
+    tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева ────────────────────────────

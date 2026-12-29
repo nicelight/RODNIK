@@ -1,0 +1,16 @@
+=== RUN   TestAddRelativeFT001AC014
+2026/12/29 18:04:15 OK   00001_telegram_sign_in.sql (4.38ms)
+2026/12/29 18:04:15 OK   00002_start_tree.sql (8.05ms)
+2026/12/29 18:04:15 OK   00003_admin_sessions.sql (925.09µs)
+2026/12/29 18:04:15 OK   00004_last_heartbeat.sql (504.46µs)
+2026/12/29 18:04:15 goose: successfully migrated database to version: 4
+    add_relative_test.go:36: POST /api/tree → 200 {"cardId":"737961ac-ebd6-4e26-a790-cf33a92e5191","treeId":"44ddf5e0-aef8-49a0-98b7-cff77b53b7d4"}
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"737961ac-ebd6-4e26-a790-cf33a92e5191","name":"Асия","personId":"d735482a-4aec-4d0f-a2d5-76ecf3cd26b7","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"d735482a-4aec-4d0f-a2d5-76ecf3cd26b7","treeId":"44ddf5e0-aef8-49a0-98b7-cff77b53b7d4"}}
+    add_relative_test.go:38: POST /api/tree/cards → 404 404 page not found
+    add_relative_test.go:38: wanted 200
+    add_relative_test.go:31: GET /api/tree → 200 {"tree":{"cards":[{"id":"737961ac-ebd6-4e26-a790-cf33a92e5191","name":"Асия","personId":"d735482a-4aec-4d0f-a2d5-76ecf3cd26b7","revision":1,"variants":[]}],"links":[],"marriages":[],"personId":"d735482a-4aec-4d0f-a2d5-76ecf3cd26b7","treeId":"44ddf5e0-aef8-49a0-98b7-cff77b53b7d4"}}
+    add_relative_test.go:47: invalid character 'p' after top-level value
+--- FAIL: TestAddRelativeFT001AC014 (0.67s)
+FAIL
+FAIL	rodnik/cmd/rodnik	0.678s
+FAIL

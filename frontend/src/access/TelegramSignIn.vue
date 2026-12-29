@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import FamilyTree from '../tree/FamilyTree.vue'
+import { usePresenceHeartbeat } from './presenceHeartbeat'
 import { onMounted, ref } from 'vue'
 import { t } from 'i18next'
 import type { operations, paths } from '../record-api'
@@ -15,6 +17,7 @@ declare global {
 }
 
 const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'retry'>('waiting')
+const notifyLogout = usePresenceHeartbeat(() => screen.value === 'account')
 const message = ref('')
 let attempt: Attempt
 
@@ -100,6 +103,7 @@ async function logout() {
   try {
     const response = await post('/api/access/logout')
     if (!response.ok && response.status !== 401) throw new Error()
+    notifyLogout()
     await prepare()
   } catch {
     screen.value = 'account'
@@ -122,7 +126,7 @@ onMounted(prepare)
       <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
     </template>
     <template v-else-if="screen === 'account'">
-      <p>{{ t('signedIn') }}</p>
+      <FamilyTree @expired="prepare" />
       <button class="secondary" @click="logout">{{ t('signOut') }}</button>
     </template>
     <template v-else-if="screen === 'retry'">
