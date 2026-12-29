@@ -1,7 +1,7 @@
 ---
 description: Pure SDD spec registry and planned-spec index.
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 source_of_truth:
   - .memory-bank/spec-index.md
 ---
@@ -20,13 +20,13 @@ source_of_truth:
 |---|---|---|---|---|
 | governance | [.memory-bank/constitution.md](constitution.md) | active | Top governing policy. | /constitution |
 | architecture | [.memory-bank/architecture/system-architecture.md](architecture/system-architecture.md) | draft | Архитектура V1, Go, PostgreSQL, граф родства и сквозные операции. | /spec-design |
-| architecture | [.memory-bank/architecture/frontend-architecture.md](architecture/frontend-architecture.md) | active | Браузерный клиент на Vue 3, вертикальные срезы, владение состоянием и проверки. | /spec-design |
+| architecture | [.memory-bank/architecture/frontend-architecture.md](architecture/frontend-architecture.md) | active | Общий клиент Vue 3 для сайта и Telegram Mini App, вертикальные срезы, владение состоянием и проверки. | /spec-design |
 | guide | [.memory-bank/guides/design.md](guides/design.md) | active | Visual hierarchy, proportions and accessibility. | Project design decisions |
 | invariants | [.memory-bank/invariants.md](invariants.md) | active | Сохранность истории, родство, права на правку и доступ в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | foundation | [.memory-bank/foundation.md](foundation.md) | draft | Минимальная работающая основа для разработки функций V1. | /spec-design |
 | contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | draft | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
-| contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта, генерация из OpenAPI и контроль ревизии карточки при отправке и одобрении правки. | /spec-design |
+| contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, генерация из OpenAPI и контроль ревизии карточки при отправке и одобрении правки. | /spec-design |
 | contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
 | testing | [.memory-bank/testing/strategy.md](testing/strategy.md) | active | Framework baseline testing policy. | explicit project-level user decision |
 
