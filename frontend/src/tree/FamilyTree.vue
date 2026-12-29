@@ -17,7 +17,7 @@ import type { components, operations } from '../record-api'
 
 type Family = components['schemas']['FamilyTree']
 type Start = operations['startTree']['requestBody']['content']['application/json']
-const emit = defineEmits<{ expired: [] }>()
+const emit = defineEmits<{ expired: [key?: string] }>()
 const family = ref<Family>()
 const owner = computed(() => family.value?.cards.find(c => c.personId === family.value?.personId))
 const selected = ref<string>()
@@ -613,7 +613,7 @@ onMounted(() => load())
   </form>
   <button v-else-if="owner" :disabled="busy" @click="choose(owner.personId)">{{ t('addPerson') }}</button>
   <InviteRelative v-if="family && invitationCard && !draft && !anchor" :key="invitationCard.id"
-    :tree-id="family.treeId" :card-id="invitationCard.id" :card-name="invitationCard.name || relation(invitationCard.personId)" :busy="busy" @expired="emit('expired')" />
+    :tree-id="family.treeId" :card-id="invitationCard.id" :card-name="invitationCard.name || relation(invitationCard.personId)" :busy="busy" @expired="key => emit('expired', key)" />
   <div v-if="error" role="alert">
     {{ error }}
     <button v-if="family === undefined" @click="load()">{{ t('retry') }}</button>

@@ -67,6 +67,11 @@ const (
 	RecordHeartbeatParamsXRodnikN1 RecordHeartbeatParamsXRodnik = "1"
 )
 
+// Defines values for SubmitInvitationFeedbackParamsXRodnik.
+const (
+	SubmitInvitationFeedbackParamsXRodnikN1 SubmitInvitationFeedbackParamsXRodnik = "1"
+)
+
 // Defines values for ReportInvitationIssueParamsXRodnik.
 const (
 	ReportInvitationIssueParamsXRodnikN1 ReportInvitationIssueParamsXRodnik = "1"
@@ -141,7 +146,7 @@ const (
 
 // Defines values for RegisterTelegramParamsXRodnikInvitation.
 const (
-	RegisterTelegramParamsXRodnikInvitationN1 RegisterTelegramParamsXRodnikInvitation = "1"
+	N1 RegisterTelegramParamsXRodnikInvitation = "1"
 )
 
 // AccountActivity defines model for AccountActivity.
@@ -244,6 +249,21 @@ type RecordHeartbeatParams struct {
 
 // RecordHeartbeatParamsXRodnik defines parameters for RecordHeartbeat.
 type RecordHeartbeatParamsXRodnik string
+
+// SubmitInvitationFeedbackJSONBody defines parameters for SubmitInvitationFeedback.
+type SubmitInvitationFeedbackJSONBody struct {
+	FeedbackKey string `json:"feedbackKey"`
+	Message     string `json:"message"`
+	Phone       string `json:"phone"`
+}
+
+// SubmitInvitationFeedbackParams defines parameters for SubmitInvitationFeedback.
+type SubmitInvitationFeedbackParams struct {
+	XRodnik SubmitInvitationFeedbackParamsXRodnik `json:"X-Rodnik"`
+}
+
+// SubmitInvitationFeedbackParamsXRodnik defines parameters for SubmitInvitationFeedback.
+type SubmitInvitationFeedbackParamsXRodnik string
 
 // ReportInvitationIssueJSONBody defines parameters for ReportInvitationIssue.
 type ReportInvitationIssueJSONBody struct {
@@ -370,6 +390,9 @@ type RegisterTelegramParamsXRodnikInvitation string
 // SignInAdminJSONRequestBody defines body for SignInAdmin for application/json ContentType.
 type SignInAdminJSONRequestBody = Credentials
 
+// SubmitInvitationFeedbackJSONRequestBody defines body for SubmitInvitationFeedback for application/json ContentType.
+type SubmitInvitationFeedbackJSONRequestBody SubmitInvitationFeedbackJSONBody
+
 // ReportInvitationIssueJSONRequestBody defines body for ReportInvitationIssue for application/json ContentType.
 type ReportInvitationIssueJSONRequestBody ReportInvitationIssueJSONBody
 
@@ -405,6 +428,9 @@ type ServerInterface interface {
 
 	// (POST /api/access/heartbeat)
 	RecordHeartbeat(w http.ResponseWriter, r *http.Request, params RecordHeartbeatParams)
+
+	// (POST /api/access/invitation-feedback)
+	SubmitInvitationFeedback(w http.ResponseWriter, r *http.Request, params SubmitInvitationFeedbackParams)
 
 	// (POST /api/access/invitation-issues)
 	ReportInvitationIssue(w http.ResponseWriter, r *http.Request, params ReportInvitationIssueParams)
@@ -660,6 +686,50 @@ func (siw *ServerInterfaceWrapper) RecordHeartbeat(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RecordHeartbeat(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SubmitInvitationFeedback operation middleware
+func (siw *ServerInterfaceWrapper) SubmitInvitationFeedback(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SubmitInvitationFeedbackParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik SubmitInvitationFeedbackParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SubmitInvitationFeedback(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1298,6 +1368,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/counts", wrapper.ReadAccountCounts)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/invitation-issues", wrapper.ListInvitationIssues)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/heartbeat", wrapper.RecordHeartbeat)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitation-feedback", wrapper.SubmitInvitationFeedback)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitation-issues", wrapper.ReportInvitationIssue)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/invitations", wrapper.ListInvitations)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitations/revoke", wrapper.RevokeInvitation)

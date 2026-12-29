@@ -225,11 +225,17 @@ func TestInvitationIssuesFT002AC011(t *testing.T) {
 					t.Fatal("journal did not persist")
 				}
 				var unsafe int
-				if err = db.QueryRow(`SELECT count(*) FROM information_schema.columns WHERE table_name='invitation_issues' AND column_name NOT IN ('id','occurred_at','step','reason','source','account_id','feedback_key_hash')`).Scan(&unsafe); err != nil {
+				if err = db.QueryRow(`SELECT count(*) FROM information_schema.columns WHERE table_name='invitation_issues' AND column_name NOT IN ('id','occurred_at','step','reason','source','account_id','feedback_key_hash','feedback_phone','feedback_message')`).Scan(&unsafe); err != nil {
 					return err
 				}
 				if unsafe != 0 {
 					t.Fatal("unexpected journal data fields")
+				}
+				if err = db.QueryRow("SELECT count(*) FROM invitation_issues WHERE feedback_phone IS NOT NULL OR feedback_message IS NOT NULL").Scan(&unsafe); err != nil {
+					return err
+				}
+				if unsafe != 0 {
+					t.Fatal("contact appeared without explicit feedback")
 				}
 				return nil
 			})

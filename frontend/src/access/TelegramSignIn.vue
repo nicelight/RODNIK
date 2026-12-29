@@ -2,6 +2,7 @@
 import StageSignIn from './StageSignIn.vue'
 import FamilyTree from '../tree/FamilyTree.vue'
 import TreeInvitation from './TreeInvitation.vue'
+import InvitationFeedback from './InvitationFeedback.vue'
 import { takeInvitation } from './invitationToken'
 import { invitationProblemKey, reportInvitationIssue } from './invitationIssues'
 import { usePresenceHeartbeat } from './presenceHeartbeat'
@@ -43,13 +44,15 @@ function post(path: keyof paths, body?: Proof | Registration) {
   })
 }
 
-async function prepare() {
+async function prepare(preserveFeedback=false) {
+  if(!preserveFeedback) feedbackKey.value=''
   ageConfirmed.value = false
   screen.value = 'waiting'
   message.value = ''
   try {
     const session = await fetch('/api/access/session')
     if (session.status === 204) {
+      feedbackKey.value=''
       screen.value = 'account'
       return
     }
@@ -98,10 +101,12 @@ async function complete(action: Promise<Response>) {
   try {
     const response = await action
     if (response.status === 202) {
+      feedbackKey.value=''
       ageConfirmed.value = false
       screen.value = 'warning'
     }
     else if (response.status === 204) {
+      feedbackKey.value=''
       notifySession('login')
       screen.value = 'account'
     } else {await failedLogin(response);screen.value = 'retry'}
@@ -112,6 +117,7 @@ async function complete(action: Promise<Response>) {
 }
 
 function login() {
+  feedbackKey.value=''
   screen.value = 'waiting'
   message.value = ''
   try {
@@ -141,13 +147,19 @@ async function logout() {
   }
 }
 
-onMounted(prepare)
+async function invitationExpired(key?:string) {
+  discardInvitation()
+  feedbackKey.value=key ?? ''
+  await prepare(true)
+  message.value=t('sessionChanged')
+}
+onMounted(()=>prepare())
 </script>
 
 <template>
   <section aria-live="polite">
     <p v-if="message">{{ message }}</p>
-    <StageSignIn v-if="stage && screen === 'login'" @signed-in="notifySession('login'); screen = 'account'" />
+    <StageSignIn v-if="stage && screen === 'login'" @signed-in="feedbackKey=''; notifySession('login'); screen = 'account'" />
     <button v-else-if="screen === 'login'" @click="login">{{ t('signIn') }}</button>
     <template v-else-if="screen === 'warning'">
       <p>{{ t('warning') }}</p>
@@ -161,19 +173,20 @@ onMounted(prepare)
       <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
     </template>
     <template v-else-if="screen === 'account'">
-      <TreeInvitation v-if="invitationToken" :token="invitationToken" @close="discardInvitation" @accepted="discardInvitation" @expired="discardInvitation(); prepare()" />
-      <FamilyTree v-else @expired="prepare" />
+      <TreeInvitation v-if="invitationToken" :token="invitationToken" @close="discardInvitation" @accepted="discardInvitation" @expired="invitationExpired" />
+      <FamilyTree v-else @expired="invitationExpired" />
       <button class="secondary" @click="logout">{{ t('signOut') }}</button>
     </template>
     <template v-else-if="screen === 'changed'">
       <p>{{ t('sessionChanged') }}</p>
-      <button @click="prepare">{{ t('retry') }}</button>
+      <button @click="prepare()">{{ t('retry') }}</button>
     </template>
     <template v-else-if="screen === 'retry'">
       <p>{{ t('unavailable') }}</p>
-      <button @click="prepare">{{ t('retry') }}</button>
+      <button @click="prepare()">{{ t('retry') }}</button>
     </template>
     <p v-else>{{ t('waiting') }}</p>
+    <InvitationFeedback v-if="feedbackKey && screen !== 'waiting' && screen !== 'account'" :key="feedbackKey" :feedback-key="feedbackKey" />
     <a v-if="!invitationToken && (screen === 'login' || screen === 'retry')" :href="stage ? '/' : '/stage'">
       {{ t(stage ? 'signIn' : 'stageSignIn') }}
     </a>

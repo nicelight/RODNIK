@@ -1,0 +1,17 @@
+ok  	rodnik	(cached) [no tests to run]
+# rodnik/access
+access/invitation_feedback.go:52:16: q.LockInvitationFeedback undefined (type *Queries has no field or method LockInvitationFeedback)
+access/invitation_feedback.go:65:10: q.StoreInvitationFeedback undefined (type *Queries has no field or method StoreInvitationFeedback)
+access/invitation_feedback.go:65:39: undefined: StoreInvitationFeedbackParams
+access/list_invitation_issues.go:34:10: row.FeedbackPhone undefined (type SelectInvitationIssuePageRow has no field or method FeedbackPhone)
+access/list_invitation_issues.go:35:17: row.FeedbackPhone undefined (type SelectInvitationIssuePageRow has no field or method FeedbackPhone)
+access/list_invitation_issues.go:38:10: row.FeedbackMessage undefined (type SelectInvitationIssuePageRow has no field or method FeedbackMessage)
+access/list_invitation_issues.go:39:19: row.FeedbackMessage undefined (type SelectInvitationIssuePageRow has no field or method FeedbackMessage)
+FAIL	rodnik/access [build failed]
+FAIL	rodnik/cmd/rodnik [build failed]
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	(cached) [no tests to run]
+FAIL	rodnik/tree [build failed]
+ok  	rodnik/tree/kinship	0.007s [no tests to run]
+FAIL

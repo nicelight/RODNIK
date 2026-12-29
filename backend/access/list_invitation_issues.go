@@ -31,7 +31,14 @@ func (s *Service) listInvitationIssues(ctx context.Context, key string, filters 
 			name := row.TelegramUsername.String
 			item.TelegramUsername = &name
 		}
-		// Feedback phone/message are added by TASK-035; absent values are null.
+		if row.FeedbackPhone.Valid {
+			phone := row.FeedbackPhone.String
+			item.Phone = &phone
+		}
+		if row.FeedbackMessage.Valid {
+			message := row.FeedbackMessage.String
+			item.Message = &message
+		}
 		result.Issues = append(result.Issues, item)
 	}
 	return result, nil

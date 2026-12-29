@@ -14,6 +14,8 @@ const to = ref('')
 const expanded = ref(false)
 const result = ref<components['schemas']['InvitationIssuePage']>()
 const error = ref('')
+const copiedIssue=ref('')
+const copyError=ref('')
 const date = new Intl.DateTimeFormat(i18next.language, { dateStyle:'short', timeStyle:'medium' })
 const number = new Intl.NumberFormat(i18next.language)
 let pending: AbortController | undefined
@@ -26,6 +28,7 @@ async function open(page = 1) {
   pending?.abort()
   const request = pending = new AbortController()
   result.value = undefined
+  copiedIssue.value='';copyError.value=''
   error.value = ''
   try {
     const query = new URLSearchParams(applied)
@@ -71,6 +74,12 @@ async function applyFilters() {
   applied = query
   await open()
 }
+async function copyPhone(issue:components['schemas']['InvitationIssue']){
+  copiedIssue.value='';copyError.value=''
+  if(!issue.phone)return
+  try{await navigator.clipboard.writeText(issue.phone);copiedIssue.value=issue.id}
+  catch{copyError.value=issue.id}
+}
 onUnmounted(() => pending?.abort())
 </script>
 
@@ -106,7 +115,14 @@ onUnmounted(() => pending?.abort())
             <span>{{ t('issueStep_' + issue.step) }}</span>
             <span>{{ issue.accountId ? t('accountId') + ': ' + issue.accountId : t('issueUnknownParticipant') }}</span>
             <a v-if="telegramLink(issue.telegramUsername)" :href="telegramLink(issue.telegramUsername)" target="_blank" rel="noopener noreferrer">{{ t('writeTelegram') }}</a>
-            <span v-else>{{ t('contactNotLeft') }}</span>
+            <span v-if="!telegramLink(issue.telegramUsername) && !issue.phone">{{ t('contactNotLeft') }}</span>
+            <template v-if="issue.phone">
+              <p class="contact-text">{{ t('feedbackPhone') }}: {{ issue.phone }}</p>
+              <button type="button" @click="copyPhone(issue)">{{ t('feedbackCopyPhone') }}</button>
+              <span v-if="copiedIssue===issue.id" role="status">{{ t('feedbackPhoneCopied') }}</span>
+              <span v-if="copyError===issue.id" role="status">{{ t('feedbackCopyManual') }}</span>
+            </template>
+            <p v-if="issue.message" class="contact-text">{{ issue.message }}</p>
           </li>
         </ol>
       </template>
@@ -125,6 +141,7 @@ ol { list-style:none; padding:0; margin:0; max-height:40dvh; overflow:auto; }
 li { padding:.5em .15em; border-bottom:1px solid #fff7e82e; overflow-wrap:anywhere; }
 time, li span { font-size:.8em; }
 p { margin:0; }
+.contact-text { white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
 a { color:#f5d49c; overflow-wrap:anywhere; }
 :focus-visible { outline:3px solid white; outline-offset:3px; }
 </style>

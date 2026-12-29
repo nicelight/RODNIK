@@ -3,8 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from 'i18next'
 import type { components, operations } from '../record-api'
 import { invitationProblemKey, reportInvitationIssue } from './invitationIssues'
+import InvitationFeedback from './InvitationFeedback.vue'
 const props = defineProps<{ token: string }>()
-const emit = defineEmits<{ close: []; expired: []; accepted: [] }>()
+const emit = defineEmits<{ close: []; expired: [key?: string]; accepted: [] }>()
 const preview = ref<components['schemas']['InvitationPreview']>()
 const error = ref('')
 const feedbackKey = ref('')
@@ -38,7 +39,7 @@ async function load() {
       body:JSON.stringify({token:props.token}),
     })
     if (!active) return
-    if (response.status === 401) return emit('expired')
+    if (response.status === 401) return await expire(response)
     if (response.status !== 200) {
       const key = await invitationProblemKey(response)
       if (active) feedbackKey.value = key
@@ -60,7 +61,7 @@ async function checkMembership() {
   try {
     const response = await fetch('/api/tree', { cache: 'no-store' })
     if (!active) return
-    if (response.status === 401) return emit('expired')
+    if (response.status === 401) return await expire(response)
     if (response.status !== 200) throw new Error()
     const data: operations['readTree']['responses'][200]['content']['application/json'] = await response.json()
     if (!active) return
@@ -91,7 +92,7 @@ async function accept() {
     })
     if (!active) return
     if (response.status === 200) return emit('accepted')
-    if (response.status === 401) return emit('expired')
+    if (response.status === 401) return await expire(response)
     const key=await invitationProblemKey(response)
     if (!active) return
     feedbackKey.value=key
@@ -103,6 +104,12 @@ async function accept() {
     const key=await reportInvitationIssue('accept','client_network')
     if (active) {feedbackKey.value=key;await checkMembership()}
   } finally { busy.value = false }
+}
+async function expire(response:Response) {
+  preview.value=undefined
+  feedbackKey.value=''
+  const key=await invitationProblemKey(response)
+  if(active) emit('expired',key)
 }
 function close() { void reportInvitationIssue('close','closed'); emit('close') }
 onMounted(load)
@@ -121,6 +128,7 @@ onMounted(load)
     <p v-else>{{ t('waiting') }}</p>
     <button v-if="uncertain && error" :disabled="busy" type="button" @click="checkAgain">{{ t('invitationCheck') }}</button>
     <button v-else-if="error === t('invitationRetry') || error === t('invitationAcceptRetry')" :disabled="busy" type="button" @click="load">{{ t('retry') }}</button>
+    <InvitationFeedback v-if="feedbackKey && error" :key="feedbackKey" :feedback-key="feedbackKey" />
     <button :disabled="busy && !!preview" type="button" @click="close">{{ t('invitationClosed') }}</button>
   </article>
 </template>

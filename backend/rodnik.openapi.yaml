@@ -588,6 +588,31 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа}
         '503': {description: Не удалось прочитать приглашения}
+  /api/access/invitation-feedback:
+    post:
+      tags: [access]
+      operationId: submitInvitationFeedback
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [feedbackKey, phone, message]
+              properties:
+                feedbackKey: {type: string, minLength: 1, maxLength: 256}
+                phone: {type: string, minLength: 1, maxLength: 64}
+                message: {type: string, minLength: 1, maxLength: 4000}
+      responses:
+        '204': {description: Обращение сохранено или принят идентичный повтор}
+        '400': {description: Неверная форма}
+        '401': {description: Недопустимая авторизация}
+        '403': {description: Неверный ключ или отсутствует X-Rodnik}
+        '409': {description: Обращение уже сохранено с другими данными}
+        '503': {description: Запись временно недоступна}
   /api/access/invitation-issues:
     post:
       tags: [access]

@@ -12,16 +12,16 @@ import (
 
 const selectInvitationIssuePage = `-- name: SelectInvitationIssuePage :many
 WITH selected AS NOT MATERIALIZED (
-    SELECT i.id, i.occurred_at, i.step, i.reason, i.account_id, a.telegram_username
+    SELECT i.id, i.occurred_at, i.step, i.reason, i.account_id, a.telegram_username, i.feedback_phone, i.feedback_message
     FROM invitation_issues i LEFT JOIN accounts a ON a.id=i.account_id
     WHERE ($1::bigint IS NULL OR i.account_id=$1::bigint)
       AND ($2::text IS NULL OR i.reason=$2::text)
       AND ($3::timestamptz IS NULL OR i.occurred_at>=$3::timestamptz)
       AND ($4::timestamptz IS NULL OR i.occurred_at<$4::timestamptz)
 ), page_rows AS (
-    SELECT id, occurred_at, step, reason, account_id, telegram_username FROM selected ORDER BY occurred_at DESC,id DESC LIMIT 50 OFFSET $5::bigint
+    SELECT id, occurred_at, step, reason, account_id, telegram_username, feedback_phone, feedback_message FROM selected ORDER BY occurred_at DESC,id DESC LIMIT 50 OFFSET $5::bigint
 )
-SELECT totals.total,COALESCE(p.id::text,'')::text AS issue_id,p.occurred_at,p.step,p.reason,p.account_id,p.telegram_username
+SELECT totals.total,COALESCE(p.id::text,'')::text AS issue_id,p.occurred_at,p.step,p.reason,p.account_id,p.telegram_username,p.feedback_phone,p.feedback_message
 FROM (SELECT count(*) AS total FROM selected) totals
 LEFT JOIN page_rows p ON true
 ORDER BY p.occurred_at DESC,p.id DESC
@@ -43,6 +43,8 @@ type SelectInvitationIssuePageRow struct {
 	Reason           sql.NullString
 	AccountID        sql.NullInt64
 	TelegramUsername sql.NullString
+	FeedbackPhone    sql.NullString
+	FeedbackMessage  sql.NullString
 }
 
 func (q *Queries) SelectInvitationIssuePage(ctx context.Context, arg SelectInvitationIssuePageParams) ([]SelectInvitationIssuePageRow, error) {
@@ -68,6 +70,8 @@ func (q *Queries) SelectInvitationIssuePage(ctx context.Context, arg SelectInvit
 			&i.Reason,
 			&i.AccountID,
 			&i.TelegramUsername,
+			&i.FeedbackPhone,
+			&i.FeedbackMessage,
 		); err != nil {
 			return nil, err
 		}

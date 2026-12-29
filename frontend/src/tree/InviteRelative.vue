@@ -3,9 +3,10 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from 'i18next'
 import type { operations } from '../record-api'
 import { invitationProblemKey, reportInvitationIssue } from '../access/invitationIssues'
+import InvitationFeedback from '../access/InvitationFeedback.vue'
 
 const props = defineProps<{ treeId: string; cardId: string; cardName: string; busy: boolean }>()
-const emit = defineEmits<{ expired: [] }>()
+const emit = defineEmits<{ expired: [key?: string] }>()
 const message = ref('')
 const link = ref('')
 const error = ref('')
@@ -52,7 +53,7 @@ async function revoke(id: string) {
       body: JSON.stringify(body),
     })
     if (!active) return
-    if (response.status === 401) return emit('expired')
+    if (response.status === 401) return await expire(response)
     if (response.status !== 204) {
       const key=await invitationProblemKey(response)
       if (!active) return
@@ -89,7 +90,7 @@ async function invite() {
       body: JSON.stringify(body),
     })
     if (!active) return
-    if (response.status === 401) return emit('expired')
+    if (response.status === 401) return await expire(response)
     if (response.status !== 201) {
       const key=await invitationProblemKey(response)
       if (!active) return
@@ -109,6 +110,11 @@ async function invite() {
     const key=await reportInvitationIssue('issue','client_network')
     if (active) {feedbackKey.value=key;error.value = t('inviteUnavailable')}
   } finally { pending.value = false }
+}
+async function expire(response:Response){
+  clearIssued();ownIds.value=[];feedbackKey.value=''
+  const key=await invitationProblemKey(response)
+  if(active) emit('expired',key)
 }
 async function copy() {
   copied.value = false
@@ -144,6 +150,7 @@ async function copy() {
     </div>
     <button v-if="error === t('invitationListUnavailable')" :disabled="listing" type="button" @click="loadInvitations">{{ t('retry') }}</button>
     <div v-if="error" role="alert">{{ error }}</div>
+    <InvitationFeedback v-if="feedbackKey && error" :key="feedbackKey" :feedback-key="feedbackKey" />
   </section>
 </template>
 <style scoped>
