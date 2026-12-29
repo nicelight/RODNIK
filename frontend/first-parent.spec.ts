@@ -37,6 +37,7 @@ test('FT-001-AC-001 · Первая связь на телефоне и посл
           const button = (name: string) => page.getByRole('button', { name, exact: true })
           await button('Войти через Telegram').click()
           if (mobile) {
+            await page.getByRole('checkbox', { name: 'Мне уже есть 14 лет' }).check()
             await button('Создать аккаунт').click()
             await page.getByLabel('Как вас зовут?').fill(name)
             await button('Начать дерево').click()

@@ -164,7 +164,8 @@ type ConfirmTelegramParamsXRodnik string
 
 // RegisterTelegramJSONBody defines parameters for RegisterTelegram.
 type RegisterTelegramJSONBody struct {
-	Nonce string `json:"nonce"`
+	AgeConfirmed bool   `json:"ageConfirmed"`
+	Nonce        string `json:"nonce"`
 }
 
 // RegisterTelegramParams defines parameters for RegisterTelegram.

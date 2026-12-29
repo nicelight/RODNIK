@@ -33,6 +33,7 @@ test('FT-001-AC-002 · Уточнение имени и сохранение в�
         await page.goto(address)
         const button = (name: string) => page.getByRole('button', { name, exact: true })
         await button('Войти через Telegram').click()
+        await page.getByRole('checkbox', { name: 'Мне уже есть 14 лет' }).check()
         await button('Создать аккаунт').click()
         await page.getByLabel('Как вас зовут?').fill(name)
         await button('Начать дерево').click()

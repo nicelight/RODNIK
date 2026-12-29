@@ -120,13 +120,57 @@ func (h site) ConfirmTelegram(w http.ResponseWriter, r *http.Request, _ ConfirmT
 	}
 }
 
+// Registration has two required fields. Reject additional and duplicate keys,
+// malformed data and non-boolean age confirmations before using the attempt.
+func registrationBody(r *http.Request) (RegisterTelegramJSONRequestBody, bool) {
+	var body RegisterTelegramJSONRequestBody
+	media, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if media != "application/json" {
+		return body, false
+	}
+	d := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 16384))
+	open, err := d.Token()
+	if err != nil || open != json.Delim('{') {
+		return body, false
+	}
+	var nonceSeen, ageSeen bool
+	for d.More() {
+		key, err := d.Token()
+		if err != nil {
+			return body, false
+		}
+		switch key {
+		case "nonce":
+			if nonceSeen || d.Decode(&body.Nonce) != nil || len(body.Nonce) == 0 || len(body.Nonce) > 8192 {
+				return body, false
+			}
+			nonceSeen = true
+		case "ageConfirmed":
+			var age *bool
+			if ageSeen || d.Decode(&age) != nil || age == nil {
+				return body, false
+			}
+			body.AgeConfirmed = *age
+			ageSeen = true
+		default:
+			return body, false
+		}
+	}
+	closeToken, err := d.Token()
+	return body, nonceSeen && ageSeen && err == nil && closeToken == json.Delim('}') && d.Decode(new(any)) == io.EOF
+}
+
 func (h site) RegisterTelegram(w http.ResponseWriter, r *http.Request, _ RegisterTelegramParams) {
-	body := RegisterTelegramJSONRequestBody{Nonce: stringField(r, "nonce")}
-	if body.Nonce == "" {
+	body, valid := registrationBody(r)
+	if !valid {
 		w.WriteHeader(400)
 		return
 	}
-	result, err := h.service.register(r.Context(), cookie(r, attemptCookie), body.Nonce, cookie(r, deviceCookie))
+	result, err := h.service.register(r.Context(), cookie(r, attemptCookie), body.Nonce, cookie(r, deviceCookie), body.AgeConfirmed)
+	if errors.Is(err, ageUnconfirmed) {
+		w.WriteHeader(400)
+		return
+	}
 	if !fail(w, err) {
 		writeSession(w, result)
 	}

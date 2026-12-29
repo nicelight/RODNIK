@@ -21,6 +21,7 @@ const props = defineProps<{ stage?: boolean }>()
 const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry'>('waiting')
 const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { screen.value = 'changed' })
 const message = ref('')
+const ageConfirmed = ref(false)
 let attempt: Attempt
 
 function post(path: keyof paths, body?: Proof | Registration) {
@@ -32,6 +33,7 @@ function post(path: keyof paths, body?: Proof | Registration) {
 }
 
 async function prepare() {
+  ageConfirmed.value = false
   screen.value = 'waiting'
   message.value = ''
   try {
@@ -81,7 +83,10 @@ async function complete(action: Promise<Response>) {
   message.value = ''
   try {
     const response = await action
-    if (response.status === 202) screen.value = 'warning'
+    if (response.status === 202) {
+      ageConfirmed.value = false
+      screen.value = 'warning'
+    }
     else if (response.status === 204) {
       notifySession('login')
       screen.value = 'account'
@@ -129,7 +134,11 @@ onMounted(prepare)
     <button v-else-if="screen === 'login'" @click="login">{{ t('signIn') }}</button>
     <template v-else-if="screen === 'warning'">
       <p>{{ t('warning') }}</p>
-      <button @click="complete(post('/api/access/telegram/register', { nonce: attempt.nonce }))">
+      <label class="age-confirmation">
+        <input v-model="ageConfirmed" type="checkbox" />
+        {{ t('ageConfirmed') }}
+      </label>
+      <button :disabled="!ageConfirmed" @click="complete(post('/api/access/telegram/register', { nonce: attempt.nonce, ageConfirmed }))">
         {{ t('register') }}
       </button>
       <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
@@ -181,6 +190,18 @@ button {
   cursor: pointer;
 }
 button:hover { background: #ffe8c4 }
+button:disabled { opacity: .65; cursor: default }
+.age-confirmation {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  background: #071925e6;
+  padding: .5em .8em;
+  border-radius: 1em;
+  cursor: pointer;
+}
+.age-confirmation input { inline-size: 1.1em; block-size: 1.1em; accent-color: #f5d49c }
+.age-confirmation input:focus-visible { outline: 3px solid white; outline-offset: 2px }
 button.secondary { background: #071925cc; color: #fff7e8; border-color: #bdcdd4 }
 button.secondary:hover { background: #102737 }
 button:focus-visible { outline: 3px solid white; outline-offset: 4px }

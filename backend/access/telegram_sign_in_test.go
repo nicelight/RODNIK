@@ -100,6 +100,33 @@ func issued(t *testing.T, w *httptest.ResponseRecorder, name string) *http.Cooki
 	return nil
 }
 
+// These format/guard checks need no PostgreSQL. The integration case below
+// separately proves that valid attempts preserve accounts and sessions.
+func TestRegistrationAgeHTTP(t *testing.T) {
+	f := &fixture{service: &Service{}, mux: http.NewServeMux()}
+	Register(f.mux, f.service)
+	for _, body := range []string{
+		`{"nonce":"n"}`,
+		`{"nonce":"n","ageConfirmed":false}`,
+		`{"nonce":"n","ageConfirmed":"true"}`,
+		`{"nonce":"n","ageConfirmed":1}`,
+		`{"nonce":"n","ageConfirmed":null}`,
+		`{"nonce":"n","ageConfirmed":false,"ageConfirmed":true}`,
+		`{"nonce":"n","nonce":"n","ageConfirmed":true}`,
+		`{"nonce":"n","ageConfirmed":true,"extra":1}`,
+		`{"nonce":"","ageConfirmed":true}`,
+		`{"nonce":"n","ageConfirmed":true}{}`,
+	} {
+		f.request(t, base+"/register", body, "1", 400)
+	}
+	// Correct JSON reaches the service, which has no configured verifier here.
+	f.request(t, base+"/register", `{"nonce":"n","ageConfirmed":true}`, "1", 503)
+	f.request(t, base+"/register", `{"ageConfirmed":true,"nonce":"n"}`, "1", 503)
+	if session, err := f.service.register(t.Context(), "attempt", "nonce", "", false); session != nil || err != ageUnconfirmed {
+		t.Fatal("service must reject age before using verifier or database")
+	}
+}
+
 func TestTelegramSite(t *testing.T) {
 	must(t, testpostgres.WithCluster(func(dir string) error {
 		db, err := testpostgres.Open(dir)
@@ -154,7 +181,7 @@ func verifyAccess(t *testing.T, db *sql.DB) {
 		return f.request(t, base+"/confirm", fmt.Sprintf(`{"idToken":%q}`, token), "1", status, c)
 	}
 	register := func(c *http.Cookie, n string, status int) *httptest.ResponseRecorder {
-		return f.request(t, base+"/register", fmt.Sprintf(`{"nonce":%q}`, n), "1", status, c)
+		return f.request(t, base+"/register", fmt.Sprintf(`{"nonce":%q,"ageConfirmed":true}`, n), "1", status, c)
 	}
 	makeProof := func(n string) string { return f.sign(t, n, client, f.now.Add(time.Hour)) }
 	c, n := begin()
@@ -173,7 +200,7 @@ func verifyAccess(t *testing.T, db *sql.DB) {
 	c2, n2 := begin()
 	confirm(c2, valid, 401)
 	confirm(c, valid, 202)
-	other.request(t, base+"/register", fmt.Sprintf(`{"nonce":%q}`, n), "1", 401, c)
+	other.request(t, base+"/register", fmt.Sprintf(`{"nonce":%q,"ageConfirmed":true}`, n), "1", 401, c)
 	confirm(c, valid, 401)
 	register(c, n2, 401)
 	f.request(t, base+"/cancel", "", "1", 204, c)
@@ -194,9 +221,9 @@ func verifyAccess(t *testing.T, db *sql.DB) {
 		fmt.Sprintf(`{"nonce":%q}`, n),
 		fmt.Sprintf(`{"nonce":%q,"ageConfirmed":false}`, n),
 		fmt.Sprintf(`{"nonce":%q,"ageConfirmed":"true"}`, n),
-        fmt.Sprintf(`{"nonce":%q,"ageConfirmed":null}`, n),
-        fmt.Sprintf(`{"nonce":%q,"ageConfirmed":false,"ageConfirmed":true}`, n),
-        fmt.Sprintf(`{"nonce":%q,"ageConfirmed":true,"extra":1}`, n),
+		fmt.Sprintf(`{"nonce":%q,"ageConfirmed":null}`, n),
+		fmt.Sprintf(`{"nonce":%q,"ageConfirmed":false,"ageConfirmed":true}`, n),
+		fmt.Sprintf(`{"nonce":%q,"ageConfirmed":true,"extra":1}`, n),
 	} {
 		f.request(t, base+"/register", body, "1", 400, c)
 		checkCounts(0, 0)
@@ -217,7 +244,7 @@ func verifyAccess(t *testing.T, db *sql.DB) {
 		n string
 	}{{c, n}, {c2, n2}} {
 		go func() {
-			result, err := f.service.register(ctx, item.c.Value, item.n, "")
+			result, err := f.service.register(ctx, item.c.Value, item.n, "", true)
 			if err != nil {
 				failures <- err
 			} else {

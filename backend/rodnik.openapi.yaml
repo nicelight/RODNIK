@@ -138,12 +138,14 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [nonce]
+              required: [nonce, ageConfirmed]
               properties:
                 nonce:
                   type: string
                   minLength: 1
                   maxLength: 8192
+                ageConfirmed:
+                  type: boolean
       responses:
         '204':
           description: Действие выполнено

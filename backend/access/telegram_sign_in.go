@@ -18,6 +18,7 @@ const issuer = "https://oauth.telegram.org"
 const attemptTTL = 10 * time.Minute
 
 var denied = errors.New("access denied")
+var ageUnconfirmed = errors.New("age not confirmed")
 var unavailable = errors.New("Telegram Login not configured")
 
 type Service struct {
@@ -114,7 +115,10 @@ func (s *Service) confirm(ctx context.Context, attempt, raw, device string) (*se
 	return s.finish(ctx, tx, attempt, token.Nonce, device, account)
 }
 
-func (s *Service) register(ctx context.Context, attempt, nonce, device string) (*session, error) {
+func (s *Service) register(ctx context.Context, attempt, nonce, device string, ageConfirmed bool) (*session, error) {
+	if !ageConfirmed {
+		return nil, ageUnconfirmed
+	}
 	if s.verifier == nil {
 		return nil, unavailable
 	}

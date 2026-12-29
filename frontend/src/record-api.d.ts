@@ -637,6 +637,7 @@ export interface operations {
             content: {
                 "application/json": {
                     nonce: string;
+                    ageConfirmed: boolean;
                 };
             };
         };
