@@ -189,6 +189,20 @@ func verifyAccess(t *testing.T, db *sql.DB) {
 	confirm(c, valid, 202)
 	confirm(c2, makeProof(n2), 202)
 	checkCounts(0, 0)
+	// FT-002-AC-003: a valid proof alone must never create an account.
+	for _, body := range []string{
+		fmt.Sprintf(`{"nonce":%q}`, n),
+		fmt.Sprintf(`{"nonce":%q,"ageConfirmed":false}`, n),
+		fmt.Sprintf(`{"nonce":%q,"ageConfirmed":"true"}`, n),
+        fmt.Sprintf(`{"nonce":%q,"ageConfirmed":null}`, n),
+        fmt.Sprintf(`{"nonce":%q,"ageConfirmed":false,"ageConfirmed":true}`, n),
+        fmt.Sprintf(`{"nonce":%q,"ageConfirmed":true,"extra":1}`, n),
+	} {
+		f.request(t, base+"/register", body, "1", 400, c)
+		checkCounts(0, 0)
+	}
+	t.Log("FT-002-AC-003: invalid age confirmation creates no accounts or sessions")
+
 	// Fail the final insert to exercise atomicity of identity, device and session.
 	_, err := db.Exec("ALTER TABLE account_sessions ADD CONSTRAINT deny_insert CHECK (false)")
 	must(t, err)
@@ -306,6 +320,15 @@ func RunBrowserSite(t *testing.T, register func(*http.ServeMux, *sql.DB, *Servic
 			return
 		}
 		fmt.Fprint(w, f.sign(t, string(b), client, f.now.Add(time.Hour)))
+	})
+	f.mux.HandleFunc("GET /fake-registration-counts", func(w http.ResponseWriter, r *http.Request) {
+		var accounts, bindings, sessions int
+		if err := db.QueryRow("SELECT (SELECT count(*) FROM accounts), (SELECT count(*) FROM accounts WHERE telegram_id IS NOT NULL), (SELECT count(*) FROM account_sessions)").Scan(&accounts, &bindings, &sessions); err != nil {
+			w.WriteHeader(500)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]int{"accounts": accounts, "bindings": bindings, "sessions": sessions})
 	})
 	server := httptest.NewTLSServer(f.mux)
 	defer server.Close()

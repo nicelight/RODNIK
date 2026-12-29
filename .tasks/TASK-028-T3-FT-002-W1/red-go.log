@@ -1,0 +1,9 @@
+=== RUN   TestTelegramSite
+    telegram_sign_in_test.go:104: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+        
+--- FAIL: TestTelegramSite (1.83s)
+FAIL
+FAIL	rodnik/access	1.958s
+FAIL
