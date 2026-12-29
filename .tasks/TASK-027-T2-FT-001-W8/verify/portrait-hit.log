@@ -1,0 +1,20 @@
+2026/12/29 22:08:18 http: TLS handshake error from 127.0.0.1:43412: remote error: tls: unknown certificate
+2026/12/29 22:08:18 http: TLS handshake error from 127.0.0.1:43422: remote error: tls: unknown certificate
+{"mobile":false,"step":"selected","height":496,"scrollHeight":496,"scrollTop":0,"canvasBottom":639.625,"points":{"Нигина":[720,223.625,-366,-466,"false"],"Рано":[650,375.625,-228,-300,"false"],"Ширин":[580,223.625,-380,-452,"false"],"Алишер":[650,527.625,-76,-148,"false"],"Малика":[790,527.625,-76,-148,"false"]}}
+{"mobile":false,"step":"dropped","height":496,"scrollHeight":715,"scrollTop":0,"canvasBottom":858.625,"points":{"Нигина":[720,223.625,-585,-685,"false"],"Рано":[390,594.625,-228,-300,"false"],"Ширин":[580,223.625,-599,-671,"false"],"Алишер":[650,527.625,-295,-367,"false"],"Малика":[530,746.625,-76,-148,"false"]}}
+{"mobile":false,"step":"scrolled","observation":{"a":[390,375.625],"b":[530,527.625],"c":[720,4.625],"pathError":0,"margin":76,"hit":"Малика"}}
+{"mobile":false,"step":"search","observation":{"a":[390,297.734375],"b":[530,449.734375],"c":[720,-73.265625],"pathError":0,"margin":76,"hit":"Малика"}}
+{"mobile":false,"step":"search","clicked":true}
+{"mobile":false,"step":"navigate","observation":{"a":[390,297.734375],"b":[530,449.734375],"c":[720,-73.265625],"pathError":0,"margin":76,"hit":"Малика"}}
+{"mobile":false,"step":"navigate","clicked":true}
+2026/12/29 22:08:22 http: TLS handshake error from 127.0.0.1:43438: remote error: tls: unknown certificate
+2026/12/29 22:08:22 http: TLS handshake error from 127.0.0.1:43464: remote error: tls: unknown certificate
+2026/12/29 22:08:22 http: TLS handshake error from 127.0.0.1:43468: remote error: tls: unknown certificate
+{"mobile":true,"step":"selected","height":393,"scrollHeight":393,"scrollTop":0,"canvasBottom":507.734375,"points":{"Нигина":[196.765625,173.125,-299.609375,-369.609375,"false"],"Рано":[157.765625,295.125,-187.4140625,-237.8046875,"false"],"Ширин":[118.765625,173.125,-309.4140625,-359.8046875,"false"],"Алишер":[157.765625,417.125,-65.4140625,-115.8046875,"false"],"Малика":[235.765625,417.125,-65.4140625,-115.8046875,"false"]}}
+{"mobile":true,"step":"dropped","height":393,"scrollHeight":560,"scrollTop":0,"canvasBottom":675.140625,"points":{"Нигина":[196.765625,173.125,-467.015625,-537.015625,"false"],"Рано":[48,462.734375,-187.2109375,-237.6015625,"false"],"Ширин":[118.765625,173.125,-476.8203125,-527.2109375,"false"],"Алишер":[157.765625,417.125,-232.8203125,-283.2109375,"false"],"Малика":[126,584.734375,-65.2109375,-115.6015625,"false"]}}
+{"mobile":true,"step":"scrolled","observation":{"a":[56,295.734375],"b":[134,417.734375],"c":[204.765625,6.125],"pathError":0,"margin":64.8046875,"hit":"Малика"}}
+{"mobile":true,"step":"search","observation":{"a":[56,241.734375],"b":[134,363.734375],"c":[204.765625,-47.875],"pathError":0,"margin":64.8046875,"hit":"Малика"}}
+{"mobile":true,"step":"search","clicked":true}
+{"mobile":true,"step":"navigate","observation":{"a":[56,241.734375],"b":[134,363.734375],"c":[204.765625,-47.875],"pathError":0,"margin":64.8046875,"hit":"Малика"}}
+{"mobile":true,"step":"navigate","clicked":true}
+{ cleaned: true }

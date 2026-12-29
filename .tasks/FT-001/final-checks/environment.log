@@ -1,0 +1,10 @@
+c29e111b6662741c35be7aedd8eba305e72751e1
+ M frontend/group-drag.spec.ts
+ M frontend/src/tree/FamilyTree.vue
+ M frontend/src/tree/portraitDrag.ts
+ M frontend/src/tree/visibleFamily.ts
+go version go1.27.4 linux/amd64
+9.2.0
+v22.22.1
+v1.30.0
+initdb (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)

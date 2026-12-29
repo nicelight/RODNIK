@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /home/serg/Projects/RODNIK/frontend
+
+
+ Test Files  7 passed (7)
+      Tests  15 passed (15)
+   Start at  22:06:43
+   Duration  545ms (import 48%, tests 30%, worker 12%, transform 9%, environment 1%)
+

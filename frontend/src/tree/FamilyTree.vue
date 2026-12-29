@@ -9,7 +9,7 @@ import KinshipCurve from './KinshipCurve.vue'
 import { selectionBox, portraitsInside } from './portraitSelection'
 import { overlapsNeighbor, returnDuration, returnPosition } from './portraitReturn'
 import { dragPosition, dragScene, dragOrigins, movePortraits, type Point } from './portraitDrag'
-import { inViewport, portraitWidth, visibleFamily } from './visibleFamily'
+import { inViewport, includePortrait, visibleFamily } from './visibleFamily'
 import { treeScale, portraitScale, wheelPixels } from './treeZoom'
 import { familyLayout } from './familyLayout'
 import type { components, operations } from '../record-api'
@@ -130,7 +130,7 @@ function applyZoom() {
   const y = (scrollTop + clientHeight / 2) / scale.value
   const w = Math.max(clientWidth, Math.round(view.width * next + width.value % 2))
   const h = view.height * next
-  const visibleHeight = Math.min(h, parseFloat(getComputedStyle(el).maxHeight))
+  const visibleHeight = Math.min(visible.value!.height * next, parseFloat(getComputedStyle(el).maxHeight))
   const left = Math.max(0, Math.min(w - clientWidth, x * next + (w - clientWidth) / 2))
   const top = Math.max(0, Math.min(h - visibleHeight, y * next - visibleHeight / 2))
   pendingScroll = { left, top }
@@ -320,20 +320,23 @@ function endDrag(event: PointerEvent) {
     if (delta && scene && overlapsNeighbor(toRaw(scene), origins, toRaw(sizes.value))) {
       returnPortraits(origins, delta)
     } else if (delta && scene) {
-      let nextWidth = scene.width
+      const bounds = { width: scene.width, top: scene.top, height: scene.height }
       for (const id of origins.keys()) {
         const person = scene.points.get(id)
         if (!person || person.central) continue
         positions.set(id, { x: person.x, y: person.y })
-        nextWidth = Math.max(nextWidth, portraitWidth(person))
+        includePortrait(bounds, person)
       }
       const el = viewport.value
-      if (el && nextWidth > scene.width) {
-        // При расширении холста оставляем ось дерева в той же точке окна.
-        const extra = Math.round(nextWidth * scale.value + width.value % 2) - el.scrollWidth
-        if (extra > 0) pendingScroll = { left: el.scrollLeft + extra / 2, top: el.scrollTop }
-        scene.width = nextWidth
+      if (el && (bounds.width > scene.width || bounds.top < scene.top)) {
+        // Компенсируем сдвиг начала координат при расширении холста.
+        const extra = Math.round(bounds.width * scale.value + width.value % 2) - el.scrollWidth
+        if (extra > 0 || bounds.top < scene.top) pendingScroll = {
+          left: el.scrollLeft + Math.max(0, extra) / 2,
+          top: el.scrollTop + (scene.top - bounds.top) * scale.value,
+        }
       }
+      Object.assign(scene, bounds)
     }
   } else if (fragment.value && drag.moved) {
     moveInView(drag.origins, zero)
@@ -510,8 +513,8 @@ onMounted(() => load())
 <template>
   <RelativeSearch v-if="family" :key="family.treeId" :tree-id="family.treeId" :busy="busy"
                   @choose="chooseResult" @expired="emit('expired')" />
-  <section v-if="layout && fragment && onScreen && owner" class="family-tree" ref="viewport" @scroll="readWindow" @wheel="wheel" :aria-label="t('familyTree')"
-           :style="{ '--glow': glow / 100, '--cut': overlap / 2 + '%' }">
+  <section v-if="layout && visible && fragment && onScreen && owner" class="family-tree" ref="viewport" @scroll="readWindow" @wheel="wheel" :aria-label="t('familyTree')"
+           :style="{ height: visible.height * scale + 'px', '--glow': glow / 100, '--cut': overlap / 2 + '%' }">
     <div v-canvas class="canvas" @pointerdown="startBox" @pointermove="trackBox"
          @pointerup="endBox" @pointercancel="endBox" @lostpointercapture="endBox"
          :style="{ height: fragment.height * scale + 'px', width: fragment.width * scale + width % 2 + 'px' }">

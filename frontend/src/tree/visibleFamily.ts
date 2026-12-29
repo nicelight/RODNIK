@@ -6,9 +6,13 @@ type Person = Layout['people'][number]
 type Edge = Layout['edges'][number]
 type Projection = { adjusted: Map<Person, Person>, curves: Map<Edge, Edge> }
 
-export function portraitWidth(p: Person) {
+// Запас до предельного размера исключает скачки при Ctrl + колесе.
+export function includePortrait(bounds: { width: number, top: number, height: number }, p: Person) {
   const radius = p.central ? p.diameter / 2 : p.diameter
-  return Math.ceil(Math.abs(p.x) + Math.max(p.labelWidth / 2, radius) + 4) * 2
+  const bottom = Math.max(bounds.top + bounds.height, p.y + radius + p.labelHeight + 16)
+  bounds.width = Math.max(bounds.width, Math.ceil(Math.abs(p.x) + Math.max(p.labelWidth / 2, radius) + 4) * 2)
+  bounds.top = Math.min(bounds.top, p.y - radius - 8)
+  bounds.height = bottom - bounds.top
 }
 
 // Измеряем только раскрытые подписи. Добавочный отступ нужен под рядом,
@@ -52,17 +56,9 @@ export function visibleFamily(layout: Layout, open: ReadonlySet<string>,
     curves.set(e, curve)
     return curve
   })
-  let width = 0
-  let top = layout.height
-  let bottom = 0
-  for (const p of people) {
-    // Оставляем место до предельного размера, чтобы соседние узлы не прыгали при Ctrl + колесе.
-    const radius = p.central ? p.diameter / 2 : p.diameter
-    width = Math.max(width, portraitWidth(p))
-    top = Math.min(top, p.y - radius - 8)
-    bottom = Math.max(bottom, p.y + radius + p.labelHeight + 16)
-  }
-  return { adjusted, curves, people, paths, top, width, height: Math.ceil(bottom - top) }
+  const bounds = { width: 0, top: people[0]?.y ?? 0, height: 0 }
+  for (const p of people) includePortrait(bounds, p)
+  return { adjusted, curves, people, paths, ...bounds, height: Math.ceil(bounds.height) }
 }
 
 type Viewport = { x: number, y: number, width: number, height: number }

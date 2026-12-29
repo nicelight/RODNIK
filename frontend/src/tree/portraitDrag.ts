@@ -1,5 +1,5 @@
 import { familyCurve } from './familyLayout'
-import { portraitWidth, type visibleFamily } from './visibleFamily'
+import { includePortrait, type visibleFamily } from './visibleFamily'
 
 export type Point = { x: number, y: number }
 type View = ReturnType<typeof visibleFamily>
@@ -10,12 +10,12 @@ export function dragPosition(origin: Point, down: Point, pointer: Point, scale: 
 
 // Подвижная проекция отделена от исходной раскладки и кэша раскрытых ветвей.
 export function dragScene(view: View, positions: ReadonlyMap<string, Point>) {
-  let width = view.width
+  const bounds = { width: view.width, top: view.top, height: view.height }
   const people = view.people.map(p => {
     if (p.central) return p
     const position = positions.get(p.card.personId)
     const point = { ...p, ...position }
-    if (position) width = Math.max(width, portraitWidth(point))
+    if (position) includePortrait(bounds, point)
     return point
   })
   const points = new Map(people.map(p => [p.card.personId, p]))
@@ -31,7 +31,7 @@ export function dragScene(view: View, positions: ReadonlyMap<string, Point>) {
       incident.get(id)!.push(edge)
     }
   }
-  return { ...view, width, people, paths, points, incident }
+  return { ...view, ...bounds, people, paths, points, incident }
 }
 
 type Scene = ReturnType<typeof dragScene>

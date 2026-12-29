@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+(node:431) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026/12/29 22:06:48 http: TLS handshake error from 127.0.0.1:52332: remote error: tls: unknown certificate
+2026/12/29 22:06:48 http: TLS handshake error from 127.0.0.1:52348: remote error: tls: unknown certificate
+{"mobile":false,"up":false,"before":{"center":[720,223.625],"group":[[-70,152],[70,304]],"height":496,"total":496,"scroll":0},"moved":{"center":[720,223.625],"group":[[-330,371],[-190,523]],"height":496,"total":715,"scroll":0}}
+{"mobile":false,"up":false,"scrolled":{"center":[720,4.625],"group":[[-330,371],[-190,523]],"height":496,"total":715,"scroll":219},"distance":0}
+{"mobile":false,"up":false,"step":"search","target":"Малика","current":{"center":[720,-73.265625],"group":[[-330,371],[-190,523]],"height":496,"total":715,"scroll":219},"clicked":true}
+{"mobile":false,"up":false,"step":"navigate","target":"Малика","current":{"center":[720,-73.265625],"group":[[-330,371],[-190,523]],"height":496,"total":715,"scroll":219},"clicked":true}
+2026/12/29 22:06:51 http: TLS handshake error from 127.0.0.1:52368: remote error: tls: unknown certificate
+2026/12/29 22:06:51 http: TLS handshake error from 127.0.0.1:52384: remote error: tls: unknown certificate
+2026/12/29 22:06:51 http: TLS handshake error from 127.0.0.1:52400: remote error: tls: unknown certificate
+{"mobile":false,"up":true,"before":{"center":[720,223.625],"group":[[-70,152],[70,304]],"height":496,"total":496,"scroll":0},"moved":{"center":[720,223.625],"group":[[-470,-187],[-330,-35]],"height":496,"total":683,"scroll":187}}
+{"mobile":false,"up":true,"scrolled":{"center":[720,410.625],"group":[[-470,-187],[-330,-35]],"height":496,"total":683,"scroll":0},"distance":0}
+{"mobile":false,"up":true,"step":"search","target":"Рано","current":{"center":[720,381.734375],"group":[[-470,-187],[-330,-35]],"height":496,"total":683,"scroll":0},"clicked":true}
+{"mobile":false,"up":true,"step":"navigate","target":"Рано","current":{"center":[720,381.734375],"group":[[-470,-187],[-330,-35]],"height":496,"total":683,"scroll":0},"clicked":true}
+2026/12/29 22:06:54 http: TLS handshake error from 127.0.0.1:52430: remote error: tls: unknown certificate
+2026/12/29 22:06:54 http: TLS handshake error from 127.0.0.1:52460: remote error: tls: unknown certificate
+2026/12/29 22:06:54 http: TLS handshake error from 127.0.0.1:52472: remote error: tls: unknown certificate
+{"mobile":true,"up":false,"before":{"center":[196.765625,173.125],"group":[[-39,122],[39,244]],"height":393,"total":393,"scroll":0},"moved":{"center":[196.765625,173.125],"group":[[-148.765625,289.609375],[-70.765625,411.609375]],"height":393,"total":560,"scroll":0}}
+{"mobile":true,"up":false,"scrolled":{"center":[204.765625,6.125],"group":[[-148.765625,289.609375],[-70.765625,411.609375]],"height":393,"total":560,"scroll":167},"distance":0}
+{"mobile":true,"up":false,"step":"search","target":"Малика","current":{"center":[204.765625,-47.875],"group":[[-148.765625,289.609375],[-70.765625,411.609375]],"height":393,"total":560,"scroll":167},"clicked":true}
+{"mobile":true,"up":false,"step":"navigate","target":"Малика","current":{"center":[204.765625,-47.875],"group":[[-148.765625,289.609375],[-70.765625,411.609375]],"height":393,"total":560,"scroll":167},"clicked":true}
+2026/12/29 22:06:57 http: TLS handshake error from 127.0.0.1:52478: remote error: tls: unknown certificate
+2026/12/29 22:06:57 http: TLS handshake error from 127.0.0.1:52496: remote error: tls: unknown certificate
+2026/12/29 22:06:57 http: TLS handshake error from 127.0.0.1:52520: remote error: tls: unknown certificate
+{"mobile":true,"up":true,"before":{"center":[196.765625,173.125],"group":[[-39,122],[39,244]],"height":393,"total":393,"scroll":0},"moved":{"center":[196.765625,173.515625],"group":[[-226.765625,-135.390625],[-148.765625,-13.390625]],"height":393,"total":528,"scroll":135}}
+{"mobile":true,"up":true,"scrolled":{"center":[282.765625,308.515625],"group":[[-226.765625,-135.390625],[-148.765625,-13.390625]],"height":393,"total":528,"scroll":0},"distance":0}
+{"mobile":true,"up":true,"step":"search","target":"Рано","current":{"center":[282.765625,308.515625],"group":[[-226.765625,-135.390625],[-148.765625,-13.390625]],"height":393,"total":528,"scroll":0},"clicked":true}
+{"mobile":true,"up":true,"step":"navigate","target":"Рано","current":{"center":[282.765625,308.515625],"group":[[-226.765625,-135.390625],[-148.765625,-13.390625]],"height":393,"total":528,"scroll":0},"clicked":true}
+Кластер удалён
+  ✓  1 group-drag.spec.ts:142:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника (13.7s)
+
+  1 passed (14.8s)
