@@ -17,11 +17,20 @@ for (const mobile of [true,false]) test('FT-002-AC-013 · добровольно
   await run(access,directory,async address=>{
    expect(sql('SHOW data_directory')).toBe(directory+'/data')
    const context=await browser.newContext({viewport,ignoreHTTPSErrors:true,hasTouch:mobile})
-   let loseResponse=true, expirePreview=false
+   let loseResponse=true, expirePreview=false, holdFirstReport=true
+   let reportStarted!:()=>void, releaseReport!:()=>void
+   const firstReport=new Promise<void>(resolve=>{reportStarted=resolve})
+   const reportGate=new Promise<void>(resolve=>{releaseReport=resolve})
    try{
     await context.route('**/*',async route=>{
       const u=new URL(route.request().url())
       if(u.origin!==address)return route.abort()
+      if(u.pathname==='/api/access/invitation-issues'&&holdFirstReport){
+        holdFirstReport=false
+        reportStarted()
+        await reportGate
+        return route.continue()
+      }
       if(u.pathname==='/api/access/invitation-feedback'&&loseResponse){
         loseResponse=false
         const response=await route.fetch()
@@ -35,11 +44,11 @@ for (const mobile of [true,false]) test('FT-002-AC-013 · добровольно
       return route.continue()
     })
     await context.addInitScript(()=>{
-      let invalid=true
-      Object.assign(window,{Telegram:{Login:{async auth(options:{nonce:string},done:(proof:object)=>void){
+      let popupFailure=true, invalid=true
+      Object.assign(window,{Telegram:{Login:{auth(options:{nonce:string},done:(proof:object)=>void){
+       if(popupFailure){popupFailure=false;throw new Error('fixture popup failure')}
        if(invalid){invalid=false;done({id_token:'invalid-fixture-proof'});return}
-       const response=await fetch('/fake-login',{method:'POST',body:options.nonce})
-       done({id_token:await response.text()})
+       void fetch('/fake-login',{method:'POST',body:options.nonce}).then(async response=>done({id_token:await response.text()}))
       }}}})
     })
     const page=await context.newPage()
@@ -52,6 +61,19 @@ for (const mobile of [true,false]) test('FT-002-AC-013 · добровольно
       await page.getByRole('button',{name:'Отправить обращение'}).click()
     }
     await page.goto(link)
+    await page.getByText('Войти через Telegram').click()
+    // An old, delayed client-error key must not be able to arrive after a
+    // new attempt starts. Retry stays unavailable until that report resolves.
+    await firstReport
+    const retry=page.getByRole('button',{name:'Попробовать ещё раз',exact:true})
+    await expect(retry).toHaveCount(0)
+    await expect(feedback).toHaveCount(0)
+    releaseReport()
+    await expect(retry).toBeVisible()
+    await expect(feedback).toBeVisible()
+    await retry.click()
+    await expect(page.getByText('Войти через Telegram')).toBeVisible()
+    await expect(feedback).toHaveCount(0)
     await page.getByText('Войти через Telegram').click()
     await openFeedback('+000 101','<b>До входа</b>')
     await expect(feedback.getByRole('alert')).toContainText('Повторите отправку с этими же данными.')
@@ -82,7 +104,7 @@ for (const mobile of [true,false]) test('FT-002-AC-013 · добровольно
     await expect(feedback.getByRole('status')).toHaveText('Обращение отправлено.')
     expect(sql("SELECT count(*) FROM invitation_issues WHERE reason='no_session' AND step='preview' AND feedback_phone='+000 303' AND account_id IS NULL")).toBe('1')
     expect(sql("SELECT count(*) FROM invitation_issues WHERE feedback_phone IS NOT NULL")).toBe('3')
-   }finally{await context.close()}
+   }finally{releaseReport();await context.close()}
   })
   const config={ADMIN_LOGIN:randomUUID(),ADMIN_PASSWORD:randomUUID()}
   await run(admin,directory,async origin=>{

@@ -6,7 +6,7 @@ import InvitationFeedback from './InvitationFeedback.vue'
 import { takeInvitation } from './invitationToken'
 import { invitationProblemKey, reportInvitationIssue } from './invitationIssues'
 import { usePresenceHeartbeat } from './presenceHeartbeat'
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from 'i18next'
 import type { operations, paths } from '../record-api'
 
@@ -25,11 +25,26 @@ const props = defineProps<{ stage?: boolean }>()
 const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry'>('waiting')
 const invitationToken = ref(takeInvitation())
 const feedbackKey = ref('')
-function discardInvitation() { invitationToken.value = '';feedbackKey.value='' }
-async function failedLogin(response?:Response){
-  if (!invitationToken.value) return
+let loginRevision=0
+let active=true
+const current=(revision:number)=>active&&revision===loginRevision
+function beginAction(preserveFeedback=false) {
+  if(!preserveFeedback) feedbackKey.value=''
+  return ++loginRevision
+}
+function discardInvitation() { invitationToken.value = '';beginAction() }
+onBeforeUnmount(()=>{active=false;discardInvitation()})
+async function failedLogin(revision:number,response?:Response){
+  if(!current(revision))return false
+  const token=invitationToken.value
+  if(!token)return true
   const key=response ? await invitationProblemKey(response) : await reportInvitationIssue('login','client_network')
-  if (invitationToken.value) feedbackKey.value=key
+  if(!current(revision)||token!==invitationToken.value)return false
+  feedbackKey.value=key
+  return true
+}
+async function showLoginFailure(revision:number,response?:Response){
+  if(await failedLogin(revision,response)&&current(revision))screen.value='retry'
 }
 const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { discardInvitation(); screen.value = 'changed' })
 const message = ref('')
@@ -45,12 +60,13 @@ function post(path: keyof paths, body?: Proof | Registration) {
 }
 
 async function prepare(preserveFeedback=false) {
-  if(!preserveFeedback) feedbackKey.value=''
+  const revision=beginAction(preserveFeedback)
   ageConfirmed.value = false
   screen.value = 'waiting'
   message.value = ''
   try {
     const session = await fetch('/api/access/session')
+    if(!current(revision))return
     if (session.status === 204) {
       feedbackKey.value=''
       screen.value = 'account'
@@ -62,8 +78,11 @@ async function prepare(preserveFeedback=false) {
       return
     }
     const response = await post('/api/access/telegram')
-    if (!response.ok) {await failedLogin(response);screen.value='retry';return}
-    attempt = await response.json()
+    if(!current(revision))return
+    if (!response.ok) {await showLoginFailure(revision,response);return}
+    const next = await response.json()
+    if(!current(revision))return
+    attempt = next
     if (!window.Telegram?.Login) {
       await new Promise<void>((resolve, reject) => {
         const script = document.createElement('script')
@@ -73,75 +92,81 @@ async function prepare(preserveFeedback=false) {
         document.head.append(script)
       })
     }
+    if(!current(revision))return
     if (!window.Telegram?.Login) throw new Error()
     screen.value = 'login'
   } catch {
-    await failedLogin()
-    screen.value = 'retry'
+    await showLoginFailure(revision)
   }
 }
 
 async function cancel() {
+  const revision=beginAction()
   screen.value = 'waiting'
   try {
     const response = await post('/api/access/telegram/cancel')
-    if (!response.ok) {await failedLogin(response);screen.value='retry';return}
+    if(!current(revision))return
+    if (!response.ok) {await showLoginFailure(revision,response);return}
     if (invitationToken.value) void reportInvitationIssue('login','cancelled')
     await prepare()
-    message.value = t('cancelled')
+    if(current(revision+1))message.value = t('cancelled')
   } catch {
-    await failedLogin()
-    screen.value = 'retry'
+    await showLoginFailure(revision)
   }
 }
 
 async function complete(action: Promise<Response>) {
+  const revision=beginAction()
   screen.value = 'waiting'
   message.value = ''
   try {
     const response = await action
+    if(!current(revision))return
     if (response.status === 202) {
-      feedbackKey.value=''
       ageConfirmed.value = false
       screen.value = 'warning'
     }
     else if (response.status === 204) {
-      feedbackKey.value=''
       notifySession('login')
       screen.value = 'account'
-    } else {await failedLogin(response);screen.value = 'retry'}
+    } else await showLoginFailure(revision,response)
   } catch {
-    await failedLogin()
-    screen.value = 'retry'
+    await showLoginFailure(revision)
   }
 }
 
-function login() {
-  feedbackKey.value=''
+async function login() {
+  const revision=beginAction()
   screen.value = 'waiting'
   message.value = ''
   try {
+    // Keep the SDK call synchronous in the click handler (popup activation).
+    // Its callback and any delayed issue report belong to this attempt alone.
     window.Telegram!.Login!.auth({
       client_id: attempt.clientId, nonce: attempt.nonce, scope: ['profile'],
     }, result => {
+      if(!current(revision))return
       if (!result?.id_token) return void cancel()
       void complete(post('/api/access/telegram/confirm', { idToken: result.id_token }))
     })
   } catch {
-    void failedLogin()
-    screen.value = 'retry'
+    // Do not expose Retry while a failed attempt's feedback key is pending.
+    await showLoginFailure(revision)
   }
 }
 
 async function logout() {
   discardInvitation()
+  const revision=loginRevision
   screen.value = 'waiting'
   try {
     const response = await post('/api/access/logout')
+    if(!current(revision))return
     if (!response.ok && response.status !== 401) throw new Error()
     notifySession('logout')
     await prepare()
   } catch {
+    if(!current(revision))return
     screen.value = 'account'
     message.value = t('logoutFailed')
   }
@@ -150,8 +175,9 @@ async function logout() {
 async function invitationExpired(key?:string) {
   discardInvitation()
   feedbackKey.value=key ?? ''
+  const revision=loginRevision+1
   await prepare(true)
-  message.value=t('sessionChanged')
+  if(current(revision))message.value=t('sessionChanged')
 }
 onMounted(()=>prepare())
 </script>
@@ -159,7 +185,7 @@ onMounted(()=>prepare())
 <template>
   <section aria-live="polite">
     <p v-if="message">{{ message }}</p>
-    <StageSignIn v-if="stage && screen === 'login'" @signed-in="feedbackKey=''; notifySession('login'); screen = 'account'" />
+    <StageSignIn v-if="stage && screen === 'login'" @signed-in="beginAction(); notifySession('login'); screen = 'account'" />
     <button v-else-if="screen === 'login'" @click="login">{{ t('signIn') }}</button>
     <template v-else-if="screen === 'warning'">
       <p>{{ t('warning') }}</p>

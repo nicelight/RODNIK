@@ -9,3 +9,5 @@
 - `cd frontend && npx --no-install playwright test invitation-feedback.spec.ts --list` PASS, 2 сценария обнаружены.
 - `git diff --check` PASS.
 Отдельные доказательства .tasks/TASK-035-T3-FT-002-W6. PostgreSQL, миграции при запуске, конкуренция/откат, проверка доступа после перезапуска, Playwright и actual RED/GREEN не выполнялись из-за известного запрета AF_UNIX. Статус planned сохраняется по решению владельца; VERDICT PASS не заявлен.
+
+- QA correction: stale delayed login report key is guarded by active component + attempt revision and token identity; synchronous popup failure waits for journal response before Retry, SDK call stays synchronous before any await. Updated both mobile/wide browser scenarios to hold first client-error response, assert Retry/feedback unavailable until release, then assert old feedback clears on retry. Final Vue build, 15 vitest, Playwright --list 2 PASS; actual browser run deferred.
