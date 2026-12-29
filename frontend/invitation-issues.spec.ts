@@ -49,6 +49,7 @@ for (const mobile of [true,false]) test('FT-002-AC-011 · журнал клие�
     await preview.getByRole('button',{name:'Закрыть'}).click()
     await page.getByLabel('Как вас зовут?').fill('Лола')
     await page.getByText('Начать дерево').click()
+    await expect(page.getByRole('searchbox')).toBeVisible()
     await page.goto(link)
     await expect(preview).toContainText('У вас уже есть семейное дерево.')
     await expect.poll(()=>sql("SELECT count(*) FROM invitation_issues WHERE source='server' AND reason='already_member' AND step='preview' AND account_id=1")).toBe('1')

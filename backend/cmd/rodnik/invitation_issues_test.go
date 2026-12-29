@@ -106,6 +106,22 @@ func TestInvitationIssuesFT002AC011(t *testing.T) {
 						t.Fatal("feedback key not hashed")
 					}
 				}
+				// These routes require a real journal, even for malformed input.
+				for _, body := range []string{`{}`, `{"id":""}`, `{"id":2}`, `{"id":"x","id":"y"}`, `{"id":"x","token":"y"}`, `{"id":"x"}{}`} {
+					verify(post("/api/access/invitations/revoke", "", body, 400, false), "revoke", "invalid_request", "server", 0, true)
+				}
+				for _, body := range []string{`{}`, `{"token":null}`, `{"token":1}`, `{"token":""}`, `{"token":" "}`, `{"token":"x","token":"y"}`, `{"token":"x","treeId":"f"}`, `{"token":"x","cardId":"c"}`, `{"token":"x"}{}`, `{"token":"` + strings.Repeat("a", 257) + `"}`} {
+					verify(post("/api/tree/invitations/accept", "", body, 400, false), "accept", "invalid_request", "server", 0, true)
+				}
+				for _, v := range []struct{ path, step, body string }{{"/api/tree/invitations/accept", "accept", `{"token":"x"}`}, {"/api/access/invitations/revoke", "revoke", `{"id":"x"}`}} {
+					r := httptest.NewRequest("POST", v.path, strings.NewReader(v.body))
+					w := httptest.NewRecorder()
+					h.ServeHTTP(w, r)
+					if w.Code != 403 {
+						t.Fatal("missing X-Rodnik accepted")
+					}
+					verify(w, v.step, "forbidden", "server", 0, true)
+				}
 				const preview = "/api/tree/invitations/preview"
 				for _, v := range []struct {
 					key, body, reason string

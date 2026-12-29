@@ -1,6 +1,7 @@
 package tree
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -8,8 +9,6 @@ import (
 )
 
 func TestAcceptInvitationHTTPFormat(t *testing.T) {
-	mux := http.NewServeMux()
-	Register(mux, nil, nil)
 	for _, body := range []string{
 		`{}`, `{"token":null}`, `{"token":1}`, `{"token":""}`, `{"token":" "}`,
 		`{"token":"x","token":"y"}`, `{"token":"x","treeId":"f"}`,
@@ -18,16 +17,14 @@ func TestAcceptInvitationHTTPFormat(t *testing.T) {
 	} {
 		r := httptest.NewRequest(http.MethodPost, "/api/tree/invitations/accept", strings.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
-		r.Header.Set("X-Rodnik", "1")
-		w := httptest.NewRecorder()
-		mux.ServeHTTP(w, r)
-		if w.Code != 400 {
-			t.Fatalf("malformed acceptance returned %d", w.Code)
+		var input AcceptInvitationJSONRequestBody
+		if readFields(httptest.NewRecorder(), r, true, map[string]any{"token": &input.Token}) {
+			// A syntactically valid empty/blank/oversized token is rejected
+			// before the operation opens a transaction. Full HTTP + durable
+			// journal assertions run against the isolated integration fixture.
+			if _, err := (Service{}).AcceptInvitation(t.Context(), "", input); !errors.Is(err, invalidName) {
+				t.Fatal("malformed acceptance passed validation")
+			}
 		}
-	}
-	w := httptest.NewRecorder()
-	mux.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/tree/invitations/accept", strings.NewReader(`{"token":"x"}`)))
-	if w.Code != 403 {
-		t.Fatalf("acceptance missing X-Rodnik: %d", w.Code)
 	}
 }

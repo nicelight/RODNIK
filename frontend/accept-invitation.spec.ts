@@ -81,7 +81,10 @@ for (const mobile of [true, false]) test('FT-002-AC-001 / AC-010 · Принят
         expect(sql("SELECT to_jsonb(cards)::text FROM cards WHERE id='g'")).toBe(before)
         const repeat = await context.request.post(address + '/api/tree/invitations/accept', { headers: { 'X-Rodnik':'1' }, data: { token:'fixture-accept' } })
         expect(repeat.status()).toBe(409)
-        expect(await repeat.json()).toEqual({ code:'already_member' })
+        const problem = await repeat.json()
+        expect(problem.code).toBe('already_member')
+        expect(Object.keys(problem).sort()).toEqual(['code','feedbackKey'])
+        expect(typeof problem.feedbackKey === 'string' && problem.feedbackKey.length === 43).toBe(true)
         console.log('existing card and membership persisted after restart; repeat did not consume again')
       }, undefined, 2)
     } finally { await context.close() }
