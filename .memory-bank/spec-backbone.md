@@ -28,17 +28,11 @@ status: active
 
 ## Open Design Questions
 
-Принятые решения собраны в [Architecture Spine](architecture/system-architecture.md#architecture-spine). Правила [входа](contracts/resource-access.md#вход-в-rodnik) и [сеансов](contracts/resource-access.md#серверные-сеансы) определяет «Доступ».
+Для [Foundation](foundation.md) открытых архитектурных вопросов нет. Принятые решения собраны в [Architecture Spine](architecture/system-architecture.md#architecture-spine).
 
 Отложены выбор сервиса [доставки SMS на +992](contracts/resource-access.md#подтверждение-номера) и вопрос о десятидневном ожидании при [смене номера и досрочном отключении](prd.md#смена-номера-для-входа).
 
-- Где выполнять [обработку голоса](contracts/voice-processing.md) и как подключить распознавание речи?
-- Какие полномочия на прежние материалы и события получит новый аккаунт при повторном принятии карточки после [удаления аккаунта](prd.md#удаление-аккаунта)?
-- На какой срок выдавать [разрешение на получение файла](contracts/resource-access.md#выдача-файла)?
-- Как запускать пилот [в Таджикистане](architecture/system-architecture.md#ad-015), загружать и восстанавливать оригиналы?
-- Какой [минимум требуется до разработки функций](foundation.md)?
-
-Срок выпуска [Mini App](architecture/frontend-architecture.md#telegram-mini-app) пока открыт.
+Перед [запуском пилота](architecture/system-architecture.md#запуск-пилота) определить частоту [резервного копирования](architecture/system-architecture.md#очистка-и-восстановление-архива). Срок выпуска [Mini App](architecture/frontend-architecture.md#telegram-mini-app) пока открыт.
 
 ## Backbone Area Matrix
 | Area | Status | Authoritative source | Notes |
@@ -49,16 +43,16 @@ status: active
 | user_scenarios | authoritative | [Пилот](prd.md#как-проверить-замысел), [смена номера](prd.md#смена-номера-для-входа) | Четыре сценария пилота, [регистрация без таджикского номера](prd.md#иностранный-аккаунт), смена номера и [возврат в прежнее дерево через Telegram](prd.md#первый-вход-через-telegram-в-существующий-аккаунт). |
 | constraints | authoritative | [Конституция](constitution.md), [инварианты](invariants.md), [цель архитектуры](architecture/system-architecture.md), [Telegram Mini App](architecture/frontend-architecture.md#telegram-mini-app) | Сохранность, доступ, удобство для семьи, KISS, разработка силами агентов и возможность выполнять часть действий в Mini App. |
 | non_goals | authoritative | [Границы запуска](prd.md#границы-первой-версии) | Учитываем только согласованные требования V1. |
-| domain_model | blocked | [Словарь](glossary.md), [граф родства](architecture/system-architecture.md#граф-родства) | [Авторство](contracts/resource-access.md#авторство-и-вход) сохраняется за человеком. Открыты права нового аккаунта на прежний вклад после повторной привязки карточки. |
-| data_flow | blocked | [Совместные операции](architecture/system-architecture.md#data-flow), [повторы](contracts/boundary-map.md#повтор-голосового-ответа), [очистка](contracts/boundary-map.md#очистка-файлов), [AD-014](architecture/system-architecture.md#ad-014) | Согласованы [выбор беседы](contracts/boundary-map.md#выбор-беседы) и [возобновление работы после сбоя](architecture/system-architecture.md#фоновая-обработка). Открыта передача данных на обработку речи. |
-| storage | blocked | [AD-003](architecture/system-architecture.md#ad-003), [AD-007](architecture/system-architecture.md#ad-007), [AD-013](architecture/system-architecture.md#ad-013) | Для PostgreSQL, pgx, sqlc и Goose определена [проверка миграций](testing/postgresql-integration.md). Открыты размещение, загрузка оригиналов и способ получения согласованной копии для [проверки восстановления](testing/postgresql-integration.md#восстановление-архива). |
-| api_contracts | blocked | [AD-008](architecture/system-architecture.md#ad-008), [AD-010](architecture/system-architecture.md#ad-010), [HTTP API](contracts/http-api.md), [вход](contracts/resource-access.md#вход-в-rodnik) | Приняты REST, OpenAPI, ревизия карточки, net/http, вход и [передача сеанса](contracts/http-api.md#передача-сеанса). Принят [webhook Telegram](contracts/telegram-bot.md#приём-сообщений). Открыта доставка SMS. |
+| domain_model | authoritative | [Словарь](glossary.md), [граф родства](architecture/system-architecture.md#граф-родства), [AD-017](architecture/system-architecture.md#ad-017) | Авторство и роли в событиях связаны с человеком в дереве. Аккаунт даёт вход. |
+| data_flow | authoritative | [Совместные операции](architecture/system-architecture.md#data-flow), [повторы](contracts/boundary-map.md#повтор-голосового-ответа), [очистка](contracts/boundary-map.md#очистка-файлов), [AD-014](architecture/system-architecture.md#ad-014), [AD-018](architecture/system-architecture.md#ad-018) | Оригинал сохраняем до обработки. После [выбора беседы](contracts/boundary-map.md#выбор-беседы) запись получает права своего события. [Фоновая работа](architecture/system-architecture.md#фоновая-обработка) продолжается после сбоя. |
+| storage | authoritative | [AD-007](architecture/system-architecture.md#ad-007), [AD-013](architecture/system-architecture.md#ad-013), [AD-015](architecture/system-architecture.md#ad-015), [AD-016](architecture/system-architecture.md#ad-016) | PostgreSQL, [закрытое хранилище S3](contracts/archive-files.md), [совместное восстановление БД и оригиналов](testing/postgresql-integration.md#восстановление-архива). |
+| api_contracts | authoritative | [AD-008](architecture/system-architecture.md#ad-008), [AD-010](architecture/system-architecture.md#ad-010), [HTTP API](contracts/http-api.md), [вход](contracts/resource-access.md#вход-в-rodnik) | REST, OpenAPI, ревизия карточки, [передача сеанса](contracts/http-api.md#передача-сеанса), [webhook Telegram](contracts/telegram-bot.md#приём-сообщений) и [проверка номера](contracts/resource-access.md#подтверждение-номера). Выбор службы доставки SMS отложен. |
 | event_message_contracts | authoritative | [AD-006](architecture/system-architecture.md#ad-006), [AD-014](architecture/system-architecture.md#ad-014), [Telegram-бот](contracts/telegram-bot.md) | Модули Go вызывают друг друга напрямую. Для бота определены приём, повторная доставка и [напоминания](contracts/telegram-bot.md#напоминания). |
-| agent_io_contracts | blocked | [Голос и интервью](contracts/voice-processing.md) | Описаны вход, результат и проверка ответа. Открыт способ подключения обработки речи. |
-| security_safety | blocked | [Полномочия](contracts/resource-access.md), [AD-005](architecture/system-architecture.md#ad-005), [AD-011](architecture/system-architecture.md#ad-011) | Приняты вход через Telegram и SMS, [подтверждения родственников](architecture/system-architecture.md#ad-012), [отзыв сеансов и отдельный отсчёт 10 суток](architecture/system-architecture.md#ad-013). Открыт срок действия разрешения на файл. |
-| deployment | blocked | [AD-014](architecture/system-architecture.md#ad-014), [AD-015](architecture/system-architecture.md#ad-015) | Пилот размещаем в Таджикистане. Для webhook нужен публичный адрес HTTPS. Способ развёртывания открыт. |
-| risks | authoritative | [Инварианты](invariants.md), [пилот](prd.md#как-проверить-замысел) | Продуктовые риски V1. Технические меры предстоит выбрать в /spec-design. |
-| open_questions | blocked | [Вопросы проектирования](#open-design-questions) | До принятия архитектурных решений. |
+| agent_io_contracts | authoritative | [AD-018](architecture/system-architecture.md#ad-018), [Голос и интервью](contracts/voice-processing.md) | Go передаёт в OpenAI одну запись для распознавания или текст в пределах текущей беседы для подписи и вопроса. |
+| security_safety | authoritative | [Полномочия](contracts/resource-access.md), [AD-005](architecture/system-architecture.md#ad-005), [AD-011](architecture/system-architecture.md#ad-011), [AD-012](architecture/system-architecture.md#ad-012), [AD-013](architecture/system-architecture.md#ad-013), [AD-017](architecture/system-architecture.md#ad-017) | Определены вход, отзыв сеансов, [выдача файлов](contracts/resource-access.md#выдача-файла) и [возврат прав через прежнюю карточку](contracts/resource-access.md#авторство-и-вход). |
+| deployment | authoritative | [Запуск пилота](architecture/system-architecture.md#запуск-пилота), [AD-014](architecture/system-architecture.md#ad-014), [AD-015](architecture/system-architecture.md#ad-015) | Один сервер в Таджикистане, PostgreSQL, процесс Go для сайта, API, webhook и фоновой работы. |
+| risks | authoritative | [Инварианты](invariants.md), [пилот](prd.md#как-проверить-замысел), [сохранность данных](testing/postgresql-integration.md#сохранность-данных) | Проверяем права, авторство и целостность архива при сбоях, изменениях и восстановлении. |
+| open_questions | authoritative | [Вопросы проектирования](#open-design-questions), [Foundation](foundation.md) | Отложенные решения не влияют на локальную проверку записи и чтения. |
 
 ## Handoff To /prd-to-features
 - Ready: yes
@@ -66,14 +60,14 @@ status: active
 - Stop conditions: повторно сверить основания при изменении границ V1, прав, жизненных циклов или критериев приёмки. При неясном продуктовом решении вернуть затронутый вопрос в `/write-prd`.
 
 ## Handoff To /spec-design
-- Global Backbone Status: blocked до согласования оставшихся контрактов, хранения оригиналов и условий запуска.
-- Downstream readiness: для планирования задач нужны принятая архитектура и [решение о Foundation](foundation.md).
-- Backbone areas to revisit: [загрузка и восстановление оригиналов, обработка голоса](#open-design-questions).
-- Candidate specs: [реестр и возможные спецификации](spec-index.md#planned-specs).
+- Global Backbone Status: complete.
+- Downstream readiness: следующий шаг — `/foundation-to-tasks` по [утверждённому объёму Foundation](foundation.md). К продуктовым функциям переходим после приёмки основы.
+- Candidate specs: [реестр спецификаций](spec-index.md#spec-registry).
 
 ## Global Backbone Status
-- Status: blocked
-- Planning Revision: 0
-- Mode: pending
+- Status: complete
+- Planning Revision: 1
+- Mode: strict_architecture_scaffold
 - Architecture artifact strategy: split-core-docs
-- Notes: Приняты [AD-001–AD-015](architecture/system-architecture.md#architecture-spine). Открыты доставка SMS, обработка речи, хранение файлов, запуск и Foundation.
+- Not applicable areas: нет.
+- Notes: Приняты [AD-001–AD-018](architecture/system-architecture.md#architecture-spine) и [Foundation](foundation.md#gate-anchors). Для V1 существенны права доступа, внешние интеграции и необратимое удаление материалов.

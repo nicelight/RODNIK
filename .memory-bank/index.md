@@ -25,6 +25,7 @@ status: active
 
 - [.memory-bank/spec-index.md](spec-index.md): Pure SDD spec registry and planned-spec index.
 - [Основания декомпозиции V1](spec-backbone.md#decomposition-inputs) — [сценарии пилота](prd.md#как-проверить-замысел), [вопросы проектирования](spec-backbone.md#open-design-questions) и [готовность архитектуры](spec-backbone.md#global-backbone-status).
+- [Foundation](foundation.md) — локальная проверка Vue, Go и PostgreSQL перед первой функцией.
 - [Словарь RODNIK](glossary.md) — люди и родство, события и архив, беседы и переписка.
 - [Инварианты V1](invariants.md) — сохранность истории, авторство, права на правку и доступ к материалам.
 - [Архитектура RODNIK](architecture/system-architecture.md) — [бэкенд на Go](architecture/system-architecture.md#ad-004), [PostgreSQL и доступ к данным](architecture/system-architecture.md#ad-007), [граф родства](architecture/system-architecture.md#граф-родства), [пять модулей](contracts/boundary-map.md#modules), [совместные операции](architecture/system-architecture.md#ad-006), [удаление аккаунта](contracts/boundary-map.md#удаление-аккаунта) и [проверка удобства для агента](architecture/system-architecture.md#как-проверить-удобство-для-агента).
@@ -32,7 +33,8 @@ status: active
 - [Общий HTTP API сайта и Mini App](contracts/http-api.md) — [генерация типов для Go и Vue](contracts/http-api.md#контракт-go-и-vue), [обработчики net/http](contracts/http-api.md#обработчики-go), [частичная правка карточки](contracts/http-api.md#правка-карточки) и [конфликты при одобрении](contracts/http-api.md#отправка-и-одобрение).
 - [Полномочия и доступ](contracts/resource-access.md) — [вход по номеру +992 и через Telegram](contracts/resource-access.md#вход-в-rodnik), [регистрация без таджикского номера](architecture/frontend-architecture.md#регистрация-без-таджикского-номера), [первая привязка Telegram](contracts/resource-access.md#привязка-telegram), [подсказка при несовпадении номеров](architecture/frontend-architecture.md#первый-вход-через-telegram), [смена номера](contracts/resource-access.md#смена-номера), [серверные сеансы](contracts/resource-access.md#серверные-сеансы), [бессрочный вход и завершение остальных сеансов](features/FT-029-session-duration.md) и серверные проверки для приглашений, материалов и обсуждений.
 - [Telegram-бот](contracts/telegram-bot.md) — приём сообщений, выбор беседы и восстановление после сбоя.
-- [Обработка голоса](contracts/voice-processing.md) — данные для подписи, границы беседы и проверка результата.
+- [OpenAI API](contracts/voice-processing.md) — распознавание голоса, подписи и вопросы в пределах одной беседы.
+- [Файлы семейного архива](contracts/archive-files.md) — прямая загрузка в S3, проверка оригинала и [ссылки на чтение](contracts/resource-access.md#выдача-файла).
 - [Повтор голосового ответа](contracts/boundary-map.md#повтор-голосового-ответа) и [очистка файлов](contracts/boundary-map.md#очистка-файлов) — действия после потери подтверждения или сбоя.
 - [.memory-bank/guides/](guides/): Valid HOW docs для использования, запуска и troubleshooting.
 - [.memory-bank/adrs/](adrs/): ADR решения.

@@ -19,16 +19,17 @@ source_of_truth:
 | Type | Path | Status | Scope | Change route |
 |---|---|---|---|---|
 | governance | [.memory-bank/constitution.md](constitution.md) | active | Top governing policy. | /constitution |
-| architecture | [.memory-bank/architecture/system-architecture.md](architecture/system-architecture.md) | draft | Архитектура V1, Go, PostgreSQL, граф родства и сквозные операции. | /spec-design |
+| architecture | [.memory-bank/architecture/system-architecture.md](architecture/system-architecture.md) | active | Архитектура V1, Go, PostgreSQL, граф родства и сквозные операции. | /spec-design |
 | architecture | [.memory-bank/architecture/frontend-architecture.md](architecture/frontend-architecture.md) | active | Общий клиент Vue 3 для сайта и Telegram Mini App, вертикальные срезы, владение состоянием и проверки. | /spec-design |
 | guide | [.memory-bank/guides/design.md](guides/design.md) | active | Visual hierarchy, proportions and accessibility. | Project design decisions |
 | invariants | [.memory-bank/invariants.md](invariants.md) | active | Сохранность истории, родство, права на правку и доступ в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
-| foundation | [.memory-bank/foundation.md](foundation.md) | draft | Минимальная работающая основа для разработки функций V1. | /spec-design |
-| contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | draft | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
+| foundation | [.memory-bank/foundation.md](foundation.md) | active | Сквозная проверка Vue, Go и PostgreSQL до первой функции. | /spec-design |
+| contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | active | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
 | contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, сеансы, ссылки приглашений, генерация из OpenAPI и контроль ревизии карточки. | /spec-design |
 | contract | [.memory-bank/contracts/telegram-bot.md](contracts/telegram-bot.md) | active | Webhook Telegram, выбор беседы, приём голоса и доставка напоминаний. | /spec-design |
-| contract | [.memory-bank/contracts/voice-processing.md](contracts/voice-processing.md) | draft | Вход и результат распознавания, подписи и вопросы интервью. | /spec-design |
+| contract | [.memory-bank/contracts/voice-processing.md](contracts/voice-processing.md) | active | OpenAI API для распознавания речи, подписей и вопросов интервью. | /spec-design |
+| contract | [.memory-bank/contracts/archive-files.md](contracts/archive-files.md) | active | Прямая загрузка в закрытое хранилище S3, проверка оригинала, повтор и очистка. | /spec-design |
 | contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Вход по номеру +992, иностранный аккаунт, привязка Telegram, доступ при его утрате, смена номера, серверные сеансы, полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
 | testing | [.memory-bank/testing/strategy.md](testing/strategy.md) | active | Framework baseline testing policy. | explicit project-level user decision |
 | testing | [.memory-bank/testing/postgresql-integration.md](testing/postgresql-integration.md) | active | Изолированный PostgreSQL, проверка миграций, повторов и отката удаления. | /spec-design |
@@ -38,7 +39,6 @@ source_of_truth:
 |---|---|---|---|
 | user_scenarios | .memory-bank/user-scenarios.md | /spec-design | Отдельный документ нужен только для сценариев за пределами [пилота V1](prd.md#как-проверить-замысел), влияющих на проектирование. |
 | core_domain | .memory-bank/domains/core-domain.md | /spec-design | При необходимости описать общую модель подробнее [словаря V1](glossary.md). |
-| module_dependency_graph | .memory-bank/contracts/boundary-map.md | /spec-design, /feature-to-tasks | Establish accepted architecture units first, then register concrete modules, allowed dependency edges, and exact contract blocks before task handoff. |
 | lifecycle_hints | .memory-bank/states/lifecycle-map.md | /spec-design | Для общих переходов, если потребуется детализация сверх правил [PRD V1](prd.md). |
 | interface_contract_specs | .memory-bank/contracts/*, .memory-bank/testing/*, and .memory-bank/runbooks/* | /spec-design, /foundation-to-tasks, /feature-to-tasks | Generate/update Interface Specification and only applicable Component/API/Event/Data contracts, protocol/agent/tool I/O, boundary compatibility, evidence/redaction, safety/security, testing, runbook, or verification contracts. Data Contract defines payloads crossing a boundary. |
 | data_specs | .memory-bank/domains/* and .memory-bank/states/* | /spec-design, /feature-to-tasks | Generate/update Data Specification for internal models, DB schemas, storage/persistence/migrations, internal data formats, validation/serialization rules, lifecycle, retention, seed, or runtime data paths. |

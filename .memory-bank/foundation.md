@@ -1,13 +1,43 @@
 ---
-description: "RODNIK V1. Решение о минимальной работающей основе перед разработкой функций."
-status: draft
+description: "RODNIK V1. Локальная проверка Vue, Go и PostgreSQL до разработки первой функции."
+status: active
+last_updated: 2026-12-29
 ---
 # Foundation Dev Path
 
-Foundation decision: blocked
+## Gate Anchors
+- Foundation Required: true
+- Foundation Requirement: REQ-000
+- Foundation Pseudo-Feature: FT-000
+- Foundation Gate Task: pending_foundation_to_tasks
 
-В репозитории есть документация и её проверки. Приложения, хранилища и проверенного способа запуска пока нет.
+Владелец утвердил одну сквозную проверку до [первой функции](features/FT-001-first-family-tree.md#ft-001-ac-001). Vue сохраняет тестовую запись через Go в PostgreSQL и читает её после перезапуска Go.
 
-Приняты [фронтенд на Vue 3](architecture/frontend-architecture.md), [пять модулей](contracts/boundary-map.md#modules), [бэкенд на Go](architecture/system-architecture.md#ad-004), [PostgreSQL](architecture/system-architecture.md#ad-007) и [общий HTTP API сайта и Mini App](contracts/http-api.md). Решение о Foundation принимает владелец проекта в `/spec-design` после выбора [хранилища оригиналов, условий интеграции с внешними сервисами и среды пилота](spec-backbone.md#open-design-questions). Нужно ли до разработки продуктовых функций отдельно проверить [локальный запуск и воспроизведение сбоев агентом](architecture/system-architecture.md#как-проверить-удобство-для-агента), запись и повторное чтение данных, границы доступа и подключение каналов интервью?
+## Minimal Work Path
 
-Вопрос затрагивает [все функции V1](requirements.md#traceability-rtm). Для определения необходимого минимума существенны [первая связь в дереве](features/FT-001-first-family-tree.md#ft-001-ac-001), [ограничение доступа](features/FT-016-event-visibility.md#ft-016-ac-004) и [сохранность голоса](features/FT-020-interview-recordings.md#ft-020-ac-002). Приёмка самих функций остаётся в продуктовом плане.
+Целевые команды из корня репозитория. Приложение ещё не реализовано.
+
+- Build command: `npm --prefix frontend run build` и `go -C backend build -o rodnik ./cmd/rodnik`.
+- Start command: `./backend/rodnik` с подключением к тестовой БД после миграций Goose.
+- Primary entrypoint: `backend/cmd/rodnik/` обслуживает сборку Vue и [HTTP API](contracts/http-api.md#контракт-go-и-vue).
+- Smoke path: в браузере сохранить уникальное значение, перезапустить Go с той же БД, открыть страницу в новом контексте браузера и сверить значение по идентификатору записи.
+- Test command: `go -C backend test -count=1 ./...` и `npm --prefix frontend run test:smoke`. Проверка Playwright сама готовит [изолированный PostgreSQL](testing/postgresql-integration.md#изоляция), применяет миграции, запускает приложение и очищает окружение.
+- Evidence: при приёмке нужны результаты сборки и проверок на чистой базе, совпадение идентификатора и значения до и после перезапуска.
+
+## Feature Pressure Map
+
+| Feature | Pressure | Foundation Response | Probe | Status |
+|---|---|---|---|---|
+| [FT-001](features/FT-001-first-family-tree.md#ft-001-ac-001) | Первая связь должна сохраниться и открыться на другом устройстве | Vue и Go используют [один контракт OpenAPI](contracts/http-api.md), Go пишет и читает через [pgx и sqlc](architecture/system-architecture.md#ad-007) | Сквозная проверка выше на вымышленных данных | Предстоит проверить |
+
+## Deferred Decisions
+
+| Decision | Why deferred | Trigger to revisit |
+|---|---|---|
+| Подключение SMS, Telegram, S3 и OpenAI | Для проверки записи и чтения внешние сервисы не нужны | При проектировании первой функции, которой нужен соответствующий сервис |
+
+## Foundation Exit Criteria
+
+- Клиент и сервер собираются с типами из одного OpenAPI. Сквозная проверка проходит повторно с чистой БД без внешних сервисов.
+- Тестовый экран и операции доступны только при локальной проверке. Семейные данные не используются.
+- Нет нерешённых проблем уровня P0 или P1, препятствующих разработке функций. После приёмки Foundation можно переходить к FT-001.

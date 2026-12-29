@@ -99,8 +99,11 @@ when they are satisfied.
   verifiable outcomes merely to reduce their number.
 - Patterns and principles, including SOLID, design patterns, and architectural
   boundaries, are tools—not goals or requirements.
-- A possible edge case is not a requirement. Ask the operator before expanding
-  scope for an uncovered problem.
+- A possible edge case is not a requirement. Leave unnecessary improvements
+  out of proposals, questions and open issues. Get approval before expanding scope.
+- Resolve routine details yourself. Ask about an architecture choice only
+  when it blocks current work. Give one recommendation and explain the
+  consequence for the current product.
 - In review, report only evidenced defects or material risks that affect the
   requested verdict. Do not report hypothetical failures, optional
   improvements, or alternative architectures unless explicitly asked.
