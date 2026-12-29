@@ -32,6 +32,7 @@ test('FT-002-AC-005 · Приглашение из существующей и �
             await page.getByText('Создать аккаунт').click()
             await page.getByLabel('Как вас зовут?').fill('Лола')
             await page.getByText('Начать дерево').click()
+            await expect(page.getByRole('searchbox')).toBeVisible()
             // Use an existing person as founder and the current account as member.
             sql(`INSERT INTO accounts(telegram_id) VALUES(987654);
               INSERT INTO people VALUES ('grand'),('founder');
@@ -69,7 +70,7 @@ test('FT-002-AC-005 · Приглашение из существующей и �
           await page.getByRole('button',{name:'Добавить человека',exact:true}).click()
           await invite()
         } finally { await context.close() }
-      })
+      }, undefined, 2)
     }
     expect(sql('SELECT count(*) FROM invitations')).toBe('4')
   })

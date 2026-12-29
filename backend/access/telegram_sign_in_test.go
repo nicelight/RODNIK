@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -390,8 +391,17 @@ func RunBrowserSite(t *testing.T, register func(*http.ServeMux, *sql.DB, *Servic
 	}
 	var count int
 	must(t, db.QueryRow("SELECT count(*) FROM accounts").Scan(&count))
-	if count != 1 {
-		t.Fatal("expected one account after browser sign-in")
+	wantAccounts := 1
+	if value := os.Getenv("RODNIK_TEST_EXPECT_ACCOUNTS"); value != "" {
+		parsed, err := strconv.Atoi(value)
+		must(t, err)
+		if parsed < 1 {
+			t.Fatal("invalid expected browser account count")
+		}
+		wantAccounts = parsed
+	}
+	if count != wantAccounts {
+		t.Fatalf("expected %d accounts after browser sign-in, got %d", wantAccounts, count)
 	}
 	id, err := New(db).FindAccount(t.Context(), userID)
 	must(t, err)
