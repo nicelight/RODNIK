@@ -26,8 +26,8 @@ source_of_truth:
 | glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | foundation | [.memory-bank/foundation.md](foundation.md) | draft | Минимальная работающая основа для разработки функций V1. | /spec-design |
 | contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | draft | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
-| contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, генерация из OpenAPI и контроль ревизии карточки при отправке и одобрении правки. | /spec-design |
-| contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
+| contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, передача сеанса, генерация из OpenAPI и контроль ревизии карточки. | /spec-design |
+| contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Вход по номеру +992, иностранный аккаунт, привязка Telegram, доступ при его утрате, смена номера, серверные сеансы, полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
 | testing | [.memory-bank/testing/strategy.md](testing/strategy.md) | active | Framework baseline testing policy. | explicit project-level user decision |
 
 ## Planned Specs
