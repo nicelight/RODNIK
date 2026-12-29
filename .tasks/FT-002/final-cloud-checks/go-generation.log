@@ -1,0 +1,9 @@
+$ go -C backend generate ./...
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+access/telegram_http.go:3: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+internal/localcheck/record_api.go:14: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+tree/tree_http.go:3: running "go": exit status 1
+
+EXIT=1

@@ -1,0 +1,13 @@
+$ bash -c cd\ frontend\ \&\&\ npx\ --no-install\ vitest\ run\ src
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v5.1.2 /workspace/scratch/d1edd49bd904/RODNIK/frontend
+
+
+ Test Files  7 passed (7)
+      Tests  15 passed (15)
+   Start at  01:29:59
+   Duration  3.20s (import 39%, transform 33%, tests 16%, worker 11%, environment 1%)
+
+
+EXIT=0
