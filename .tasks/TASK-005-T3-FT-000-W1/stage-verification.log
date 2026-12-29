@@ -1,0 +1,47 @@
+GET https://rodnikstage.natureonzoom.win/readyz, /, /_test/records
+2026-12-29T15:20:41+05:00
+ok
+HTTPS 200 TLS verify=0
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#071925">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/assets/rodnik-mark-BbHcc6Er.svg">
+    <link rel="license" href="/assets/IBM-Plex-LICENSE-ROBxF7yV.txt">
+    <title>RODNIK · Stage</title>
+    <script type="module" crossorigin src="/assets/index-ClTObB2M.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CL8VYrex.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
+GET /_test/records HTTP 404
+
+Local SHA-256 then sergprod (read only), release, network bindings, PostgreSQL volume and goose_db_version
+24d0372f525d2bcf5cb0f88acfa6928a008e7c6bc622d65a8515cb7b87a214d7  stage-release.sh
+aabe8bac4d341c712c79050f847e8084d6ecebaa9dbe74a4fabf64fc53f76a1e  compose.yaml
+d96d072a9de5a7db7c6713411b8eb03c279a4dfbe9a035c74157ddf9bc65c4bc  init-stage-db.sh
+2026-12-29T05:21:06-05:00
+24d0372f525d2bcf5cb0f88acfa6928a008e7c6bc622d65a8515cb7b87a214d7  stage-release.sh
+aabe8bac4d341c712c79050f847e8084d6ecebaa9dbe74a4fabf64fc53f76a1e  compose.yaml
+d96d072a9de5a7db7c6713411b8eb03c279a4dfbe9a035c74157ddf9bc65c4bc  init-stage-db.sh
+RELEASE=ab40eeb-dev-20261229093528
+/rodnik-stage-rodnik-stage-1 rodnik-stage:ab40eeb-dev-20261229093528 running  rodnik-stage_default web  bindings={}
+/rodnik-stage-db-1 postgres:18-alpine running healthy rodnik-stage_default  bindings={}
+rodnik-stage_postgres /var/lib/postgresql
+BEGIN
+rodnik_stage|rodnik|0|t|2026-12-29 09:34:42.647223
+COMMIT
+
+Local PostgreSQL 18, go -C backend test -count=1 -run '^TestStage$' -v ./cmd/rodnik
+=== RUN   TestStage
+2026/12/29 15:22:02 OK   00001_release_marker.sql (765.52µs)
+2026/12/29 15:22:02 goose: successfully migrated database to version: 1
+2026/12/29 15:22:02 goose: no migrations to run. current version: 1
+--- PASS: TestStage (0.65s)
+PASS
+ok  	rodnik/cmd/rodnik	0.652s

@@ -11,7 +11,7 @@ import (
 	"unicode/utf8"
 )
 
-//go:generate go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1 -generate types,std-http-server -package localcheck -o record_http.gen.go ../../rodnik.openapi.yaml
+//go:generate go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1 -generate types,std-http-server -include-tags localcheck -package localcheck -o record_http.gen.go ../../rodnik.openapi.yaml
 //go:generate sqlc generate -f ../../sqlc.yaml
 
 type records struct{ queries *Queries }

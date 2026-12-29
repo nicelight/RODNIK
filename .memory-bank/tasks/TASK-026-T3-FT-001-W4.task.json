@@ -1,0 +1,97 @@
+{
+  "id": "TASK-026-T3-FT-001-W4",
+  "title": "Открывать списки по обоим числам страницами по 50",
+  "status": "planned",
+  "wave": "W4",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-043",
+    "REQ-044"
+  ],
+  "depends_on": [
+    "TASK-025-T3-FT-001-W3"
+  ],
+  "purpose": "Показать, кто входит в выбранный счётчик, без загрузки всего списка.",
+  "success_outcome": "По нажатию на каждое число открывается первая страница соответствующего списка. Переключение списка сбрасывает страницу.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-020",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/contracts/http-api.md#вход-на-сайте",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#сеанс",
+    ".memory-bank/architecture/frontend-architecture.md#админка",
+    ".memory-bank/contracts/resource-access.md#служебный-доступ",
+    ".memory-bank/domains/account-access.md#служебные-записи",
+    ".memory-bank/contracts/http-api.md#админка",
+    ".memory-bank/prd.md#админка",
+    ".memory-bank/domains/account-access.md#последний-маячок",
+    ".memory-bank/contracts/http-api.md#маячки"
+  ],
+  "touched_files": [
+    "backend/access/list_accounts.go",
+    "backend/access/list_accounts_test.go",
+    "frontend/src/admin/AccountList.vue",
+    "frontend/admin-lists.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Доступ». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "Применять фильтр счётчика до серверной пагинации. Стабильный порядок для неизменного набора. Выдавать только ID RODNIK и время последнего маячка пользователей своего окружения. Дать переход между страницами и пустое состояние. Только просмотр, без доступа к семейным записям.",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-020 — В Playwright нажать каждое число при 51 онлайн из 101. Сверить страницы с БД при фиксированном времени, сменить фильтр со второй страницы. Проверить 0, 1, 50, 51, недопустимую страницу, отсутствие записей другого окружения, прямой запрос без роли и отзыв сеанса между страницами. Использовать вымышленные пользовательские аккаунты без привязки к карточкам и отдельные служебные сеансы.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки."
+  ],
+  "evidence_required": [
+    "FT-001-AC-020 — RED: выбор не открывает нужную страницу, данные смешиваются или выдаются постороннему. GREEN: запись экрана и ответы показывают 50+1 и 50+50+1 без дублей и пропусков, возврат на первую, отсутствие лишних полей и строк при отказе."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

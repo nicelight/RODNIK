@@ -7,3 +7,10 @@ sql:
       go:
         package: localcheck
         out: internal/localcheck
+  - engine: postgresql
+    schema: migrations
+    queries: access/telegram_sign_in.sql
+    gen:
+      go:
+        package: access
+        out: access

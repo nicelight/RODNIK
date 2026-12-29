@@ -1,0 +1,117 @@
+{
+  "id": "TASK-006-T3-FT-001-W1",
+  "title": "Зарегистрироваться и войти через Telegram без номера",
+  "status": "in_progress",
+  "wave": "W1",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-031"
+  ],
+  "depends_on": [
+    "TASK-005-T3-FT-000-W1"
+  ],
+  "purpose": "Открыть сайт с телефона и компьютера без запроса контакта или SMS.",
+  "success_outcome": "После предупреждения о постоянной привязке сайт создаёт аккаунт по проверенной авторизации Telegram Login. Повторный вход возвращает тот же аккаунт, выход закрывает сеанс.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-004",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/resource-access.md#секреты-окружения",
+    ".memory-bank/contracts/http-api.md#вход-на-сайте",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#сеанс",
+    ".memory-bank/architecture/system-architecture.md#ad-011",
+    ".memory-bank/architecture/system-architecture.md#ad-013",
+    ".memory-bank/contracts/resource-access.md#вход-на-сайте-без-номера",
+    ".memory-bank/architecture/frontend-architecture.md#первый-вход-через-telegram",
+    ".memory-bank/domains/account-access.md",
+    ".memory-bank/architecture/system-architecture.md#стенд-stage",
+    ".memory-bank/foundation.md#локальный-режим"
+  ],
+  "touched_files": [
+    ".gitignore",
+    "backend/access/telegram_sign_in.go",
+    "backend/access/telegram_sign_in_test.go",
+    "backend/internal/localcheck/record_api.go",
+    "backend/cmd/rodnik/stage_test.go",
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/src/stage.ts",
+    "frontend/package.json",
+    "frontend/telegram-sign-in.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/migrations/",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Доступ». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "Настройки доступа и секреты из локального .env вне Git, без значений в клиентской сборке. Подключить Vue Router и i18next. Общий продуктовый экран использовать и в сборке stage, сохранив изоляцию вымышленных семей. Разделить генерацию и регистрацию продуктовых и /_test маршрутов. Сохранить W0 и проверку повторной миграции stage на отдельной тестовой БД без конфликта версии 00001. Проверка Telegram Login на сервере, тестовые подтверждения только в изолированных тестах. Без phone, SMS, иностранного статуса и поиска по номеру.",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Сборка Go",
+      "command": "go -C backend build -o rodnik ./cmd/rodnik",
+      "required": true
+    },
+    {
+      "name": "Сборка W0",
+      "command": "npm --prefix frontend run build",
+      "required": true
+    },
+    {
+      "name": "Изоляция локальной проверки",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-004 — Go и Playwright с локальной заменой внешнего обмена и управляемыми часами. Проверить предупреждение, регистрацию и повторный вход после перезапуска. Проверить отмену, передачу одного ID без подтверждения, подмену, чужого получателя, просрочку, повтор и гонку при регистрации. Проверить cookie, отсутствие X-Rodnik, выход и границу трёх календарных месяцев. Проверить, что .env не попадает в Git и клиентскую сборку.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки. При изменении схемы проверить Goose с нуля, с предыдущей версии и повторно с сохранением данных."
+  ],
+  "evidence_required": [
+    "FT-001-AC-004 — RED: нет входа без номера, дублируется аккаунт или доступна чужая сессия. GREEN: протокол без секретов подтверждает отсутствие запроса номера, один ID аккаунта при новых сеансах, отказ прежнему ключу и отсутствие новых записей при недействительных подтверждениях."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

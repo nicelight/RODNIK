@@ -11,6 +11,7 @@ import (
 )
 
 func TestStage(t *testing.T) {
+	t.Setenv("TELEGRAM_CLIENT_ID", "101001")
 	account, err := user.Current()
 	if err != nil {
 		t.Fatal(err)
@@ -58,6 +59,7 @@ func TestStage(t *testing.T) {
 			return err
 		}
 		h := stageRoutes(db, static)
+		request(t, h, "POST", "/api/access/telegram", "", "1", 200)
 		if w := request(t, h, "GET", "/", "", "", 200); w.Body.String() != "stage" {
 			t.Error("stage page missing")
 		}
@@ -65,6 +67,17 @@ func TestStage(t *testing.T) {
 		request(t, h, "POST", records, payload, "1", 404)
 		request(t, h, "GET", "/readyz", "", "", 200)
 
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = testpostgres.WithCluster(func(dir string) error {
+		db, err := testpostgres.Open(dir)
+		if err != nil {
+			return err
+		}
+		defer db.Close()
 		// A later release must apply a migration only once, even on redeploy.
 		release := t.TempDir()
 		sql := "-- +goose Up\nCREATE TABLE release_marker (id integer PRIMARY KEY);\n"

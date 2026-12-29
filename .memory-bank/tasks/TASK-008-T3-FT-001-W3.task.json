@@ -1,0 +1,98 @@
+{
+  "id": "TASK-008-T3-FT-001-W3",
+  "title": "Добавить родителя по имени и увидеть первую связь",
+  "status": "planned",
+  "wave": "W3",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-001",
+    "REQ-028"
+  ],
+  "depends_on": [
+    "TASK-007-T3-FT-001-W2"
+  ],
+  "purpose": "Дать семье первый результат за один сеанс в браузере.",
+  "success_outcome": "Созданы карточка родителя и связь с владельцем, видимые с обоих устройств.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-001",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/guides/design.md#дерево-жизни",
+    ".memory-bank/prd.md#первый-вход",
+    ".memory-bank/prd.md#как-проверить-замысел"
+  ],
+  "touched_files": [
+    "backend/tree/add_parent.go",
+    "backend/tree/add_parent_test.go",
+    "frontend/src/tree/AddParent.vue",
+    "frontend/src/tree/FamilyTree.vue",
+    "frontend/first-parent.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/migrations/",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Дерево». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "Проверить полномочия через «Доступ». Записать родителя и связь атомарно. Достаточно видимой связи двух подписанных шариков, без обязательных дат, снимков, установки, оплаты, приглашения и перехода в «Род мира».",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-001 — На телефоне пройти от регистрации через тестовое подтверждение Telegram до добавления матери. Записать время без порога. В Playwright повторно войти на компьютере после перезапуска Go и сравнить ID и права. Проверить отказ при подмене ребёнка и откат между двумя записями.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки. При изменении схемы проверить Goose с нуля, с предыдущей версии и повторно с сохранением данных."
+  ],
+  "evidence_required": [
+    "FT-001-AC-001 — RED: нельзя увидеть первую связь либо после отказа остаётся карточка. GREEN: запись сценария с временем и сверка БД показывают одну и ту же пару и направление на обоих устройствах, без изменений при отказе или откате."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

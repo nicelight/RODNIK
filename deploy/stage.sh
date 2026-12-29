@@ -17,6 +17,7 @@ elif (( $# == 0 )); then
   VITE_STAGE_VERSION=$tag npm --prefix frontend run build:stage
   cp -r backend/migrations "$work/context/backend/"
   cp -r frontend/dist-stage "$work/context/frontend/"
+  cp /etc/ssl/certs/ca-certificates.crt "$work/context/"
   cp deploy/Dockerfile "$work/context/"
   chmod -R a+rX "$work/context"
   docker buildx build --load --platform linux/amd64 --network=none -t "rodnik-stage:$tag" "$work/context"

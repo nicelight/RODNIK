@@ -9,6 +9,8 @@ import (
 	"os"
 	"time"
 
+	"rodnik/access"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
@@ -47,16 +49,13 @@ func runStage(migrate bool) error {
 }
 
 func migrateStage(db *sql.DB, dir string) error {
-	err := goose.Up(db, dir)
-	if errors.Is(err, goose.ErrNoMigrationFiles) {
-		// Foundation has no product tables yet. Initialize only the version ledger.
-		_, err = goose.EnsureDBVersion(db)
-	}
-	return err
+	return goose.Up(db, dir)
 }
 
 func stageRoutes(db *sql.DB, static string) *http.ServeMux {
+	service := access.NewService(db, os.Getenv("TELEGRAM_CLIENT_ID"))
 	mux := http.NewServeMux()
+	access.Register(mux, service)
 	files := http.FileServer(http.Dir(static))
 	mux.Handle("GET /{$}", files)
 	mux.Handle("GET /assets/{file}", files)

@@ -1,0 +1,97 @@
+{
+  "id": "TASK-010-T3-FT-001-W4",
+  "title": "Сохранить человека по имени или одной известной связи",
+  "status": "planned",
+  "wave": "W4",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-001",
+    "REQ-003",
+    "REQ-025"
+  ],
+  "depends_on": [
+    "TASK-008-T3-FT-001-W3"
+  ],
+  "purpose": "Продолжить родословную через поколение с неизвестным именем.",
+  "success_outcome": "Можно добавить карточку без связи по имени и карточку без имени через существующего родственника. Обе доступны при повторном чтении.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-014",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/prd.md#неполные-сведения",
+    ".memory-bank/guides/design.md#дерево-жизни"
+  ],
+  "touched_files": [
+    "backend/tree/add_relative.go",
+    "backend/tree/add_relative_test.go",
+    "frontend/src/tree/AddRelative.vue",
+    "frontend/add-relative.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/migrations/",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Дерево». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "Расширить добавление родителя до добавления родителя или ребёнка у выбранной карточки. Принимать известные варианты имени. Показывать известную степень родства для безымянной карточки. Проверить полномочия через «Доступ».",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-014 — В Playwright сохранить карточку только с именем и цепочку из трёх поколений с пустой средней карточкой. Перечитать с обеих сторон. В Go проверить пустой ввод без связи, ID из чужой семьи и откат при ошибке связи.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки. При изменении схемы проверить Goose с нуля, с предыдущей версии и повторно с сохранением данных."
+  ],
+  "evidence_required": [
+    "FT-001-AC-014 — RED: требуется больше сведений или рвётся цепочка. GREEN: снимок графа и строки БД содержат именованную карточку и обе связи с одним безымянным человеком. Отклонённые запросы не добавили записей."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

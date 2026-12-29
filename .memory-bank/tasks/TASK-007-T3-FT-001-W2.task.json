@@ -1,0 +1,101 @@
+{
+  "id": "TASK-007-T3-FT-001-W2",
+  "title": "Начать дерево со своей карточки",
+  "status": "planned",
+  "wave": "W2",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-001",
+    "REQ-026",
+    "REQ-028"
+  ],
+  "depends_on": [
+    "TASK-006-T3-FT-001-W1"
+  ],
+  "purpose": "Связать зарегистрированного участника с первым человеком без приглашения.",
+  "success_outcome": "Участник видит собственную карточку с телефона и компьютера. После повторного запроса остаются одно дерево и один владелец.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-013",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/system-architecture.md#ad-006",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/architecture/system-architecture.md#что-должна-сообщать-автоматическая-проверка",
+    ".memory-bank/domains/account-access.md",
+    ".memory-bank/guides/design.md#дерево-жизни"
+  ],
+  "touched_files": [
+    "backend/tree/start_tree.go",
+    "backend/tree/start_tree_test.go",
+    "backend/access/tree_membership.go",
+    "backend/module_imports_test.go",
+    "frontend/src/tree/FamilyTree.vue",
+    "frontend/start-tree.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/migrations/",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Дерево». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "«Дерево» открывает транзакцию и создаёт дерево, человека и карточку. Только «Доступ» устанавливает членство и привязку через публичную операцию в той же транзакции. Включить в go test проверку импортов этих модулей по карте, с указанием файла и разрешённого вызова. GET возвращает состав семьи с ролями и статусами для раскладки.",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-013 — В двух контекстах Playwright начать дерево и снова открыть его после перезапуска. Сравнить ID, прервать запись перед фиксацией, повторить после потери ответа. Проверить прямой GET без сеанса и от другой семьи. На тестовом примере проверить диагностику запрещённого импорта.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки. При изменении схемы проверить Goose с нуля, с предыдущей версии и повторно с сохранением данных."
+  ],
+  "evidence_required": [
+    "FT-001-AC-013 — RED: нет своей карточки, частичная запись, дубль или чужое чтение. GREEN: журнал API и сверка БД показывают один набор связанных ID в обоих браузерах, полный откат при сбое и отсутствие данных у постороннего."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

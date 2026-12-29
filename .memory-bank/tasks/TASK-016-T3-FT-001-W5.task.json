@@ -1,0 +1,99 @@
+{
+  "id": "TASK-016-T3-FT-001-W5",
+  "title": "Найти родственника по имени и его варианту",
+  "status": "planned",
+  "wave": "W5",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-001",
+    "REQ-026",
+    "REQ-027"
+  ],
+  "depends_on": [
+    "TASK-010-T3-FT-001-W4",
+    "TASK-011-T2-FT-001-W4"
+  ],
+  "purpose": "Открыть человека даже в свёрнутой ветви и не раскрыть данные другой семьи.",
+  "success_outcome": "По каждому сохранённому написанию открывается та же карточка в своём дереве с исходным именем.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-016",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/prd.md#язык-первой-версии",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/architecture/frontend-architecture.md#редактирование-карточки"
+  ],
+  "touched_files": [
+    "backend/tree/find_relative.go",
+    "backend/tree/find_relative_test.go",
+    "frontend/src/tree/RelativeSearch.vue",
+    "frontend/relative-search.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Дерево». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "Сервер ограничивает поиск членством через «Доступ» до выдачи результата. Различать тёзок по ID, не объединять людей по имени. Показывать русские сообщения, не переписывать имена. После выхода или смены аккаунта не показывать прежние результаты.",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-016 — В двух семьях задать тёзок, в первой два написания и свёрнутую ветвь. В Playwright искать «Ҷамшед» и «Джамшед», открыть результат. Проверить пустой ответ, подмену дерева, повтор после выхода и задержанный ответ прежнего сеанса. На телефоне записать время от ввода до показа.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки."
+  ],
+  "evidence_required": [
+    "FT-001-AC-016 — RED: не найден вариант, потеряно написание или виден чужой результат. GREEN: ответы API и запись экрана с временем показывают одинаковый свой ID для обоих запросов, исходное имя и отсутствие чужих данных во всех случаях."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

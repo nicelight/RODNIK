@@ -1,0 +1,98 @@
+{
+  "id": "TASK-025-T3-FT-001-W3",
+  "title": "Показать в админке «Онлайн / Зарегистрировано»",
+  "status": "planned",
+  "wave": "W3",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-043",
+    "REQ-044"
+  ],
+  "depends_on": [
+    "TASK-023-T3-FT-001-W2",
+    "TASK-024-T3-FT-001-W2"
+  ],
+  "purpose": "Оценить текущую активность относительно общего числа пользователей.",
+  "success_outcome": "В одном ответе администратор получает оба счётчика уникальных пользователей на момент запроса.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-019",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/contracts/http-api.md#вход-на-сайте",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#сеанс",
+    ".memory-bank/architecture/frontend-architecture.md#админка",
+    ".memory-bank/contracts/resource-access.md#служебный-доступ",
+    ".memory-bank/domains/account-access.md#служебные-записи",
+    ".memory-bank/contracts/http-api.md#админка",
+    ".memory-bank/prd.md#админка",
+    ".memory-bank/domains/account-access.md#последний-маячок",
+    ".memory-bank/contracts/http-api.md#маячки"
+  ],
+  "touched_files": [
+    "backend/access/account_counts.go",
+    "backend/access/account_counts_test.go",
+    "frontend/src/admin/AccountCounts.vue",
+    "frontend/admin-counts.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Доступ». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "Считать по запросу администратора только в своей БД. Включить тестовых пользователей stage в показатели stage. Исключить служебные записи. Окно 6 минут по серверным часам. Не извлекать списки для вычисления итогов на клиенте. Не выдавать статистику обычным сеансам.",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-019 — Playwright и Go с фиксированным временем. Сравнить пустую базу, троих зарегистрированных, два устройства одного человека, прекращение и возобновление маячков, возраст отметки 359 и 360 с. В двух локальных БД с разными наборами сравнить итоги stage и prod, исключить администратора. Запросить оба числа без служебных прав. Использовать вымышленные пользовательские аккаунты без привязки к карточкам и отдельные служебные сеансы.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки."
+  ],
+  "evidence_required": [
+    "FT-001-AC-019 — RED: неверный итог, двойной учёт или раскрытие чисел постороннему. GREEN: снимки и ответы API показывают 0 / 0, 2 / 3, 1 / 3, снова 2 / 3, раздельные итоги сред и отказ без счётчиков при недостаточных правах."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

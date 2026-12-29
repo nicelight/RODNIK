@@ -1,0 +1,104 @@
+{
+  "id": "TASK-015-T3-FT-001-W5",
+  "title": "Уточнить имя без потери карточки и связей",
+  "status": "planned",
+  "wave": "W5",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-001",
+    "REQ-003",
+    "REQ-025"
+  ],
+  "depends_on": [
+    "TASK-010-T3-FT-001-W4"
+  ],
+  "purpose": "Дополнить запись о предке, не создавая его заново.",
+  "success_outcome": "Уточнение имени сохраняет карточку и обе связи. Если нужно одобрение, ввод остаётся у автора без отправки.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-002",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/system-architecture.md#ad-006",
+    ".memory-bank/contracts/http-api.md#правка-карточки",
+    ".memory-bank/contracts/http-api.md#прямая-правка-имени",
+    ".memory-bank/contracts/http-api.md#отправка-и-одобрение",
+    ".memory-bank/architecture/frontend-architecture.md#редактирование-карточки",
+    ".memory-bank/prd.md#карточка-ребёнка",
+    ".memory-bank/prd.md#правила-поколений",
+    ".memory-bank/invariants.md#родство-и-права-на-правку"
+  ],
+  "touched_files": [
+    "backend/tree/update_person_name.go",
+    "backend/tree/update_person_name_test.go",
+    "backend/access/card_permissions.go",
+    "frontend/src/tree/EditPersonName.vue",
+    "frontend/person-name.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/migrations/",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "«Дерево» проверяет права через «Доступ» с учётом владельца, возраста, родителей и поколения. HTTP только передаёт запрос и ответ.",
+    "PATCH меняет только имя и варианты. Проверка ревизии, запись и журнал атомарны. Отправка на согласование — в FT-009."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-002 — В Playwright уточнить имя предка без согласующего. Повторить с активным старшим той же ветви. Сверить ответ PATCH, ввод и состояние БД.",
+    "В Go проверить чужую карточку, ребёнка с зарегистрированным родителем, гонку двух правок одной ревизии и сбой записи журнала. При 409 сохранить ввод.",
+    "Goose с нуля, с предыдущей схемы и повторно. Перечитать через pgx/sqlc. Для каждого прогона отдельный временный PostgreSQL с очисткой даже при ошибке."
+  ],
+  "evidence_required": [
+    "FT-001-AC-002 — RED: потеря связи, правка без разрешения или расхождение с журналом. GREEN: по снимкам БД сохранены ID и обе связи, у применённой правки одна новая ревизия с автором и значениями. При отказе, конфликте и откате нет изменений.",
+    "FT-001-AC-002 — RED: ввод потерян или показана отправка. GREEN: при 403 approval_required на экране остался ввод и видно, что запрос не отправлен. В БД нет нового предложения, изменений карточки, ревизии или журнала."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "TASK-024-T3-FT-001-W2",
+  "title": "Отправлять маячки с сайта каждые пять минут",
+  "status": "planned",
+  "wave": "W2",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-044"
+  ],
+  "depends_on": [
+    "TASK-006-T3-FT-001-W1"
+  ],
+  "purpose": "Получать отметку активности с минимальной работой сервера.",
+  "success_outcome": "Сайт отправляет первый маячок сразу, следующие через пять минут, а сервер обновляет только время последнего маячка вошедшего пользователя.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-018"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/contracts/http-api.md#вход-на-сайте",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#сеанс",
+    ".memory-bank/architecture/frontend-architecture.md#админка",
+    ".memory-bank/domains/account-access.md#последний-маячок",
+    ".memory-bank/contracts/http-api.md#маячки"
+  ],
+  "touched_files": [
+    "frontend/src/access/presenceHeartbeat.ts",
+    "frontend/presence-heartbeat.spec.ts",
+    "backend/access/record_heartbeat.go",
+    "backend/access/record_heartbeat_test.go",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/migrations/",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Доступ». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "Сервер берёт время и владельца из своего контекста. Без отдельного фонового процесса, истории маячков, обхода аккаунтов или пересчёта статистики при записи. Маячок не продлевает сеанс.",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-018 — На управляемых часах проследить сеть в двух вкладках, переходы между экранами, перезагрузку, выход. Сверить строку и запросы PostgreSQL при повторе, подмене ID, времени и истёкшем сеансе. После перезапуска Go сверить время последнего принятого маячка.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки. При изменении схемы проверить Goose с нуля, с предыдущей версии и повторно с сохранением данных."
+  ],
+  "evidence_required": [
+    "FT-001-AC-018 — RED: неверный интервал, посторонний обновляет активность или маячок вызывает общий пересчёт. GREEN: трасса сети и SQL подтверждает отправки на 0, 300 и 600 с, точечное обновление по сеансу, отсутствие обхода и изменений при отказе."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

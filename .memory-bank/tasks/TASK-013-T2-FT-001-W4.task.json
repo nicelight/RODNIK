@@ -1,0 +1,56 @@
+{
+  "id": "TASK-013-T2-FT-001-W4",
+  "title": "Переносить отдельный шарик на свободное место",
+  "status": "planned",
+  "wave": "W4",
+  "feature": "FT-001",
+  "tier": "T2",
+  "reqs": [
+    "REQ-039"
+  ],
+  "depends_on": [
+    "TASK-009-T2-FT-001-W3"
+  ],
+  "purpose": "Позволить вручную расставлять родственников с сохранением родства.",
+  "success_outcome": "После отпускания шарик и концы его линий остаются в новом месте. Перенос центра исключён.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-006",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md",
+    ".memory-bank/features/FT-001-first-family-tree.md#производительность-интерфейса"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-002",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/architecture/frontend-architecture.md#центральная-аватарка",
+    ".memory-bank/guides/design.md#сдвоенная-аватарка"
+  ],
+  "touched_files": [
+    "frontend/src/tree/portraitDrag.ts",
+    "frontend/portrait-drag.spec.ts",
+    "frontend/src/tree/FamilyTree.vue"
+  ],
+  "constraints": [
+    "Срез дерева в frontend/src/tree/. Состояние вида принадлежит экрану. Стабильные ID людей, без записи геометрии в семейные данные.",
+    "Обновлять за кадр положение движущегося узла и инцидентные линии. Использовать последнюю позицию при отпускании. Пролёт над соседом не завершает жест. Проверять закрепление по составу центра."
+  ],
+  "gates": [
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-006 — Мышью и касанием перенести мать через соседний портрет. Для Али с одним браком проверить обе половины пары, затем при двух браках по очереди сдвинуть обоих супругов. Сравнить ID концов связей.",
+    "Vitest для расчётов, Playwright для поведения в браузере. На каждый прогон новый контекст и те же вымышленные данные, затем закрыть контекст."
+  ],
+  "evidence_required": [
+    "FT-001-AC-006 — RED: нельзя оставить шарик на свободном месте, уезжает центр или отстаёт линия. GREEN: запись жеста и координаты подтверждают точку отпускания, неподвижность центра и сохранение соединённых людей."
+  ],
+  "verify": []
+}

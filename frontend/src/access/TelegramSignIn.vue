@@ -1,0 +1,167 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { t } from 'i18next'
+import type { operations, paths } from '../record-api'
+
+type Attempt = operations['beginTelegram']['responses'][200]['content']['application/json']
+type Proof = operations['confirmTelegram']['requestBody']['content']['application/json']
+type Registration = operations['registerTelegram']['requestBody']['content']['application/json']
+type Login = {
+  auth(options: { client_id: number; nonce: string; scope: string[] },
+       callback: (result?: { id_token?: string }) => void): void
+}
+declare global {
+  interface Window { Telegram?: { Login?: Login } }
+}
+
+const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'retry'>('waiting')
+const message = ref('')
+let attempt: Attempt
+
+function post(path: keyof paths, body?: Proof | Registration) {
+  return fetch(path, {
+    method: 'POST',
+    headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+async function prepare() {
+  screen.value = 'waiting'
+  message.value = ''
+  try {
+    const session = await fetch('/api/access/session')
+    if (session.status === 204) {
+      screen.value = 'account'
+      return
+    }
+    if (session.status !== 401) throw new Error()
+    const response = await post('/api/access/telegram')
+    if (!response.ok) throw new Error()
+    attempt = await response.json()
+    if (!window.Telegram?.Login) {
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = 'https://oauth.telegram.org/js/telegram-login.js'
+        script.onload = () => resolve()
+        script.onerror = reject
+        document.head.append(script)
+      })
+    }
+    if (!window.Telegram?.Login) throw new Error()
+    screen.value = 'login'
+  } catch {
+    screen.value = 'retry'
+  }
+}
+
+async function cancel() {
+  screen.value = 'waiting'
+  try {
+    const response = await post('/api/access/telegram/cancel')
+    if (!response.ok) throw new Error()
+    await prepare()
+    message.value = t('cancelled')
+  } catch {
+    screen.value = 'retry'
+  }
+}
+
+async function complete(action: Promise<Response>) {
+  screen.value = 'waiting'
+  message.value = ''
+  try {
+    const response = await action
+    if (response.status === 202) screen.value = 'warning'
+    else if (response.status === 204) screen.value = 'account'
+    else screen.value = 'retry'
+  } catch {
+    screen.value = 'retry'
+  }
+}
+
+function login() {
+  screen.value = 'waiting'
+  message.value = ''
+  try {
+    window.Telegram!.Login!.auth({
+      client_id: attempt.clientId, nonce: attempt.nonce, scope: ['profile'],
+    }, result => {
+      if (!result?.id_token) return void cancel()
+      void complete(post('/api/access/telegram/confirm', { idToken: result.id_token }))
+    })
+  } catch {
+    screen.value = 'retry'
+  }
+}
+
+async function logout() {
+  screen.value = 'waiting'
+  try {
+    const response = await post('/api/access/logout')
+    if (!response.ok && response.status !== 401) throw new Error()
+    await prepare()
+  } catch {
+    screen.value = 'account'
+    message.value = t('logoutFailed')
+  }
+}
+
+onMounted(prepare)
+</script>
+
+<template>
+  <section aria-live="polite">
+    <p v-if="message">{{ message }}</p>
+    <button v-if="screen === 'login'" @click="login">{{ t('signIn') }}</button>
+    <template v-else-if="screen === 'warning'">
+      <p>{{ t('warning') }}</p>
+      <button @click="complete(post('/api/access/telegram/register', { nonce: attempt.nonce }))">
+        {{ t('register') }}
+      </button>
+      <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
+    </template>
+    <template v-else-if="screen === 'account'">
+      <p>{{ t('signedIn') }}</p>
+      <button class="secondary" @click="logout">{{ t('signOut') }}</button>
+    </template>
+    <template v-else-if="screen === 'retry'">
+      <p>{{ t('unavailable') }}</p>
+      <button @click="prepare">{{ t('retry') }}</button>
+    </template>
+    <p v-else>{{ t('waiting') }}</p>
+  </section>
+</template>
+
+<style scoped>
+section {
+  align-self: end;
+  display: grid;
+  justify-items: center;
+  gap: .62em;
+  margin: 0 1rem clamp(0px, 5vh, 55px);
+  font: 400 var(--text)/var(--leading) 'IBM Plex Sans', sans-serif;
+  text-align: center;
+}
+p {
+  background: #071925e6;
+  max-width: 38ch;
+  margin: 0;
+  padding: .8em 1em;
+  border-radius: 1em;
+}
+button {
+  background: #f5d49c;
+  color: #071925;
+  font: inherit;
+  border: 1px solid transparent;
+  padding: .62em 1.3em;
+  border-radius: 3em;
+  cursor: pointer;
+}
+button:hover { background: #ffe8c4 }
+button.secondary { background: #071925cc; color: #fff7e8; border-color: #bdcdd4 }
+button.secondary:hover { background: #102737 }
+button:focus-visible { outline: 3px solid white; outline-offset: 4px }
+@media (max-height: 740px) { section { margin-bottom: 0 } }
+</style>

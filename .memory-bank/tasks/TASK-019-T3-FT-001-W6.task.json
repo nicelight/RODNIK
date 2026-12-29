@@ -1,0 +1,95 @@
+{
+  "id": "TASK-019-T3-FT-001-W6",
+  "title": "Связать двух людей без повторного создания карточек",
+  "status": "planned",
+  "wave": "W6",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-001",
+    "REQ-026",
+    "REQ-027"
+  ],
+  "depends_on": [
+    "TASK-016-T3-FT-001-W5"
+  ],
+  "purpose": "Использовать уже записанного родственника при добавлении связи.",
+  "success_outcome": "Выбор в дереве или поиске добавляет непосредственную связь между существующими людьми только своей семьи.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-003",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/prd.md#семейные-связи"
+  ],
+  "touched_files": [
+    "backend/tree/link_relatives.go",
+    "backend/tree/link_relatives_test.go",
+    "frontend/src/tree/LinkRelatives.vue",
+    "frontend/link-relatives.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Операцию ведёт «Дерево». HTTP и cmd/rodnik только передают запрос и подключают зависимости. Изменения чужих таблиц и обход публичных операций запрещены.",
+    "Операция «Дерева» проверяет через «Доступ» полномочия на действие и принадлежность обоих концов. Записывать только связь родителя с ребёнком. Существующие карточки и прочие связи сохраняются.",
+    "Одна схема OpenAPI. Проверить сгенерированные маршруты и типы обеих сторон. На сайте применять X-Rodnik и правила cookie. Русские сообщения через i18next, форматирование через Intl."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-003 — В Playwright выбрать найденного «Ҷамшед» при добавлении родителя. На свежих данных повторить выбор из раскрытой ветви. Проверить повтор, совпадающие концы и поочерёдную подстановку ID другой семьи через API.",
+    "Только локально на вымышленных данных. Каждый прогон с новой временной PostgreSQL по правилам изоляции, сеть заменена тестовыми адаптерами. Перечитать состояние через pgx/sqlc. Остановить и убрать только свой кластер даже после ошибки."
+  ],
+  "evidence_required": [
+    "FT-001-AC-003 — RED: нельзя связать готовые карточки, появляется копия или чужая связь. GREEN: ответы и сравнение графа в БД показывают прежние ID и число людей, единственную новую связь, без изменений при отказах."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

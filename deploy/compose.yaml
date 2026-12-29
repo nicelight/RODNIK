@@ -32,6 +32,7 @@ services:
     networks: [default, web]
     environment:
       PGHOST: db
+      TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID:-}
       PGPORT: "5432"
       PGUSER: rodnik
       PGDATABASE: rodnik_stage

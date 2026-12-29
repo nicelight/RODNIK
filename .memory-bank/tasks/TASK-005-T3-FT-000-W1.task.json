@@ -43,6 +43,8 @@
     ".memory-bank/requirements.md#выкладка-stage — до запуска адрес недоступен, после запуска GET /readyz по HTTPS возвращает ok."
   ],
   "verify": [
-    "Выпуск доступен, /readyz вернул ok. Резервирование отключено. Дополнительные проверки остановлены по указанию владельца. .protocols/TASK-005-T3-FT-000-W1/verification.md"
+    "Выпуск доступен, /readyz вернул ok. Резервирование отключено. Дополнительные проверки остановлены по указанию владельца. .protocols/TASK-005-T3-FT-000-W1/verification.md",
+    "VERDICT: PASS — повторная проверка REQ-000. HTTPS 200 ok, постоянный том и запись Goose сохранены, скрипты без резервирования совпадают. .protocols/TASK-005-T3-FT-000-W1/verification.md, .tasks/TASK-005-T3-FT-000-W1/stage-verification.log",
+    "SEMANTIC_VERDICT: semantic-pass — .protocols/TASK-005-T3-FT-000-W1/red-verification.md"
   ]
 }

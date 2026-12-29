@@ -1,0 +1,8 @@
+2026/12/29 16:05:08 OK   00001_release_marker.sql (570.35µs)
+2026/12/29 16:05:08 goose: successfully migrated database to version: 1
+2026/12/29 16:05:08 goose: no migrations to run. current version: 1
+--- FAIL: TestStage (0.64s)
+    stage_test.go:62: POST /api/access/telegram: got 404, want 200
+FAIL
+FAIL	rodnik/cmd/rodnik	0.638s
+FAIL

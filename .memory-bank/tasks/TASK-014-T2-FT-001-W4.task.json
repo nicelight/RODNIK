@@ -1,0 +1,57 @@
+{
+  "id": "TASK-014-T2-FT-001-W4",
+  "title": "Выделять группу мышью и касанием",
+  "status": "planned",
+  "wave": "W4",
+  "feature": "FT-001",
+  "tier": "T2",
+  "reqs": [
+    "REQ-039",
+    "REQ-041"
+  ],
+  "depends_on": [
+    "TASK-009-T2-FT-001-W3"
+  ],
+  "purpose": "Выбирать нескольких родных для перестановки без открытия других действий.",
+  "success_outcome": "Выбраны только подвижные шарики с видимой обводкой. Выбор можно изменить и полностью снять.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-009",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md",
+    ".memory-bank/features/FT-001-first-family-tree.md#производительность-интерфейса"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-002",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/architecture/frontend-architecture.md#центральная-аватарка",
+    ".memory-bank/guides/design.md#сдвоенная-аватарка"
+  ],
+  "touched_files": [
+    "frontend/src/tree/portraitSelection.ts",
+    "frontend/tree-selection.spec.ts",
+    "frontend/src/tree/FamilyTree.vue"
+  ],
+  "constraints": [
+    "Срез дерева в frontend/src/tree/. Состояние вида принадлежит экрану. Стабильные ID людей, без записи геометрии в семейные данные.",
+    "Рамка от фона учитывает центры. Ctrl + щелчок переключает одного человека. На телефоне «Выбрать», касания и «Готово». Отделить от карточки, поиска родства и сравнения."
+  ],
+  "gates": [
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-009 — Обвести троих с закреплённой парой и краем четвёртого. Убрать одного с Ctrl, повторить с двумя супругами вне центра. Снять выбор по фону, Esc и на телефоне. Увести узлы за край и вернуть.",
+    "Vitest для расчётов, Playwright для поведения в браузере. На каждый прогон новый контекст и те же вымышленные данные, затем закрыть контекст."
+  ],
+  "evidence_required": [
+    "FT-001-AC-009 — RED: неверный набор, нет обводки или открылось другое действие. GREEN: снимки и список ID показывают 3 → 2 → 0, исключение центра, включение обоих подвижных супругов и сохранение выбора вне экрана."
+  ],
+  "verify": []
+}

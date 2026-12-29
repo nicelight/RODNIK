@@ -1,0 +1,58 @@
+{
+  "id": "TASK-022-T2-FT-001-W7",
+  "title": "Сохранить изгиб и толщину линий при всех движениях",
+  "status": "planned",
+  "wave": "W7",
+  "feature": "FT-001",
+  "tier": "T2",
+  "reqs": [
+    "REQ-042"
+  ],
+  "depends_on": [
+    "TASK-018-T2-FT-001-W5",
+    "TASK-020-T2-FT-001-W6",
+    "TASK-011-T2-FT-001-W4"
+  ],
+  "purpose": "Позволить проследить связь между теми же людьми при любом масштабе.",
+  "success_outcome": "Линии плавно изгибаются, не меняют толщину и остаются у своих портретов, включая перенос и возврат группы.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-012",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md",
+    ".memory-bank/features/FT-001-first-family-tree.md#производительность-интерфейса"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-002",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/guides/design.md#линии-родства",
+    ".memory-bank/guides/design.md#цвет-и-шрифт"
+  ],
+  "touched_files": [
+    "frontend/src/tree/kinshipCurves.ts",
+    "frontend/tree-lines.spec.ts",
+    "frontend/src/tree/FamilyTree.vue"
+  ],
+  "constraints": [
+    "Срез дерева в frontend/src/tree/. Состояние вида принадлежит экрану. Стабильные ID людей, без записи геометрии в семейные данные.",
+    "Одна кубическая S-кривая на связь с опорными точками по руководству. Внутри SVG масштабировать группу, на путях vector-effect=\"non-scaling-stroke\". Обновлять только затронутые пути. Учитывать пересечение экрана при двух невидимых концах. Подсветка меняет только цвет."
+  ],
+  "gates": [
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-012 — На одинаковой связи в Playwright и на телефоне снять поперечники при приближении, отдалении, смене размера, цвета и движении. Взять связь из группы наружу, захватить возврат, выход за край и повторный показ. Сверить траектории концов и профиль кадров.",
+    "Vitest для расчётов, Playwright для поведения в браузере. На каждый прогон новый контекст и те же вымышленные данные, затем закрыть контекст."
+  ],
+  "evidence_required": [
+    "FT-001-AC-012 — RED: линия масштабируется, отстаёт, пропадает на экране или меняет концы. GREEN: снимки с поперечниками и запись движения подтверждают S-кривую, одни ID и постоянную толщину по настройке line во всех состояниях."
+  ],
+  "verify": []
+}

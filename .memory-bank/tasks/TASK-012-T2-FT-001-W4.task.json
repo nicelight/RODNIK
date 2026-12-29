@@ -1,0 +1,56 @@
+{
+  "id": "TASK-012-T2-FT-001-W4",
+  "title": "Масштабировать дерево и менять размер одного шарика",
+  "status": "planned",
+  "wave": "W4",
+  "feature": "FT-001",
+  "tier": "T2",
+  "reqs": [
+    "REQ-039"
+  ],
+  "depends_on": [
+    "TASK-009-T2-FT-001-W3"
+  ],
+  "purpose": "Приближать семью целиком или выделять размером одного человека.",
+  "success_outcome": "Без выделения колесо и кнопки телефона меняют общий масштаб. Ctrl с колесом меняет только подвижный шарик под курсором.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-005",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md",
+    ".memory-bank/features/FT-001-first-family-tree.md#производительность-интерфейса"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-002",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/architecture/frontend-architecture.md#центральная-аватарка",
+    ".memory-bank/guides/design.md#сдвоенная-аватарка"
+  ],
+  "touched_files": [
+    "frontend/src/tree/treeZoom.ts",
+    "frontend/tree-zoom.spec.ts",
+    "frontend/src/tree/FamilyTree.vue"
+  ],
+  "constraints": [
+    "Срез дерева в frontend/src/tree/. Состояние вида принадлежит экрану. Стабильные ID людей, без записи геометрии в семейные данные.",
+    "Раздельно хранить общий масштаб и относительные размеры. За кадр применять накопленное изменение к портретам и группе SVG. Обе половины пары защищены. На телефоне дать «−» и «+»."
+  ],
+  "gates": [
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-005 — На двух подвижных шариках по 80 px проверить оба предела с Ctrl, затем общий масштаб и закреплённую пару. На одном телефоне повторить масштабирование и снять профиль кадров.",
+    "Vitest для расчётов, Playwright для поведения в браузере. На каждый прогон новый контекст и те же вымышленные данные, затем закрыть контекст."
+  ],
+  "evidence_required": [
+    "FT-001-AC-005 — RED: меняется не тот объект или нарушен предел. GREEN: размеры 40 и 160 px при соседе 80 px, после общего масштабирования отношение 2 к 1. Таблица размеров и запись Performance."
+  ],
+  "verify": []
+}

@@ -1,0 +1,62 @@
+{
+  "id": "TASK-009-T2-FT-001-W3",
+  "title": "Разместить поколения и центр дерева по действующим бракам",
+  "status": "planned",
+  "wave": "W3",
+  "feature": "FT-001",
+  "tier": "T2",
+  "reqs": [
+    "REQ-040"
+  ],
+  "depends_on": [
+    "TASK-007-T3-FT-001-W2"
+  ],
+  "purpose": "Сразу показывать, где владелец, его предки и дети.",
+  "success_outcome": "Внизу предки, вверху дети. В центре владелец либо два равных отдельно выбираемых портрета при единственном супруге.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-008",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md",
+    ".memory-bank/features/FT-001-first-family-tree.md#производительность-интерфейса"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-002",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/architecture/frontend-architecture.md#центральная-аватарка",
+    ".memory-bank/guides/design.md#дерево-жизни",
+    ".memory-bank/guides/design.md#сдвоенная-аватарка",
+    ".memory-bank/guides/design.md#цвет-и-шрифт",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md#человек-и-карточка"
+  ],
+  "touched_files": [
+    "frontend/src/tree/familyLayout.ts",
+    "frontend/src/tree/familyLayout.test.ts",
+    "frontend/tree-layout.spec.ts",
+    "frontend/package.json",
+    "frontend/src/tree/FamilyTree.vue"
+  ],
+  "constraints": [
+    "Срез дерева в frontend/src/tree/. Состояние вида принадлежит экрану. Стабильные ID людей, без записи геометрии в семейные данные.",
+    "Использовать ответ дерева до сворачивания ветвей. Перенести утверждённые стили и фон для обоих экранов без панели эскиза. При отсутствии фото оставить место и подпись. Обеспечить русские подписи через i18next и исходное написание имён. Подключить Vitest для логики. Редактор браков и таймлайн остаются в своих функциях."
+  ],
+  "gates": [
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-008 — Подать последовательные снимки семьи Али с ребёнком, предками, бывшей супругой и 0, 1, 2 действующими супругами. Скрыть вторую ветвь, сменить владельца на Зухро. Проверить пару без фото и аккаунта супруга, имена и выбор каждого. На телефоне записать открытие без кеша.",
+    "Vitest для расчётов, Playwright для поведения в браузере. На каждый прогон новый контекст и те же вымышленные данные, затем закрыть контекст."
+  ],
+  "evidence_required": [
+    "FT-001-AC-008 — RED: неверный состав или порядок поколений. GREEN: снимки и координаты показывают центр Али → пара → Али, при скрытии без смены, у Зухро пара. При диаметре 100 px расстояние центров 62 px. Зафиксированы время появления имён и условия замера."
+  ],
+  "verify": []
+}

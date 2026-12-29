@@ -5,6 +5,7 @@ info:
 paths:
   /_test/records:
     post:
+      tags: [localcheck]
       operationId: createRecord
       parameters:
         - in: header
@@ -36,6 +37,7 @@ paths:
           description: Ошибка сохранения
   /_test/records/{id}:
     get:
+      tags: [localcheck]
       operationId: readRecord
       parameters:
         - in: path
@@ -51,7 +53,145 @@ paths:
           description: Запись не найдена
         '500':
           description: Ошибка чтения
+  /api/access/telegram:
+    post:
+      tags: [access]
+      operationId: beginTelegram
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      responses:
+        '200':
+          description: Одноразовая попытка Telegram Login и cookie __Host-rodnik-attempt
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [clientId, nonce]
+                properties:
+                  clientId: {type: integer, format: int64}
+                  nonce: {type: string}
+        '400':
+          description: Неверная форма запроса
+        '403':
+          description: Нужен X-Rodnik
+        '401':
+          description: Нет действительного сеанса или подтверждения
+        '503':
+          description: Вход временно недоступен
+  /api/access/telegram/confirm:
+    post:
+      tags: [access]
+      operationId: confirmTelegram
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [idToken]
+              properties:
+                idToken:
+                  type: string
+                  minLength: 1
+                  maxLength: 8192
+      responses:
+        '204':
+          description: Действие выполнено
+        '202':
+          description: Показать предупреждение и запросить подтверждение регистрации
+        '400':
+          description: Неверная форма запроса
+        '403':
+          description: Нужен X-Rodnik
+        '401':
+          description: Нет действительного сеанса или подтверждения
+        '503':
+          description: Вход временно недоступен
+  /api/access/telegram/register:
+    post:
+      tags: [access]
+      operationId: registerTelegram
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [nonce]
+              properties:
+                nonce:
+                  type: string
+                  minLength: 1
+                  maxLength: 8192
+      responses:
+        '204':
+          description: Действие выполнено
+        '400':
+          description: Неверная форма запроса
+        '403':
+          description: Нужен X-Rodnik
+        '401':
+          description: Нет действительного сеанса или подтверждения
+        '503':
+          description: Вход временно недоступен
+  /api/access/telegram/cancel:
+    post:
+      tags: [access]
+      operationId: cancelTelegram
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      responses:
+        '204':
+          description: Действие выполнено
+        '400':
+          description: Неверная форма запроса
+        '403':
+          description: Нужен X-Rodnik
+        '401':
+          description: Нет действительного сеанса или подтверждения
+        '503':
+          description: Вход временно недоступен
+  /api/access/session:
+    get:
+      tags: [access]
+      operationId: readSession
+      responses:
+        '204':
+          description: Действие выполнено
+        '401':
+          description: Нет действительного сеанса или подтверждения
+        '503':
+          description: Вход временно недоступен
+  /api/access/logout:
+    post:
+      tags: [access]
+      operationId: endSession
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      responses:
+        '204':
+          description: Действие выполнено
+        '400':
+          description: Неверная форма запроса
+        '403':
+          description: Нужен X-Rodnik
+        '401':
+          description: Нет действительного сеанса или подтверждения
+        '503':
+          description: Вход временно недоступен
 components:
+  parameters:
+    Rodnik:
+      in: header
+      name: X-Rodnik
+      required: true
+      schema: {type: string, enum: ["1"]}
   responses:
     RecordResult:
       description: Сохранённая запись

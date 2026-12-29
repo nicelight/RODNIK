@@ -1,0 +1,56 @@
+{
+  "id": "TASK-011-T2-FT-001-W4",
+  "title": "Раскрывать ветви и переходить к ближайшим родным",
+  "status": "planned",
+  "wave": "W4",
+  "feature": "FT-001",
+  "tier": "T2",
+  "reqs": [
+    "REQ-001"
+  ],
+  "depends_on": [
+    "TASK-009-T2-FT-001-W3"
+  ],
+  "purpose": "Осматривать большую семью без потери выбранного человека.",
+  "success_outcome": "На компьютере и телефоне можно пройти по соседним узлам и вернуться к владельцу, сохраняя ручную расстановку.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-015",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md",
+    ".memory-bank/features/FT-001-first-family-tree.md#производительность-интерфейса"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-002",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/guides/design.md#дерево-жизни"
+  ],
+  "touched_files": [
+    "frontend/src/tree/visibleFamily.ts",
+    "frontend/tree-navigation.spec.ts",
+    "frontend/src/tree/FamilyTree.vue"
+  ],
+  "constraints": [
+    "Срез дерева в frontend/src/tree/. Состояние вида принадлежит экрану. Стабильные ID людей, без записи геометрии в семейные данные.",
+    "Отделить видимый фрагмент от данных. На узком экране свернуть дальние ветви. При раскрытии менять только затронутую часть раскладки. Сохранять выбор и координаты по ID. Не вычислять объяснение родства FT-004."
+  ],
+  "gates": [
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-015 — В дереве с заданными ручными позициями пройти мать → ребёнок → мать, раскрыть дальнюю ветвь и нажать «К центру». Проверить выбор касанием, читаемость имён до загрузки фото, фокус и области нажатия от 44 px.",
+    "Vitest для расчётов, Playwright для поведения в браузере. На каждый прогон новый контекст и те же вымышленные данные, затем закрыть контекст."
+  ],
+  "evidence_required": [
+    "FT-001-AC-015 — RED: ветвь недоступна, теряется выбор или сбрасываются позиции. GREEN: запись переходов и координаты подтверждают видимость выбранного человека и сохранение соседней ветви."
+  ],
+  "verify": []
+}

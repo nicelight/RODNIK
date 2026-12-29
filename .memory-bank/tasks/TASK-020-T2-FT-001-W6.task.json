@@ -1,0 +1,59 @@
+{
+  "id": "TASK-020-T2-FT-001-W6",
+  "title": "Перемещать и возвращать группу целиком",
+  "status": "planned",
+  "wave": "W6",
+  "feature": "FT-001",
+  "tier": "T2",
+  "reqs": [
+    "REQ-039",
+    "REQ-041"
+  ],
+  "depends_on": [
+    "TASK-014-T2-FT-001-W4",
+    "TASK-017-T2-FT-001-W5"
+  ],
+  "purpose": "Сохранить расстановку группы при переносе и столкновении.",
+  "success_outcome": "Перенос за любой выбранный портрет сохраняет расстояния. При пересечении с внешним шариком все возвращаются вместе.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-011",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md",
+    ".memory-bank/features/FT-001-first-family-tree.md#производительность-интерфейса"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-002",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/architecture/frontend-architecture.md#центральная-аватарка",
+    ".memory-bank/guides/design.md#сдвоенная-аватарка"
+  ],
+  "touched_files": [
+    "frontend/src/tree/portraitDrag.ts",
+    "frontend/src/tree/portraitReturn.ts",
+    "frontend/group-drag.spec.ts",
+    "frontend/src/tree/FamilyTree.vue"
+  ],
+  "constraints": [
+    "Срез дерева в frontend/src/tree/. Состояние вида принадлежит экрану. Стабильные ID людей, без записи геометрии в семейные данные.",
+    "Одно смещение относительно снимка позиций в начале жеста. Учитывать конечное положение, текущие радиусы и только внешние препятствия. При уменьшении движения возврат мгновенный."
+  ],
+  "gates": [
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-011 — Мышью и касанием переместить тройку на свободное место, увести за край и вернуть. Взяться за другого так, чтобы один крайний попал на центр. Сравнить координаты, выделение и ход возврата на телефоне и в браузере.",
+    "Vitest для расчётов, Playwright для поведения в браузере. На каждый прогон новый контекст и те же вымышленные данные, затем закрыть контекст."
+  ],
+  "evidence_required": [
+    "FT-001-AC-011 — RED: сдвинулась лишь часть группы либо расстояния изменились. GREEN: траектории и профиль кадров показывают общее смещение, синхронные затухающие колебания до 2 с, точное восстановление трёх позиций и неподвижный центр. При уменьшении движения возврат сразу."
+  ],
+  "verify": []
+}

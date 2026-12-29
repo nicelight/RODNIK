@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { light } from '../../docs/design/rodnik-preferences.json'
+import { light, text, leading } from '../../docs/design/rodnik-preferences.json'
 import mark from '../../docs/design/rodnik-mark.svg'
 
 const version = import.meta.env.VITE_STAGE_VERSION || 'dev'
 </script>
 
 <template>
-  <main :style="{ '--light': light / 100 }">
+  <main :style="{ '--light': light / 100, '--text': text + 'px', '--leading': leading / 100 }">
     <h1><img :src="mark" alt="">RODNIK</h1>
-    <p><span>Stage</span> {{ version }}</p>
+    <RouterView />
+    <footer><span>Stage</span> {{ version }}</footer>
   </main>
 </template>
 
@@ -34,7 +35,10 @@ main {
   isolation: isolate;
   display: grid;
   justify-items: center;
-  grid-template-rows: 1fr 3fr;
+  grid-template-rows: 1fr 3fr auto;
+  gap: 1.3rem;
+  padding-top: 2rem;
+  box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
 }
@@ -49,7 +53,7 @@ main::before {
   opacity: var(--light);
 }
 main::after {
-  background: linear-gradient(#02132199, transparent 42%, transparent 78%, #02111cdb);
+  background: linear-gradient(#02132199, transparent 38%, #02111cd9 86%, #02111cf2);
 }
 h1 {
   align-self: end;
@@ -63,7 +67,7 @@ h1 {
   text-shadow: 0 2px 16px #021321;
 }
 h1 img { width: 1.235em }
-p {
+footer {
   align-self: end;
   margin: 0 16px max(4vh, env(safe-area-inset-bottom));
   text-align: center;
@@ -72,12 +76,12 @@ p {
   color: #bdcdd4;
   letter-spacing: .04em;
 }
-p span {
+footer span {
   color: #f5d49c;
   letter-spacing: .19em;
   text-transform: uppercase;
 }
-p span::after {
+footer span::after {
   content: "";
   display: inline-block;
   width: 4px;
@@ -87,8 +91,11 @@ p span::after {
   margin: 0 10px 3px 8px;
 }
 @media (orientation: portrait) {
-  main { grid-template-rows: 43fr 57fr }
+  main { grid-template-rows: 38fr 62fr auto }
   main::before { background-image: url('../../docs/design/river-tree-mobile.webp') }
   h1 { font-size: min(8.5vw, 4.5vh) }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  main { grid-template-rows: auto 1fr auto; gap: .8rem; padding-top: 4vh }
 }
 </style>

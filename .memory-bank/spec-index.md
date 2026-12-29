@@ -25,12 +25,14 @@ source_of_truth:
 | invariants | [.memory-bank/invariants.md](invariants.md) | active | Сохранность истории, родство, права на правку и доступ в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | foundation | [.memory-bank/foundation.md](foundation.md) | active | Сквозная проверка Vue, Go и PostgreSQL до первой функции. | /spec-design |
+| data | [.memory-bank/domains/account-access.md](domains/account-access.md) | active | Данные входа, сеанса, членства, служебных записей и активности. | /feature-to-tasks |
+| data | [.memory-bank/domains/family-tree.md](domains/family-tree.md) | active | Хранение карточек и связей, начало дерева и уточнение имени. | /feature-to-tasks |
 | contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | active | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
-| contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, сеансы, ссылки приглашений, генерация из OpenAPI и контроль ревизии карточки. | /spec-design |
+| contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, сеансы, дерево, маячки, админка, ссылки приглашений, генерация из OpenAPI и контроль ревизии карточки. | /spec-design |
 | contract | [.memory-bank/contracts/telegram-bot.md](contracts/telegram-bot.md) | active | Webhook Telegram, выбор беседы, приём голоса и доставка напоминаний. | /spec-design |
 | contract | [.memory-bank/contracts/voice-processing.md](contracts/voice-processing.md) | active | OpenAI API для распознавания речи, подписей и вопросов интервью. | /spec-design |
 | contract | [.memory-bank/contracts/archive-files.md](contracts/archive-files.md) | active | Прямая загрузка в закрытое хранилище S3, проверка оригинала, повтор и очистка. | /spec-design |
-| contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Вход по номеру +992, иностранный аккаунт, привязка Telegram, доступ при его утрате, смена номера, серверные сеансы, полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
+| contract | [.memory-bank/contracts/resource-access.md](contracts/resource-access.md) | active | Служебный доступ, Telegram без номера, вход по номеру +992, иностранный аккаунт, привязка Telegram, доступ при его утрате, смена номера, серверные сеансы, полномочия по приглашениям, доступ к материалам события и выдача файлов. | /spec-design |
 | runbook | [.memory-bank/runbooks/stage-server.md](runbooks/stage-server.md) | active | Ручной деплой и откат приложения на stage. | /foundation-to-tasks |
 | testing | [.memory-bank/testing/strategy.md](testing/strategy.md) | active | Framework baseline testing policy. | explicit project-level user decision |
 | testing | [.memory-bank/testing/postgresql-integration.md](testing/postgresql-integration.md) | active | Изолированный PostgreSQL, проверка миграций, повторов и отката удаления. | /spec-design |

@@ -1,0 +1,116 @@
++ go -C backend generate ./...
++ npm --prefix frontend run generate:api
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [51.6ms]
++ go -C backend test -count=1 ./...
+ok  	rodnik/access	0.900s
+ok  	rodnik/cmd/rodnik	1.956s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.319s
++ go -C backend build -o rodnik ./cmd/rodnik
++ npm --prefix frontend run build
+
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.30 kB
+dist/assets/index-Cbbu28yd.css   0.79 kB │ gzip:  0.46 kB
+dist/assets/index-DAuPdNE3.js   67.57 kB │ gzip: 26.56 kB
+
+✓ built in 135ms
++ npm --prefix frontend run build:stage
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 34 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/index-DhsPpbg8.css                    2.41 kB │ gzip:  1.09 kB
+dist-stage/assets/index-X3S7_lon.js                   136.22 kB │ gzip: 49.38 kB
+
+✓ built in 202ms
++ git check-ignore .env frontend/.env frontend/stage/.env backend/.env
+.env
+frontend/.env
+frontend/stage/.env
+backend/.env
+Synthetic server variables absent in both client builds
++ npm --prefix frontend run test:smoke
+
+> test:smoke
+> playwright test record-smoke.spec.ts telegram-sign-in.spec.ts --reporter=list
+
+
+Running 2 tests using 2 workers
+
+(node:749) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:750) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Go 1006 http://127.0.0.1:41277 /tmp/rodnik-35751864
+POST 201 {
+  id: '9667a1cc-405e-43f8-bdaf-60e5023d7ee6',
+  value: 'Проверка de5cca2b-8551-411f-ac07-43f49b97a2ec'
+}
+Go 1006 SIGTERM
+Go 1043 http://127.0.0.1:44595 /tmp/rodnik-35751864
+GET 200 {
+  id: '9667a1cc-405e-43f8-bdaf-60e5023d7ee6',
+  value: 'Проверка de5cca2b-8551-411f-ac07-43f49b97a2ec'
+}
+Go 1043 SIGTERM
+testpostgres exit 0 cleaned /tmp/rodnik-35751864
+  ✓  2 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (1.3s)
+2026/12/29 16:12:02 http: TLS handshake error from 127.0.0.1:59064: remote error: tls: unknown certificate
+2026/12/29 16:12:02 http: TLS handshake error from 127.0.0.1:59088: remote error: tls: unknown certificate
+2026/12/29 16:12:02 http: TLS handshake error from 127.0.0.1:59258: remote error: tls: unknown certificate
+2026/12/29 16:12:02 http: TLS handshake error from 127.0.0.1:59286: remote error: tls: unknown certificate
+  ✓  1 telegram-sign-in.spec.ts:26:1 › FT-001-AC-004 · Вход через Telegram на телефоне и компьютере (2.9s)
+
+  2 passed (4.1s)
++ go -C backend test -count=1 -v ./access
+=== RUN   TestTelegramSite
+2026/12/29 16:12:04 OK   00001_telegram_sign_in.sql (4ms)
+2026/12/29 16:12:04 goose: successfully migrated database to version: 1
+=== RUN   TestTelegramSite/signed_identity,_explicit_registration_and_revocation
+    telegram_sign_in_test.go:184: invalid proofs, replay, cancellation and expiry: no accounts or sessions
+2026/12/29 16:12:04 goose: no migrations to run. current version: 1
+    telegram_sign_in_test.go:267: account 2 unchanged across concurrent registration, migration, logout and repeat login
+    telegram_sign_in_test.go:274: November 30 -> February 29: expired exactly at three months
+--- PASS: TestTelegramSite (1.03s)
+    --- PASS: TestTelegramSite/signed_identity,_explicit_registration_and_revocation (0.39s)
+=== RUN   TestBrowserCluster
+--- PASS: TestBrowserCluster (0.00s)
+=== RUN   TestBrowserSite
+--- PASS: TestBrowserSite (0.00s)
+PASS
+ok  	rodnik/access	1.038s
++ go -C backend test -count=1 ./cmd/rodnik -run ^TestStage$
+ok  	rodnik/cmd/rodnik	1.230s
++ go -C backend vet ./...
++ git diff --check -- backend frontend deploy .memory-bank/runbooks/stage-server.md
++ bash -n deploy/stage.sh
++ test -s /etc/ssl/certs/ca-certificates.crt
+All checks complete
+Synthetic .env 1: both builds identical
+Synthetic .env 2: both builds identical

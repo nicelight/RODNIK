@@ -1,0 +1,108 @@
+{
+  "id": "TASK-021-T3-FT-001-W6",
+  "title": "Войти на stage под участниками двух вымышленных семей",
+  "status": "planned",
+  "wave": "W6",
+  "feature": "FT-001",
+  "tier": "T3",
+  "reqs": [
+    "REQ-026"
+  ],
+  "depends_on": [
+    "TASK-016-T3-FT-001-W5",
+    "TASK-025-T3-FT-001-W3"
+  ],
+  "purpose": "Проверять роли и границы семей на стенде без реальных данных.",
+  "success_outcome": "Только stage принимает тестовые логины с общим тестовым паролем. В каждом сеансе доступны данные выбранного участника.",
+  "source_artifacts": [
+    ".memory-bank/contracts/resource-access.md#тестовый-вход-на-stage",
+    ".memory-bank/contracts/resource-access.md#подготовка-тестовых-семей-на-stage",
+    "docs/design/rodnik-preferences.json"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-001",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#ad-010",
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/domains/family-tree.md",
+    ".memory-bank/domains/account-access.md#участие-в-дереве",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/contracts/resource-access.md#секреты-окружения",
+    ".memory-bank/contracts/http-api.md#вход-на-сайте",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#сеанс",
+    ".memory-bank/contracts/resource-access.md#подготовка-тестовых-семей-на-stage",
+    ".memory-bank/contracts/resource-access.md#тестовый-вход-на-stage",
+    ".memory-bank/architecture/system-architecture.md#стенд-stage",
+    ".memory-bank/runbooks/stage-server.md",
+    ".memory-bank/architecture/system-architecture.md#ad-006",
+    ".memory-bank/contracts/resource-access.md#служебный-доступ",
+    ".memory-bank/contracts/http-api.md#админка",
+    ".memory-bank/domains/account-access.md#служебные-записи"
+  ],
+  "touched_files": [
+    "backend/access/stage_sign_in.go",
+    "backend/tree/stage_families.go",
+    "backend/cmd/rodnik/stage.go",
+    "frontend/src/access/StageSignIn.vue",
+    "frontend/stage-sign-in.spec.ts",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/record-api.d.ts",
+    "backend/migrations/",
+    "backend/sqlc.yaml"
+  ],
+  "constraints": [
+    "Только на stage «Дерево» готовит две семьи в одной транзакции. «Доступ» создаёт 15–20 обычных аккаунтов на обе семьи, членство и привязки. Без HTTP и общих миграций для заполнения данных.",
+    "Вход ведёт «Доступ». У каждого свой логин, пароль общий для тестовых родственников. Все учётные данные из локального .env."
+  ],
+  "gates": [
+    {
+      "name": "Генерация Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Fetch",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    ".memory-bank/contracts/resource-access.md#подготовка-тестовых-семей-на-stage — Прервать подготовку на второй семье. После успешного запуска изменить имя и повторить подготовку. Отдельно проверить конфликт привязки.",
+    ".memory-bank/contracts/resource-access.md#тестовый-вход-на-stage — В Playwright сменить семью, сверить поиск, прямой запрос чужой карточки, учёт в статистике и отказ в админке. Проверить неверный пароль и отсутствие тестового входа вне stage.",
+    "Goose с нуля, с предыдущей схемы и повторно. Перечитать через pgx/sqlc. Для каждого прогона отдельный временный PostgreSQL с очисткой даже при ошибке."
+  ],
+  "evidence_required": [
+    ".memory-bank/contracts/resource-access.md#подготовка-тестовых-семей-на-stage — RED: частичная запись, дубли или сброс правки. GREEN: сверка БД подтверждает полный откат при сбое и конфликте. Повтор сохраняет ID, связи, членство, привязки и исправленное имя.",
+    ".memory-bank/contracts/resource-access.md#тестовый-вход-на-stage — RED: вход недоступен на stage или нарушена изоляция. GREEN: по ответам API участник видит только свою семью и учитывается только на stage. Нет доступа в админку, входа с неверным паролем или вне stage."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Реальные семейные данные, отправки внешним адресатам, вызовы внешних служб в тестах, выкладка и изменение удалённых БД."
+    ],
+    "stop_conditions": [
+      "Не подтверждена изоляция БД или для продолжения нужен обход прав."
+    ]
+  }
+}

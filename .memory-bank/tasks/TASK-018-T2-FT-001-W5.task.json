@@ -1,0 +1,58 @@
+{
+  "id": "TASK-018-T2-FT-001-W5",
+  "title": "Менять диаметры выбранных шариков на месте",
+  "status": "planned",
+  "wave": "W5",
+  "feature": "FT-001",
+  "tier": "T2",
+  "reqs": [
+    "REQ-039",
+    "REQ-041"
+  ],
+  "depends_on": [
+    "TASK-012-T2-FT-001-W4",
+    "TASK-014-T2-FT-001-W4"
+  ],
+  "purpose": "Менять размеры группы независимо от общего масштаба.",
+  "success_outcome": "Каждый выбранный шарик доходит до своего предела. Положение центров и масштаб дерева сохраняются.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-001-first-family-tree.md#FT-001-AC-010",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md",
+    ".memory-bank/features/FT-001-first-family-tree.md#производительность-интерфейса"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#организация-кода",
+    ".memory-bank/guides/design.md#как-выбрать-оформление",
+    ".memory-bank/architecture/system-architecture.md#ad-002",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/guides/design.md#навигация-и-управление",
+    ".memory-bank/architecture/frontend-architecture.md#центральная-аватарка",
+    ".memory-bank/guides/design.md#сдвоенная-аватарка"
+  ],
+  "touched_files": [
+    "frontend/src/tree/treeZoom.ts",
+    "frontend/group-resize.spec.ts",
+    "frontend/src/tree/FamilyTree.vue"
+  ],
+  "constraints": [
+    "Срез дерева в frontend/src/tree/. Состояние вида принадлежит экрану. Стабильные ID людей, без записи геометрии в семейные данные.",
+    "Применить текущий выбор к колесу и кнопкам «−» и «+». У Ctrl с колесом приоритет для одного подвижного шарика. После снятия выбора вернуть общий масштаб."
+  ],
+  "gates": [
+    {
+      "name": "Vue и типы шаблонов",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-001-AC-010 — Выбрать 100 % и 200 %, увеличить и уменьшить до упора. С Ctrl изменить размер под курсором. Снять выбор и приблизить дерево. Повторить доступные действия касанием.",
+    "Vitest для расчётов, Playwright для поведения в браузере. На каждый прогон новый контекст и те же вымышленные данные, затем закрыть контекст."
+  ],
+  "evidence_required": [
+    "FT-001-AC-010 — RED: вместе с выбранными меняется сосед, смещаются центры или рост останавливается у всей группы. GREEN: замеры размеров и координат показывают рост первого, независимые пределы 50–200 %, неизменные центры и правильный возврат общего масштаба."
+  ],
+  "verify": []
+}
