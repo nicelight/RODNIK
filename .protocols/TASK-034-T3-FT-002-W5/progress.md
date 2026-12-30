@@ -5,3 +5,18 @@
 - AdminSignIn mounts journal only for valid admin view, aborts stale loads on close/logout; Russian filters/reasons/steps, explicit unknown participant, Telegram href built only from safe username; link never auto-opened or sent. Mobile/wide layout with page navigation.
 - Tests prepared: 54 rows with ties, filters and time bounds, 2 environments/admin keys, user/anonymous/revoked denied, migration from 9 with preexisting account and row, valid signed registration/login/omitted/empty claim, request-supplied username denied, persistence. Playwright 2 viewports checks page/filter, href without opening it, unknown contact and shared logout.
 - No integration RED/GREEN, PG/browser full suites deferred per owner and AF_UNIX restriction. Existing regression tests from 030/032 malformed fixtures now panic on nil Access Service after 033 added mandatory failure recording; reported to orchestrator, actual failure log preserved, no production weakening or test deletion to mask. Targeted tests of this scope pass.
+
+## Попытка 1 · FT-002-AC-012
+
+[Диагностика Sol](../../.tasks/FT-002/final-local-checks/diagnostics.log) в обоих профилях дала 0 совпадений точного getByLabel и 1 по роли, HTTP 200 и одну строку. Это сбой теста, продуктовый RED не установлен. В frontend/admin-invitation-issues.spec.ts:43 выбираем combobox с точным доступным именем «Причина». Форма, API, таймауты и утверждения сохранены.
+
+Go 1.25.5, PostgreSQL 18 в PATH, GOTOOLCHAIN=local GOMAXPROCS=4 TZ=UTC. Из корня проекта прошли:
+- `npm --prefix frontend run build:stage`
+- `go -C backend test -count=1 -run '^(TestInvitationIssueJournalFT002AC012|TestModuleImportsFT001AC013)$' . ./access`
+- `cd frontend && npx --no-install playwright test admin-invitation-issues.spec.ts --workers=1 --reporter=list --output=$(mktemp -d /tmp/rodnik034.XXXXXXXX)` — после снятия ограничения записи в кэш Go (первая сборка тестового бинарника не состоялась) прошли 2/2 за 8 с. 360×740 — 4 с, 1440×900 — 2,7 с. Страницы 50 и 2 строки, после фильтров одна ожидаемая с верным адресатом. Без контакта ссылки нет. После выхода из соседней вкладки журнал скрыт, запрос вернул 401 без тела. Каталоги БД удалены, снимков и трассировок нет.
+
+### Доказательства FT-002-AC-012
+
+- **accepted claim locator(s)** — [FT-002-AC-012](../../.memory-bank/features/FT-002-tree-invitation.md#ft-002-ac-012).
+- **RED observation and evidence** — в первоначальном штатном smoke оба профиля исчерпали 90 с на точном локаторе `getByLabel('Причина', {exact:true})`. Диагностика подтвердила 0 совпадений по этому локатору, 1 по доступной роли combobox и HTTP 200 с одной ожидаемой строкой. Наблюдался сбой теста. Исторический RED продукта отсутствует. [Первоначальный smoke](../../.tasks/FT-002/final-local-checks/smoke.log) · [Диагностика](../../.tasks/FT-002/final-local-checks/diagnostics.log)
+- **GREEN observation and evidence** — после замены локатора штатный smoke прошёл в 360×740 и 1440×900. Подтверждены страницы 50/2, одна ожидаемая запись после трёх фильтров, правильный адресат при известном контакте и пустой HTTP 401 после выхода. Go/PostgreSQL подтвердил порядок и страницы 50/4 по SQL, границы времени, изоляцию окружений и пустые отказы 401/403. [Итоговый smoke](../../.tasks/FT-002/final-local-checks/final/smoke.log) · [Серверные проверки](../../.tasks/FT-002/final-local-checks/final/go-034.log)

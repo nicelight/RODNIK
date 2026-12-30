@@ -1,0 +1,107 @@
+[toolchain]
+go version go1.25.5 linux/amd64
+v1.30.0
+v22.22.1
+9.2.0
+initdb (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+pg_ctl (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+psql (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+
+[npm-ci]
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@redocly/openapi-core@1.34.25',
+npm WARN EBADENGINE   required: { node: '>=18.17.0', npm: '>=9.5.0' },
+npm WARN EBADENGINE   current: { node: 'v22.22.1', npm: '9.2.0' }
+npm WARN EBADENGINE }
+npm WARN deprecated uri-js-replace@1.0.4: Broken browser build; use 1.0.5
+
+added 111 packages in 2s
+
+[chromium-install]
+Version 1.62.1
+
+[chromium-version]
+Google Chrome for Testing 151.0.7922.34
+
+[go-generate]
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+access/telegram_http.go:3: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+internal/localcheck/record_api.go:14: running "go": exit status 1
+go: github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1: loading deprecation for github.com/oapi-codegen/oapi-codegen/v2: module lookup disabled by GOPROXY=off
+tree/tree_http.go:3: running "go": exit status 1
+
+[go-generate-local]
+
+
+[api-generate]
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [138.2ms]
+
+[stage-build]
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 76 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-3BFTyvvf.css              3.26 kB │ gzip:  1.03 kB
+dist-stage/assets/index-Duzn0sQs.css                   10.31 kB │ gzip:  2.91 kB
+dist-stage/assets/AdminSignIn-CTdnY7Hs.js               8.92 kB │ gzip:  3.25 kB
+dist-stage/assets/index-BXEVWvIg.js                   193.88 kB │ gzip: 67.90 kB
+
+✓ built in 865ms
+
+[production-build]
+
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.30 kB
+dist/assets/index-Cbbu28yd.css   0.79 kB │ gzip:  0.46 kB
+dist/assets/index-DAuPdNE3.js   67.57 kB │ gzip: 26.56 kB
+
+✓ built in 224ms
+
+[smoke-binary]
+
+
+[mb-doctor]
+mb-doctor FAIL (3 errors, 0 warnings, 2 info)
+[INFO] MB_LINT_PASSED .memory-bank/scripts/mb-lint.mjs: .memory-bank/scripts/mb-lint.mjs passed.
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-028-T3-FT-002-W1.task.json TASK-028-T3-FT-002-W1: .memory-bank/tasks/TASK-028-T3-FT-002-W1.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-032-T3-FT-002-W3.task.json TASK-032-T3-FT-002-W3: .memory-bank/tasks/TASK-032-T3-FT-002-W3.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-033-T3-FT-002-W4.task.json TASK-033-T3-FT-002-W4: .memory-bank/tasks/TASK-033-T3-FT-002-W4.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.
+[INFO] TASK_QUEUE_SUMMARY .memory-bank/tasks/index.json: Task queue summary.
+
+[diff-check]
+
+
+[diff-reproduced]
+
+
+[manifest-unchanged]
+
+
+[manifest-60-after-generate]
+

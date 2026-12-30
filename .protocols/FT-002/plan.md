@@ -6,8 +6,14 @@
 
 ## Исполнение
 
-current stage: verify-deferred
-next action: итоговая локальная проверка всей ветки с Unix sockets, PostgreSQL и Playwright по final-handoff.md
+current stage: complete
+next action: связанные проверки выполнить при реализации FT-005, FT-009 и FT-018 по их планам
+
+Все восемь T3-задач закрыты. Оркестратор подтвердил `verified` в принятом локальном объёме. [Итоговая регрессия](../../.tasks/FT-002/final-local-checks/final/summary.md) · [Проверки по карточкам](../../.memory-bank/features/FT-002-tree-invitation.md#локальная-проверка)
+
+## История передачи
+
+На момент [прежней передачи](final-handoff.md) полная локальная проверка с PostgreSQL и Playwright ещё ожидалась.
 
 TASK-028 — реализация eaee534, тесты 14dfb43, статус in_progress. Независимая локальная проверка ожидается.
 

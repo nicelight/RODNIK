@@ -1,0 +1,19 @@
+check	started_utc	exit_code	duration_ms	command
+toolchain	2026-12-30T06:13:34Z	0	865	bash -c go\ version\ \&\&\ sqlc\ version\ \&\&\ node\ --version\ \&\&\ npm\ --version\ \&\&\ initdb\ --version\ \&\&\ pg_ctl\ --version\ \&\&\ psql\ --version 
+npm-ci	2026-12-30T06:13:34Z	0	2488	npm --prefix frontend ci 
+chromium-install	2026-12-30T06:13:37Z	0	2787	bash -c cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ --version\ \&\&\ npx\ --no-install\ playwright\ install\ chromium 
+chromium-version	2026-12-30T06:13:40Z	0	55	$RUN/browsers/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell --version 
+go-generate	2026-12-30T06:13:40Z	1	276	go -C backend generate ./... 
+api-generate	2026-12-30T06:13:40Z	0	1419	npm --prefix frontend run generate:api 
+stage-build	2026-12-30T06:13:41Z	0	7722	npm --prefix frontend run build:stage 
+production-build	2026-12-30T06:13:49Z	0	6940	npm --prefix frontend run build 
+smoke-binary	2026-12-30T06:13:56Z	0	11642	go -C backend build -buildvcs=false -o rodnik ./cmd/rodnik 
+go-034	2026-12-30T06:14:08Z	0	4288	go -C backend test -count=1 -v -run \^\(TestInvitationIssueJournalFT002AC012\|TestInvitationIssueFilterFormat\|TestVerifiedTelegramUsername\|TestModuleImportsFT001AC013\|TestIsolation\)\$ . ./access ./internal/testpostgres 
+smoke	2026-12-30T06:14:12Z	0	65067	npm --prefix frontend run test:smoke -- --workers=2 --output $RUN/smoke-output 
+tree	2026-12-30T06:15:17Z	0	39009	npm --prefix frontend run test:tree -- --workers=2 --output $RUN/tree-output 
+mb-doctor	2026-12-30T06:15:56Z	1	770	node .memory-bank/scripts/mb-doctor.mjs --strict 
+diff-check	2026-12-30T06:15:57Z	0	447	env GIT_INDEX_FILE=$RUN/index git --git-dir=/home/serg/Projects/RODNIK/.git --work-tree=$RUN/source diff --check HEAD 
+diff-reproduced	2026-12-30T06:15:57Z	0	22	bash -c export\ GIT_INDEX_FILE=\"\$1/index\"\;\ git\ --git-dir=\"\$2/.git\"\ --work-tree=\"\$1/source\"\ diff\ --binary\ --no-ext-diff\ HEAD\ --\ \>\ \"\$1/after.diff\"\ \&\&\ cmp\ \"\$1/worktree.diff\"\ \"\$1/after.diff\" _ $RUN /home/serg/Projects/RODNIK 
+manifest-unchanged	2026-12-30T06:15:57Z	0	132	bash -c python3\ \"\$1/manifest.py\"\ \"\$1/source\"\ \"\$1/files.z\"\ \>\ \"\$1/after.sha256\"\ \&\&\ cmp\ \"\$1/copied.sha256\"\ \"\$1/after.sha256\" _ $RUN 
+go-generate-local	2026-12-30T06:15:58Z	0	6757	env GOPROXY=file://$RUN/go-mod/cache/download go -C backend generate ./... 
+manifest-60-after-generate	2026-12-30T06:16:04Z	0	160	bash -c python3\ \"\$1/manifest.py\"\ \"\$1/source\"\ \"\$1/files.z\"\ \>\ \"\$1/final.sha256\"\ \&\&\ cmp\ \"\$1/copied.sha256\"\ \"\$1/final.sha256\" _ $RUN 

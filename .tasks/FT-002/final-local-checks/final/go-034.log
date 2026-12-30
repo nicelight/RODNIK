@@ -1,0 +1,16 @@
+[go-034]
+--- PASS: TestModuleImportsFT001AC013 (0.01s)
+PASS
+ok  	rodnik	0.021s
+--- PASS: TestInvitationIssueFilterFormat (0.00s)
+--- PASS: TestVerifiedTelegramUsername (0.00s)
+2026/12/30 06:14:12 goose: successfully migrated database to version: 9
+2026/12/30 06:14:12 goose: successfully migrated database to version: 11
+2026/12/30 06:14:12 goose: successfully migrated database to version: 11
+    list_invitation_issues_test.go:221: upgrade, signed username, filter bounds, pages and environment isolation checked
+--- PASS: TestInvitationIssueJournalFT002AC012 (1.82s)
+PASS
+ok  	rodnik/access	1.828s
+--- PASS: TestIsolation (1.56s)
+PASS
+ok  	rodnik/internal/testpostgres	1.562s

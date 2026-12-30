@@ -1,0 +1,120 @@
+--- a/backend/cmd/rodnik/accept_invitation_test.go
++++ b/backend/cmd/rodnik/accept_invitation_test.go
+@@ -3,0 +4 @@
++	"context"
+@@ -7,0 +9 @@
++	"os"
+@@ -18,0 +21,5 @@
++		t.Cleanup(func() {
++			if _, err := os.Stat(dir); !os.IsNotExist(err) {
++				t.Error("temporary PostgreSQL directory still exists")
++			}
++		})
+@@ -44 +51 @@
+-		for i := 1; i <= 10; i++ {
++		for i := 1; i <= 12; i++ {
+@@ -51,2 +58,2 @@
+-		req := func(key, method, path, body string) *httptest.ResponseRecorder {
+-			r := httptest.NewRequest(method, path, strings.NewReader(body))
++		request := func(handler http.Handler, ctx context.Context, key, method, path, body string) *httptest.ResponseRecorder {
++			r := httptest.NewRequestWithContext(ctx, method, path, strings.NewReader(body))
+@@ -59 +66 @@
+-			h.ServeHTTP(w, r)
++			handler.ServeHTTP(w, r)
+@@ -61,0 +69,3 @@
++		req := func(key, method, path, body string) *httptest.ResponseRecorder {
++			return request(h, context.Background(), key, method, path, body)
++		}
+@@ -204,0 +215 @@
++		before = snapshot()
+@@ -214,0 +226,4 @@
++		if snapshot() != before {
++			t.Fatal("second-tree refusal or subsequent acceptance changed either family")
++		}
++		t.Log("second-tree refusal kept invitation active; eligible recipient accepted; both families' records matched")
+@@ -289,0 +305,82 @@
++		type action struct {
++			key, path, body string
++		}
++		for i, acceptFirst := range []bool{true, false} {
++			account := 15 + i
++			key, card := fmt.Sprintf("recv%d", account), fmt.Sprintf("target%d", 11+i)
++			link := issue(card)
++			mustStatus(preview(key, link), 200)
++			family := snapshot()
++
++			actions := []action{
++				{key, "/api/tree/invitations/accept", fmt.Sprintf(`{"token":%q}`, link.Token)},
++				{"mobile", "/api/access/invitations/revoke", fmt.Sprintf(`{"id":%q}`, link.Id)},
++			}
++			wantFirst, wantState, wantGrants := 200, "used", 1
++			if !acceptFirst {
++				actions[0], actions[1] = actions[1], actions[0]
++				wantFirst, wantState, wantGrants = 204, "revoked", 0
++			}
++			ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
++			defer cancel()
++			controller, err := db.BeginTx(ctx, nil)
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer controller.Rollback()
++			var precedingPID int
++			if err := controller.QueryRowContext(ctx, "SELECT pg_backend_pid() FROM invitations WHERE id=$1 FOR UPDATE", link.Id).Scan(&precedingPID); err != nil {
++				t.Fatal(err)
++			}
++
++			// Queue two real HTTP transactions on the same row. The controller only holds the initial lock.
++			replies := make([]chan *httptest.ResponseRecorder, len(actions))
++			for j, act := range actions {
++				actorDB, err := testpostgres.Open(dir)
++				if err != nil {
++					t.Fatal(err)
++				}
++				defer actorDB.Close()
++				actorDB.SetMaxOpenConns(1)
++				var actorPID int
++				if err := actorDB.QueryRowContext(ctx, "SELECT pg_backend_pid()").Scan(&actorPID); err != nil {
++					t.Fatal(err)
++				}
++				handler, reply := stageRoutes(actorDB, t.TempDir()), make(chan *httptest.ResponseRecorder, 1)
++				replies[j] = reply
++				go func() { reply <- request(handler, ctx, act.key, "POST", act.path, act.body) }()
++				for {
++					var blocked bool
++					if err := controller.QueryRowContext(ctx, "SELECT $2::int = ANY(pg_blocking_pids($1::int))", actorPID, precedingPID).Scan(&blocked); err != nil {
++						t.Fatalf("HTTP action %d did not queue behind its predecessor: %v", j+1, err)
++					}
++					if blocked {
++						break
++					}
++					time.Sleep(5 * time.Millisecond)
++				}
++				precedingPID = actorPID
++			}
++			if err := controller.Commit(); err != nil {
++				t.Fatal(err)
++			}
++			mustStatus(<-replies[0], wantFirst)
++			mustStatus(<-replies[1], 403)
++			state(link, wantState)
++			var members, bindings int
++			if err := db.QueryRow(`SELECT
++				(SELECT count(*) FROM tree_memberships WHERE account_id=$1),
++				(SELECT count(*) FROM tree_bindings WHERE account_id=$1)`, account).Scan(&members, &bindings); err != nil {
++				t.Fatal(err)
++			}
++			if members != wantGrants || bindings != wantGrants || snapshot() != family {
++				t.Fatal("unexpected grants or family changes after concurrent actions")
++			}
++			if acceptFirst {
++				membership(account, "f", card)
++			}
++			mustStatus(accept("recv17", link), 403)
++			membership(17, "", "")
++			t.Logf("overlapping transactions accept-first=%t: first=%d second=403 state=%s membership=%d binding=%d third-account=403", acceptFirst, wantFirst, wantState, members, bindings)
++			cancel()
++		}
+@@ -296 +393 @@
+-		if e = fresh.QueryRow("SELECT count(*) FROM cards WHERE tree_id='f'").Scan(&unchanged); e != nil || unchanged != 12 {
++		if e = fresh.QueryRow("SELECT count(*) FROM cards WHERE tree_id='f'").Scan(&unchanged); e != nil || unchanged != 14 {

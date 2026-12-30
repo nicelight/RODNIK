@@ -1,0 +1,9 @@
+smoke-output	screenshots	20
+tree-output	raw_traces	4
+tree-output	screenshots	37
+screenshots=57
+raw_traces=4
+compressed_traces=0
+remaining=0
+exit_code=0
+duration_ms=14

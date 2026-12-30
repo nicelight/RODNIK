@@ -41,7 +41,7 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900 
           await page.getByRole('button',{name:'Далее',exact:true}).click()
           await expect(rows).toHaveCount(2)
           await page.getByLabel('ID RODNIK',{exact:true}).fill('1')
-          await page.getByLabel('Причина',{exact:true}).selectOption('already_member')
+          await page.getByRole('combobox',{name:'Причина',exact:true}).selectOption('already_member')
           await page.getByLabel('От (включительно)',{exact:true}).fill('2027-11-30T12:00')
           await page.getByLabel('До (не включительно)',{exact:true}).fill('2027-11-30T12:01')
           await page.getByRole('button',{name:'Найти',exact:true}).click()

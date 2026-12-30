@@ -1,0 +1,50 @@
+git rev-parse HEAD HEAD^{tree} HEAD:backend 73a1b6a:backend HEAD:frontend
+611710e4c9799d2142dc1034a464949c8e29cca5
+2926719dbd5a453f35b16037a76a0cedfd070cba
+59d3e6e2e656a67d66896c91868df0eb37e90068
+59d3e6e2e656a67d66896c91868df0eb37e90068
+ddd79eb2a76bad374726e519b46266b77dcbb2f6
+
+Входные файлы в общем checkout и в копии
+  1287 original.sha256
+   221 product.sha256
+   150 current-backend.sha256
+  1658 total
+780b9e767051b0a48b4c11f8189a6472d706041d310e327a94bc383f86ddb40d  original.sha256
+780b9e767051b0a48b4c11f8189a6472d706041d310e327a94bc383f86ddb40d  copied.sha256
+c858d7c2cce270b286e113c2ed6ed7eac152747fd6ba6ce743cd862b01b1a635  worktree.diff
+ae04f53ef11dd97ee06b17da2919f1560df52b11b0e4375b6fded4b0d7de2323  product.sha256
+c72a9f461d1e08c02fcee2b6458ecbccbef98f3395d5cfc1532d392bff59fba1  product.diff
+c72a9f461d1e08c02fcee2b6458ecbccbef98f3395d5cfc1532d392bff59fba1  locator.diff
+bba1458397bc7885160cf01e6b27ab04a2b533a2aed0394b33bed2d3e95ae375  previous-backend.sha256
+bba1458397bc7885160cf01e6b27ab04a2b533a2aed0394b33bed2d3e95ae375  current-backend.sha256
+
+Сравнение текущих backend/frontend с 73a1b6a
+M	frontend/admin-invitation-issues.spec.ts
+M	frontend/preview-invitation.spec.ts
+M	frontend/revoke-invitation.spec.ts
+M	frontend/src/access/TelegramSignIn.vue
+M	frontend/src/stage.ts
+M	frontend/src/tree/InviteRelative.vue
+
+Рабочая правка в коде теста
+diff --git a/frontend/admin-invitation-issues.spec.ts b/frontend/admin-invitation-issues.spec.ts
+index c1f94ed..4111252 100644
+--- a/frontend/admin-invitation-issues.spec.ts
++++ b/frontend/admin-invitation-issues.spec.ts
+@@ -41,7 +41,7 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900
+           await page.getByRole('button',{name:'Далее',exact:true}).click()
+           await expect(rows).toHaveCount(2)
+           await page.getByLabel('ID RODNIK',{exact:true}).fill('1')
+-          await page.getByLabel('Причина',{exact:true}).selectOption('already_member')
++          await page.getByRole('combobox',{name:'Причина',exact:true}).selectOption('already_member')
+           await page.getByLabel('От (включительно)',{exact:true}).fill('2027-11-30T12:00')
+           await page.getByLabel('До (не включительно)',{exact:true}).fill('2027-11-30T12:01')
+           await page.getByRole('button',{name:'Найти',exact:true}).click()
+
+Сверка SHA-256 манифеста backend/frontend к завершению
+ae04f53ef11dd97ee06b17da2919f1560df52b11b0e4375b6fded4b0d7de2323  product.sha256
+ae04f53ef11dd97ee06b17da2919f1560df52b11b0e4375b6fded4b0d7de2323  live-product-final.sha256
+c72a9f461d1e08c02fcee2b6458ecbccbef98f3395d5cfc1532d392bff59fba1  product.diff
+c72a9f461d1e08c02fcee2b6458ecbccbef98f3395d5cfc1532d392bff59fba1  live-product-final.diff
+780b9e767051b0a48b4c11f8189a6472d706041d310e327a94bc383f86ddb40d  final.sha256

@@ -6,3 +6,16 @@
 - UI explicit “Это я” and disabled while waiting. On ambiguous network/503 response, reads ordinary GET /api/tree; if membership exists opens existing tree, if absent prompts reopen, if read fails retries only membership read. No automatic accept replay. Current session change/close unmounts/discards token; no stale exposed preview.
 - Tests prepared: actual Go route and isolated PostgreSQL with filled and new target, prior editor/owner, same-token/different-link races, existing member refusal then free user, start race, age changed after preview, unknown date, wrong purpose, revoke both orders and race, rollback forced after membership and binding. Non-PG age and strict HTTP form tests passed. Playwright mobile new registration + dropped accept response, wide existing account + normal response, restart and persisted card snapshot, repeat refusal. No real tokens, contacts, production DB or deploy.
 - Actual RED/GREEN and PG/browser integration deferred under owner-approved known AF_UNIX restriction; no fabricated acceptance. FT-005 full photo handling, FT-009 full history and FT-018 guest interview cross-feature proof remain unverified (fixtures are not a substitute).
+
+## Фактическая приёмка · 2026-12-30
+
+Локальный GREEN подтверждён штатными маршрутами Go на временном PostgreSQL и двумя целевыми сценариями Chromium.
+
+- **FT-002-AC-001** — после регистрации и из существующего аккаунта получена прежняя карточка. Поля, связи, история и авторство сохранились. Имя изменил только новый владелец. Сбой до фиксации откатил членство и привязку, ссылка осталась активной.
+- **FT-002-AC-004** — предпросмотр в двух сеансах сохранил ссылку активной. Карточку получил подтвердивший второй аккаунт. В гонке одной ссылки ровно один аккаунт получил членство и привязку.
+- **FT-002-AC-007** — аккаунт с деревом получил 409, свободный затем принял ту же ссылку. Снимки обеих семей совпали. Гонка двух ссылок дала одного владельца, гонка с началом дерева — одно членство.
+- **FT-002-AC-008** — за день до 14-летия получен 403 без новых прав и погашения ссылки. В день 14-летия и при отсутствии даты принятие прошло.
+- **FT-002-AC-009** — токен интервью дал 403 с сеансом и 401 без сеанса на просмотре и принятии. Новых прав не возникло, ссылка интервью осталась активной.
+- **FT-002-AC-010** — оба порядка подтверждены на двух соединениях. Принятие первым дало `used` и одну пару членство/привязка. Отзыв первым дал `revoked` без обеих записей. Другой аккаунт получил 403 в обоих случаях. Потеря ответа восстановилась чтением дерева после одного POST принятия.
+
+Исторического предреализационного RED нет. По [решению владельца](../FT-002/plan.md#решение-владельца-2026-12-29) исторический прогон не восстанавливался. Здесь зафиксирован GREEN текущей реализации. [Отчёт 01](../../.tasks/TASK-032-T3-FT-002-W3/TASK-032-T3-FT-002-W3-S-VERIFY-final-report-docs-01.md) · [Протокол проверки](verification.md#независимая-проверка--2026-12-30)

@@ -1,0 +1,203 @@
+import http.client
+import json
+import os
+import selectors
+import ssl
+import subprocess
+import sys
+from contextlib import contextmanager
+from datetime import datetime
+from http.cookies import SimpleCookie
+from pathlib import Path
+from secrets import token_hex
+from urllib.parse import urlsplit
+
+RUN = Path(sys.argv[1]).resolve()
+BACKEND = Path("backend/access").resolve()
+ADMIN = {"login": token_hex(16), "password": token_hex(24)}
+
+
+@contextmanager
+def fixture(binary, test, mode, socket_dir=""):
+    env = {
+        **os.environ,
+        "RODNIK_BROWSER_TEST": mode,
+        "RODNIK_TEST_SOCKET": socket_dir,
+        "ADMIN_LOGIN": ADMIN["login"],
+        "ADMIN_PASSWORD": ADMIN["password"],
+    }
+    with subprocess.Popen(
+        [str(RUN / binary), "-test.run", f"^{test}$"],
+        cwd=BACKEND, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL, text=True,
+    ) as child:
+        try:
+            with selectors.DefaultSelector() as selector:
+                selector.register(child.stdout, selectors.EVENT_READ)
+                assert selector.select(20), f"{test}: readiness timeout"
+            address = child.stdout.readline().strip()
+            assert address, f"{test}: exited before readiness"
+            yield child.pid, address
+        finally:
+            child.stdin.close()
+            try:
+                code = child.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+                raise
+            assert code == 0, f"{test}: exit {code}"
+
+
+def sql(socket_dir, statement):
+    result = subprocess.run(
+        ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-h", socket_dir,
+         "-p", "5432", "-d", "postgres"],
+        input=statement, text=True, capture_output=True, timeout=12,
+    )
+    assert result.returncode == 0, "fixture SQL failed"
+    return result.stdout.strip()
+
+
+def call(origin, method, path, want, body=None, session=None):
+    addr = urlsplit(origin)
+    assert addr.scheme == "https" and addr.hostname == "127.0.0.1"
+    headers = {"X-Rodnik": "1", "Content-Type": "application/json"}
+    if session:
+        headers["Cookie"] = "__Host-rodnik-session=" + session
+    conn = http.client.HTTPSConnection(
+        addr.hostname, addr.port, timeout=8, context=ssl._create_unverified_context(),
+    )
+    try:
+        conn.request(method, path, None if body is None else json.dumps(body), headers)
+        response = conn.getresponse()
+        payload = response.read()
+        assert response.status == want, (method, path, response.status, want)
+        return json.loads(payload) if payload else None, response.getheader("Set-Cookie")
+    finally:
+        conn.close()
+
+
+def journal(origin, admin_cookie):
+    payload, _ = call(
+        origin, "GET", "/api/access/admin/invitation-issues", 200, session=admin_cookie,
+    )
+    return payload
+
+
+def rows(socket_dir):
+    return json.loads(sql(socket_dir, """
+        SELECT COALESCE(json_agg(row_to_json(r) ORDER BY id),'[]') FROM (
+            SELECT id, occurred_at AS "occurredAt", step, reason, source,
+                   account_id AS "accountId",
+                   feedback_key_hash IS NOT NULL AS "hasKeyHash",
+                   feedback_phone IS NULL AND feedback_message IS NULL AS "noContact"
+            FROM invitation_issues
+        ) r;
+    """))
+
+
+def safety_state(socket_dir):
+    return sql(socket_dir, """
+        SELECT json_build_array(
+            (SELECT state FROM invitations WHERE id='active'),
+            (SELECT json_agg(c ORDER BY id) FROM cards c),
+            (SELECT json_agg(l ORDER BY account_id) FROM tree_bindings l),
+            (SELECT json_agg(m ORDER BY account_id) FROM tree_memberships m)
+        );
+    """)
+
+
+def public_identity(item):
+    return (
+        int(item["id"]), datetime.fromisoformat(item["occurredAt"]),
+        item["step"], item["reason"],
+        int(item["accountId"]) if item["accountId"] is not None else None,
+    )
+
+
+with fixture("access.test", "TestBrowserCluster", "cluster") as (_, socket_dir):
+    data = Path(socket_dir) / "data"
+    assert sql(socket_dir, "SHOW data_directory;") == str(data)
+    postgres_started = sql(socket_dir, "SELECT pg_postmaster_start_time();")
+    with fixture("rodnik.test", "TestAdminBrowser", "admin", socket_dir) as (old_pid, origin):
+        sql(socket_dir, """
+            INSERT INTO accounts(telegram_id) VALUES(8111),(8222);
+            INSERT INTO account_devices
+              SELECT id,'site',sha256(id::text::bytea),now() FROM accounts;
+            INSERT INTO account_sessions
+              SELECT sha256(k::bytea),account_id,channel,device_hash,
+                     now(),now()+interval '1 day',null
+              FROM account_devices
+              JOIN (VALUES(1,'mobile'),(2,'other')) AS fixture(id,k) ON account_id=id;
+            INSERT INTO family_trees VALUES('f');
+            INSERT INTO people VALUES('owner'),('free');
+            INSERT INTO cards(id,tree_id,person_id,name) VALUES
+              ('own','f','owner','Sender'),('fr','f','free','Recipient');
+            INSERT INTO tree_memberships VALUES(1,'f');
+            INSERT INTO tree_bindings VALUES(1,'f','owner');
+            INSERT INTO invitations(id,purpose,tree_id,card_id,person_id,sender_id,token_hash)
+              VALUES('active','tree','f','fr','free',1,sha256('active'::bytea));
+        """)
+        assert rows(socket_dir) == []
+        original_state = safety_state(socket_dir)
+        preview = "/api/tree/invitations/preview"
+        accept = "/api/tree/invitations/accept"
+        invitation = {"token": "active"}
+        call(origin, "POST", preview, 401, invitation)
+        member, _ = call(origin, "POST", preview, 409, invitation, "mobile")
+        assert member.get("code") == "already_member"
+        call(origin, "POST", "/api/access/invitation-issues", 204,
+             {"step": "login", "reason": "cancelled"})
+        sql(socket_dir, """
+            CREATE FUNCTION fail_bind_issue() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'fixture exception not stored'; END $$;
+            CREATE TRIGGER fail_bind_issue BEFORE INSERT ON tree_bindings
+            FOR EACH ROW EXECUTE FUNCTION fail_bind_issue();
+        """)
+        call(origin, "POST", accept, 503, invitation, "other")
+        assert safety_state(socket_dir) == original_state, "rollback changed family or invitation"
+        sql(socket_dir, "DROP TRIGGER fail_bind_issue ON tree_bindings;")
+        call(origin, "POST", "/api/access/invitations/revoke", 204, {"id": "active"}, "mobile")
+        call(origin, "POST", accept, 403, invitation, "other")
+        revoked_state = safety_state(socket_dir)
+        assert json.loads(revoked_state)[0] == "revoked"
+        assert json.loads(revoked_state)[1:] == json.loads(original_state)[1:]
+        expected = [
+            ("preview", "no_session", "server", None, True),
+            ("preview", "already_member", "server", 1, True),
+            ("login", "cancelled", "client", None, False),
+            ("accept", "technical", "server", 2, True),
+            ("accept", "revoked", "server", 2, True),
+        ]
+        before = rows(socket_dir)
+        assert all(row["occurredAt"] and row["noContact"] for row in before)
+        assert [(r["step"], r["reason"], r["source"], r["accountId"], r["hasKeyHash"])
+                for r in before] == expected
+        assert len({r["id"] for r in before}) == len(expected)
+        _, cookie_header = call(origin, "POST", "/api/access/admin", 204, ADMIN)
+        cookies = SimpleCookie(cookie_header)
+        admin_cookie = cookies["__Host-rodnik-session"].value
+        before_http = journal(origin, admin_cookie)
+        assert [public_identity(r) for r in before_http["issues"]][::-1] == [
+            public_identity(r) for r in before
+        ]
+
+    with fixture("rodnik.test", "TestAdminBrowser", "admin", socket_dir) as (new_pid, origin):
+        assert old_pid != new_pid
+        assert sql(socket_dir, "SHOW data_directory;") == str(data)
+        assert sql(socket_dir, "SELECT pg_postmaster_start_time();") == postgres_started
+        after_http = journal(origin, admin_cookie)
+        assert after_http == before_http, "journal projection differs after Go restart"
+        assert rows(socket_dir) == before, "stored journal rows differ after Go restart"
+        assert safety_state(socket_dir) == revoked_state, "family or link differs after Go restart"
+        print(f"Go PID {old_pid} -> {new_pid}, both exit 0 checked by fixture")
+        print(f"Same PostgreSQL data_directory and postmaster start {postgres_started}")
+        print("Journal HTTP 200 before and after, equal 5/5; SQL rows equal 5/5")
+        print("Expected request statuses: 401, 409, 204, 503, revoke 204, retry 403")
+        print("Rollback kept invitation active and family identical; explicit revoke kept family identical")
+        for row in before:
+            print(json.dumps(row, sort_keys=True))
+
+assert not Path(socket_dir).exists(), "cluster directory not removed"
+print("Go processes stopped and PostgreSQL cluster directory removed")
