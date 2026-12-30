@@ -1,0 +1,92 @@
+{
+  "id": "TASK-039-T3-FT-003-W4",
+  "title": "Отображать дополнительные биологические связи без продолжения второй родословной",
+  "status": "planned",
+  "wave": "W4",
+  "feature": "FT-003",
+  "tier": "T3",
+  "reqs": [
+    "REQ-003",
+    "REQ-004"
+  ],
+  "depends_on": [
+    "TASK-038-T2-FT-003-W3"
+  ],
+  "purpose": "Сохранять прямую биологическую связь наряду с основной родословной и исключать её из косвенных расчётов V1.",
+  "success_outcome": "Приёмная мать и её мать остаются основной линией (бабушка), биологическая мать напрямую связана с ребёнком; её другой ребёнок не считается родственником через эту дополнительную связь. Данные обеих линий сохраняются для V2. Бабушка, прямой дополнительный родитель и отсутствие вычисленной сестры проверяются пользователем непосредственно на экране дерева, не только в приглашении.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-003-family-relationships.md#FT-003-AC-003"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/domains/family-tree.md#родительские-связи-и-браки",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/testing/postgresql-integration.md#изоляция"
+  ],
+  "touched_files": [
+    "backend/migrations/",
+    "backend/tree/kinship/",
+    "backend/tree/",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/tree/",
+    "frontend/src/record-api.d.ts",
+    "frontend/*.spec.ts"
+  ],
+  "constraints": [
+    "Расширить роль parent_link до additionalBiological; использовать в форме создания и связывания и в API. Для V1 показать прямую связь, но не обходить её при расчёте косвенного родства: учесть имеющиеся backend/tree/kinship, invitation roles, проверку поколений и frontend visibleFamily/familyLayout. Не строить общий экран поиска пути FT-004; не удалять и не скрывать произвольно карточки или доступ. Расширить пользовательское отображение ближайших ролей из TASK-036, включив бабушку/дедушку через основную линию и отдельную локализованную метку дополнительной биологической роли. Расширить GET /api/tree/relatives?treeId&personId без введения нового несовместимого ответа. Не более двух additionalBiological на ребёнка, без квоты по полу и ограничения старых primary. Третий новый — HTTP 409 additional_parent_limit, атомарно при записи; идентичный повтор допустим. Дополнительный край — только прямое родство в обе стороны. Расширенные role codes в каноническом HTTP-контракте, certainty независима.",
+    "Одна ветка; сохранность истории и прав. Использовать имеющиеся модули и генераторы; тесты писать, но не запускать до единого итогового локального прогона. Не менять preflight или статусы ради разблокировки."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc generation",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "API types",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Vue и stage build",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Граф дерева (unit и браузер)",
+      "command": "npm --prefix frontend run test:tree",
+      "required": true
+    },
+    {
+      "name": "HTTP / browser smoke",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-003-AC-003 — Создать девочку, основную приёмную мать и бабушку, дополнительную биологическую мать и её второго ребёнка. Проверить прямой край в API и UI, правильное вычисление бабушки существующим механизмом, отсутствие пути/роли сестры через дополнительный край; проверка с двумя биологическими родителями, прежними связями, миграцией и правами. Прямо на экране проверить бабушку по основной линии, наличие дополнительной биологической матери и отсутствие подписи брата/сестры для её другого ребёнка. Сохранить двух дополнительных биологических родителей одного пола (без квоты по полу), третьего отклонить с 409 additional_parent_limit; проверить одновременные попытки и отсутствие частичной карточки/записи.",
+    "Новые тесты интегрировать в существующие test:smoke/test:tree; вымышленные данные, штатный временный PostgreSQL и Playwright; реальные среды не использовать."
+  ],
+  "evidence_required": [
+    "FT-003-AC-003 — RED: поведение отсутствует или нарушено в исходной реализации; подготовленный тест фиксирует это без заявления о фактическом прогоне. GREEN: Приёмная мать и её мать остаются основной линией (бабушка), биологическая мать напрямую связана с ребёнком; её другой ребёнок не считается родственником через эту дополнительную связь. Данные обеих линий сохраняются для V2. Подтвердить фактическим итоговым локальным запуском указанных gates и сверкой сценариев; исторический RED отдельно не запускать по решению владельца."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Деплой, реальные аккаунты, внешние сервисы, рабочая БД, изменение test harness ради облака, выполнение тестов в облаке, закрытие карточки до фактической локальной приёмки."
+    ]
+  }
+}

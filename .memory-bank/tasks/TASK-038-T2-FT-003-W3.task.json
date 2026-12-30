@@ -1,0 +1,73 @@
+{
+  "id": "TASK-038-T2-FT-003-W3",
+  "title": "Показать состав центра и метку развода для каждого конкретного союза",
+  "status": "planned",
+  "wave": "W3",
+  "feature": "FT-003",
+  "tier": "T2",
+  "reqs": [
+    "REQ-003",
+    "REQ-040"
+  ],
+  "depends_on": [
+    "TASK-037-T3-FT-003-W2"
+  ],
+  "purpose": "Различать несколько текущих и бывших супругов, включая свёрнутые ветви.",
+  "success_outcome": "При двух действующих супругах в центре владелец; при одном — его пара. Метка «в разводе» видна только на соответствующей паре, включая повторные союзы; ручные позиции соседней ветви сохраняются.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-003-family-relationships.md#FT-003-AC-002",
+    ".memory-bank/architecture/frontend-architecture.md#центральная-аватарка"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/domains/family-tree.md#родительские-связи-и-браки",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#центральная-аватарка",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом"
+  ],
+  "touched_files": [
+    "frontend/src/tree/familyLayout.ts",
+    "frontend/src/tree/visibleFamily.ts",
+    "frontend/src/tree/FamilyTree.vue",
+    "frontend/src/tree/TreePortrait.vue",
+    "frontend/src/tree/*.test.ts",
+    "frontend/*.spec.ts"
+  ],
+  "constraints": [
+    "Vue familyLayout/visibleFamily/FamilyTree/TreePortrait: считать разных действующих супругов по полному графу; изменения затрагивают лишь нужные узлы, сохранять ручные координаты; локализовать метку и привязать её к ID конкретного союза. Общую функцию расчёта оставить пригодной для FT-013, не строить отсутствующий таймлайн.",
+    "Одна ветка; сохранность истории и прав. Использовать имеющиеся модули и генераторы; тесты писать, но не запускать до единого итогового локального прогона. Не менять preflight или статусы ради разблокировки."
+  ],
+  "gates": [
+    {
+      "name": "Типы Vue и stage build",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Граф дерева (unit и браузер)",
+      "command": "npm --prefix frontend run test:tree",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-003-AC-002 (только визуальная подцель) — Зафиксировать положение соседнего портрета вручную, свернуть ветвь одного супруга; сверить центр и метки после развода другой пары, добавления нового брака, повторного раскрытия ветви и смены масштаба. Проверить разные размеры экрана и неизменность ручных позиций.",
+    "Новые тесты интегрировать в существующие test:smoke/test:tree; вымышленные данные, штатный временный PostgreSQL и Playwright; реальные среды не использовать."
+  ],
+  "evidence_required": [
+    "FT-003-AC-002 (только визуальная подцель) — RED: поведение отсутствует или нарушено в исходной реализации; подготовленный тест фиксирует это без заявления о фактическом прогоне. GREEN: При двух действующих супругах в центре владелец; при одном — его пара. Метка «в разводе» видна только на соответствующей паре, включая повторные союзы; ручные позиции соседней ветви сохраняются. Подтвердить фактическим итоговым локальным запуском указанных gates и сверкой сценариев; исторический RED отдельно не запускать по решению владельца."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Деплой, реальные аккаунты, внешние сервисы, рабочая БД, изменение test harness ради облака, выполнение тестов в облаке, закрытие карточки до фактической локальной приёмки."
+    ]
+  }
+}

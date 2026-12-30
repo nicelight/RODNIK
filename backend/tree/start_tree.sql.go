@@ -91,12 +91,14 @@ func (q *Queries) FamilyCards(ctx context.Context, treeID string) ([]FamilyCards
 }
 
 const familyLinks = `-- name: FamilyLinks :many
-SELECT parent_id, child_id FROM parent_links WHERE tree_id=$1 ORDER BY parent_id,child_id
+SELECT parent_id, child_id, certainty, role FROM parent_links WHERE tree_id=$1 ORDER BY parent_id,child_id
 `
 
 type FamilyLinksRow struct {
-	ParentID string
-	ChildID  string
+	ParentID  string
+	ChildID   string
+	Certainty string
+	Role      string
 }
 
 func (q *Queries) FamilyLinks(ctx context.Context, treeID string) ([]FamilyLinksRow, error) {
@@ -108,7 +110,12 @@ func (q *Queries) FamilyLinks(ctx context.Context, treeID string) ([]FamilyLinks
 	items := []FamilyLinksRow{}
 	for rows.Next() {
 		var i FamilyLinksRow
-		if err := rows.Scan(&i.ParentID, &i.ChildID); err != nil {
+		if err := rows.Scan(
+			&i.ParentID,
+			&i.ChildID,
+			&i.Certainty,
+			&i.Role,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

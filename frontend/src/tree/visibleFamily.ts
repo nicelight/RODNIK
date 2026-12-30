@@ -6,6 +6,68 @@ type Person = Layout['people'][number]
 type Edge = Layout['edges'][number]
 type Projection = { adjusted: Map<Person, Person>, curves: Map<Edge, Edge> }
 
+// Свёрнутая ветвь скрывает корень и людей, доступных только через него.
+// Дополнительная связь позволяет увидеть непосредственный конец, но
+// автоматически проходить через него в другую родословную нельзя.
+export function branchReach(layout: Layout, folded: ReadonlySet<string>, extraRoots: ReadonlySet<string>) {
+  const blocked = new Set([...folded].filter(id => !layout.center.includes(id)))
+  const expanded = new Set([...layout.roots, ...extraRoots].filter(id => !blocked.has(id)))
+  const queue = [...expanded]
+  const visible = new Set(queue)
+  for (let i = 0; i < queue.length; i++) {
+    for (const [id, , terminal] of layout.neighbors.get(queue[i]) ?? []) {
+      if (blocked.has(id)) continue
+      visible.add(id)
+      if (terminal || expanded.has(id)) continue
+      expanded.add(id)
+      queue.push(id)
+    }
+  }
+  return { visible, expanded }
+}
+
+export function reachableBranches(layout: Layout, folded: ReadonlySet<string>, extraRoots = new Set<string>()) {
+  return branchReach(layout, folded, extraRoots).visible
+}
+
+export function openedBranches(layout: Layout, revealed: ReadonlySet<string>, folded: ReadonlySet<string>,
+                               extraRoots = new Set<string>()) {
+  const open = new Set([...layout.initial, ...revealed, ...layout.center])
+  if (!folded.size) return open
+  const allowed = reachableBranches(layout, folded, extraRoots)
+  return new Set([...open].filter(id => allowed.has(id)))
+}
+
+// При явном переходе к скрытому человеку восстанавливаем нужную ветвь,
+// не продолжая путь через дополнительную биологическую связь.
+export function foldsToReveal(layout: Layout, folded: ReadonlySet<string>, personId: string,
+                              extraRoots = new Set<string>()) {
+  if (!folded.size || reachableBranches(layout, folded, extraRoots).has(personId)) return []
+  const queue = [...new Set([...layout.roots, ...extraRoots])]
+  const parent = new Map<string, string | undefined>(queue.map(id => [id, undefined]))
+  // Отдельно фиксируем достижимость для продолжения: найденный
+  // непосредственно биологический конец может также иметь основной путь.
+  const expanded = new Set(queue)
+  for (let i = 0; i < queue.length && !parent.has(personId); i++) {
+    for (const [id, , terminal] of layout.neighbors.get(queue[i]) ?? []) {
+      if (terminal) {
+        if (id === personId) parent.set(id, queue[i])
+        continue
+      }
+      if (expanded.has(id)) continue
+      parent.set(id, queue[i])
+      expanded.add(id)
+      queue.push(id)
+    }
+  }
+  if (!parent.has(personId)) return []
+  const result: string[] = []
+  for (let id: string | undefined = personId; id !== undefined; id = parent.get(id)) {
+    if (folded.has(id)) result.push(id)
+  }
+  return result
+}
+
 // Запас до предельного размера исключает скачки при Ctrl + колесе.
 export function includePortrait(bounds: { width: number, top: number, height: number }, p: Person) {
   const radius = p.central ? p.diameter / 2 : p.diameter
@@ -52,7 +114,7 @@ export function visibleFamily(layout: Layout, open: ReadonlySet<string>,
       if (prior !== e) curves.set(e, prior)
       return prior
     }
-    const curve = familyCurve(a, b)
+    const curve = familyCurve(a, b, e.certainty, e.role)
     curves.set(e, curve)
     return curve
   })

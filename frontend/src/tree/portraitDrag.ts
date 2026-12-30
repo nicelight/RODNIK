@@ -22,7 +22,7 @@ export function dragScene(view: View, positions: ReadonlyMap<string, Point>) {
   const paths = view.paths.map(edge => {
     const a = points.get(edge.childId)!
     const b = points.get(edge.parentId)!
-    return positions.has(edge.childId) || positions.has(edge.parentId) ? familyCurve(a, b) : { ...edge }
+    return positions.has(edge.childId) || positions.has(edge.parentId) ? familyCurve(a, b, edge.certainty, edge.role) : { ...edge }
   })
   const incident = new Map<string, typeof paths>()
   for (const edge of paths) {
@@ -56,7 +56,7 @@ export function movePortraits(scene: Scene, origins: ReadonlyMap<string, Point>,
   for (const id of origins.keys()) {
     for (const edge of scene.incident.get(id) ?? []) {
       if (id === edge.parentId && origins.has(edge.childId)) continue
-      Object.assign(edge, familyCurve(scene.points.get(edge.childId)!, scene.points.get(edge.parentId)!))
+      Object.assign(edge, familyCurve(scene.points.get(edge.childId)!, scene.points.get(edge.parentId)!, edge.certainty, edge.role))
     }
   }
 }

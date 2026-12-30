@@ -22,6 +22,43 @@ const (
 	AlreadyMember InvitationProblemCode = "already_member"
 )
 
+// Defines values for LinkCertainty.
+const (
+	Confirmed   LinkCertainty = "confirmed"
+	Unconfirmed LinkCertainty = "unconfirmed"
+)
+
+// Defines values for ParentRole.
+const (
+	AdditionalBiological ParentRole = "additionalBiological"
+	Primary              ParentRole = "primary"
+)
+
+// Defines values for RelativeRoleRole.
+const (
+	BiologicalChild    RelativeRoleRole = "biologicalChild"
+	BiologicalDaughter RelativeRoleRole = "biologicalDaughter"
+	BiologicalFather   RelativeRoleRole = "biologicalFather"
+	BiologicalMother   RelativeRoleRole = "biologicalMother"
+	BiologicalParent   RelativeRoleRole = "biologicalParent"
+	BiologicalSon      RelativeRoleRole = "biologicalSon"
+	Brother            RelativeRoleRole = "brother"
+	Child              RelativeRoleRole = "child"
+	Daughter           RelativeRoleRole = "daughter"
+	Father             RelativeRoleRole = "father"
+	Grandchild         RelativeRoleRole = "grandchild"
+	Granddaughter      RelativeRoleRole = "granddaughter"
+	Grandfather        RelativeRoleRole = "grandfather"
+	Grandmother        RelativeRoleRole = "grandmother"
+	Grandparent        RelativeRoleRole = "grandparent"
+	Grandson           RelativeRoleRole = "grandson"
+	Mother             RelativeRoleRole = "mother"
+	Parent             RelativeRoleRole = "parent"
+	Sibling            RelativeRoleRole = "sibling"
+	Sister             RelativeRoleRole = "sister"
+	Son                RelativeRoleRole = "son"
+)
+
 // Defines values for Rodnik.
 const (
 	RodnikN1 Rodnik = "1"
@@ -35,6 +72,12 @@ const (
 // Defines values for AddRelativeParamsXRodnik.
 const (
 	AddRelativeParamsXRodnikN1 AddRelativeParamsXRodnik = "1"
+)
+
+// Defines values for AddRelativeJSONBodyGender.
+const (
+	Female AddRelativeJSONBodyGender = "female"
+	Male   AddRelativeJSONBodyGender = "male"
 )
 
 // Defines values for UpdatePersonNameParamsXRodnik.
@@ -60,6 +103,21 @@ const (
 // Defines values for LinkRelativesParamsXRodnik.
 const (
 	LinkRelativesParamsXRodnikN1 LinkRelativesParamsXRodnik = "1"
+)
+
+// Defines values for CreateMarriageParamsXRodnik.
+const (
+	CreateMarriageParamsXRodnikN1 CreateMarriageParamsXRodnik = "1"
+)
+
+// Defines values for DivorceMarriageParamsXRodnik.
+const (
+	DivorceMarriageParamsXRodnikN1 DivorceMarriageParamsXRodnik = "1"
+)
+
+// Defines values for DivorceMarriageJSONBodyActive.
+const (
+	False DivorceMarriageJSONBodyActive = false
 )
 
 // Defines values for AddParentParamsXRodnik.
@@ -116,6 +174,9 @@ type InvitationProblem struct {
 // InvitationProblemCode defines model for InvitationProblem.Code.
 type InvitationProblemCode string
 
+// LinkCertainty defines model for LinkCertainty.
+type LinkCertainty string
+
 // Marriage defines model for Marriage.
 type Marriage struct {
 	Active   bool   `json:"active"`
@@ -132,15 +193,30 @@ type ParentAdded struct {
 
 // ParentLink defines model for ParentLink.
 type ParentLink struct {
-	ChildId  string `json:"childId"`
-	ParentId string `json:"parentId"`
+	Certainty LinkCertainty `json:"certainty"`
+	ChildId   string        `json:"childId"`
+	ParentId  string        `json:"parentId"`
+	Role      ParentRole    `json:"role"`
 }
+
+// ParentRole defines model for ParentRole.
+type ParentRole string
 
 // RelativeAdded defines model for RelativeAdded.
 type RelativeAdded struct {
 	Card FamilyCard  `json:"card"`
 	Link *ParentLink `json:"link,omitempty"`
 }
+
+// RelativeRole defines model for RelativeRole.
+type RelativeRole struct {
+	Certainty LinkCertainty    `json:"certainty"`
+	PersonId  string           `json:"personId"`
+	Role      RelativeRoleRole `json:"role"`
+}
+
+// RelativeRoleRole defines model for RelativeRole.Role.
+type RelativeRoleRole string
 
 // TreeStarted defines model for TreeStarted.
 type TreeStarted struct {
@@ -171,9 +247,14 @@ type StartTreeParamsXRodnik string
 
 // AddRelativeJSONBody defines parameters for AddRelative.
 type AddRelativeJSONBody struct {
-	ChildId  *string `json:"childId,omitempty"`
-	Name     *string `json:"name,omitempty"`
-	ParentId *string `json:"parentId,omitempty"`
+	Certainty *LinkCertainty `json:"certainty,omitempty"`
+	ChildId   *string        `json:"childId,omitempty"`
+
+	// Gender Отсутствие поля означает, что пол неизвестен
+	Gender   *AddRelativeJSONBodyGender `json:"gender,omitempty"`
+	Name     *string                    `json:"name,omitempty"`
+	ParentId *string                    `json:"parentId,omitempty"`
+	Role     *ParentRole                `json:"role,omitempty"`
 
 	// TreeId ID дерева
 	TreeId   string    `json:"treeId"`
@@ -187,6 +268,9 @@ type AddRelativeParams struct {
 
 // AddRelativeParamsXRodnik defines parameters for AddRelative.
 type AddRelativeParamsXRodnik string
+
+// AddRelativeJSONBodyGender defines parameters for AddRelative.
+type AddRelativeJSONBodyGender string
 
 // UpdatePersonNameJSONBody defines parameters for UpdatePersonName.
 type UpdatePersonNameJSONBody struct {
@@ -245,12 +329,15 @@ type PreviewInvitationParamsXRodnik string
 
 // LinkRelativesJSONBody defines parameters for LinkRelatives.
 type LinkRelativesJSONBody struct {
+	Certainty *LinkCertainty `json:"certainty,omitempty"`
+
 	// ChildId personId ребёнка
 	ChildId string `json:"childId"`
 
 	// ParentId personId родителя
-	ParentId string `json:"parentId"`
-	TreeId   string `json:"treeId"`
+	ParentId string      `json:"parentId"`
+	Role     *ParentRole `json:"role,omitempty"`
+	TreeId   string      `json:"treeId"`
 }
 
 // LinkRelativesParams defines parameters for LinkRelatives.
@@ -260,6 +347,41 @@ type LinkRelativesParams struct {
 
 // LinkRelativesParamsXRodnik defines parameters for LinkRelatives.
 type LinkRelativesParamsXRodnik string
+
+// CreateMarriageJSONBody defines parameters for CreateMarriage.
+type CreateMarriageJSONBody struct {
+	// FirstId personId первого супруга
+	FirstId string `json:"firstId"`
+
+	// SecondId personId второго супруга
+	SecondId string `json:"secondId"`
+	TreeId   string `json:"treeId"`
+}
+
+// CreateMarriageParams defines parameters for CreateMarriage.
+type CreateMarriageParams struct {
+	XRodnik CreateMarriageParamsXRodnik `json:"X-Rodnik"`
+}
+
+// CreateMarriageParamsXRodnik defines parameters for CreateMarriage.
+type CreateMarriageParamsXRodnik string
+
+// DivorceMarriageJSONBody defines parameters for DivorceMarriage.
+type DivorceMarriageJSONBody struct {
+	Active DivorceMarriageJSONBodyActive `json:"active"`
+	TreeId string                        `json:"treeId"`
+}
+
+// DivorceMarriageParams defines parameters for DivorceMarriage.
+type DivorceMarriageParams struct {
+	XRodnik DivorceMarriageParamsXRodnik `json:"X-Rodnik"`
+}
+
+// DivorceMarriageParamsXRodnik defines parameters for DivorceMarriage.
+type DivorceMarriageParamsXRodnik string
+
+// DivorceMarriageJSONBodyActive defines parameters for DivorceMarriage.
+type DivorceMarriageJSONBodyActive bool
 
 // AddParentJSONBody defines parameters for AddParent.
 type AddParentJSONBody struct {
@@ -275,6 +397,12 @@ type AddParentParams struct {
 
 // AddParentParamsXRodnik defines parameters for AddParent.
 type AddParentParamsXRodnik string
+
+// ReadRelativesParams defines parameters for ReadRelatives.
+type ReadRelativesParams struct {
+	TreeId   string `form:"treeId" json:"treeId"`
+	PersonId string `form:"personId" json:"personId"`
+}
 
 // FindRelativeParams defines parameters for FindRelative.
 type FindRelativeParams struct {
@@ -302,6 +430,12 @@ type PreviewInvitationJSONRequestBody PreviewInvitationJSONBody
 
 // LinkRelativesJSONRequestBody defines body for LinkRelatives for application/json ContentType.
 type LinkRelativesJSONRequestBody LinkRelativesJSONBody
+
+// CreateMarriageJSONRequestBody defines body for CreateMarriage for application/json ContentType.
+type CreateMarriageJSONRequestBody CreateMarriageJSONBody
+
+// DivorceMarriageJSONRequestBody defines body for DivorceMarriage for application/json ContentType.
+type DivorceMarriageJSONRequestBody DivorceMarriageJSONBody
 
 // AddParentJSONRequestBody defines body for AddParent for application/json ContentType.
 type AddParentJSONRequestBody AddParentJSONBody
@@ -333,8 +467,17 @@ type ServerInterface interface {
 	// (POST /api/tree/links)
 	LinkRelatives(w http.ResponseWriter, r *http.Request, params LinkRelativesParams)
 
+	// (POST /api/tree/marriages)
+	CreateMarriage(w http.ResponseWriter, r *http.Request, params CreateMarriageParams)
+
+	// (PATCH /api/tree/marriages/{marriageId})
+	DivorceMarriage(w http.ResponseWriter, r *http.Request, marriageId string, params DivorceMarriageParams)
+
 	// (POST /api/tree/parents)
 	AddParent(w http.ResponseWriter, r *http.Request, params AddParentParams)
+
+	// (GET /api/tree/relatives)
+	ReadRelatives(w http.ResponseWriter, r *http.Request, params ReadRelativesParams)
 
 	// (GET /api/tree/search)
 	FindRelative(w http.ResponseWriter, r *http.Request, params FindRelativeParams)
@@ -741,6 +884,115 @@ func (siw *ServerInterfaceWrapper) LinkRelatives(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// CreateMarriage operation middleware
+func (siw *ServerInterfaceWrapper) CreateMarriage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CreateMarriageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik CreateMarriageParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateMarriage(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DivorceMarriage operation middleware
+func (siw *ServerInterfaceWrapper) DivorceMarriage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "marriageId" -------------
+	var marriageId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "marriageId", r.PathValue("marriageId"), &marriageId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "marriageId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DivorceMarriageParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik DivorceMarriageParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DivorceMarriage(w, r, marriageId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AddParent operation middleware
 func (siw *ServerInterfaceWrapper) AddParent(w http.ResponseWriter, r *http.Request) {
 
@@ -782,6 +1034,61 @@ func (siw *ServerInterfaceWrapper) AddParent(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AddParent(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadRelatives operation middleware
+func (siw *ServerInterfaceWrapper) ReadRelatives(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReadRelativesParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "personId" -------------
+
+	if paramValue := r.URL.Query().Get("personId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "personId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "personId", r.URL.Query(), &params.PersonId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "personId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadRelatives(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -974,7 +1281,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations/accept", wrapper.AcceptInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations/preview", wrapper.PreviewInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/links", wrapper.LinkRelatives)
+	m.HandleFunc("POST "+options.BaseURL+"/api/tree/marriages", wrapper.CreateMarriage)
+	m.HandleFunc("PATCH "+options.BaseURL+"/api/tree/marriages/{marriageId}", wrapper.DivorceMarriage)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/parents", wrapper.AddParent)
+	m.HandleFunc("GET "+options.BaseURL+"/api/tree/relatives", wrapper.ReadRelatives)
 	m.HandleFunc("GET "+options.BaseURL+"/api/tree/search", wrapper.FindRelative)
 
 	return m

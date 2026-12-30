@@ -7,13 +7,14 @@ const names = ['Аня', 'Борис', 'Яна', 'Али']
 const tree = {
   treeId: 'family', personId: 'Али', marriages: [],
   cards: names.map(name => ({ name, personId: name, id: 'c' + name, revision: 1, variants: [] })),
-  links: names.slice(0, 3).map(childId => ({ childId, parentId: 'Али' })),
+  links: names.slice(0, 3).map(childId => ({ childId, parentId: 'Али', certainty: 'confirmed' as const, role: 'primary' as const })),
 }
 
 async function openTree(context: BrowserContext, treeData: typeof tree) {
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
     if (url.origin !== 'https://family.test') return route.abort()
+    if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
     if (url.pathname === '/api/tree') return route.fulfill({ json: { tree: treeData } })
     if (url.pathname.startsWith('/api/access/')) return route.fulfill({ status: 204 })
     return route.fulfill({ path: 'dist-stage' + (url.pathname === '/' ? '/index.html' : url.pathname) })
@@ -173,8 +174,8 @@ test('FT-001-AC-012 · вход из-за границы отрисовки пр
   const family = {
     ...tree,
     cards: ['Али', ...kids, ...grand].map(name => ({ name, personId: name, id: 'c' + name, revision: 1, variants: [] })),
-    links: [...kids.map(childId => ({ childId, parentId: 'Али' })),
-      ...grand.map((childId, i) => ({ childId, parentId: kids[i] }))],
+    links: [...kids.map(childId => ({ childId, parentId: 'Али', certainty: 'confirmed' as const, role: 'primary' as const })),
+      ...grand.map((childId, i) => ({ childId, parentId: kids[i], certainty: 'confirmed' as const, role: 'primary' as const }))],
   }
   const context = await browser.newContext(devices['Pixel 5'])
   try {

@@ -7,21 +7,165 @@ package tree
 
 import (
 	"context"
+	"database/sql"
 )
 
+const countAdditionalParents = `-- name: CountAdditionalParents :one
+SELECT count(*) FROM parent_links WHERE tree_id=$1 AND child_id=$2 AND role='additionalBiological'
+`
+
+type CountAdditionalParentsParams struct {
+	TreeID  string
+	ChildID string
+}
+
+func (q *Queries) CountAdditionalParents(ctx context.Context, arg CountAdditionalParentsParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countAdditionalParents, arg.TreeID, arg.ChildID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const ensureParentLink = `-- name: EnsureParentLink :exec
-INSERT INTO parent_links(tree_id, parent_id, child_id)
-VALUES ($1, $2, $3)
-ON CONFLICT (tree_id, parent_id, child_id) DO NOTHING
+INSERT INTO parent_links(tree_id,parent_id,child_id,certainty,role)
+VALUES ($1,$2,$3,$4,$5)
+ON CONFLICT (tree_id,parent_id,child_id) DO NOTHING
 `
 
 type EnsureParentLinkParams struct {
+	TreeID    string
+	ParentID  string
+	ChildID   string
+	Certainty string
+	Role      string
+}
+
+func (q *Queries) EnsureParentLink(ctx context.Context, arg EnsureParentLinkParams) error {
+	_, err := q.db.ExecContext(ctx, ensureParentLink,
+		arg.TreeID,
+		arg.ParentID,
+		arg.ChildID,
+		arg.Certainty,
+		arg.Role,
+	)
+	return err
+}
+
+const lockRelationshipChild = `-- name: LockRelationshipChild :one
+SELECT id FROM cards WHERE tree_id=$1 AND person_id=$2 FOR NO KEY UPDATE
+`
+
+type LockRelationshipChildParams struct {
+	TreeID   string
+	PersonID string
+}
+
+func (q *Queries) LockRelationshipChild(ctx context.Context, arg LockRelationshipChildParams) (string, error) {
+	row := q.db.QueryRowContext(ctx, lockRelationshipChild, arg.TreeID, arg.PersonID)
+	var id string
+	err := row.Scan(&id)
+	return id, err
+}
+
+const nearestLinkFacts = `-- name: NearestLinkFacts :many
+WITH anchor_parents AS (
+    SELECT l.parent_id FROM parent_links l
+    WHERE l.tree_id=$1 AND l.child_id=$2 AND l.role='primary'
+), anchor_children AS (
+    SELECT l.child_id FROM parent_links l
+    WHERE l.tree_id=$1 AND l.parent_id=$2 AND l.role='primary'
+), nearby AS (
+    SELECT l.parent_id,l.child_id,l.certainty,l.role FROM parent_links l
+    WHERE l.tree_id=$1 AND l.parent_id=$2
+    UNION
+    SELECT l.parent_id,l.child_id,l.certainty,l.role FROM parent_links l
+    WHERE l.tree_id=$1 AND l.child_id=$2
+    UNION
+    SELECT l.parent_id,l.child_id,l.certainty,l.role FROM parent_links l JOIN anchor_parents a ON a.parent_id=l.parent_id
+    WHERE l.tree_id=$1 AND l.role='primary'
+    UNION
+    SELECT l.parent_id,l.child_id,l.certainty,l.role FROM parent_links l JOIN anchor_parents a ON a.parent_id=l.child_id
+    WHERE l.tree_id=$1 AND l.role='primary'
+    UNION
+    SELECT l.parent_id,l.child_id,l.certainty,l.role FROM parent_links l JOIN anchor_children a ON a.child_id=l.parent_id
+    WHERE l.tree_id=$1 AND l.role='primary'
+)
+SELECT n.parent_id,n.child_id,n.certainty,n.role,p.gender AS parent_gender,c.gender AS child_gender
+FROM nearby n
+JOIN cards p ON p.tree_id=$1 AND p.person_id=n.parent_id
+JOIN cards c ON c.tree_id=$1 AND c.person_id=n.child_id
+`
+
+type NearestLinkFactsParams struct {
+	TreeID   string
+	PersonID string
+}
+
+type NearestLinkFactsRow struct {
+	ParentID     string
+	ChildID      string
+	Certainty    string
+	Role         string
+	ParentGender sql.NullString
+	ChildGender  sql.NullString
+}
+
+func (q *Queries) NearestLinkFacts(ctx context.Context, arg NearestLinkFactsParams) ([]NearestLinkFactsRow, error) {
+	rows, err := q.db.QueryContext(ctx, nearestLinkFacts, arg.TreeID, arg.PersonID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []NearestLinkFactsRow{}
+	for rows.Next() {
+		var i NearestLinkFactsRow
+		if err := rows.Scan(
+			&i.ParentID,
+			&i.ChildID,
+			&i.Certainty,
+			&i.Role,
+			&i.ParentGender,
+			&i.ChildGender,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const readParentLink = `-- name: ReadParentLink :one
+SELECT parent_id,child_id,certainty,role FROM parent_links
+WHERE tree_id=$1 AND parent_id=$2 AND child_id=$3
+`
+
+type ReadParentLinkParams struct {
 	TreeID   string
 	ParentID string
 	ChildID  string
 }
 
-func (q *Queries) EnsureParentLink(ctx context.Context, arg EnsureParentLinkParams) error {
-	_, err := q.db.ExecContext(ctx, ensureParentLink, arg.TreeID, arg.ParentID, arg.ChildID)
-	return err
+type ReadParentLinkRow struct {
+	ParentID  string
+	ChildID   string
+	Certainty string
+	Role      string
+}
+
+func (q *Queries) ReadParentLink(ctx context.Context, arg ReadParentLinkParams) (ReadParentLinkRow, error) {
+	row := q.db.QueryRowContext(ctx, readParentLink, arg.TreeID, arg.ParentID, arg.ChildID)
+	var i ReadParentLinkRow
+	err := row.Scan(
+		&i.ParentID,
+		&i.ChildID,
+		&i.Certainty,
+		&i.Role,
+	)
+	return i, err
 }

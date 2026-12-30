@@ -61,7 +61,7 @@ test('FT-001-AC-001 · Первая связь на телефоне и посл
           const owner = tree.cards.find(c => c.personId === tree.personId)!
           const mother = tree.cards.find(c => c.name === 'Лола')!
           expect(owner.name).toBe(name)
-          expect(tree.links).toEqual([{ parentId: mother.personId, childId: owner.personId }])
+          expect(tree.links).toEqual([{ parentId: mother.personId, childId: owner.personId, certainty: 'confirmed' as const, role: 'primary' as const }])
           const denied = await context.request.post(address + '/api/tree/parents', {
             headers: { 'X-Rodnik': '1' }, data: { name: 'Лола', childId: mother.personId },
           })

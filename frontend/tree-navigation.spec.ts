@@ -6,7 +6,7 @@ const tree = {
   cards: names.map((name, i) => ({ name, personId: name, id: 'c' + i, revision: 1, variants: [] })),
   marriages: [],
   links: [[1,0],[2,0],[3,1],[4,2],[5,3],[6,4],[7,5]]
-    .map(([p,c]) => ({ parentId: names[p], childId: names[c] })),
+    .map(([p,c]) => ({ parentId: names[p], childId: names[c], certainty: 'confirmed' as const, role: 'primary' as const })),
 }
 
 for (const device of [devices['Pixel 5'], { viewport: { width: 1440, height: 900 }, hasTouch: false }]) {
@@ -16,6 +16,7 @@ for (const device of [devices['Pixel 5'], { viewport: { width: 1440, height: 900
       await context.route('**/*', route => {
         const url = new URL(route.request().url())
         if (url.origin !== 'https://family.test') return route.abort()
+        if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
         if (url.pathname === '/api/tree') return route.fulfill({ json: { tree } })
         if (url.pathname.startsWith('/api/access/')) return route.fulfill({ status: 204 })
         return route.fulfill({ path: 'dist-stage' + (url.pathname === '/' ? '/index.html' : url.pathname) })

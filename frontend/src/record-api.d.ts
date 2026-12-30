@@ -261,6 +261,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tree/relatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readRelatives"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/marriages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createMarriage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/marriages/{marriageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["divorceMarriage"];
+        trace?: never;
+    };
     "/api/tree/links": {
         parameters: {
             query?: never;
@@ -539,6 +587,18 @@ export interface components {
         ParentLink: {
             parentId: string;
             childId: string;
+            certainty: components["schemas"]["LinkCertainty"];
+            role: components["schemas"]["ParentRole"];
+        };
+        /** @enum {string} */
+        LinkCertainty: "confirmed" | "unconfirmed";
+        /** @enum {string} */
+        ParentRole: "primary" | "additionalBiological";
+        RelativeRole: {
+            personId: string;
+            /** @enum {string} */
+            role: "parent" | "mother" | "father" | "child" | "daughter" | "son" | "sibling" | "sister" | "brother" | "grandparent" | "grandmother" | "grandfather" | "grandchild" | "granddaughter" | "grandson" | "biologicalParent" | "biologicalMother" | "biologicalFather" | "biologicalChild" | "biologicalDaughter" | "biologicalSon";
+            certainty: components["schemas"]["LinkCertainty"];
         };
         Marriage: {
             id: string;
@@ -1476,6 +1536,177 @@ export interface operations {
             };
         };
     };
+    readRelatives: {
+        parameters: {
+            query: {
+                treeId: string;
+                personId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ближайшие родственники указанного человека; роли относятся к нему */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelativeRole"][];
+                };
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа к дереву или человеку */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось получить родство */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createMarriage: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    /** @description personId первого супруга */
+                    firstId: string;
+                    /** @description personId второго супруга */
+                    secondId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Новый союз или существующий действующий союз той же пары */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Marriage"];
+                };
+            };
+            /** @description Укажите дерево и двух разных людей */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа или отсутствует X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось подтвердить сохранение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    divorceMarriage: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path: {
+                marriageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    /** @enum {boolean} */
+                    active: false;
+                };
+            };
+        };
+        responses: {
+            /** @description Выбранный брак сохранён неактивным */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Marriage"];
+                };
+            };
+            /** @description Неверный запрос расторжения */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа или отсутствует X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось подтвердить сохранение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     linkRelatives: {
         parameters: {
             query?: never;
@@ -1493,6 +1724,8 @@ export interface operations {
                     parentId: string;
                     /** @description personId ребёнка */
                     childId: string;
+                    certainty?: components["schemas"]["LinkCertainty"];
+                    role?: components["schemas"]["ParentRole"];
                 };
             };
         };
@@ -1527,6 +1760,18 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Связь уже существует с явно отличающимися свойствами или достигнут лимит дополнительных родителей */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "link_facts_conflict" | "additional_parent_limit";
+                    };
+                };
+            };
             /** @description Не удалось подтвердить сохранение */
             503: {
                 headers: {
@@ -1554,6 +1799,13 @@ export interface operations {
                     parentId?: string;
                     variants?: string[];
                     name?: string;
+                    certainty?: components["schemas"]["LinkCertainty"];
+                    role?: components["schemas"]["ParentRole"];
+                    /**
+                     * @description Отсутствие поля означает, что пол неизвестен
+                     * @enum {string}
+                     */
+                    gender?: "female" | "male";
                 };
             };
         };
@@ -1587,6 +1839,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Достигнут лимит двух дополнительных биологических родителей */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "additional_parent_limit";
+                    };
+                };
             };
             /** @description Не удалось подтвердить сохранение */
             503: {

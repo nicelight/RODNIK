@@ -481,6 +481,87 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
         '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/relatives:
+    get:
+      tags: [tree]
+      operationId: readRelatives
+      security: [{siteSession: []}]
+      parameters:
+        - {in: query, name: treeId, required: true, schema: {type: string, minLength: 1}}
+        - {in: query, name: personId, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        '200':
+          description: Ближайшие родственники указанного человека; роли относятся к нему
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RelativeRole'
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа к дереву или человеку}
+        '503': {description: Не удалось получить родство}
+  /api/tree/marriages:
+    post:
+      tags: [tree]
+      operationId: createMarriage
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, firstId, secondId]
+              properties:
+                treeId: {type: string, minLength: 1}
+                firstId: {type: string, minLength: 1, description: personId первого супруга}
+                secondId: {type: string, minLength: 1, description: personId второго супруга}
+      responses:
+        '200':
+          description: Новый союз или существующий действующий союз той же пары
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Marriage'
+        '400': {description: Укажите дерево и двух разных людей}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/marriages/{marriageId}:
+    patch:
+      tags: [tree]
+      operationId: divorceMarriage
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+        - {in: path, name: marriageId, required: true, schema: {type: string, minLength: 1}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, active]
+              properties:
+                treeId: {type: string, minLength: 1}
+                active: {type: boolean, enum: [false]}
+      responses:
+        '200':
+          description: Выбранный брак сохранён неактивным
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Marriage'
+        '400': {description: Неверный запрос расторжения}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '503': {description: Не удалось подтвердить сохранение}
   /api/tree/links:
     post:
       tags: [tree]
@@ -500,6 +581,8 @@ paths:
                 treeId: {type: string, minLength: 1}
                 parentId: {type: string, minLength: 1, description: personId родителя}
                 childId: {type: string, minLength: 1, description: personId ребёнка}
+                certainty: {$ref: '#/components/schemas/LinkCertainty'}
+                role: {$ref: '#/components/schemas/ParentRole'}
       responses:
         '200':
           description: Связь сохранена или уже существовала
@@ -510,6 +593,15 @@ paths:
         '400': {description: Укажите дерево и двух разных людей}
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '409':
+          description: Связь уже существует с явно отличающимися свойствами или достигнут лимит дополнительных родителей
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [link_facts_conflict, additional_parent_limit]}
         '503': {description: Не удалось подтвердить сохранение}
   /api/tree/cards:
     post:
@@ -535,6 +627,9 @@ paths:
                   type: array
                   items: {type: string, minLength: 1, maxLength: 8192}
                 name: {type: string, maxLength: 8192}
+                certainty: {$ref: '#/components/schemas/LinkCertainty'}
+                role: {$ref: '#/components/schemas/ParentRole'}
+                gender: {type: string, enum: [female, male], description: "Отсутствие поля означает, что пол неизвестен"}
       responses:
         '200':
           description: Карточка и связь при её наличии
@@ -545,6 +640,15 @@ paths:
         '400': {description: Проверьте имя, варианты и родство}
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
+        '409':
+          description: Достигнут лимит двух дополнительных биологических родителей
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [additional_parent_limit]}
         '503': {description: Не удалось подтвердить сохранение}
   /api/access/admin/invitation-issues:
     get:
@@ -1064,10 +1168,25 @@ components:
         revision: {type: integer, format: int32}
     ParentLink:
       type: object
-      required: [parentId, childId]
+      required: [parentId, childId, certainty, role]
       properties:
         parentId: {type: string}
         childId: {type: string}
+        certainty: {$ref: '#/components/schemas/LinkCertainty'}
+        role: {$ref: '#/components/schemas/ParentRole'}
+    LinkCertainty:
+      type: string
+      enum: [confirmed, unconfirmed]
+    ParentRole:
+      type: string
+      enum: [primary, additionalBiological]
+    RelativeRole:
+      type: object
+      required: [personId, role, certainty]
+      properties:
+        personId: {type: string}
+        role: {type: string, enum: [parent, mother, father, child, daughter, son, sibling, sister, brother, grandparent, grandmother, grandfather, grandchild, granddaughter, grandson, biologicalParent, biologicalMother, biologicalFather, biologicalChild, biologicalDaughter, biologicalSon]}
+        certainty: {$ref: '#/components/schemas/LinkCertainty'}
     Marriage:
       type: object
       required: [id, firstId, secondId, active]

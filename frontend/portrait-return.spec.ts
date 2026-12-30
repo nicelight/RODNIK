@@ -8,11 +8,12 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
         treeId: 'family', personId: 'Али',
         cards: ['Али', 'Лола', 'Вера', 'Умар'].map(name => ({ name, personId: name, id: 'c' + name, revision: 1, variants: [] })),
         marriages: [{ id: 'm', firstId: 'Али', secondId: 'Лола', active: true }],
-        links: ['Вера', 'Умар'].map(parentId => ({ parentId, childId: 'Али' })),
+        links: ['Вера', 'Умар'].map(parentId => ({ parentId, childId: 'Али', certainty: 'confirmed' as const, role: 'primary' as const })),
       }
       await context.route('**/*', route => {
         const url = new URL(route.request().url())
         if (url.origin !== 'https://family.test') return route.abort()
+        if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
         if (url.pathname === '/api/tree') return route.fulfill({ json: { tree } })
         if (url.pathname.startsWith('/api/access/')) return route.fulfill({ status: 204 })
         return route.fulfill({ path: 'dist-stage' + (url.pathname === '/' ? '/index.html' : url.pathname) })

@@ -55,6 +55,14 @@ func reply(w http.ResponseWriter, result any, err error) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(409)
 		json.NewEncoder(w).Encode(map[string]string{"code": "already_member"})
+	case errors.Is(err, additionalParentLimit):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(409)
+		json.NewEncoder(w).Encode(map[string]string{"code": "additional_parent_limit"})
+	case errors.Is(err, linkFactsConflict):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(409)
+		json.NewEncoder(w).Encode(map[string]string{"code": "link_facts_conflict"})
 	case errors.Is(err, revisionConflict):
 		w.WriteHeader(409)
 	case errors.Is(err, access.ErrApprovalRequired):
@@ -118,7 +126,7 @@ func (h site) AddRelative(w http.ResponseWriter, r *http.Request, p AddRelativeP
 		return
 	}
 	var body AddRelativeJSONRequestBody
-	if !readFields(w, r, false, map[string]any{"treeId": &body.TreeId, "name": &body.Name, "variants": &body.Variants, "childId": &body.ChildId, "parentId": &body.ParentId}) {
+	if !readFields(w, r, false, map[string]any{"treeId": &body.TreeId, "name": &body.Name, "variants": &body.Variants, "childId": &body.ChildId, "parentId": &body.ParentId, "certainty": &body.Certainty, "role": &body.Role, "gender": &body.Gender}) {
 		w.WriteHeader(400)
 		return
 	}
@@ -172,13 +180,51 @@ func (h site) FindRelative(w http.ResponseWriter, r *http.Request, p FindRelativ
 	reply(w, cards, err)
 }
 
+func (h site) ReadRelatives(w http.ResponseWriter, r *http.Request, p ReadRelativesParams) {
+	query := r.URL.Query()
+	if len(query["treeId"]) != 1 || len(query["personId"]) != 1 {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.ReadRelatives(r.Context(), session(r), p.TreeId, p.PersonId)
+	reply(w, result, err)
+}
+
+func (h site) CreateMarriage(w http.ResponseWriter, r *http.Request, p CreateMarriageParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body CreateMarriageJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"treeId": &body.TreeId, "firstId": &body.FirstId, "secondId": &body.SecondId}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.CreateMarriage(r.Context(), session(r), body)
+	reply(w, result, err)
+}
+
+func (h site) DivorceMarriage(w http.ResponseWriter, r *http.Request, id string, p DivorceMarriageParams) {
+	if p.XRodnik != "1" {
+		w.WriteHeader(403)
+		return
+	}
+	var body DivorceMarriageJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"treeId": &body.TreeId, "active": &body.Active}) {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.DivorceMarriage(r.Context(), session(r), id, body)
+	reply(w, result, err)
+}
+
 func (h site) LinkRelatives(w http.ResponseWriter, r *http.Request, p LinkRelativesParams) {
 	if p.XRodnik != "1" {
 		w.WriteHeader(403)
 		return
 	}
 	var body LinkRelativesJSONRequestBody
-	if !readFields(w, r, true, map[string]any{"treeId": &body.TreeId, "parentId": &body.ParentId, "childId": &body.ChildId}) {
+	if !readFields(w, r, false, map[string]any{"treeId": &body.TreeId, "parentId": &body.ParentId, "childId": &body.ChildId, "certainty": &body.Certainty, "role": &body.Role}) {
 		w.WriteHeader(400)
 		return
 	}
