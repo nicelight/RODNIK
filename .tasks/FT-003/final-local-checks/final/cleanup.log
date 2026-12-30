@@ -1,0 +1,4 @@
+smoke-results: screenshots deleted=20, raw/compressed traces deleted=0, matching files remaining=0, separate video recordings=5
+tmp: screenshots deleted=0, raw/compressed traces deleted=0, matching files remaining=0, separate video recordings=0
+Raw command logs removed after retaining sanitized results: 5
+EXIT=0

@@ -11,9 +11,14 @@ Typecheck, backend compilation и diff в проверках исполните�
 
 ## Попытка 1 · FT-003-AC-003
 
+- accepted claim locator(s): [FT-003-AC-003](../../.memory-bank/features/FT-003-family-relationships.md#ft-003-ac-003).
+- RED observation and evidence: на первом снимке `91c9a3b4` Go-тест упал на ожидании пяти ролей. API вернул шесть, включая подтверждённую сестру по общему основному родителю. Исторический RED продукта отменён владельцем и не выполнялся. [Первый прогон](../../.tasks/FT-003/final-local-checks/go-results.log)
+- GREEN observation and evidence: после исправления ожидания на `19f23ec` целевой тест AC-003 и полный Go/PostgreSQL прошли с кодом 0. Единый Chromium smoke прошёл 32/32, включая сценарий AC-003. [Итоговый прогон](../../.tasks/FT-003/final-local-checks/final/summary.md) · [Команды и коды](../../.tasks/FT-003/final-local-checks/final/commands.tsv)
+
 [Общий прогон и повтор](../../.tasks/FT-003/final-local-checks/summary.md#диагностика-общего-кода-1) выявили пропуск в ожидании при обоих победителях гонки. Это не RED продукта. Исторический RED пропущен по решению владельца.
 
 В `backend/cmd/rodnik/adoption_test.go` к ожидаемым ролям для girl добавлена `minor / sister / confirmed`. У обеих общий основной родитель adoptive, обе связи подтверждены, у minor указан женский пол. Длина и все шесть записей проверяются строго, поэтому bioSibling через дополнительную связь по-прежнему исключена. Фикстура, продуктовый код и harness без изменений. Вне теста обновлены только статус карточки и её протокол. Запреты карточки соблюдены.
 
 - `go -C backend test -count=1 -run '^TestAdditionalBiologicalParentsFT003AC003$' ./cmd/rodnik` — GREEN, 0,727 с. Пройдены в том числе проверки после прежней точки отказа, включая обратную роль, приглашения, права на изменение minor и чтение после переподключения.
 - `go -C backend test -overlay="$TMPDIR/overlay.json" -v -count=6 -run '^TestAdditionalBiologicalParentsFT003AC003$' ./cmd/rodnik` — 6/6 за 4,167 с. Временная копия adoption_test.go через Go overlay добавляла только `t.Log("winner", a.path)` перед `var second tree.ParentLink` после проверки HTTP 200/409. Пять побед /api/tree/links и одна /api/tree/cards. Порядок не задавался.
+- `go -C backend test -p 1 -count=1 ./...` — EXIT=0, все шесть пакетов с тестами прошли, в том числе cmd/rodnik за 18,237 с. Go 1.25.5, PostgreSQL 18, штатные временные кластеры. При 357 МБ свободного места в /tmp пакеты выполнялись последовательно, гонка внутри теста сохранена. Первый путь к gofmt не был исполняемым, использован полный локальный Go из общего прогона. `gofmt -l backend/cmd/rodnik/adoption_test.go` и `git diff --check` без замечаний.

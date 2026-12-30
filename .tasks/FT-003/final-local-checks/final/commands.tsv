@@ -1,0 +1,6 @@
+step	exit	wall_ms	command
+adoption	0	14387	go -C backend test -count=1 -v -run '^TestAdditionalBiologicalParentsFT003AC003$' ./cmd/rodnik
+full-go	0	37109	go -C backend test -p 1 -count=1 ./...
+backend-binary	1	56	go -C backend build -o rodnik ./cmd/rodnik
+backend-binary-retry	0	1361	go -C backend build -buildvcs=false -o rodnik ./cmd/rodnik
+smoke	0	72364	npm --prefix frontend run test:smoke -- --workers=2 --output "$RUN/smoke-results"

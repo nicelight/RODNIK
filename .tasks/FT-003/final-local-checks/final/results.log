@@ -1,0 +1,53 @@
+Manifest SHA-256 2d7522c62510ea15484801bbc78b7ab67ea635733a90c3af8c14f5772ee8b97b (234 source files matched before and after).
+
+=== Go/PostgreSQL FT-003-AC-003 ===
+adoption_test.go:78 POST /api/tree/links 200
+adoption_test.go:128 POST /api/tree/links 200
+adoption_test.go:131 POST /api/tree/links 200
+adoption_test.go:134 POST /api/tree/links 409 | code=link_facts_conflict
+adoption_test.go:146 POST /api/tree/links 409 | code=additional_parent_limit
+adoption_test.go:146 POST /api/tree/cards 409 | code=additional_parent_limit
+adoption_test.go:165 POST /api/tree/links 403
+adoption_test.go:165 POST /api/tree/links 403
+adoption_test.go:186 GET /api/tree/relatives [girl] 200 | roles: biologicalMother/confirmed, biologicalMother/unconfirmed, grandmother/confirmed, mother/confirmed, sister/confirmed, son/confirmed | race winner: create new card
+adoption_test.go:195 GET /api/tree/relatives [bioMother] 200 | roles: biologicalDaughter/confirmed, daughter/confirmed, father/confirmed
+adoption_test.go:199 GET /api/tree/relatives [bioMother] 200 | roles: biologicalDaughter/confirmed, daughter/confirmed, father/confirmed
+adoption_test.go:199 GET /api/tree/relatives [child] 200 | roles: grandmother/confirmed, mother/confirmed
+adoption_test.go:199 GET /api/tree/relatives [bioGrand] 200 | roles: daughter/confirmed, granddaughter/confirmed
+adoption_test.go:199 GET /api/tree/relatives [girl] 200 | roles: biologicalMother/confirmed, biologicalMother/unconfirmed, grandmother/confirmed, mother/confirmed, sister/confirmed, son/confirmed
+adoption_test.go:199 GET /api/tree/relatives [bioSibling] 200 | roles: grandfather/confirmed, mother/confirmed
+adoption_test.go:225 POST /api/tree/invitations 201
+adoption_test.go:225 POST /api/tree/invitations/preview 200 | roles: mother / daughter
+adoption_test.go:226 POST /api/tree/invitations 201
+adoption_test.go:226 POST /api/tree/invitations/preview 200 | roles: none / none
+adoption_test.go:227 POST /api/tree/invitations 201
+adoption_test.go:227 POST /api/tree/invitations/preview 200 | roles: grandmother / grandson
+adoption_test.go:229 POST /api/tree/links 200
+adoption_test.go:230 GET /api/tree/relatives [girl] 200 | roles: biologicalMother/confirmed, biologicalMother/unconfirmed, grandmother/confirmed, mother/confirmed, sister/confirmed, sister/confirmed, son/confirmed
+adoption_test.go:242 POST /api/tree/cards 200
+adoption_test.go:249 GET /api/tree/relatives [new child (fixture)] 200 | roles: biologicalMother/confirmed
+adoption_test.go:250 GET /api/tree/relatives [bioMother] 200 | roles: biologicalDaughter/confirmed, biologicalDaughter/confirmed, daughter/confirmed, father/confirmed
+adoption_test.go:262 POST /api/tree/links 200
+adoption_test.go:263 PATCH /api/tree/cards/:fixture-card 403
+adoption_test.go:264 PATCH /api/tree/cards/:fixture-card 200
+adoption_test.go:272 GET /api/tree 200 | 12 cards, 11 links, 4 additionalBiological
+adoption_test.go:279 GET /api/tree/relatives [girl] 200 | roles: biologicalMother/confirmed, biologicalMother/unconfirmed, grandmother/confirmed, mother/confirmed, sister/confirmed, sister/confirmed, son/confirmed
+--- PASS: TestAdditionalBiologicalParentsFT003AC003 (1.80s)
+ok  	rodnik/cmd/rodnik	1.831s
+
+=== Full Go/PostgreSQL ===
+ok  	rodnik	0.041s
+ok  	rodnik/access	10.882s
+ok  	rodnik/cmd/rodnik	18.661s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	1.345s
+ok  	rodnik/tree	0.004s
+ok  	rodnik/tree/kinship	0.001s
+
+=== Smoke Chromium ===
+Running 32 tests using 2 workers
+  ✓   4 add-relative.spec.ts:92:1 › FT-003-AC-001 · общие родители и достоверность отдельной связи (3.9s)
+  ✓   6 add-relative.spec.ts:184:1 › FT-003-AC-003 · дополнительная биологическая связь не продолжает основную родословную (5.5s)
+  ✓  20 link-relatives.spec.ts:109:1 › FT-003-AC-002 · два брака, расторжение по ID и отдельный повторный брак (3.8s)
+  32 passed (1.2m)

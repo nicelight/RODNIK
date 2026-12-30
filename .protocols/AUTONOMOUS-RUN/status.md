@@ -7,10 +7,10 @@ STATE: RUNNING
 - max_retries_per_task: 2, использовано 0
 - max_consecutive_failures: 3, подряд 0
 - max_open_blockers: 3, открыто 0
-- current task: TASK-039-T3-FT-003-W4
-- current stage: execute
-- last durable child verdict/handoff: W3 сверена, [TASK-038 закрыта](../../.memory-bank/tasks/TASK-038-T2-FT-003-W3.task.json). [Воспроизводимый сбой ожидания Go-теста TASK-039](../../.tasks/FT-003/final-local-checks/summary.md#диагностика-общего-кода-1).
-- next action: /exe TASK-039-T3-FT-003-W4, принять реализацию и устранить подтверждённый сбой теста
+- current task: none
+- current stage: wave-boundary
+- last durable child verdict/handoff: все четыре карточки done. [Семантический итог FT-003](../../.tasks/FT-003/FT-003-S-RED-VERIFY-final-report-docs-01.md) — semantic-pass, включая T2. [FT-003](../../.memory-bank/features/FT-003-family-relationships.md) отмечена verified в принятой области проверки.
+- next action: /mb-sync FT-003 и итоговая сверка
 
 # FT-002 · /autopilot · 2026-12-30
 
