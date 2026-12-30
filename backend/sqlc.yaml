@@ -9,7 +9,7 @@ sql:
         out: internal/localcheck
   - engine: postgresql
     schema: migrations
-    queries: [access/telegram_sign_in.sql, access/tree_membership.sql, access/admin_sign_in.sql, access/record_heartbeat.sql, access/account_counts.sql, access/list_accounts.sql, access/card_permissions.sql, access/stage_sign_in.sql]
+    queries: [access/telegram_sign_in.sql, access/tree_membership.sql, access/admin_sign_in.sql, access/record_heartbeat.sql, access/account_counts.sql, access/list_accounts.sql, access/card_permissions.sql, access/stage_sign_in.sql, access/issue_invitation.sql, access/revoke_invitation.sql, access/preview_invitation.sql, access/accept_invitation.sql, access/invitation_issues.sql, access/list_invitation_issues.sql, access/invitation_feedback.sql]
     gen:
       go:
         package: access
@@ -17,7 +17,7 @@ sql:
         omit_unused_structs: true
   - engine: postgresql
     schema: migrations
-    queries: [tree/start_tree.sql, tree/add_parent.sql, tree/update_person_name.sql, tree/find_relative.sql, tree/link_relatives.sql, tree/stage_families.sql]
+    queries: [tree/start_tree.sql, tree/add_parent.sql, tree/update_person_name.sql, tree/find_relative.sql, tree/link_relatives.sql, tree/stage_families.sql, tree/create_invitation.sql, tree/preview_invitation.sql, tree/accept_invitation.sql]
     gen:
       go:
         package: tree

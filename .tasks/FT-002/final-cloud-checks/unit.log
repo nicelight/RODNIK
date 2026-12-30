@@ -1,0 +1,657 @@
+$ bash -c cd\ frontend\ \&\&\ npx\ --no-install\ vitest\ run
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v5.1.2 /workspace/scratch/d1edd49bd904/RODNIK/frontend
+
+ ❯ tree-lines.spec.ts (0 test)
+ ❯ group-drag.spec.ts (0 test)
+ ❯ revoke-invitation.spec.ts (0 test)
+ ❯ portrait-drag.spec.ts (0 test)
+ ❯ relative-search.spec.ts (0 test)
+ ❯ tree-layout.spec.ts (0 test)
+ ❯ person-name.spec.ts (0 test)
+ ❯ invitation-feedback.spec.ts (0 test)
+ ❯ tree-zoom.spec.ts (0 test)
+ ❯ admin-lists.spec.ts (0 test)
+ ❯ preview-invitation.spec.ts (0 test)
+ ❯ link-relatives.spec.ts (0 test)
+ ❯ accept-invitation.spec.ts (0 test)
+ ❯ stage-sign-in.spec.ts (0 test)
+ ❯ invite-relative.spec.ts (0 test)
+ ❯ telegram-sign-in.spec.ts (0 test)
+ ❯ admin-counts.spec.ts (0 test)
+ ❯ admin-invitation-issues.spec.ts (0 test)
+ ❯ first-parent.spec.ts (0 test)
+ ❯ add-relative.spec.ts (0 test)
+ ❯ tree-selection.spec.ts (0 test)
+ ❯ record-smoke.spec.ts (0 test)
+ ❯ start-tree.spec.ts (0 test)
+ ❯ portrait-return.spec.ts (0 test)
+ ❯ invitation-issues.spec.ts (0 test)
+ ❯ group-resize.spec.ts (0 test)
+ ❯ presence-heartbeat.spec.ts (0 test)
+ ❯ tree-navigation.spec.ts (0 test)
+ ❯ admin-sign-in.spec.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 29 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  accept-invitation.spec.ts [ accept-invitation.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ accept-invitation.spec.ts:6:37
+      4| import { run } from './browser-site'
+      5|
+      6| for (const mobile of [true, false]) test('FT-002-AC-001 / AC-010 · При…
+       |                                     ^
+      7|   test.setTimeout(90000)
+      8|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+ FAIL  add-relative.spec.ts [ add-relative.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ add-relative.spec.ts:7:1
+      5| import type { components } from './src/record-api'
+      6|
+      7| test('FT-001-AC-014 · Три поколения через безымянную карточку', async …
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  admin-counts.spec.ts [ admin-counts.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ admin-counts.spec.ts:7:1
+      5| import { run } from './browser-site'
+      6|
+      7| test('FT-001-AC-019 · Онлайн и зарегистрированные', async ({ browser }…
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  admin-invitation-issues.spec.ts [ admin-invitation-issues.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ admin-invitation-issues.spec.ts:8:3
+      6|
+      7| for (const viewport of [{ width: 360, height: 740 }, { width: 1440, he…
+      8|   test('FT-002-AC-012 · Журнал приглашений (' + viewport.width + ')', …
+       |   ^
+      9|     test.setTimeout(90000)
+     10|     const binary=info.outputPath('stage.test'), cluster=info.outputPat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  admin-lists.spec.ts [ admin-lists.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ admin-lists.spec.ts:7:1
+      5| import { run } from './browser-site'
+      6|
+      7| test('FT-001-AC-020 · страницы аккаунтов и отзыв доступа', async ({ br…
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  admin-sign-in.spec.ts [ admin-sign-in.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ admin-sign-in.spec.ts:7:1
+      5| import { run } from './browser-site'
+      6|
+      7| test('FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход', as…
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('admin.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  first-parent.spec.ts [ first-parent.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ first-parent.spec.ts:7:1
+      5| import type { components } from './src/record-api'
+      6|
+      7| test('FT-001-AC-001 · Первая связь на телефоне и после входа на компью…
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  group-drag.spec.ts [ group-drag.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ group-drag.spec.ts:16:3
+     14|
+     15| for (const mobile of [false, true]) for (const reducedMotion of ['redu…
+     16|   test('FT-001-AC-011 · ' + (mobile ? 'касание ' : 'мышь ') + reducedM…
+       |   ^
+     17|     const context = await browser.newContext({
+     18|       ...(mobile ? devices['Pixel 5'] : { viewport: { width: 1280, hei…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  group-resize.spec.ts [ group-resize.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ group-resize.spec.ts:12:3
+     10|
+     11| for (const mobile of [false, true]) {
+     12|   test('FT-001-AC-010 · ' + (mobile ? 'касание' : 'колесо'), async ({ …
+       |   ^
+     13|     const context = await browser.newContext(mobile ? devices['Pixel 5…
+     14|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  invitation-feedback.spec.ts [ invitation-feedback.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ invitation-feedback.spec.ts:7:36
+      5| import { run } from './browser-site'
+      6|
+      7| for (const mobile of [true,false]) test('FT-002-AC-013 · добровольное …
+       |                                    ^
+      8|  test.setTimeout(120000)
+      9|  const access=info.outputPath('access.test'), admin=info.outputPath('a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  invitation-issues.spec.ts [ invitation-issues.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ invitation-issues.spec.ts:6:36
+      4| import { run } from './browser-site'
+      5|
+      6| for (const mobile of [true,false]) test('FT-002-AC-011 · журнал клиент…
+       |                                    ^
+      7|  test.setTimeout(90000)
+      8|  const binary=info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  invite-relative.spec.ts [ invite-relative.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ invite-relative.spec.ts:7:1
+      5| import { run } from './browser-site'
+      6|
+      7| test('FT-002-AC-005 · Приглашение из существующей и новой карточки', a…
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  link-relatives.spec.ts [ link-relatives.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ link-relatives.spec.ts:9:40
+      7| type Family = NonNullable<components['schemas']['FamilyTree']>
+      8|
+      9| for (const mode of ['поиск', 'ветвь']) test(`FT-001-AC-003 · Связать г…
+       |                                        ^
+     10|   test.setTimeout(90000)
+     11|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  person-name.spec.ts [ person-name.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ person-name.spec.ts:7:1
+      5| import type { components } from './src/record-api'
+      6|
+      7| test('FT-001-AC-002 · Уточнение имени и сохранение ввода', async ({ br…
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+ FAIL  portrait-drag.spec.ts [ portrait-drag.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ portrait-drag.spec.ts:5:3
+      3| type Point = { x: number, y: number }
+      4| for (const touch of [false, true]) {
+      5|   test('FT-001-AC-006 · ' + (touch ? 'касание' : 'мышь'), async ({ bro…
+       |   ^
+      6|     const context = await browser.newContext(touch ? devices['Pixel 5'…
+      7|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯
+
+ FAIL  portrait-return.spec.ts [ portrait-return.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ portrait-return.spec.ts:4:3
+      2|
+      3| for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+      4|   test('FT-001-AC-007 · ' + reducedMotion, async ({ browser }) => {
+       |   ^
+      5|     const context = await browser.newContext({ reducedMotion, viewport…
+      6|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯
+
+ FAIL  presence-heartbeat.spec.ts [ presence-heartbeat.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ presence-heartbeat.spec.ts:6:1
+      4| import { run } from './browser-site'
+      5|
+      6| test('FT-001-AC-018 · Маячки в двух вкладках', async ({ browser }, inf…
+       | ^
+      7|   test.setTimeout(90000)
+      8|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯
+
+ FAIL  preview-invitation.spec.ts [ preview-invitation.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ preview-invitation.spec.ts:6:37
+      4| import { run } from './browser-site'
+      5|
+      6| for (const mobile of [true, false]) test('FT-002-AC-006 · Предпросмотр…
+       |                                     ^
+      7|   test.setTimeout(90000)
+      8|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯
+
+ FAIL  record-smoke.spec.ts [ record-smoke.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ record-smoke.spec.ts:48:1
+     46| }
+     47|
+     48| test('REQ-000 · Чтение на экране после перезапуска Go', async ({ brows…
+       | ^
+     49|   const postgres = start('go', '-C', 'backend', 'run', './cmd/testpost…
+     50|   let directory: string | undefined
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯
+
+ FAIL  relative-search.spec.ts [ relative-search.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ relative-search.spec.ts:9:1
+      7| type Family = NonNullable<components['schemas']['FamilyTree']>
+      8|
+      9| test('FT-001-AC-016 · Имя и вариант в свёрнутой ветви и смена аккаунта…
+       | ^
+     10|   test.setTimeout(90000)
+     11|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯
+
+ FAIL  revoke-invitation.spec.ts [ revoke-invitation.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ revoke-invitation.spec.ts:9:3
+      7|
+      8| for (const viewport of [{ width: 360, height: 740 }, { width: 1440, he…
+      9|   test('FT-002-AC-002 · Отзыв своего приглашения (' + viewport.width +…
+       |   ^
+     10|     test.setTimeout(90000)
+     11|     const binary = info.outputPath('stage.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯
+
+ FAIL  stage-sign-in.spec.ts [ stage-sign-in.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ stage-sign-in.spec.ts:8:1
+      6| import type { components } from './src/record-api'
+      7|
+      8| test('Stage · Смена семьи, поиск, карточка и статистика', async ({ bro…
+       | ^
+      9|   test.setTimeout(90000)
+     10|   const binary = info.outputPath('stage.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/29]⎯
+
+ FAIL  start-tree.spec.ts [ start-tree.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ start-tree.spec.ts:7:1
+      5| import type { components } from './src/record-api'
+      6|
+      7| test('FT-001-AC-013 · Одна карточка после потери ответа и входа на ком…
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/29]⎯
+
+ FAIL  telegram-sign-in.spec.ts [ telegram-sign-in.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ telegram-sign-in.spec.ts:7:1
+      5|
+      6| for (const viewport of [{ width: 320, height: 640 }, { width: 1440, he…
+      7| test(`FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (${viewport.width…
+       | ^
+      8|   test.setTimeout(90000)
+      9|   const binary = info.outputPath('access.test')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/29]⎯
+
+ FAIL  tree-layout.spec.ts [ tree-layout.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ tree-layout.spec.ts:16:1
+     14| }
+     15|
+     16| test('FT-001-AC-008 · поколения и центр дерева', async ({ browser }, i…
+       | ^
+     17|   const phone = devices['Pixel 5']
+     18|   console.log(browser.version(), phone)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/29]⎯
+
+ FAIL  tree-lines.spec.ts [ tree-lines.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ tree-lines.spec.ts:30:3
+     28|
+     29| for (const mobile of [false, true]) {
+     30|   test('FT-001-AC-012 · ' + (mobile ? 'Pixel 5' : 'широкое окно'), asy…
+       |   ^
+     31|     const context = await browser.newContext(mobile ? devices['Pixel 5…
+     32|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/29]⎯
+
+ FAIL  tree-navigation.spec.ts [ tree-navigation.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ tree-navigation.spec.ts:13:3
+     11|
+     12| for (const device of [devices['Pixel 5'], { viewport: { width: 1440, h…
+     13|   test('FT-001-AC-015 · переходы и раскрытие ' + device.viewport.width…
+       |   ^
+     14|     const context = await browser.newContext(device)
+     15|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/29]⎯
+
+ FAIL  tree-selection.spec.ts [ tree-selection.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ tree-selection.spec.ts:4:3
+      2|
+      3| for (const variant of ['рамка', 'два брака', 'касание']) {
+      4|   test('FT-001-AC-009 · ' + variant, async ({ browser }, info) => {
+       |   ^
+      5|     const mobile = variant === 'касание'
+      6|     const context = await browser.newContext(mobile ? devices['Pixel 5…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/29]⎯
+
+ FAIL  tree-zoom.spec.ts [ tree-zoom.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2263:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2277:24
+ ❯ node_modules/playwright/lib/common/index.js:1209:12
+ ❯ tree-zoom.spec.ts:12:3
+     10|
+     11| for (const mobile of [false, true]) {
+     12|   test('FT-001-AC-005 · ' + (mobile ? 'кнопки' : 'колесо и Ctrl'), asy…
+       |   ^
+     13|     const context = await browser.newContext(mobile ? devices['Pixel 5…
+     14|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/29]⎯
+
+
+ Test Files  29 failed | 7 passed (36)
+      Tests  15 passed (15)
+   Start at  01:29:00
+   Duration  11.30s (transform 39%, import 28%, worker 22%, tests 9%, environment 1%)
+
+    Isolate  36 workers spawned · ~815ms startup each (spawn + environment, per file)
+             at least ~2.85s faster with isolate: false — reuses workers across files instead of one per file
+
+
+EXIT=1

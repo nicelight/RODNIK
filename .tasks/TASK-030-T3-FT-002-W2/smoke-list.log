@@ -1,0 +1,26 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test:smoke
+> playwright test record-smoke.spec.ts telegram-sign-in.spec.ts start-tree.spec.ts first-parent.spec.ts add-relative.spec.ts person-name.spec.ts relative-search.spec.ts link-relatives.spec.ts stage-sign-in.spec.ts admin-sign-in.spec.ts admin-counts.spec.ts admin-lists.spec.ts presence-heartbeat.spec.ts invite-relative.spec.ts revoke-invitation.spec.ts --reporter=list --list
+
+Listing tests:
+  add-relative.spec.ts:7:1 › FT-001-AC-014 · Три поколения через безымянную карточку
+  admin-counts.spec.ts:7:1 › FT-001-AC-019 · Онлайн и зарегистрированные
+  admin-lists.spec.ts:7:1 › FT-001-AC-020 · страницы аккаунтов и отзыв доступа
+  admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход
+  first-parent.spec.ts:7:1 › FT-001-AC-001 · Первая связь на телефоне и после входа на компьютере
+  invite-relative.spec.ts:7:1 › FT-002-AC-005 · Приглашение из существующей и новой карточки
+  link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · поиск
+  link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · ветвь
+  person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода
+  presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках
+  record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go
+  relative-search.spec.ts:9:1 › FT-001-AC-016 · Имя и вариант в свёрнутой ветви и смена аккаунта
+  relative-search.spec.ts:171:1 › FT-001-AC-016 · Отказ маячка закрывает только текущую выдачу
+  revoke-invitation.spec.ts:9:3 › FT-002-AC-002 · Отзыв своего приглашения (360)
+  revoke-invitation.spec.ts:9:3 › FT-002-AC-002 · Отзыв своего приглашения (1440)
+  stage-sign-in.spec.ts:8:1 › Stage · Смена семьи, поиск, карточка и статистика
+  start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере
+  telegram-sign-in.spec.ts:7:1 › FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (320x640)
+  telegram-sign-in.spec.ts:7:1 › FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (1440x900)
+Total: 19 tests in 15 files

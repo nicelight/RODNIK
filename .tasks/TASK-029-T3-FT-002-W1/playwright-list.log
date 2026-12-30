@@ -1,0 +1,4 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Listing tests:
+  invite-relative.spec.ts:7:1 › FT-002-AC-005 · Приглашение из существующей и новой карточки
+Total: 1 test in 1 file

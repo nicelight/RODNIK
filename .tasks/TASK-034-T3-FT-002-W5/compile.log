@@ -1,0 +1,8 @@
+ok  	rodnik	0.150s [no tests to run]
+ok  	rodnik/access	0.011s [no tests to run]
+ok  	rodnik/cmd/rodnik	0.020s [no tests to run]
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+ok  	rodnik/internal/testpostgres	0.018s [no tests to run]
+ok  	rodnik/tree	0.021s [no tests to run]
+ok  	rodnik/tree/kinship	0.016s [no tests to run]

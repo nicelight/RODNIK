@@ -34,6 +34,7 @@ test('FT-001-AC-016 · Имя и вариант в свёрнутой ветви
         })
         await page.goto(address)
         await page.getByText('Войти через Telegram').click()
+        await page.getByRole('checkbox', { name: 'Мне уже есть 14 лет' }).check()
         await page.getByText('Создать аккаунт').click()
         await page.getByLabel('Как вас зовут?').fill('Зуҳро')
         await page.getByText('Начать дерево').click()

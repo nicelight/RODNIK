@@ -1,0 +1,10 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v5.1.2 /workspace/scratch/d1edd49bd904/RODNIK/frontend
+
+
+ Test Files  7 passed (7)
+      Tests  15 passed (15)
+   Start at  00:51:19
+   Duration  1.50s (transform 58%, import 26%, tests 9%, worker 7%)
+

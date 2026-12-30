@@ -293,6 +293,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/access/admin/invitation-issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listInvitationIssues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/access/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listInvitations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/access/invitation-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitInvitationFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/access/invitation-issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportInvitationIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/access/invitations/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revokeInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/invitations/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tree/cards/{cardId}": {
         parameters: {
             query?: never;
@@ -339,6 +467,46 @@ export interface components {
         TestRecord: {
             id: string;
             value: string;
+        };
+        InvitationIssue: {
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            step: string;
+            reason: string;
+            accountId: string | null;
+            telegramUsername: string | null;
+            phone: string | null;
+            message: string | null;
+        };
+        InvitationIssuePage: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            total: number;
+            issues: components["schemas"]["InvitationIssue"][];
+        };
+        InvitationAccepted: {
+            treeId: string;
+            cardId: string;
+        };
+        InvitationProblem: {
+            /** @enum {string} */
+            code?: "already_member";
+            feedbackKey?: string;
+        };
+        InvitationIssueKey: {
+            feedbackKey: string;
+        };
+        InvitationPreview: {
+            inviterName?: string;
+            inviterRole?: string;
+            recipientRole?: string;
+            thumbnailUrl?: string;
+        };
+        InvitationIssued: {
+            id: string;
+            token: string;
         };
         RelativeAdded: {
             card: components["schemas"]["FamilyCard"];
@@ -391,6 +559,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Признак входа по приглашению, не полномочие. Не содержит токена или ID. */
+        InvitationContext: "1";
         Rodnik: "1";
     };
     requestBodies: never;
@@ -514,6 +684,8 @@ export interface operations {
             query?: never;
             header: {
                 "X-Rodnik": components["parameters"]["Rodnik"];
+                /** @description Признак входа по приглашению, не полномочие. Не содержит токена или ID. */
+                "X-Rodnik-Invitation"?: components["parameters"]["InvitationContext"];
             };
             path?: never;
             cookie?: never;
@@ -538,28 +710,36 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Нет действительного сеанса или подтверждения */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Нужен X-Rodnik */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Вход временно недоступен */
             503: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
         };
     };
@@ -568,6 +748,8 @@ export interface operations {
             query?: never;
             header: {
                 "X-Rodnik": components["parameters"]["Rodnik"];
+                /** @description Признак входа по приглашению, не полномочие. Не содержит токена или ID. */
+                "X-Rodnik-Invitation"?: components["parameters"]["InvitationContext"];
             };
             path?: never;
             cookie?: never;
@@ -599,28 +781,36 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Нет действительного сеанса или подтверждения */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Нужен X-Rodnik */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Вход временно недоступен */
             503: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
         };
     };
@@ -629,6 +819,8 @@ export interface operations {
             query?: never;
             header: {
                 "X-Rodnik": components["parameters"]["Rodnik"];
+                /** @description Признак входа по приглашению, не полномочие. Не содержит токена или ID. */
+                "X-Rodnik-Invitation"?: components["parameters"]["InvitationContext"];
             };
             path?: never;
             cookie?: never;
@@ -637,6 +829,7 @@ export interface operations {
             content: {
                 "application/json": {
                     nonce: string;
+                    ageConfirmed: boolean;
                 };
             };
         };
@@ -653,28 +846,36 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Нет действительного сеанса или подтверждения */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Нужен X-Rodnik */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Вход временно недоступен */
             503: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
         };
     };
@@ -683,6 +884,8 @@ export interface operations {
             query?: never;
             header: {
                 "X-Rodnik": components["parameters"]["Rodnik"];
+                /** @description Признак входа по приглашению, не полномочие. Не содержит токена или ID. */
+                "X-Rodnik-Invitation"?: components["parameters"]["InvitationContext"];
             };
             path?: never;
             cookie?: never;
@@ -701,28 +904,36 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Нет действительного сеанса или подтверждения */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Нужен X-Rodnik */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
             /** @description Вход временно недоступен */
             503: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
         };
     };
@@ -1383,6 +1594,513 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listInvitationIssues: {
+        parameters: {
+            query?: {
+                accountId?: string;
+                reason?: "invalid_request" | "no_session" | "forbidden" | "unknown_token" | "wrong_purpose" | "revoked" | "used" | "occupied" | "already_member" | "age_restricted" | "technical" | "client_network" | "cancelled" | "closed";
+                from?: string;
+                to?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Страница журнала своего окружения */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationIssuePage"];
+                };
+            };
+            /** @description Неверный фильтр */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется служебный доступ */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Журнал недоступен */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listInvitations: {
+        parameters: {
+            query: {
+                treeId: string;
+                cardId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ID собственных действующих приглашений */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось прочитать приглашения */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submitInvitationFeedback: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    feedbackKey: string;
+                    phone: string;
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Обращение сохранено или принят идентичный повтор */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Неверная форма */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недопустимая авторизация */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Неверный ключ или отсутствует X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Обращение уже сохранено с другими данными */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Запись временно недоступна */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reportInvitationIssue: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    step: "issue" | "login" | "preview" | "close" | "revoke" | "accept";
+                    /** @enum {string} */
+                    reason: "client_network" | "cancelled" | "closed";
+                };
+            };
+        };
+        responses: {
+            /** @description Клиентский сбой зафиксирован */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationIssueKey"];
+                };
+            };
+            /** @description Отмена или закрытие зафиксированы */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Неизвестный этап или вид сообщения */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недопустимая авторизация */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нужен X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Запись временно недоступна */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Приглашение отозвано */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Нет доступа или отсутствует X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Не удалось отозвать приглашение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+        };
+    };
+    createInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    cardId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Одноразовый токен выдан */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationIssued"];
+                };
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Нет доступа или отсутствует X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Не удалось подтвердить сохранение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+        };
+    };
+    previewInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Только сведения об отправителе приглашения */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationPreview"];
+                };
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Нет доступа или отсутствует X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description У получателя уже есть дерево */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Не удалось открыть приглашение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+        };
+    };
+    acceptInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Прежняя карточка и дерево после подтверждения */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationAccepted"];
+                };
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Приглашение недоступно или нет права */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description У аккаунта уже есть дерево */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
+            };
+            /** @description Не удалось подтвердить сохранение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationProblem"];
+                };
             };
         };
     };

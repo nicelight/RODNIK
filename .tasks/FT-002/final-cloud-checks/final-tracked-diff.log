@@ -1,0 +1,3 @@
+$ git diff --exit-code
+
+EXIT=0

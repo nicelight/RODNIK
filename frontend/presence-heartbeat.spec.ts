@@ -43,6 +43,7 @@ test('FT-001-AC-018 · Маячки в двух вкладках', async ({ brow
         })
         await a.goto(address)
         await a.getByText('Войти через Telegram').click()
+        await a.getByRole('checkbox', { name: 'Мне уже есть 14 лет' }).check()
         await a.getByText('Создать аккаунт').click()
         await expect(a.getByLabel('Как вас зовут?')).toBeVisible()
         await b.goto(address)

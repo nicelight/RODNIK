@@ -1,0 +1,23 @@
+=== RUN   TestModuleImportsFT001AC013
+    module_imports_test.go:76: tree/bad.go: forbidden import rodnik/access/internal/accounts. Only tree → access participation and permission operations (ForTreeRead, CheckNameEdit) are permitted
+    module_imports_test.go:76: tree/bad.go: do not access New directly. Use public operations such as access.Service.ForTreeRead and CheckNameEdit
+--- PASS: TestModuleImportsFT001AC013 (0.03s)
+PASS
+ok  	rodnik	0.034s
+=== RUN   TestRegistrationAgeHTTP
+--- PASS: TestRegistrationAgeHTTP (0.00s)
+PASS
+ok  	rodnik/access	0.034s
+testing: warning: no tests to run
+PASS
+ok  	rodnik/cmd/rodnik	0.015s [no tests to run]
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	rodnik/internal/testpostgres	0.028s [no tests to run]
+?   	rodnik/tree	[no test files]
+=== RUN   TestOlderOnSide
+--- PASS: TestOlderOnSide (0.00s)
+PASS
+ok  	rodnik/tree/kinship	0.021s

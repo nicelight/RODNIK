@@ -39,6 +39,7 @@ test('FT-001-AC-013 · Одна карточка после потери отв�
           const button = (name: string) => page.getByRole('button', { name, exact: true })
           await button('Войти через Telegram').click()
           if (mobile) {
+            await page.getByRole('checkbox', { name: 'Мне уже есть 14 лет' }).check()
             await button('Создать аккаунт').click()
             const input = page.getByLabel('Как вас зовут?')
             await input.fill(name)

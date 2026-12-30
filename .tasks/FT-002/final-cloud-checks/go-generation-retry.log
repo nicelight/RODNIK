@@ -1,0 +1,3 @@
+$ go -C backend generate ./...
+
+EXIT=0

@@ -6,11 +6,26 @@
 package access
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/oapi-codegen/runtime"
+)
+
+const (
+	SiteSessionScopes = "siteSession.Scopes"
+)
+
+// Defines values for InvitationProblemCode.
+const (
+	InvitationProblemCodeAlreadyMember InvitationProblemCode = "already_member"
+)
+
+// Defines values for InvitationContext.
+const (
+	InvitationContextN1 InvitationContext = "1"
 )
 
 // Defines values for Rodnik.
@@ -29,9 +44,59 @@ const (
 	Registered ListAccountsParamsGroup = "registered"
 )
 
+// Defines values for ListInvitationIssuesParamsReason.
+const (
+	ListInvitationIssuesParamsReasonAgeRestricted  ListInvitationIssuesParamsReason = "age_restricted"
+	ListInvitationIssuesParamsReasonAlreadyMember  ListInvitationIssuesParamsReason = "already_member"
+	ListInvitationIssuesParamsReasonCancelled      ListInvitationIssuesParamsReason = "cancelled"
+	ListInvitationIssuesParamsReasonClientNetwork  ListInvitationIssuesParamsReason = "client_network"
+	ListInvitationIssuesParamsReasonClosed         ListInvitationIssuesParamsReason = "closed"
+	ListInvitationIssuesParamsReasonForbidden      ListInvitationIssuesParamsReason = "forbidden"
+	ListInvitationIssuesParamsReasonInvalidRequest ListInvitationIssuesParamsReason = "invalid_request"
+	ListInvitationIssuesParamsReasonNoSession      ListInvitationIssuesParamsReason = "no_session"
+	ListInvitationIssuesParamsReasonOccupied       ListInvitationIssuesParamsReason = "occupied"
+	ListInvitationIssuesParamsReasonRevoked        ListInvitationIssuesParamsReason = "revoked"
+	ListInvitationIssuesParamsReasonTechnical      ListInvitationIssuesParamsReason = "technical"
+	ListInvitationIssuesParamsReasonUnknownToken   ListInvitationIssuesParamsReason = "unknown_token"
+	ListInvitationIssuesParamsReasonUsed           ListInvitationIssuesParamsReason = "used"
+	ListInvitationIssuesParamsReasonWrongPurpose   ListInvitationIssuesParamsReason = "wrong_purpose"
+)
+
 // Defines values for RecordHeartbeatParamsXRodnik.
 const (
 	RecordHeartbeatParamsXRodnikN1 RecordHeartbeatParamsXRodnik = "1"
+)
+
+// Defines values for SubmitInvitationFeedbackParamsXRodnik.
+const (
+	SubmitInvitationFeedbackParamsXRodnikN1 SubmitInvitationFeedbackParamsXRodnik = "1"
+)
+
+// Defines values for ReportInvitationIssueParamsXRodnik.
+const (
+	ReportInvitationIssueParamsXRodnikN1 ReportInvitationIssueParamsXRodnik = "1"
+)
+
+// Defines values for ReportInvitationIssueJSONBodyReason.
+const (
+	Cancelled     ReportInvitationIssueJSONBodyReason = "cancelled"
+	ClientNetwork ReportInvitationIssueJSONBodyReason = "client_network"
+	Closed        ReportInvitationIssueJSONBodyReason = "closed"
+)
+
+// Defines values for ReportInvitationIssueJSONBodyStep.
+const (
+	Accept  ReportInvitationIssueJSONBodyStep = "accept"
+	Close   ReportInvitationIssueJSONBodyStep = "close"
+	Issue   ReportInvitationIssueJSONBodyStep = "issue"
+	Login   ReportInvitationIssueJSONBodyStep = "login"
+	Preview ReportInvitationIssueJSONBodyStep = "preview"
+	Revoke  ReportInvitationIssueJSONBodyStep = "revoke"
+)
+
+// Defines values for RevokeInvitationParamsXRodnik.
+const (
+	RevokeInvitationParamsXRodnikN1 RevokeInvitationParamsXRodnik = "1"
 )
 
 // Defines values for EndSessionParamsXRodnik.
@@ -49,9 +114,19 @@ const (
 	BeginTelegramParamsXRodnikN1 BeginTelegramParamsXRodnik = "1"
 )
 
+// Defines values for BeginTelegramParamsXRodnikInvitation.
+const (
+	BeginTelegramParamsXRodnikInvitationN1 BeginTelegramParamsXRodnikInvitation = "1"
+)
+
 // Defines values for CancelTelegramParamsXRodnik.
 const (
 	CancelTelegramParamsXRodnikN1 CancelTelegramParamsXRodnik = "1"
+)
+
+// Defines values for CancelTelegramParamsXRodnikInvitation.
+const (
+	CancelTelegramParamsXRodnikInvitationN1 CancelTelegramParamsXRodnikInvitation = "1"
 )
 
 // Defines values for ConfirmTelegramParamsXRodnik.
@@ -59,9 +134,19 @@ const (
 	ConfirmTelegramParamsXRodnikN1 ConfirmTelegramParamsXRodnik = "1"
 )
 
+// Defines values for ConfirmTelegramParamsXRodnikInvitation.
+const (
+	ConfirmTelegramParamsXRodnikInvitationN1 ConfirmTelegramParamsXRodnikInvitation = "1"
+)
+
 // Defines values for RegisterTelegramParamsXRodnik.
 const (
-	N1 RegisterTelegramParamsXRodnik = "1"
+	RegisterTelegramParamsXRodnikN1 RegisterTelegramParamsXRodnik = "1"
+)
+
+// Defines values for RegisterTelegramParamsXRodnikInvitation.
+const (
+	N1 RegisterTelegramParamsXRodnikInvitation = "1"
 )
 
 // AccountActivity defines model for AccountActivity.
@@ -89,6 +174,42 @@ type Credentials struct {
 	Password string `json:"password"`
 }
 
+// InvitationIssue defines model for InvitationIssue.
+type InvitationIssue struct {
+	AccountId        *string   `json:"accountId"`
+	Id               string    `json:"id"`
+	Message          *string   `json:"message"`
+	OccurredAt       time.Time `json:"occurredAt"`
+	Phone            *string   `json:"phone"`
+	Reason           string    `json:"reason"`
+	Step             string    `json:"step"`
+	TelegramUsername *string   `json:"telegramUsername"`
+}
+
+// InvitationIssueKey defines model for InvitationIssueKey.
+type InvitationIssueKey struct {
+	FeedbackKey string `json:"feedbackKey"`
+}
+
+// InvitationIssuePage defines model for InvitationIssuePage.
+type InvitationIssuePage struct {
+	Issues []InvitationIssue `json:"issues"`
+	Page   int64             `json:"page"`
+	Total  int64             `json:"total"`
+}
+
+// InvitationProblem defines model for InvitationProblem.
+type InvitationProblem struct {
+	Code        *InvitationProblemCode `json:"code,omitempty"`
+	FeedbackKey *string                `json:"feedbackKey,omitempty"`
+}
+
+// InvitationProblemCode defines model for InvitationProblem.Code.
+type InvitationProblemCode string
+
+// InvitationContext defines model for InvitationContext.
+type InvitationContext string
+
 // Rodnik defines model for Rodnik.
 type Rodnik string
 
@@ -109,6 +230,18 @@ type ListAccountsParams struct {
 // ListAccountsParamsGroup defines parameters for ListAccounts.
 type ListAccountsParamsGroup string
 
+// ListInvitationIssuesParams defines parameters for ListInvitationIssues.
+type ListInvitationIssuesParams struct {
+	AccountId *string                           `form:"accountId,omitempty" json:"accountId,omitempty"`
+	Reason    *ListInvitationIssuesParamsReason `form:"reason,omitempty" json:"reason,omitempty"`
+	From      *time.Time                        `form:"from,omitempty" json:"from,omitempty"`
+	To        *time.Time                        `form:"to,omitempty" json:"to,omitempty"`
+	Page      *int64                            `form:"page,omitempty" json:"page,omitempty"`
+}
+
+// ListInvitationIssuesParamsReason defines parameters for ListInvitationIssues.
+type ListInvitationIssuesParamsReason string
+
 // RecordHeartbeatParams defines parameters for RecordHeartbeat.
 type RecordHeartbeatParams struct {
 	XRodnik RecordHeartbeatParamsXRodnik `json:"X-Rodnik"`
@@ -116,6 +249,60 @@ type RecordHeartbeatParams struct {
 
 // RecordHeartbeatParamsXRodnik defines parameters for RecordHeartbeat.
 type RecordHeartbeatParamsXRodnik string
+
+// SubmitInvitationFeedbackJSONBody defines parameters for SubmitInvitationFeedback.
+type SubmitInvitationFeedbackJSONBody struct {
+	FeedbackKey string `json:"feedbackKey"`
+	Message     string `json:"message"`
+	Phone       string `json:"phone"`
+}
+
+// SubmitInvitationFeedbackParams defines parameters for SubmitInvitationFeedback.
+type SubmitInvitationFeedbackParams struct {
+	XRodnik SubmitInvitationFeedbackParamsXRodnik `json:"X-Rodnik"`
+}
+
+// SubmitInvitationFeedbackParamsXRodnik defines parameters for SubmitInvitationFeedback.
+type SubmitInvitationFeedbackParamsXRodnik string
+
+// ReportInvitationIssueJSONBody defines parameters for ReportInvitationIssue.
+type ReportInvitationIssueJSONBody struct {
+	Reason ReportInvitationIssueJSONBodyReason `json:"reason"`
+	Step   ReportInvitationIssueJSONBodyStep   `json:"step"`
+}
+
+// ReportInvitationIssueParams defines parameters for ReportInvitationIssue.
+type ReportInvitationIssueParams struct {
+	XRodnik ReportInvitationIssueParamsXRodnik `json:"X-Rodnik"`
+}
+
+// ReportInvitationIssueParamsXRodnik defines parameters for ReportInvitationIssue.
+type ReportInvitationIssueParamsXRodnik string
+
+// ReportInvitationIssueJSONBodyReason defines parameters for ReportInvitationIssue.
+type ReportInvitationIssueJSONBodyReason string
+
+// ReportInvitationIssueJSONBodyStep defines parameters for ReportInvitationIssue.
+type ReportInvitationIssueJSONBodyStep string
+
+// ListInvitationsParams defines parameters for ListInvitations.
+type ListInvitationsParams struct {
+	TreeId string `form:"treeId" json:"treeId"`
+	CardId string `form:"cardId" json:"cardId"`
+}
+
+// RevokeInvitationJSONBody defines parameters for RevokeInvitation.
+type RevokeInvitationJSONBody struct {
+	Id string `json:"id"`
+}
+
+// RevokeInvitationParams defines parameters for RevokeInvitation.
+type RevokeInvitationParams struct {
+	XRodnik RevokeInvitationParamsXRodnik `json:"X-Rodnik"`
+}
+
+// RevokeInvitationParamsXRodnik defines parameters for RevokeInvitation.
+type RevokeInvitationParamsXRodnik string
 
 // EndSessionParams defines parameters for EndSession.
 type EndSessionParams struct {
@@ -136,18 +323,30 @@ type SignInStageParamsXRodnik string
 // BeginTelegramParams defines parameters for BeginTelegram.
 type BeginTelegramParams struct {
 	XRodnik BeginTelegramParamsXRodnik `json:"X-Rodnik"`
+
+	// XRodnikInvitation Признак входа по приглашению, не полномочие. Не содержит токена или ID.
+	XRodnikInvitation *BeginTelegramParamsXRodnikInvitation `json:"X-Rodnik-Invitation,omitempty"`
 }
 
 // BeginTelegramParamsXRodnik defines parameters for BeginTelegram.
 type BeginTelegramParamsXRodnik string
 
+// BeginTelegramParamsXRodnikInvitation defines parameters for BeginTelegram.
+type BeginTelegramParamsXRodnikInvitation string
+
 // CancelTelegramParams defines parameters for CancelTelegram.
 type CancelTelegramParams struct {
 	XRodnik CancelTelegramParamsXRodnik `json:"X-Rodnik"`
+
+	// XRodnikInvitation Признак входа по приглашению, не полномочие. Не содержит токена или ID.
+	XRodnikInvitation *CancelTelegramParamsXRodnikInvitation `json:"X-Rodnik-Invitation,omitempty"`
 }
 
 // CancelTelegramParamsXRodnik defines parameters for CancelTelegram.
 type CancelTelegramParamsXRodnik string
+
+// CancelTelegramParamsXRodnikInvitation defines parameters for CancelTelegram.
+type CancelTelegramParamsXRodnikInvitation string
 
 // ConfirmTelegramJSONBody defines parameters for ConfirmTelegram.
 type ConfirmTelegramJSONBody struct {
@@ -157,26 +356,48 @@ type ConfirmTelegramJSONBody struct {
 // ConfirmTelegramParams defines parameters for ConfirmTelegram.
 type ConfirmTelegramParams struct {
 	XRodnik ConfirmTelegramParamsXRodnik `json:"X-Rodnik"`
+
+	// XRodnikInvitation Признак входа по приглашению, не полномочие. Не содержит токена или ID.
+	XRodnikInvitation *ConfirmTelegramParamsXRodnikInvitation `json:"X-Rodnik-Invitation,omitempty"`
 }
 
 // ConfirmTelegramParamsXRodnik defines parameters for ConfirmTelegram.
 type ConfirmTelegramParamsXRodnik string
 
+// ConfirmTelegramParamsXRodnikInvitation defines parameters for ConfirmTelegram.
+type ConfirmTelegramParamsXRodnikInvitation string
+
 // RegisterTelegramJSONBody defines parameters for RegisterTelegram.
 type RegisterTelegramJSONBody struct {
-	Nonce string `json:"nonce"`
+	AgeConfirmed bool   `json:"ageConfirmed"`
+	Nonce        string `json:"nonce"`
 }
 
 // RegisterTelegramParams defines parameters for RegisterTelegram.
 type RegisterTelegramParams struct {
 	XRodnik RegisterTelegramParamsXRodnik `json:"X-Rodnik"`
+
+	// XRodnikInvitation Признак входа по приглашению, не полномочие. Не содержит токена или ID.
+	XRodnikInvitation *RegisterTelegramParamsXRodnikInvitation `json:"X-Rodnik-Invitation,omitempty"`
 }
 
 // RegisterTelegramParamsXRodnik defines parameters for RegisterTelegram.
 type RegisterTelegramParamsXRodnik string
 
+// RegisterTelegramParamsXRodnikInvitation defines parameters for RegisterTelegram.
+type RegisterTelegramParamsXRodnikInvitation string
+
 // SignInAdminJSONRequestBody defines body for SignInAdmin for application/json ContentType.
 type SignInAdminJSONRequestBody = Credentials
+
+// SubmitInvitationFeedbackJSONRequestBody defines body for SubmitInvitationFeedback for application/json ContentType.
+type SubmitInvitationFeedbackJSONRequestBody SubmitInvitationFeedbackJSONBody
+
+// ReportInvitationIssueJSONRequestBody defines body for ReportInvitationIssue for application/json ContentType.
+type ReportInvitationIssueJSONRequestBody ReportInvitationIssueJSONBody
+
+// RevokeInvitationJSONRequestBody defines body for RevokeInvitation for application/json ContentType.
+type RevokeInvitationJSONRequestBody RevokeInvitationJSONBody
 
 // SignInStageJSONRequestBody defines body for SignInStage for application/json ContentType.
 type SignInStageJSONRequestBody = Credentials
@@ -202,8 +423,23 @@ type ServerInterface interface {
 	// (GET /api/access/admin/counts)
 	ReadAccountCounts(w http.ResponseWriter, r *http.Request)
 
+	// (GET /api/access/admin/invitation-issues)
+	ListInvitationIssues(w http.ResponseWriter, r *http.Request, params ListInvitationIssuesParams)
+
 	// (POST /api/access/heartbeat)
 	RecordHeartbeat(w http.ResponseWriter, r *http.Request, params RecordHeartbeatParams)
+
+	// (POST /api/access/invitation-feedback)
+	SubmitInvitationFeedback(w http.ResponseWriter, r *http.Request, params SubmitInvitationFeedbackParams)
+
+	// (POST /api/access/invitation-issues)
+	ReportInvitationIssue(w http.ResponseWriter, r *http.Request, params ReportInvitationIssueParams)
+
+	// (GET /api/access/invitations)
+	ListInvitations(w http.ResponseWriter, r *http.Request, params ListInvitationsParams)
+
+	// (POST /api/access/invitations/revoke)
+	RevokeInvitation(w http.ResponseWriter, r *http.Request, params RevokeInvitationParams)
 
 	// (POST /api/access/logout)
 	EndSession(w http.ResponseWriter, r *http.Request, params EndSessionParams)
@@ -350,6 +586,71 @@ func (siw *ServerInterfaceWrapper) ReadAccountCounts(w http.ResponseWriter, r *h
 	handler.ServeHTTP(w, r)
 }
 
+// ListInvitationIssues operation middleware
+func (siw *ServerInterfaceWrapper) ListInvitationIssues(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListInvitationIssuesParams
+
+	// ------------- Optional query parameter "accountId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "accountId", r.URL.Query(), &params.AccountId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "accountId", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "reason" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "reason", r.URL.Query(), &params.Reason)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reason", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", r.URL.Query(), &params.From)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", r.URL.Query(), &params.To)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		return
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", r.URL.Query(), &params.Page)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "page", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListInvitationIssues(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // RecordHeartbeat operation middleware
 func (siw *ServerInterfaceWrapper) RecordHeartbeat(w http.ResponseWriter, r *http.Request) {
 
@@ -385,6 +686,199 @@ func (siw *ServerInterfaceWrapper) RecordHeartbeat(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RecordHeartbeat(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SubmitInvitationFeedback operation middleware
+func (siw *ServerInterfaceWrapper) SubmitInvitationFeedback(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SubmitInvitationFeedbackParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik SubmitInvitationFeedbackParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SubmitInvitationFeedback(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReportInvitationIssue operation middleware
+func (siw *ServerInterfaceWrapper) ReportInvitationIssue(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReportInvitationIssueParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik ReportInvitationIssueParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReportInvitationIssue(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListInvitations operation middleware
+func (siw *ServerInterfaceWrapper) ListInvitations(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListInvitationsParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "cardId" -------------
+
+	if paramValue := r.URL.Query().Get("cardId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cardId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "cardId", r.URL.Query(), &params.CardId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListInvitations(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RevokeInvitation operation middleware
+func (siw *ServerInterfaceWrapper) RevokeInvitation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RevokeInvitationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik RevokeInvitationParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RevokeInvitation(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -529,6 +1023,25 @@ func (siw *ServerInterfaceWrapper) BeginTelegram(w http.ResponseWriter, r *http.
 		return
 	}
 
+	// ------------- Optional header parameter "X-Rodnik-Invitation" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik-Invitation")]; found {
+		var XRodnikInvitation BeginTelegramParamsXRodnikInvitation
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik-Invitation", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik-Invitation", valueList[0], &XRodnikInvitation, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik-Invitation", Err: err})
+			return
+		}
+
+		params.XRodnikInvitation = &XRodnikInvitation
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.BeginTelegram(w, r, params)
 	}))
@@ -571,6 +1084,25 @@ func (siw *ServerInterfaceWrapper) CancelTelegram(w http.ResponseWriter, r *http
 		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
 		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
 		return
+	}
+
+	// ------------- Optional header parameter "X-Rodnik-Invitation" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik-Invitation")]; found {
+		var XRodnikInvitation CancelTelegramParamsXRodnikInvitation
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik-Invitation", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik-Invitation", valueList[0], &XRodnikInvitation, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik-Invitation", Err: err})
+			return
+		}
+
+		params.XRodnikInvitation = &XRodnikInvitation
+
 	}
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -617,6 +1149,25 @@ func (siw *ServerInterfaceWrapper) ConfirmTelegram(w http.ResponseWriter, r *htt
 		return
 	}
 
+	// ------------- Optional header parameter "X-Rodnik-Invitation" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik-Invitation")]; found {
+		var XRodnikInvitation ConfirmTelegramParamsXRodnikInvitation
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik-Invitation", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik-Invitation", valueList[0], &XRodnikInvitation, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik-Invitation", Err: err})
+			return
+		}
+
+		params.XRodnikInvitation = &XRodnikInvitation
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ConfirmTelegram(w, r, params)
 	}))
@@ -659,6 +1210,25 @@ func (siw *ServerInterfaceWrapper) RegisterTelegram(w http.ResponseWriter, r *ht
 		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
 		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
 		return
+	}
+
+	// ------------- Optional header parameter "X-Rodnik-Invitation" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik-Invitation")]; found {
+		var XRodnikInvitation RegisterTelegramParamsXRodnikInvitation
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik-Invitation", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik-Invitation", valueList[0], &XRodnikInvitation, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik-Invitation", Err: err})
+			return
+		}
+
+		params.XRodnikInvitation = &XRodnikInvitation
+
 	}
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -796,7 +1366,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/admin", wrapper.SignInAdmin)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/accounts", wrapper.ListAccounts)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/counts", wrapper.ReadAccountCounts)
+	m.HandleFunc("GET "+options.BaseURL+"/api/access/admin/invitation-issues", wrapper.ListInvitationIssues)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/heartbeat", wrapper.RecordHeartbeat)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitation-feedback", wrapper.SubmitInvitationFeedback)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitation-issues", wrapper.ReportInvitationIssue)
+	m.HandleFunc("GET "+options.BaseURL+"/api/access/invitations", wrapper.ListInvitations)
+	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitations/revoke", wrapper.RevokeInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/logout", wrapper.EndSession)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/session", wrapper.ReadSession)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/stage", wrapper.SignInStage)

@@ -71,7 +71,17 @@ func initializeStage(db *sql.DB, static, logins, password string) (*http.ServeMu
 	}
 	mux := http.NewServeMux()
 	access.Register(mux, service)
-	tree.Register(mux, db, service)
+	var signer tree.ThumbnailSigner
+	endpoint, region, bucket := os.Getenv("S3_ENDPOINT"), os.Getenv("S3_REGION"), os.Getenv("S3_BUCKET")
+	keyID, secret := os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY")
+	if endpoint != "" || region != "" || bucket != "" || keyID != "" || secret != "" {
+		var err error
+		signer, err = tree.NewS3ThumbnailSigner(endpoint, region, bucket, keyID, secret)
+		if err != nil {
+			return nil, err
+		}
+	}
+	tree.RegisterWithThumbnailSigner(mux, db, service, signer)
 	files := http.FileServer(http.Dir(static))
 	mux.Handle("GET /{$}", files)
 	serveIndex := func(w http.ResponseWriter, r *http.Request) {

@@ -1,0 +1,45 @@
+$ env GOPROXY=off go -C backend test -count=1 -run \^\(TestInvitationAcceptanceAge\|TestInvitationIssueReasons\|TestInvitationIssueFilterFormat\|TestVerifiedTelegramUsername\|TestInvitationRevokeHTTPFormat\|TestRegistrationAgeHTTP\|TestModuleImportsFT001AC013\|TestAcceptInvitationHTTPFormat\|TestThumbnailSigner\|TestInvitationRoles\|TestOlderOnSide\|TestInvitationFeedbackFormat\)\$ -v ./...
+=== RUN   TestModuleImportsFT001AC013
+    module_imports_test.go:76: tree/bad.go: forbidden import rodnik/access/internal/accounts. Only tree → access participation and permission operations (ForTreeRead, CheckNameEdit) are permitted
+    module_imports_test.go:76: tree/bad.go: do not access New directly. Use public operations such as access.Service.ForTreeRead and CheckNameEdit
+--- PASS: TestModuleImportsFT001AC013 (0.11s)
+PASS
+ok  	rodnik	0.162s
+=== RUN   TestInvitationAcceptanceAge
+--- PASS: TestInvitationAcceptanceAge (0.00s)
+=== RUN   TestInvitationFeedbackFormat
+--- PASS: TestInvitationFeedbackFormat (0.00s)
+=== RUN   TestInvitationIssueReasons
+--- PASS: TestInvitationIssueReasons (0.00s)
+=== RUN   TestInvitationIssueFilterFormat
+--- PASS: TestInvitationIssueFilterFormat (0.00s)
+=== RUN   TestVerifiedTelegramUsername
+--- PASS: TestVerifiedTelegramUsername (0.00s)
+=== RUN   TestInvitationRevokeHTTPFormat
+--- PASS: TestInvitationRevokeHTTPFormat (0.00s)
+=== RUN   TestRegistrationAgeHTTP
+--- PASS: TestRegistrationAgeHTTP (0.00s)
+PASS
+ok  	rodnik/access	0.022s
+testing: warning: no tests to run
+PASS
+ok  	rodnik/cmd/rodnik	0.011s [no tests to run]
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	rodnik/internal/testpostgres	0.019s [no tests to run]
+=== RUN   TestAcceptInvitationHTTPFormat
+--- PASS: TestAcceptInvitationHTTPFormat (0.00s)
+=== RUN   TestThumbnailSigner
+--- PASS: TestThumbnailSigner (0.00s)
+PASS
+ok  	rodnik/tree	0.021s
+=== RUN   TestOlderOnSide
+--- PASS: TestOlderOnSide (0.00s)
+=== RUN   TestInvitationRoles
+--- PASS: TestInvitationRoles (0.00s)
+PASS
+ok  	rodnik/tree/kinship	0.007s
+
+EXIT=0

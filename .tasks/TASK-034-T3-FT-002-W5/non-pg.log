@@ -1,0 +1,103 @@
+=== RUN   TestModuleImportsFT001AC013
+    module_imports_test.go:76: tree/bad.go: forbidden import rodnik/access/internal/accounts. Only tree → access participation and permission operations (ForTreeRead, CheckNameEdit) are permitted
+    module_imports_test.go:76: tree/bad.go: do not access New directly. Use public operations such as access.Service.ForTreeRead and CheckNameEdit
+--- PASS: TestModuleImportsFT001AC013 (0.01s)
+PASS
+ok  	rodnik	0.019s
+=== RUN   TestInvitationAcceptanceAge
+--- PASS: TestInvitationAcceptanceAge (0.00s)
+=== RUN   TestInvitationIssueFilterFormat
+--- PASS: TestInvitationIssueFilterFormat (0.00s)
+=== RUN   TestVerifiedTelegramUsername
+--- PASS: TestVerifiedTelegramUsername (0.00s)
+=== RUN   TestInvitationRevokeHTTPFormat
+--- FAIL: TestInvitationRevokeHTTPFormat (0.02s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x48 pc=0x90538d]
+
+goroutine 18 [running]:
+testing.tRunner.func1.2({0xa28ba0, 0x1041fb0})
+	/tmp/rodnik-tools/go/src/testing/testing.go:1872 +0x237
+testing.tRunner.func1()
+	/tmp/rodnik-tools/go/src/testing/testing.go:1875 +0x35b
+panic({0xa28ba0?, 0x1041fb0?})
+	/tmp/rodnik-tools/go/src/runtime/panic.go:783 +0x132
+rodnik/access.(*Service).recordInvitationIssue(0x0, {0xbef1e0?, 0xc000134c60?}, {0x0, 0x0}, {0xb02914, 0x6}, {0xb077d0, 0xf}, {0xb0291a, ...}, ...)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/invitation_issues.go:103 +0x10d
+rodnik/access.(*Service).RecordInvitationFailure(0x0, {0xbef1e0, 0xc000134c60}, {0x0, 0x0}, {0xb02914, 0x6}, {0xbe6980?, 0x1041c90?})
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/invitation_issues.go:98 +0x172
+rodnik/access.site.writeInvitationFailure({0xc000151540?}, {0xbede60, 0xc000146200}, 0xc000151540, {0xb02914, 0x6}, {0xbe6980, 0x1041c90})
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/invitation_issues_http.go:38 +0xeb
+rodnik/access.site.RevokeInvitation({0xa73ae22b88473316?}, {0xbede60, 0xc000146200}, 0xc000151540, {{0x1?, 0xc000088b58?}})
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/invitation_http.go:40 +0x157
+rodnik/access.(*ServerInterfaceWrapper).RevokeInvitation.func1({0xbede60?, 0xc000146200?}, 0xc000088b01?)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/access_http.gen.go:811 +0x43
+net/http.HandlerFunc.ServeHTTP(0xc000134c30?, {0xbede60?, 0xc000146200?}, 0xd?)
+	/tmp/rodnik-tools/go/src/net/http/server.go:2322 +0x29
+rodnik/access.Register.func2.1({0xbede60, 0xc000146200}, 0xc000151540)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/telegram_http.go:56 +0x254
+net/http.HandlerFunc.ServeHTTP(0xbe6b20?, {0xbede60?, 0xc000146200?}, 0x0?)
+	/tmp/rodnik-tools/go/src/net/http/server.go:2322 +0x29
+rodnik/access.(*ServerInterfaceWrapper).RevokeInvitation(0xc000134030, {0xbede60, 0xc000146200}, 0xc000151400)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/access_http.gen.go:818 +0x4f5
+net/http.HandlerFunc.ServeHTTP(0xc000136000?, {0xbede60?, 0xc000146200?}, 0xb03874?)
+	/tmp/rodnik-tools/go/src/net/http/server.go:2322 +0x29
+net/http.(*ServeMux).ServeHTTP(0xc000136000?, {0xbede60, 0xc000146200}, 0xc000151400)
+	/tmp/rodnik-tools/go/src/net/http/server.go:2861 +0x1c7
+rodnik/access.TestInvitationRevokeHTTPFormat(0xc000102380)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/revoke_invitation_test.go:35 +0x615
+testing.tRunner(0xc000102380, 0xb37998)
+	/tmp/rodnik-tools/go/src/testing/testing.go:1934 +0xea
+created by testing.(*T).Run in goroutine 1
+	/tmp/rodnik-tools/go/src/testing/testing.go:1997 +0x465
+FAIL	rodnik/access	0.081s
+testing: warning: no tests to run
+PASS
+ok  	rodnik/cmd/rodnik	0.040s [no tests to run]
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	rodnik/internal/testpostgres	0.039s [no tests to run]
+=== RUN   TestAcceptInvitationHTTPFormat
+--- FAIL: TestAcceptInvitationHTTPFormat (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x48 pc=0x6eb42d]
+
+goroutine 7 [running]:
+testing.tRunner.func1.2({0x85ffe0, 0xcb6490})
+	/tmp/rodnik-tools/go/src/testing/testing.go:1872 +0x237
+testing.tRunner.func1()
+	/tmp/rodnik-tools/go/src/testing/testing.go:1875 +0x35b
+panic({0x85ffe0?, 0xcb6490?})
+	/tmp/rodnik-tools/go/src/runtime/panic.go:783 +0x132
+rodnik/access.(*Service).recordInvitationIssue(0x0, {0x9d7220?, 0xc00014a480?}, {0x0, 0x0}, {0x8e9f64, 0x6}, {0x8ee562, 0xf}, {0x8ea18c, ...}, ...)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/invitation_issues.go:103 +0x10d
+rodnik/access.(*Service).RecordInvitationFailure(0x0, {0x9d7220, 0xc00014a480}, {0x0, 0x0}, {0x8e9f64, 0x6}, {0x9d1c80?, 0xcb6a40?})
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/access/invitation_issues.go:98 +0x172
+rodnik/tree.site.writeInvitationFailure({{0x0?, 0x0?, {0x0?, 0x0?}}}, {0x9d6cb0, 0xc0000931c0}, 0xc000112dc0, {0x8e9f64, 0x6}, {0x9d1c80, ...})
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/tree/tree_http.go:267 +0x16f
+rodnik/tree.site.AcceptInvitation({{0x0?, 0x0?, {0x0?, 0x0?}}}, {0x9d6cb0, 0xc0000931c0}, 0xc000112dc0, {{0x9ccab8?, 0x20?}})
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/tree/tree_http.go:237 +0x4b3
+rodnik/tree.(*ServerInterfaceWrapper).AcceptInvitation.func1({0x9d6cb0?, 0xc0000931c0?}, 0x9ce901?)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/tree/tree_http.gen.go:634 +0x3e
+net/http.HandlerFunc.ServeHTTP(0x3?, {0x9d6cb0?, 0xc0000931c0?}, 0x0?)
+	/tmp/rodnik-tools/go/src/net/http/server.go:2322 +0x29
+rodnik/tree.(*ServerInterfaceWrapper).AcceptInvitation(0xc00014a0f0, {0x9d6cb0, 0xc0000931c0}, 0xc000112c80)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/tree/tree_http.gen.go:641 +0x4f5
+net/http.HandlerFunc.ServeHTTP(0xc0000c60c0?, {0x9d6cb0?, 0xc0000931c0?}, 0xc00007bde8?)
+	/tmp/rodnik-tools/go/src/net/http/server.go:2322 +0x29
+net/http.(*ServeMux).ServeHTTP(0x8b8980?, {0x9d6cb0, 0xc0000931c0}, 0xc000112c80)
+	/tmp/rodnik-tools/go/src/net/http/server.go:2861 +0x1c7
+rodnik/tree.TestAcceptInvitationHTTPFormat(0xc000100380)
+	/workspace/scratch/d1edd49bd904/RODNIK/backend/tree/accept_invitation_test.go:23 +0x46b
+testing.tRunner(0xc000100380, 0x913420)
+	/tmp/rodnik-tools/go/src/testing/testing.go:1934 +0xea
+created by testing.(*T).Run in goroutine 1
+	/tmp/rodnik-tools/go/src/testing/testing.go:1997 +0x465
+FAIL	rodnik/tree	0.039s
+=== RUN   TestOlderOnSide
+--- PASS: TestOlderOnSide (0.00s)
+PASS
+ok  	rodnik/tree/kinship	0.024s
+FAIL

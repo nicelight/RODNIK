@@ -74,6 +74,7 @@ paths:
       operationId: beginTelegram
       parameters:
         - $ref: '#/components/parameters/Rodnik'
+        - $ref: '#/components/parameters/InvitationContext'
       responses:
         '200':
           description: Одноразовая попытка Telegram Login и cookie __Host-rodnik-attempt
@@ -87,18 +88,35 @@ paths:
                   nonce: {type: string}
         '400':
           description: Неверная форма запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '403':
           description: Нужен X-Rodnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '401':
           description: Нет действительного сеанса или подтверждения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '503':
           description: Вход временно недоступен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
   /api/access/telegram/confirm:
     post:
       tags: [access]
       operationId: confirmTelegram
       parameters:
         - $ref: '#/components/parameters/Rodnik'
+        - $ref: '#/components/parameters/InvitationContext'
       requestBody:
         required: true
         content:
@@ -119,18 +137,35 @@ paths:
           description: Показать предупреждение и запросить подтверждение регистрации
         '400':
           description: Неверная форма запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '403':
           description: Нужен X-Rodnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '401':
           description: Нет действительного сеанса или подтверждения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '503':
           description: Вход временно недоступен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
   /api/access/telegram/register:
     post:
       tags: [access]
       operationId: registerTelegram
       parameters:
         - $ref: '#/components/parameters/Rodnik'
+        - $ref: '#/components/parameters/InvitationContext'
       requestBody:
         required: true
         content:
@@ -138,40 +173,75 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [nonce]
+              required: [nonce, ageConfirmed]
               properties:
                 nonce:
                   type: string
                   minLength: 1
                   maxLength: 8192
+                ageConfirmed:
+                  type: boolean
       responses:
         '204':
           description: Действие выполнено
         '400':
           description: Неверная форма запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '403':
           description: Нужен X-Rodnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '401':
           description: Нет действительного сеанса или подтверждения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '503':
           description: Вход временно недоступен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
   /api/access/telegram/cancel:
     post:
       tags: [access]
       operationId: cancelTelegram
       parameters:
         - $ref: '#/components/parameters/Rodnik'
+        - $ref: '#/components/parameters/InvitationContext'
       responses:
         '204':
           description: Действие выполнено
         '400':
           description: Неверная форма запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '403':
           description: Нужен X-Rodnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '401':
           description: Нет действительного сеанса или подтверждения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
         '503':
           description: Вход временно недоступен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
   /api/access/admin/accounts:
     get:
       tags: [access]
@@ -476,6 +546,303 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа или отсутствует X-Rodnik}
         '503': {description: Не удалось подтвердить сохранение}
+  /api/access/admin/invitation-issues:
+    get:
+      tags: [access]
+      operationId: listInvitationIssues
+      security: [{siteSession: []}]
+      parameters:
+        - {in: query, name: accountId, schema: {type: string, minLength: 1}}
+        - {in: query, name: reason, schema: {type: string, enum: [invalid_request, no_session, forbidden, unknown_token, wrong_purpose, revoked, used, occupied, already_member, age_restricted, technical, client_network, cancelled, closed]}}
+        - {in: query, name: from, schema: {type: string, format: date-time}}
+        - {in: query, name: to, schema: {type: string, format: date-time}}
+        - {in: query, name: page, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: Страница журнала своего окружения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationIssuePage'
+        '400': {description: Неверный фильтр}
+        '401': {description: Требуется вход}
+        '403': {description: Требуется служебный доступ}
+        '503': {description: Журнал недоступен}
+  /api/access/invitations:
+    get:
+      tags: [access]
+      operationId: listInvitations
+      security: [{siteSession: []}]
+      parameters:
+        - {in: query, name: treeId, required: true, schema: {type: string, minLength: 1}}
+        - {in: query, name: cardId, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        '200':
+          description: ID собственных действующих приглашений
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {type: string}
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа}
+        '503': {description: Не удалось прочитать приглашения}
+  /api/access/invitation-feedback:
+    post:
+      tags: [access]
+      operationId: submitInvitationFeedback
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [feedbackKey, phone, message]
+              properties:
+                feedbackKey: {type: string, minLength: 1, maxLength: 256}
+                phone: {type: string, minLength: 1, maxLength: 64}
+                message: {type: string, minLength: 1, maxLength: 4000}
+      responses:
+        '204': {description: Обращение сохранено или принят идентичный повтор}
+        '400': {description: Неверная форма}
+        '401': {description: Недопустимая авторизация}
+        '403': {description: Неверный ключ или отсутствует X-Rodnik}
+        '409': {description: Обращение уже сохранено с другими данными}
+        '503': {description: Запись временно недоступна}
+  /api/access/invitation-issues:
+    post:
+      tags: [access]
+      operationId: reportInvitationIssue
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [step, reason]
+              properties:
+                step: {type: string, enum: [issue, login, preview, close, revoke, accept]}
+                reason: {type: string, enum: [client_network, cancelled, closed]}
+      responses:
+        '201':
+          description: Клиентский сбой зафиксирован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationIssueKey'
+        '204': {description: Отмена или закрытие зафиксированы}
+        '400': {description: Неизвестный этап или вид сообщения}
+        '401': {description: Недопустимая авторизация}
+        '403': {description: Нужен X-Rodnik}
+        '503': {description: Запись временно недоступна}
+  /api/access/invitations/revoke:
+    post:
+      tags: [access]
+      operationId: revokeInvitation
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id]
+              properties:
+                id: {type: string, minLength: 1}
+      responses:
+        '204': {description: Приглашение отозвано}
+        '400':
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '403':
+          description: Нет доступа или отсутствует X-Rodnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '503':
+          description: Не удалось отозвать приглашение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+  /api/tree/invitations:
+    post:
+      tags: [tree]
+      operationId: createInvitation
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, cardId]
+              properties:
+                treeId: {type: string, minLength: 1}
+                cardId: {type: string, minLength: 1}
+      responses:
+        '201':
+          description: Одноразовый токен выдан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationIssued'
+        '400':
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '403':
+          description: Нет доступа или отсутствует X-Rodnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '503':
+          description: Не удалось подтвердить сохранение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+  /api/tree/invitations/preview:
+    post:
+      tags: [tree]
+      operationId: previewInvitation
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                token: {type: string, minLength: 1, maxLength: 256}
+      responses:
+        '200':
+          description: Только сведения об отправителе приглашения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationPreview'
+        '400':
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '403':
+          description: Нет доступа или отсутствует X-Rodnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '409':
+          description: У получателя уже есть дерево
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '503':
+          description: Не удалось открыть приглашение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+  /api/tree/invitations/accept:
+    post:
+      tags: [tree]
+      operationId: acceptInvitation
+      security: [{siteSession: []}]
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                token: {type: string, minLength: 1, maxLength: 256}
+      responses:
+        '200':
+          description: Прежняя карточка и дерево после подтверждения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationAccepted'
+        '400':
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '403':
+          description: Приглашение недоступно или нет права
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '409':
+          description: У аккаунта уже есть дерево
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+        '503':
+          description: Не удалось подтвердить сохранение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationProblem'
+
   /api/tree/cards/{cardId}:
     patch:
       tags: [tree]
@@ -526,6 +893,12 @@ components:
   securitySchemes:
     siteSession: {type: apiKey, in: cookie, name: __Host-rodnik-session}
   parameters:
+    InvitationContext:
+      in: header
+      name: X-Rodnik-Invitation
+      required: false
+      description: Признак входа по приглашению, не полномочие. Не содержит токена или ID.
+      schema: {type: string, enum: ['1']}
     Rodnik:
       in: header
       name: X-Rodnik
@@ -583,6 +956,62 @@ components:
           type: string
           minLength: 1
 
+    InvitationIssue:
+      type: object
+      additionalProperties: false
+      required: [id, occurredAt, step, reason, accountId, telegramUsername, phone, message]
+      properties:
+        id: {type: string}
+        occurredAt: {type: string, format: date-time}
+        step: {type: string}
+        reason: {type: string}
+        accountId: {type: string, nullable: true}
+        telegramUsername: {type: string, nullable: true}
+        phone: {type: string, nullable: true}
+        message: {type: string, nullable: true}
+    InvitationIssuePage:
+      type: object
+      additionalProperties: false
+      required: [page, total, issues]
+      properties:
+        page: {type: integer, format: int64}
+        total: {type: integer, format: int64}
+        issues:
+          type: array
+          items: {$ref: '#/components/schemas/InvitationIssue'}
+    InvitationAccepted:
+      type: object
+      additionalProperties: false
+      required: [treeId, cardId]
+      properties:
+        treeId: {type: string}
+        cardId: {type: string}
+    InvitationProblem:
+      type: object
+      additionalProperties: false
+      properties:
+        code: {type: string, enum: [already_member]}
+        feedbackKey: {type: string}
+    InvitationIssueKey:
+      type: object
+      additionalProperties: false
+      required: [feedbackKey]
+      properties:
+        feedbackKey: {type: string}
+    InvitationPreview:
+      type: object
+      additionalProperties: false
+      properties:
+        inviterName: {type: string}
+        inviterRole: {type: string}
+        recipientRole: {type: string}
+        thumbnailUrl: {type: string}
+    InvitationIssued:
+      type: object
+      required: [id, token]
+      properties:
+        id: {type: string}
+        token: {type: string}
     RelativeAdded:
       type: object
       required: [card]

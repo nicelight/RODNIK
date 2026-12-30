@@ -16,9 +16,17 @@ import (
 type site struct{ service Service }
 
 func Register(mux *http.ServeMux, db *sql.DB, accounts *access.Service) {
-	HandlerWithOptions(site{Service{db, accounts}}, StdHTTPServerOptions{
+	RegisterWithThumbnailSigner(mux, db, accounts, nil)
+}
+
+func RegisterWithThumbnailSigner(mux *http.ServeMux, db *sql.DB, accounts *access.Service, signer ThumbnailSigner) {
+	HandlerWithOptions(site{Service{db: db, access: accounts, thumbnailSigner: signer}}, StdHTTPServerOptions{
 		BaseRouter: mux,
 		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
+			if step := treeInvitationStep(r); step != "" {
+				site{Service{db: db, access: accounts, thumbnailSigner: signer}}.writeInvitationFailure(w, r, step, access.ErrTreeAccess)
+				return
+			}
 			if r.Method == http.MethodPost || r.Method == http.MethodPatch {
 				w.WriteHeader(403)
 			} else {
@@ -43,6 +51,10 @@ func reply(w http.ResponseWriter, result any, err error) {
 		w.WriteHeader(400)
 	case errors.Is(err, access.ErrSession):
 		w.WriteHeader(401)
+	case errors.Is(err, access.ErrAlreadyMember):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(409)
+		json.NewEncoder(w).Encode(map[string]string{"code": "already_member"})
 	case errors.Is(err, revisionConflict):
 		w.WriteHeader(409)
 	case errors.Is(err, access.ErrApprovalRequired):
@@ -172,4 +184,105 @@ func (h site) LinkRelatives(w http.ResponseWriter, r *http.Request, p LinkRelati
 	}
 	result, err := h.service.LinkRelatives(r.Context(), session(r), body)
 	reply(w, result, err)
+}
+
+func (h site) CreateInvitation(w http.ResponseWriter, r *http.Request, p CreateInvitationParams) {
+	w.Header().Set("Cache-Control", "no-store")
+	if p.XRodnik != "1" {
+		h.writeInvitationFailure(w, r, "issue", access.ErrTreeAccess)
+		return
+	}
+	var body CreateInvitationJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"treeId": &body.TreeId, "cardId": &body.CardId}) {
+		h.writeInvitationFailure(w, r, "issue", access.ErrInvitationInvalidRequest)
+		return
+	}
+	result, err := h.service.CreateInvitation(r.Context(), session(r), body)
+	if err != nil {
+		h.writeInvitationFailure(w, r, "issue", err)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	json.NewEncoder(w).Encode(result)
+}
+
+func (h site) PreviewInvitation(w http.ResponseWriter, r *http.Request, p PreviewInvitationParams) {
+	w.Header().Set("Cache-Control", "no-store")
+	if p.XRodnik != "1" {
+		h.writeInvitationFailure(w, r, "preview", access.ErrTreeAccess)
+		return
+	}
+	var body PreviewInvitationJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"token": &body.Token}) {
+		h.writeInvitationFailure(w, r, "preview", access.ErrInvitationInvalidRequest)
+		return
+	}
+	result, err := h.service.PreviewInvitation(r.Context(), session(r), body)
+	if err != nil {
+		h.writeInvitationFailure(w, r, "preview", err)
+		return
+	}
+	reply(w, result, nil)
+}
+
+func (h site) AcceptInvitation(w http.ResponseWriter, r *http.Request, p AcceptInvitationParams) {
+	w.Header().Set("Cache-Control", "no-store")
+	if p.XRodnik != "1" {
+		h.writeInvitationFailure(w, r, "accept", access.ErrTreeAccess)
+		return
+	}
+	var body AcceptInvitationJSONRequestBody
+	if !readFields(w, r, true, map[string]any{"token": &body.Token}) {
+		h.writeInvitationFailure(w, r, "accept", access.ErrInvitationInvalidRequest)
+		return
+	}
+	result, err := h.service.AcceptInvitation(r.Context(), session(r), body)
+	if err != nil {
+		h.writeInvitationFailure(w, r, "accept", err)
+		return
+	}
+	reply(w, result, nil)
+}
+
+func treeInvitationStep(r *http.Request) string {
+	if r.Method != "POST" {
+		return ""
+	}
+	switch r.URL.Path {
+	case "/api/tree/invitations":
+		return "issue"
+	case "/api/tree/invitations/preview":
+		return "preview"
+	case "/api/tree/invitations/accept":
+		return "accept"
+	}
+	return ""
+}
+func (h site) writeInvitationFailure(w http.ResponseWriter, r *http.Request, step string, err error) {
+	if errors.Is(err, invalidName) || errors.Is(err, invalidLink) {
+		err = access.ErrInvitationInvalidRequest
+	}
+	status := access.InvitationErrorStatus(err)
+	key, saveErr := h.service.access.RecordInvitationFailure(r.Context(), session(r), step, err)
+	if saveErr != nil {
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(503)
+		return
+	}
+	body := map[string]string{}
+	if key != "" {
+		body["feedbackKey"] = key
+	}
+	if errors.Is(err, access.ErrAlreadyMember) {
+		body["code"] = "already_member"
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	if len(body) > 0 {
+		w.Header().Set("Content-Type", "application/json")
+	}
+	w.WriteHeader(status)
+	if len(body) > 0 {
+		json.NewEncoder(w).Encode(body)
+	}
 }

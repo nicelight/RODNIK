@@ -1,0 +1,7 @@
+# Ход
+- Manual implementation authorized: TASK-029 in_progress despite code commit, TASK-030 remains planned.
+- GET list checks current site session and membership via LockFounder+participation; filters sender_id, tree_id, card_id, purpose tree and state active; returns ID array, not token or hash. Foreign tree is 403; mismatched card inside own tree yields no rows, no facts disclosed or reverse call.
+- POST revoke uses existing strict one-field reader and Access transaction. Conditional UPDATE of sender/member tree/purpose/active returns one ID; absent row 403. Used/revoked/wrong purpose/other sender do not transition. No writes to family tables or migration; acceptance will serialize on same invitation row in TASK-032.
+- UI lists own IDs on opening component, waits while list/mutation pending, offers per-ID revoke, clears own generated link on successful revoke, handles session expiry and errors. Reload on reopen via keyed component. Russian labels. No recovery of secret.
+- Access HTTP malformed guard unit test, isolated Go integration fixture of both senders/families (used/interview/wrong user/logout/repeat), Playwright stage fictitious accounts mobile/wide with Go restart, SQL final state. Added smoke suite entries.
+- No actual RED/GREEN claim, no PG or browser integration run because AF_UNIX remains prohibited and owner authorized deferred integration. No external service calls/product deploy, no real data.
