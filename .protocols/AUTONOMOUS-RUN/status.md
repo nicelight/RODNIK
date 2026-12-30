@@ -1,16 +1,18 @@
 # FT-003 · /autopilot · 2026-12-30
 
-STATE: RUNNING
+STATE: SUCCESS
 
-Проверяем четыре карточки FT-003 на объединённом `main` (`91c9a3b`, tree `ce9df23`). Облачный handoff сообщает о готовом коде и сборках; тесты ранее не запускались. План и Backbone на ревизии 2, Foundation и зависимости 036 закрыты. Исторические RED-прогоны отменены владельцем. Проверки ведёт Sol 6.2 xhigh, исправления подтверждённых дефектов передаются Astra 6.3 medium.
+Все четыре карточки FT-003 закрыты. [Первый прогон](../../.tasks/FT-003/final-local-checks/summary.md) выявил сбой ожидания в Go-тесте TASK-039 и `ENOSPC` при запуске smoke с шестью воркерами. Astra 6.3 medium исправил одно ожидание. [Итоговый прогон](../../.tasks/FT-003/final-local-checks/final/summary.md) Sol 6.2 xhigh подтвердил Go/PostgreSQL и единый smoke 32/32 с двумя воркерами. Vitest 19/19, tree 28/28, генерация и сборки применимы по совпавшим исходникам.
+
+`git diff --check` прошёл. `mb-doctor --strict` вернул код 1 с восемью `TASK_ACCEPTANCE_EVIDENCE_MISSING` по согласованно пропущенному историческому RED в TASK-028 и TASK-032–038. Иных ошибок и предупреждений нет. Коммит `b82af72` удалил из текущего дерева 43 временных файла, попавших в локальный коммит `19f23ec`.
 
 - max_retries_per_task: 2, использовано 0
 - max_consecutive_failures: 3, подряд 0
 - max_open_blockers: 3, открыто 0
 - current task: none
 - current stage: wave-boundary
-- last durable child verdict/handoff: все четыре карточки done. [Семантический итог FT-003](../../.tasks/FT-003/FT-003-S-RED-VERIFY-final-report-docs-01.md) — semantic-pass, включая T2. [FT-003](../../.memory-bank/features/FT-003-family-relationships.md) отмечена verified в принятой области проверки.
-- next action: /mb-sync FT-003 и итоговая сверка
+- last durable child verdict/handoff: /mb-sync FT-003 завершён. Все четыре карточки done, [FT-003](../../.memory-bank/features/FT-003-family-relationships.md) и пять её строк [RTM](../../.memory-bank/requirements.md#traceability-rtm) verified. [Семантический итог FT-003](../../.tasks/FT-003/FT-003-S-RED-VERIFY-final-report-docs-01.md) — semantic-pass, включая T2. Сквозные проверки таймлайна и архива закреплены за их функциями.
+- next action: none
 
 # FT-002 · /autopilot · 2026-12-30
 
