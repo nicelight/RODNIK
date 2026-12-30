@@ -1,0 +1,94 @@
+{
+  "id": "TASK-037-T3-FT-003-W2",
+  "title": "Создавать повторные и одновременные союзы и расторгать выбранный брак",
+  "status": "planned",
+  "wave": "W2",
+  "feature": "FT-003",
+  "tier": "T3",
+  "reqs": [
+    "REQ-003",
+    "REQ-025",
+    "REQ-026",
+    "REQ-040"
+  ],
+  "depends_on": [
+    "TASK-036-T3-FT-003-W1",
+    "TASK-021-T3-FT-001-W6"
+  ],
+  "purpose": "Сохранить независимую историю каждого брака без пересчёта родительства или прав.",
+  "success_outcome": "У Али одновременно две жены. Расторжение первой пары оставляет вторую и детские связи неизменными. Новый союз с бывшей супругой создаётся отдельной записью; бывшая супруга по-прежнему видит разрешённые сведения и новые родственники доступны по прежним правилам.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-003-family-relationships.md#FT-003-AC-002"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/domains/family-tree.md#родительские-связи-и-браки",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/testing/postgresql-integration.md#изоляция"
+  ],
+  "touched_files": [
+    "backend/migrations/",
+    "backend/tree/",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/tree/",
+    "frontend/src/record-api.d.ts",
+    "frontend/*.spec.ts"
+  ],
+  "constraints": [
+    "Дерево владеет браками; добавить отдельные действия выбора людей из существующих карточек и создания/расторжения брака, используя существующий доступ. Сохранять отдельный ID союза, проверять оба конца и treeId, не записывать в access. Отображение метки и центра входит в следующую карточку.",
+    "Одна ветка; сохранность истории и прав. Использовать имеющиеся модули и генераторы; тесты писать, но не запускать до единого итогового локального прогона. Не менять preflight или статусы ради разблокировки."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc generation",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "API types",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Vue и stage build",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Граф дерева (unit и браузер)",
+      "command": "npm --prefix frontend run test:tree",
+      "required": true
+    },
+    {
+      "name": "HTTP / browser smoke",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-003-AC-002 — Два действующих брака, дети от обеих пар, развод первой. Повтор расторжения, создание нового союза с той же парой, конкурентные POST, обратная пара. После перезапуска сравнить IDs, parent links и членство/привязки, проверить членство бывшей супруги (вымышленный второй аккаунт) и чужое дерево/брак.",
+    "Новые тесты интегрировать в существующие test:smoke/test:tree; вымышленные данные, штатный временный PostgreSQL и Playwright; реальные среды не использовать."
+  ],
+  "evidence_required": [
+    "FT-003-AC-002 — RED: поведение отсутствует или нарушено в исходной реализации; подготовленный тест фиксирует это без заявления о фактическом прогоне. GREEN: У Али одновременно две жены. Расторжение первой пары оставляет вторую и детские связи неизменными. Новый союз с бывшей супругой создаётся отдельной записью; бывшая супруга по-прежнему видит разрешённые сведения и новые родственники доступны по прежним правилам. Подтвердить фактическим итоговым локальным запуском указанных gates и сверкой сценариев; исторический RED отдельно не запускать по решению владельца."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Деплой, реальные аккаунты, внешние сервисы, рабочая БД, изменение test harness ради облака, выполнение тестов в облаке, закрытие карточки до фактической локальной приёмки."
+    ]
+  }
+}

@@ -9,7 +9,7 @@ test('Проверяем только переносимый круг по те�
     treeId: 'f', personId: 'a',
     cards: [...'abcd'].map(personId => ({ personId, id: 'c' + personId, name: personId, variants: [], revision: 1 })),
     marriages: [{ id: 'm', firstId: 'a', secondId: 'b', active: true }],
-    links: ['c', 'd'].map(parentId => ({ childId: 'a', parentId })),
+    links: ['c', 'd'].map(parentId => ({ childId: 'a', parentId, certainty: 'confirmed' as const, role: 'primary' as const })),
   }, 100)
   const scene = dragScene(visibleFamily(layout, layout.initial), new Map())
   const moving = new Map([['c', { x: 0, y: 0 }]])

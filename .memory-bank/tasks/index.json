@@ -140,6 +140,22 @@
     {
       "id": "TASK-035-T3-FT-002-W6",
       "file": "TASK-035-T3-FT-002-W6.task.json"
+    },
+    {
+      "id": "TASK-036-T3-FT-003-W1",
+      "file": "TASK-036-T3-FT-003-W1.task.json"
+    },
+    {
+      "id": "TASK-037-T3-FT-003-W2",
+      "file": "TASK-037-T3-FT-003-W2.task.json"
+    },
+    {
+      "id": "TASK-038-T2-FT-003-W3",
+      "file": "TASK-038-T2-FT-003-W3.task.json"
+    },
+    {
+      "id": "TASK-039-T3-FT-003-W4",
+      "file": "TASK-039-T3-FT-003-W4.task.json"
     }
   ]
 }

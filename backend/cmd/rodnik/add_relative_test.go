@@ -67,7 +67,7 @@ func TestAddRelativeFT001AC014(t *testing.T) {
 		grand := add(fmt.Sprintf(`{"childId":%q,"name":"Лола","variants":["Лоло","Lola"]}`, middle.PersonId), "Лола", "Лоло", "Lola")
 		child := add(fmt.Sprintf(`{"parentId":%q}`, owner.PersonId), "")
 		before := read("desktop")
-		expected := []tree.ParentLink{{ParentId: middle.PersonId, ChildId: separate.PersonId}, {ParentId: grand.PersonId, ChildId: middle.PersonId}, {ParentId: owner.PersonId, ChildId: child.PersonId}}
+		expected := []tree.ParentLink{{ParentId: middle.PersonId, ChildId: separate.PersonId, Certainty: "confirmed", Role: "primary"}, {ParentId: grand.PersonId, ChildId: middle.PersonId, Certainty: "confirmed", Role: "primary"}, {ParentId: owner.PersonId, ChildId: child.PersonId, Certainty: "confirmed", Role: "primary"}}
 		if len(before.Links) != len(expected) || len(before.Cards) != 5 {
 			t.Fatal("wrong family size")
 		}

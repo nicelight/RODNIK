@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest'
-import { familyCurve, familyLayout } from './familyLayout'
+import { centralPeople, divorcePresentation, familyCurve, familyLayout } from './familyLayout'
 
 const tree = {
   treeId: 'f', personId: 'a',
   cards: ['a', 'z', 'b', 'c', 'd', 'e', 'g', 'h'].map(personId => ({
     id: 'c' + personId, personId, name: 'Али', revision: 1, variants: [],
   })),
-  links: [{ childId: 'c', parentId: 'a' }, { childId: 'a', parentId: 'd' }, { childId: 'd', parentId: 'g' }],
+  links: [{ childId: 'c', parentId: 'a', certainty: 'confirmed' as const, role: 'primary' as const }, { childId: 'a', parentId: 'd', certainty: 'confirmed' as const, role: 'primary' as const }, { childId: 'd', parentId: 'g', certainty: 'confirmed' as const, role: 'primary' as const }],
   marriages: [
     { id: '1', firstId: 'a', secondId: 'e', active: false },
     { id: '2', firstId: 'z', secondId: 'a', active: true },
@@ -54,4 +54,20 @@ test('FT-001-AC-012 · одна S-кривая с противоположным
   expect(familyCurve(child, parent)).toMatchObject({
     childId: 'c', parentId: 'p', d: 'M12 -10 C40 29 84 1 112 40',
   })
+})
+
+
+test('FT-003-AC-002 · повторный союз не переносит метку развода на действующий центр', () => {
+  const old = { id: 'old', firstId: 'a', secondId: 'b', active: false }
+  const current = { id: 'current', firstId: 'b', secondId: 'a', active: true }
+  const other = { id: 'other', firstId: 'a', secondId: 'e', active: false }
+  const family = { ...tree, marriages: [old, current, other] }
+  expect(centralPeople(family)).toEqual(['a', 'b'])
+  expect([...divorcePresentation(family, 'a').markers]).toEqual([['e', other]])
+  expect(divorcePresentation(family, 'a', old.id)).toEqual({ markers: new Map(), historical: old })
+  expect(divorcePresentation(family, 'a', current.id)).toEqual({ markers: new Map() })
+  expect([...divorcePresentation(family, 'e').markers]).toEqual([['e', other]])
+  const noCurrent = { ...family, marriages: [old, other] }
+  expect(centralPeople(noCurrent)).toEqual(['a'])
+  expect(divorcePresentation(noCurrent, 'a', old.id).markers.get('b')).toEqual(old)
 })

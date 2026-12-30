@@ -186,6 +186,7 @@ test('FT-001-AC-016 · Отказ маячка закрывает только �
       return route.fulfill({ status: beat === 3 ? 204 : 401 })
     }
     if (url.pathname === '/api/access/session') return route.fulfill({ status: 204 })
+    if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
     if (url.pathname === '/api/tree') return route.fulfill({ json: { tree } })
     if (url.pathname === '/api/tree/search') {
       if (url.searchParams.get('name') === 'Лол') await late

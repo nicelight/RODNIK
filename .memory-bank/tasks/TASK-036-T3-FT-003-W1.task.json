@@ -1,0 +1,93 @@
+{
+  "id": "TASK-036-T3-FT-003-W1",
+  "title": "Сохранить независимые непосредственные родительские связи и их достоверность",
+  "status": "in_progress",
+  "wave": "W1",
+  "feature": "FT-003",
+  "tier": "T3",
+  "reqs": [
+    "REQ-003"
+  ],
+  "depends_on": [
+    "TASK-010-T3-FT-001-W4",
+    "TASK-019-T3-FT-001-W6"
+  ],
+  "purpose": "Отец связан с двумя детьми даже при отсутствующей матери, родительская связь не зависит от брака и может быть отмечена предположительной.",
+  "success_outcome": "У двух детей один отец; у одного отсутствует мать. При создании и связывании доступных карточек отметка «Не подтверждено» относится к конкретной связи, переживает повторное открытие; подтверждённые прежние связи выглядят как прежде. При выборе ребёнка читатель видит родителей, детей, братьев или сестёр по общему основному родителю, независимо от брака.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-003-family-relationships.md#FT-003-AC-001"
+  ],
+  "normative_inputs": [
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#семейное-дерево",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/domains/family-tree.md#родительские-связи-и-браки",
+    ".memory-bank/invariants.md#доступ-и-публикация",
+    ".memory-bank/invariants.md#сохранность-истории",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/testing/postgresql-integration.md#изоляция"
+  ],
+  "touched_files": [
+    "backend/migrations/",
+    "backend/tree/add_relative.go",
+    "backend/tree/link_relatives.go",
+    "backend/tree/start_tree.go",
+    "backend/tree/*.sql",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/tree/",
+    "frontend/src/record-api.d.ts",
+    "frontend/*.spec.ts"
+  ],
+  "constraints": [
+    "Родительские связи, PostgreSQL/Go/OpenAPI, Vue FamilyTree и линии. Поддержать поля certainty, role (пока primary) и безопасные defaults для прежнего клиента и строк. Не выводить браки из родительства. Показывать ближайшие роли выбранного человека на экране (не только в приглашении). Использовать согласованный GET /api/tree/relatives?treeId&personId (personId, role, certainty; нейтральные роли при неизвестном поле); общий экран поиска пути FT-004 не реализовывать. При создании можно явно указать необязательный gender female|male; не определять пол автоматически и не менять существующие карточки при добавлении связи.",
+    "Одна ветка; сохранность истории и прав. Использовать имеющиеся модули и генераторы; тесты писать, но не запускать до единого итогового локального прогона. Не менять preflight или статусы ради разблокировки."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc generation",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "API types",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Vue и stage build",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Граф дерева (unit и браузер)",
+      "command": "npm --prefix frontend run test:tree",
+      "required": true
+    },
+    {
+      "name": "HTTP / browser smoke",
+      "command": "npm --prefix frontend run test:smoke",
+      "required": true
+    }
+  ],
+  "verification_targets": [
+    "FT-003-AC-001 — Создать детей с общим отцом, ввести предположительную связь через создание и через связывание готовой карточки. Перечитать после перезапуска. Повтор и обратный/чужой ID не должны менять чужие данные. Проверить миграцию с существующими связями. В интерфейсе проверить названия известных ближайших родственников, включая брата или сестру через общего отца.",
+    "Новые тесты интегрировать в существующие test:smoke/test:tree; вымышленные данные, штатный временный PostgreSQL и Playwright; реальные среды не использовать."
+  ],
+  "evidence_required": [
+    "FT-003-AC-001 — RED: поведение отсутствует или нарушено в исходной реализации; подготовленный тест фиксирует это без заявления о фактическом прогоне. GREEN: У двух детей один отец; у одного отсутствует мать. При создании и связывании доступных карточек отметка «Не подтверждено» относится к конкретной связи, переживает повторное открытие; подтверждённые прежние связи выглядят как прежде. Подтвердить фактическим итоговым локальным запуском указанных gates и сверкой сценариев; исторический RED отдельно не запускать по решению владельца. Подтвердить видимую пользователю роль ближайших родственников."
+  ],
+  "verify": [],
+  "runtime_context": {
+    "forbidden_scope": [
+      "Деплой, реальные аккаунты, внешние сервисы, рабочая БД, изменение test harness ради облака, выполнение тестов в облаке, закрытие карточки до фактической локальной приёмки."
+    ]
+  }
+}

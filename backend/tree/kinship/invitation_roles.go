@@ -1,72 +1,51 @@
 package kinship
 
-// InvitationRoles returns both roles or neither. Only certain supported
-// relationships with explicitly known genders get a gendered phrase.
-func InvitationRoles(sender, recipient, senderGender, recipientGender string, links []Link, spouses [][2]string) (string, string) {
+import "strings"
+
+// InvitationRoles returns both roles or neither. Only one unambiguous,
+// confirmed relationship with explicitly known genders gets a phrase.
+func InvitationRoles(sender, recipient, senderGender, recipientGender string, links []LinkFact, spouses [][2]string) (string, string) {
 	if sender == recipient || (senderGender != "male" && senderGender != "female") || (recipientGender != "male" && recipientGender != "female") {
 		return "", ""
 	}
-	parents := map[string][]string{}
-	for _, l := range links {
-		parents[l.Child] = append(parents[l.Child], l.Parent)
-	}
-	ancestor := func(child, parent string) int {
-		for _, p := range parents[child] {
-			if p == parent {
-				return 1
-			}
+	genders := map[string]string{sender: senderGender, recipient: recipientGender}
+	confirmed := make([]LinkFact, 0, len(links))
+	for _, link := range links {
+		if link.Confirmed {
+			confirmed = append(confirmed, link)
 		}
-		for _, p := range parents[child] {
-			for _, g := range parents[p] {
-				if g == parent {
-					return 2
+	}
+	roles := func(anchor, target string) map[string]bool {
+		result := make(map[string]bool)
+		for _, item := range Nearest(anchor, genders, confirmed) {
+			if item.Person != target {
+				continue
+			}
+			// FT-002 has established gendered labels. The new direct-only
+			// biological relation retains these labels for invitation preview;
+			// the tree itself exposes its distinct biological role.
+			role := strings.ToLower(strings.TrimPrefix(item.Role, "biological"))
+			result[role] = true
+		}
+		for _, pair := range spouses {
+			if (pair[0] == anchor && pair[1] == target) || (pair[1] == anchor && pair[0] == target) {
+				if genders[target] == "male" {
+					result["husband"] = true
+				} else {
+					result["wife"] = true
 				}
 			}
 		}
-		return 0
+		return result
 	}
-	pick := func(g, m, f string) string {
-		if g == "male" {
-			return m
-		}
-		return f
-	}
-	type pair struct{ a, b string }
-	var candidates []pair
-	add := func(a, b string) {
-		for _, p := range candidates {
-			if p.a == a && p.b == b {
-				return
-			}
-		}
-		candidates = append(candidates, pair{a, b})
-	}
-	switch ancestor(sender, recipient) {
-	case 1:
-		add(pick(senderGender, "son", "daughter"), pick(recipientGender, "father", "mother"))
-	case 2:
-		add(pick(senderGender, "grandson", "granddaughter"), pick(recipientGender, "grandfather", "grandmother"))
-	}
-	switch ancestor(recipient, sender) {
-	case 1:
-		add(pick(senderGender, "father", "mother"), pick(recipientGender, "son", "daughter"))
-	case 2:
-		add(pick(senderGender, "grandfather", "grandmother"), pick(recipientGender, "grandson", "granddaughter"))
-	}
-	for _, a := range parents[sender] {
-		for _, b := range parents[recipient] {
-			if a == b {
-				add(pick(senderGender, "brother", "sister"), pick(recipientGender, "brother", "sister"))
-			}
-		}
-	}
-	for _, s := range spouses {
-		if (s[0] == sender && s[1] == recipient) || (s[1] == sender && s[0] == recipient) {
-			add(pick(senderGender, "husband", "wife"), pick(recipientGender, "husband", "wife"))
-		}
-	}
-	if len(candidates) != 1 {
+	a, b := roles(recipient, sender), roles(sender, recipient)
+	if len(a) != 1 || len(b) != 1 {
 		return "", ""
 	}
-	return candidates[0].a, candidates[0].b
+	for senderRole := range a {
+		for recipientRole := range b {
+			return senderRole, recipientRole
+		}
+	}
+	return "", ""
 }

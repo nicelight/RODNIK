@@ -11,7 +11,7 @@ INSERT INTO cards(tree_id,person_id,name) VALUES ($1,$2,$3) RETURNING id;
 SELECT id, person_id, name, to_json(variants) AS variants, revision FROM cards WHERE tree_id=$1 ORDER BY id;
 
 -- name: FamilyLinks :many
-SELECT parent_id, child_id FROM parent_links WHERE tree_id=$1 ORDER BY parent_id,child_id;
+SELECT parent_id, child_id, certainty, role FROM parent_links WHERE tree_id=$1 ORDER BY parent_id,child_id;
 
 -- name: FamilyMarriages :many
 SELECT id, first_id, second_id, active FROM marriages WHERE tree_id=$1 ORDER BY id;
