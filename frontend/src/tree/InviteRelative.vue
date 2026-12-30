@@ -105,7 +105,7 @@ async function invite() {
     const url = new URL('/', window.location.origin)
     url.hash = token
     link.value = url.toString()
-    message.value = t('inviteText', { link: link.value, interpolation: { escapeValue: false } })
+    message.value = t('inviteText', { id, link: link.value, interpolation: { escapeValue: false } })
   } catch {
     const key=await reportInvitationIssue('issue','client_network')
     if (active) {feedbackKey.value=key;error.value = t('inviteUnavailable')}
@@ -132,7 +132,7 @@ async function copy() {
     <button v-if="!message" type="button" :disabled="busy || pending || listing || revokePending" @click="invite">{{ t('inviteRelative') }}</button>
     <template v-else>
       <label>{{ t('inviteMessage') }}
-        <textarea :value="message" readonly />
+        <textarea rows="5" :value="message" readonly />
       </label>
       <label>{{ t('inviteLink') }}
         <input :value="link" readonly>
@@ -143,8 +143,8 @@ async function copy() {
     <div v-if="ownIds.length">
       <strong>{{ t('ownInvitations') }}</strong>
       <ul>
-        <li v-for="(id, index) in ownIds" :key="id">
-          <button :disabled="busy || pending || listing || revokePending" type="button" @click="revoke(id)">{{ t('revokeInvitation', { number: index + 1 }) }}</button>
+        <li v-for="id in ownIds" :key="id">
+          <button :disabled="busy || pending || listing || revokePending" type="button" @click="revoke(id)">{{ t('revokeInvitation', { id }) }}</button>
         </li>
       </ul>
     </div>
@@ -158,4 +158,5 @@ section { display: grid; gap: .5rem; }
 label { display: grid; gap: .25rem; min-width: 0; }
 textarea, input { width: 100%; box-sizing: border-box; }
 ul { display: grid; gap: .35rem; padding: 0; list-style: none; }
+li button { max-width: 100%; overflow-wrap: anywhere; }
 </style>

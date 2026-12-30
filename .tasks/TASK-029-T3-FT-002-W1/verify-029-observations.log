@@ -18,7 +18,7 @@ package-lock versions matched=111 absent_optional=26
 
 [Stage build]
 ✓ 76 modules transformed.
-[32m✓ built in 593ms[39m
+✓ built in 593ms
 
 [Native invitation smoke]
   ✓  1 invite-relative.spec.ts:7:1 › FT-002-AC-005 · Приглашение из существующей и новой карточки (11.2s)
@@ -56,3 +56,7 @@ owned_cluster_removed=true
 [Browser artifact cleanup]
 checked_output_directories=6 raw_screenshots_or_traces_removed=0 remaining=0
 removed_owned_playwright_output_directories=6
+
+[Repository-wide Memory Bank check]
+mb-doctor FAIL (1 errors, 0 warnings, 2 info)
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-028-T3-FT-002-W1.task.json TASK-028-T3-FT-002-W1: .memory-bank/tasks/TASK-028-T3-FT-002-W1.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.

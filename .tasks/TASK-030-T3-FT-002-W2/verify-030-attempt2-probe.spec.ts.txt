@@ -1,0 +1,254 @@
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { run } from './browser-site'
+import type { components } from './src/record-api'
+
+for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900 }]) {
+  test('FT-002-AC-002 · Независимый выбор своей ссылки (' + viewport.width + ')', async ({ browser }, info) => {
+    test.setTimeout(90000)
+    const binary = info.outputPath('stage.test')
+    const cluster = info.outputPath('cluster.test')
+    execFileSync('go', ['-C', 'backend', 'test', '-c', '-o', binary, './cmd/rodnik'], { cwd: '..' })
+    execFileSync('go', ['-C', 'backend', 'test', '-c', '-o', cluster, './access'], { cwd: '..' })
+    const logins = Array.from({ length: 16 }, () => randomUUID())
+    const config = { ADMIN_LOGIN: randomUUID(), ADMIN_PASSWORD: randomUUID(), STAGE_LOGINS: logins.join(','), STAGE_PASSWORD: randomUUID() }
+    const headers = { 'X-Rodnik': '1' }
+    let socket = ''
+    await run(cluster, '', async directory => {
+      socket = directory
+      let treeId = '', cardId = '', own = '', other = ''
+      const earlier: string[] = []
+      let sentId = ''
+      let savedFamily = ''
+      const revokeButton = (page: Page, id: string) =>
+        page.getByRole('button', { name: 'Отозвать приглашение № ' + id, exact: true })
+      const cardName = 'Дедушка для отзыва'
+      let before: components['schemas']['FamilyTree']
+      const sql = (query: string) => execFileSync('psql',
+        ['-XAt', '-v', 'ON_ERROR_STOP=1', '-h', directory, '-p', '5432', '-d', 'postgres', '-c', query],
+        { encoding: 'utf8' }).trim()
+      const familySnapshot = () => ['family_trees', 'people', 'cards', 'tree_memberships',
+        'tree_bindings', 'parent_links', 'marriages'].map(table =>
+        sql("SELECT coalesce(jsonb_agg(to_jsonb(row) ORDER BY to_jsonb(row)::text)::text,'[]') FROM " + table + " row")
+      ).join('|')
+      expect(sql('SHOW data_directory') === directory + '/data').toBe(true)
+      expect(sql('SHOW listen_addresses')).toBe('')
+      const makeContext = async (origin: string) => {
+        const context = await browser.newContext({ viewport, hasTouch: viewport.width === 360, ignoreHTTPSErrors: true, serviceWorkers: 'block' })
+        await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
+        return context
+      }
+      const signIn = async (page: Page, origin: string, index: number) => {
+        await page.goto(origin + '/stage')
+        await page.getByLabel('Логин').fill(logins[index])
+        await page.getByLabel('Пароль').fill(config.STAGE_PASSWORD)
+        await page.getByRole('button', { name: 'Войти', exact: true }).click()
+        await expect(page.getByRole('searchbox')).toBeVisible()
+      }
+      const selectCard = async (page: Page) => {
+        await page.getByRole('searchbox').fill(cardName)
+        await page.getByRole('search').getByRole('button', { name: cardName }).click()
+      }
+      const list = async (context: BrowserContext, origin: string) => {
+        const result = await context.request.get(origin + '/api/access/invitations?' + new URLSearchParams({ treeId, cardId }))
+        expect(result.status()).toBe(200)
+        return result.json()
+      }
+      await run(binary, directory, async origin => {
+        const first = await makeContext(origin)
+        const second = await makeContext(origin)
+        try {
+          const page = await first.newPage()
+          await signIn(page, origin, 0)
+          treeId = ((await (await first.request.get(origin + '/api/tree')).json()).tree).treeId
+          const created = await first.request.post(origin + '/api/tree/cards', { headers, data: { treeId, name: cardName } })
+          expect(created.status()).toBe(200)
+          cardId = (await created.json()).card.id
+          await page.reload()
+          await selectCard(page)
+          await first.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+          for (let i = 0; i < 9; i++) {
+            if (i > 0) {
+              earlier.push(own)
+              await page.reload()
+              await selectCard(page)
+            }
+            const issued = page.waitForResponse(response => response.url().endsWith('/api/tree/invitations') && response.request().method() === 'POST')
+            await page.getByRole('button', { name: 'Пригласить', exact: true }).click()
+            const response = await issued
+            expect(response.status()).toBe(201)
+            const createdInvitation = await response.json() as { id: string; token: string }
+            own = createdInvitation.id
+            const expectedLink = origin + '/#' + createdInvitation.token
+            const text = await page.getByRole('textbox', { name: 'Текст приглашения', exact: true }).inputValue()
+            const link = await page.getByRole('textbox', { name: 'Одноразовая ссылка', exact: true }).inputValue()
+            expect(link === expectedLink && text.split('\n').includes(expectedLink)).toBe(true)
+            await page.getByRole('button', { name: 'Скопировать приглашение' }).click()
+            await expect(page.getByRole('status')).toContainText('Приглашение скопировано')
+            const copied = await page.evaluate(async () => await navigator.clipboard.readText())
+            expect(copied === text).toBe(true)
+            sentId = copied.match(/^Приглашение № ([a-f0-9-]+)$/m)?.[1] ?? ''
+            expect(sentId).toBe(own)
+            await expect(revokeButton(page, sentId)).toBeVisible()
+            const labels = await page.getByRole('button', { name: /^Отозвать приглашение №/ }).allTextContents()
+            expect(labels.at(-1)?.includes(sentId)).toBe(true)
+            if (earlier.length >= 2 && [...earlier, own].sort().at(-1) !== own) break
+          }
+          expect(earlier.length).toBeGreaterThanOrEqual(2)
+          expect([...earlier, own].sort().at(-1) !== own).toBe(true)
+          await signIn(await second.newPage(), origin, 1)
+          const secondIssued = await second.request.post(origin + '/api/tree/invitations', { headers, data: { treeId, cardId } })
+          expect(secondIssued.status()).toBe(201)
+          other = (await secondIssued.json()).id
+          expect(await list(first, origin)).toEqual([...earlier, own].sort())
+          expect(await list(second, origin)).toEqual([other])
+          expect((await second.request.post(origin + '/api/access/invitations/revoke', { headers, data: { id: own } })).status()).toBe(403)
+          expect(await list(first, origin)).toEqual([...earlier, own].sort())
+          before = (await (await first.request.get(origin + '/api/tree')).json()).tree
+          savedFamily = familySnapshot()
+        } finally {
+          await first.close()
+          await second.close()
+        }
+      }, config)
+      await run(binary, directory, async origin => {
+        const first = await makeContext(origin)
+        const second = await makeContext(origin)
+        try {
+          const page = await first.newPage()
+          await signIn(page, origin, 0)
+          await selectCard(page)
+          const revoke = revokeButton(page, sentId)
+          for (const id of earlier) await expect(revokeButton(page, id)).toBeVisible()
+          await expect(revoke).toBeVisible()
+          expect(await revoke.evaluate(button => button.scrollWidth <= button.clientWidth)).toBe(true)
+          const labels = await page.getByRole('button', { name: /^Отозвать приглашение №/ }).allTextContents()
+          expect(labels).toHaveLength(earlier.length + 1)
+          const beforePosition = earlier.length + 1
+          const afterPosition = labels.findIndex(label => label.includes(sentId)) + 1
+          expect(afterPosition).toBeGreaterThan(0)
+          expect(afterPosition).toBeLessThan(beforePosition)
+          const beforeIds = await list(first, origin)
+          expect(beforeIds).toEqual([...earlier, own].sort())
+          await expect(page.getByLabel('Одноразовая ссылка')).toHaveCount(0)
+          const revoked = page.waitForResponse(response => response.url().endsWith('/api/access/invitations/revoke'))
+          await revoke.click()
+          const response = await revoked
+          expect(response.request().postDataJSON()).toEqual({ id: own })
+          expect(response.status()).toBe(204)
+          await expect(revoke).toHaveCount(0)
+          for (const id of earlier) await expect(revokeButton(page, id)).toBeVisible()
+          expect(await list(first, origin)).toEqual([...earlier].sort())
+          expect((await (await first.request.get(origin + '/api/tree')).json()).tree).toEqual(before)
+          await signIn(await second.newPage(), origin, 1)
+          expect(await list(second, origin)).toEqual([other])
+          expect((await second.request.post(origin + '/api/access/logout', { headers })).status()).toBe(204)
+          expect((await second.request.post(origin + '/api/access/invitations/revoke', { headers, data: { id: other } })).status()).toBe(401)
+          console.log(viewport.width + 'x' + viewport.height + ' own=' + beforeIds.length
+            + ' order=' + beforePosition + '->' + afterPosition
+            + ' text_link=exact clipboard=exact selected_POST_ID=exact POST=204 foreign=403 logout=401 remaining_own=' + earlier.length
+            + ' remaining_peer=1 tree=equal')
+        } finally {
+          await first.close()
+          await second.close()
+        }
+      }, config)
+      expect(sql("SELECT state FROM invitations WHERE id='" + own + "'")).toBe('revoked')
+      expect(sql("SELECT state FROM invitations WHERE id='" + other + "'")).toBe('active')
+      for (const id of earlier) expect(sql("SELECT state FROM invitations WHERE id='" + id + "'")).toBe('active')
+      expect(familySnapshot() === savedFamily).toBe(true)
+      console.log('PostgreSQL selected=revoked others=active family_tables=equal')
+    })
+    expect(existsSync(socket)).toBe(false)
+  })
+}
+
+test('FT-002-AC-005 · Независимая проверка текста и буфера', async ({ browser }, info) => {
+  test.setTimeout(90000)
+  const binary = info.outputPath('access.test')
+  execFileSync('go', ['-C','backend','test','-c','-o',binary,'./access'], {cwd:'..'})
+  let socket = ''
+  await run(binary,'', async directory => {
+    socket = directory
+    const sql = (query: string) => execFileSync('psql',['-XAt','-v','ON_ERROR_STOP=1','-h',directory,'-p','5432','-d','postgres','-c',query], {encoding:'utf8'}).trim()
+    expect(sql('SHOW data_directory')).toBe(directory+'/data')
+    for (const mobile of [true,false]) {
+      await run(binary,directory,async address => {
+        const context = await browser.newContext({ viewport: mobile ? {width:360,height:740}:{width:1440,height:900}, ignoreHTTPSErrors:true, hasTouch:mobile, serviceWorkers:'block' })
+        try {
+          await context.route('**/*', route => new URL(route.request().url()).origin===address ? route.continue() : route.abort())
+          await context.addInitScript(() => {
+            Object.assign(window,{Telegram:{Login:{async auth(options: {nonce:string},done:(proof:object)=>void) {
+              const response=await fetch('/fake-login',{method:'POST',body:options.nonce})
+              done({id_token:await response.text()})
+            }}}})
+          })
+          const page=await context.newPage()
+          await page.goto(address)
+          await page.getByText('Войти через Telegram').click()
+          if (mobile) {
+            await page.getByRole('checkbox',{name:'Мне уже есть 14 лет'}).check()
+            await page.getByText('Создать аккаунт').click()
+            await page.getByLabel('Как вас зовут?').fill('Лола')
+            await page.getByText('Начать дерево').click()
+            await expect(page.getByRole('searchbox')).toBeVisible()
+            // Use an existing person as founder and the current account as member.
+            sql(`INSERT INTO accounts(telegram_id) VALUES(987654);
+              INSERT INTO people VALUES ('grand'),('founder');
+              INSERT INTO cards(id,tree_id,person_id,name) SELECT 'grand-card',tree_id,'grand','Дедушка' FROM tree_memberships;
+              INSERT INTO cards(id,tree_id,person_id,name) SELECT 'founder-card',tree_id,'founder','Основатель' FROM tree_memberships;
+              INSERT INTO tree_memberships SELECT (SELECT id FROM accounts WHERE telegram_id=987654),tree_id FROM tree_memberships;
+              INSERT INTO tree_bindings SELECT (SELECT id FROM accounts WHERE telegram_id=987654),tree_id,'founder' FROM tree_memberships LIMIT 1;`)
+            await page.reload()
+          }
+          const search=page.getByRole('searchbox')
+          await search.fill('Дедушка')
+          await page.getByRole('search').getByRole('button',{name:'Дедушка'}).click()
+          const invite=async (kind: string) => {
+            const responsePromise=page.waitForResponse(r=>r.url().endsWith('/api/tree/invitations') && r.request().method()==='POST')
+            await page.getByRole('button',{name:'Пригласить',exact:true}).click()
+            const response=await responsePromise
+            expect(response.status()).toBe(201)
+            const body=response.request().postDataJSON()
+            expect(Object.keys(body).sort()).toEqual(['cardId','treeId'])
+            const { id, token } = await response.json() as { id: string; token: string }
+            const linkField = page.getByRole('textbox', { name: 'Одноразовая ссылка', exact: true })
+            const textField = page.getByRole('textbox', { name: 'Текст приглашения', exact: true })
+            const copyButton = page.getByRole('button', { name: 'Скопировать приглашение', exact: true })
+            await expect(linkField).toBeVisible()
+            await expect(textField).toBeVisible()
+            await expect(copyButton).toBeVisible()
+            const expectedLink = address + '/#' + token
+            const expectedText = 'Привет! Присоединяйся к нашему семейному дереву RODNIK.\nПриглашение № ' + id + '\n' + expectedLink
+            expect(/^[A-Za-z0-9_-]{43}$/.test(token) && await linkField.inputValue() === expectedLink).toBe(true)
+            expect(await textField.inputValue() === expectedText).toBe(true)
+            await expect(page.getByRole('button', { name: 'Отозвать приглашение № ' + id, exact: true })).toBeVisible()
+            await context.grantPermissions(['clipboard-read','clipboard-write'], {origin:address})
+            await textField.focus()
+            await page.keyboard.press('Tab')
+            await expect(linkField).toBeFocused()
+            await page.keyboard.press('Tab')
+            await expect(copyButton).toBeFocused()
+            await copyButton.press('Enter')
+            await expect(page.getByRole('status')).toContainText('Приглашение скопировано')
+            expect(await page.evaluate(async expected => (await navigator.clipboard.readText()) === expected, expectedText)).toBe(true)
+            const hash = createHash('sha256').update(token).digest('hex')
+            expect(sql(`SELECT count(*) FROM invitations WHERE id='${id}' AND encode(token_hash,'hex')='${hash}' AND card_id='${body.cardId}' AND tree_id='${body.treeId}'`)).toBe('1')
+            console.log((mobile ? '360x740' : '1440x900') + ' ' + kind
+              + ' POST=201 labels=visible keyboard=Tab/Enter link=raw-exact text=exact clipboard=exact db_row=matched')
+          }
+          await invite('existing')
+          await page.getByLabel('Кого добавить?').selectOption('separate')
+          await page.getByLabel('Имя',{exact:true}).fill(mobile?'Бабушка':'Тётя')
+          await page.getByRole('button',{name:'Добавить человека',exact:true}).click()
+          await invite('new')
+        } finally { await context.close() }
+      }, undefined, 2)
+    }
+    expect(sql('SELECT count(*) FROM invitations')).toBe('4')
+  })
+  expect(existsSync(socket)).toBe(false)
+})

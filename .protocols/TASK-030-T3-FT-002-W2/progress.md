@@ -1,7 +1,38 @@
 # Ход
+
+## Ручная реализация
+
 - Manual implementation authorized: TASK-029 in_progress despite code commit, TASK-030 remains planned.
 - GET list checks current site session and membership via LockFounder+participation; filters sender_id, tree_id, card_id, purpose tree and state active; returns ID array, not token or hash. Foreign tree is 403; mismatched card inside own tree yields no rows, no facts disclosed or reverse call.
 - POST revoke uses existing strict one-field reader and Access transaction. Conditional UPDATE of sender/member tree/purpose/active returns one ID; absent row 403. Used/revoked/wrong purpose/other sender do not transition. No writes to family tables or migration; acceptance will serialize on same invitation row in TASK-032.
 - UI lists own IDs on opening component, waits while list/mutation pending, offers per-ID revoke, clears own generated link on successful revoke, handles session expiry and errors. Reload on reopen via keyed component. Russian labels. No recovery of secret.
 - Access HTTP malformed guard unit test, isolated Go integration fixture of both senders/families (used/interview/wrong user/logout/repeat), Playwright stage fictitious accounts mobile/wide with Go restart, SQL final state. Added smoke suite entries.
 - No actual RED/GREEN claim, no PG or browser integration run because AF_UNIX remains prohibited and owner authorized deferred integration. No external service calls/product deploy, no real data.
+
+## Передача в /verify · 2026-12-30
+
+- `/exe`: после закрытия TASK-029 принят handoff прежней ручной реализации, записана [попытка 1](context.md#execution-attempt), карточка переведена `ready -> in_progress`. Прежний статус и ограничение AF_UNIX выше описывают историческую среду.
+- В этой попытке изменены карточка и три файла протокола (`context.md`, `progress.md`, `handoff.md`). Изменений кода и запусков приложения в `/exe` не было. Исходный коммит ручной реализации `da3c5c3` включает также HTTP-адаптер и сгенерированный Go, конфигурацию и результат sqlc, серверный интеграционный тест. Эти файлы входят в тот же результат FT-002-AC-002. Путь записи идёт через «Доступ», изменения семейных таблиц не предусмотрены. Дополнительная граница записи карточкой не задана, запрещённая область не затронута.
+- Для `FT-002-AC-002` применён [метод владельца](../FT-002/plan.md#решение-владельца-2026-12-29): исторический RED отсутствует, общий итоговый прогон доступен для сверки. `/exe` сверил реестр, зависимость, ревизию плана, исходный коммит и список отличий от прогона. Независимое заключение следует из `/verify`. [Входной handoff](handoff.md#входной-handoff-для-verify)
+
+## Локальная проверка · 2026-12-30
+
+- accepted claim locator(s): .memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-002
+- Условие: после повторного открытия карточки только отправитель может отозвать свою неиспользованную ссылку. Карточка и состав семьи сохраняются.
+- skipped probes or gaps (if any): Фактического предреализационного RED нет. Владелец отменил отдельный RED-коммит и исторический повтор. [Решение владельца](../FT-002/plan.md#решение-владельца-2026-12-29)
+- GREEN observation and evidence: В Playwright при 360×740 и 1440×900 два участника получили по одному своему ID. Попытка второго участника отозвать ссылку первого дала 403, и ссылка осталась в списке отправителя. После перезапуска Go, нового входа и открытия карточки отправитель отозвал ту же ссылку с ответом 204. Его список стал пустым, второй участник сохранил свой ID. После выхода POST дал 401. В `TestRevokeInvitationFT002AC002` использованная запись, запись интервью и повторный отзыв дали 403. PostgreSQL подтвердил состояния `revoked` для своей ссылки, `active` для чужой, `used` для использованной и `active` для интервью. Снимки обеих семей до и после совпали, включая карточки, членство и привязки. Оба сценария отзыва прошли за 3,5 с и 3,7 с, общий smoke завершился с выходом 1 (20/29). [Парные наблюдения в протоколе](verification.md#наблюдаемые-результаты-по-ft-002-ac-002) · [Журнал Go/PostgreSQL](../../.tasks/FT-002/final-local-checks/go-test.log#L129) · [Журнал Playwright](../../.tasks/FT-002/final-local-checks/smoke.log#L27)
+
+## Попытка 2 · FT-002-AC-002
+
+- Основание повтора — [семантическая проба попытки 1](red-verification.md#существенное-замечание), где третья ссылка оказалась второй и осталась активной после 204. Прежние результаты по одной ссылке имеют статус supporting-only. Исторический RED отсутствует.
+- В `frontend/src/tree/InviteRelative.vue` и `frontend/src/stage.ts` копируемый текст и кнопка показывают полный ID из действующего контракта. Номер позиции исключён. По отдельно пересланному URL без текста и старым сообщениям без ID сопоставление недоступно. GET по-прежнему возвращает только ID, POST с ID выполняет «Доступ». Сеансы, полномочия, токены, хранение, граф зависимостей и API без изменений.
+- В `frontend/revoke-invitation.spec.ts` три выпуска одним отправителем, чтение номера из скопированного текста, новый сеанс после перезапуска Go, точный POST и проверка оставшихся ID и PostgreSQL. Все три файла указаны в карточке. Обновлены context, progress, handoff. Запрещённая область не затронута.
+- 2026-12-30, временная копия f583fe4 с тремя правками, локальные модули, подмены, одноразовые PostgreSQL с Goose. Для подготовки исправлены неполная копия docs/design и пути кэшей Go. `GOPROXY=file://$GOMODCACHE/cache/download go -C backend generate ./...` и `npm --prefix frontend run generate:api` прошли без изменений сгенерированных исходников. `go -C backend test -count=1 ./...` прошёл по всем пакетам, включая границы и проверку отказов и двух семей. `npm --prefix frontend run build:stage` прошла с vue-tsc.
+- GREEN по FT-002-AC-002. `npm --prefix frontend run test:smoke -- --grep 'FT-002-AC-00[25]' --workers=1 --trace=off` — 3/3 за 13,0 с. Копирование из существующей и новой карточки 3,2 с. Отзыв на 360×740 за 4,1 с (третья позиция), 1440×900 за 4,3 с (вторая позиция). Подпись помещается. В обоих случаях ID из сообщения совпал с ID выпуска и POST, ответ 204. Исчезла только выбранная строка. SQL подтвердил revoked у третьей, active у первых двух и чужой. Чужой отзыв 403, после выхода 401, дерево совпало. Кластеры удалены. Скриншоты и трассы не сохранялись.
+- Полный smoke в этом повторе не запускался. [Исторический общий результат](../../.tasks/FT-002/final-local-checks/summary.md) 20/29. Свежие браузерные результаты ограничены указанным фильтром.
+
+### Независимая проверка повтора · 2026-12-30
+
+- accepted claim locator(s): .memory-bank/features/FT-002-tree-invitation.md#FT-002-AC-002
+- RED observation and evidence: Фактический регрессионный отказ на исходниках попытки 1 перед исправлением. После нового открытия третья ссылка переместилась на вторую позицию. Прежняя кнопка № 3 отправила ID другой записи и получила 204. В PostgreSQL выбранная по замыслу ссылка осталась `active`, другая стала `revoked`. Исторического предреализационного RED по первоначальной реализации нет. [Локальная проба до исправления](red-verification.md#существенное-замечание) · [Решение владельца](../FT-002/plan.md#решение-владельца-2026-12-29)
+- GREEN observation and evidence: Независимая проба на 360×740 с touch и 1440×900 воспроизвела то же перемещение 3→2 после перезапуска и нового входа. Выбор по ID из реального буфера дал POST с этим точным ID и 204. Остальные две свои и одна чужая ссылки сохранились. Это подтверждено GET и PostgreSQL, снимки семейных таблиц совпали. Чужой POST дал 403, POST после выхода — 401. То же исправление прошло штатный целевой smoke. [Протокол попытки 2](verification.md#независимая-функциональная-проверка--попытка-2) · [Команды и наблюдения](../../.tasks/TASK-030-T3-FT-002-W2/verify-030-attempt2-observations.log)

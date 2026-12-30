@@ -1,0 +1,52 @@
+Checkout HEAD=f583fe45ce9fe0c1a20311fa75f35ecd4be73379
+HEAD:backend=59d3e6e2e656a67d66896c91868df0eb37e90068
+73a1b6a:backend=59d3e6e2e656a67d66896c91868df0eb37e90068
+tracked checkout files byte-for-byte equal to run copy: 246 (backend, frontend, docs/design)
+git diff --name-status 73a1b6a -- backend frontend docs/design:
+M	frontend/revoke-invitation.spec.ts
+M	frontend/src/stage.ts
+M	frontend/src/tree/InviteRelative.vue
+SHA-256 input files:
+bbb17774d46a080e76041dc01ed0448b1fc10c66b12e4cbcef8fdcf37f844efb  frontend/revoke-invitation.spec.ts
+c0f737df8d8f458576f085ccfeff39ce0fc9c3dab1f758b7916fb9ed547d51ab  frontend/invite-relative.spec.ts
+c8cb3bbf0f6a680e3943b9954c65cec0f51047c90596690d2dd2c14b36c0bbec  frontend/src/stage.ts
+144aae420dd7a3d10a7044805e4f84a3082a448ce6bfd8d4b30ebc9c668c9b24  frontend/src/tree/InviteRelative.vue
+8f8b69539ddc2e426c69f32ed14a240f64de36bb4353791afe2176c7fbac9168  frontend/package-lock.json
+a5e2c55b182d0e9821744e838a835c47a957cb18e6097e48ed7786c0a94409e4  verify-030-attempt2-probe.spec.ts.txt
+Runtime: Go 1.25.5, PostgreSQL 18.7, Node 22.22.1, npm 9.2.0, Playwright 1.62.1, Chromium headless 151.0.7922.34.
+Cwd: clean temporary source snapshot from git archive HEAD plus the three working-tree changes above. Browser commands run offline against local caches.
+Browser: loopback HTTPS, 360x740 touch and 1440x900, Unix socket, synthetic fixtures, no external origins used.
+go/sqlc generation and full Go suite reused from the common run; no backend delta.
+Frontend build-stage completed; regenerated record-api.d.ts byte-equal to checkout.
+
+check	started_utc	exit_code	duration_ms	command
+stage	2026-12-30T04:22:35Z	0	5337	npm --prefix frontend run build:stage 
+independent	2026-12-30T04:23:51Z	0	16039	bash -c cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ test\ verify030-attempt2.spec.ts\ --workers=1\ --trace=off\ --reporter=list\ --output\ \"\$1\" _ $RUN/independent-output 
+api	2026-12-30T04:24:14Z	0	1847	npm --prefix frontend run generate:api 
+stock	2026-12-30T04:24:16Z	0	13539	npm --prefix frontend run test:smoke -- --grep FT-002-AC-00\[25\] --workers=1 --trace=off --output $RUN/stock-output
+
+[ independent ]
+360x740 own=3 order=3->2 text_link=exact clipboard=exact selected_POST_ID=exact POST=204 foreign=403 logout=401 remaining_own=2 remaining_peer=1 tree=equal
+PostgreSQL selected=revoked others=active family_tables=equal
+  ✓  1 verify030-attempt2.spec.ts:10:3 › FT-002-AC-002 · Независимый выбор своей ссылки (360) (5.4s)
+1440x900 own=3 order=3->2 text_link=exact clipboard=exact selected_POST_ID=exact POST=204 foreign=403 logout=401 remaining_own=2 remaining_peer=1 tree=equal
+PostgreSQL selected=revoked others=active family_tables=equal
+  ✓  2 verify030-attempt2.spec.ts:10:3 › FT-002-AC-002 · Независимый выбор своей ссылки (1440) (4.4s)
+360x740 existing POST=201 labels=visible keyboard=Tab/Enter link=raw-exact text=exact clipboard=exact db_row=matched
+360x740 new POST=201 labels=visible keyboard=Tab/Enter link=raw-exact text=exact clipboard=exact db_row=matched
+1440x900 existing POST=201 labels=visible keyboard=Tab/Enter link=raw-exact text=exact clipboard=exact db_row=matched
+1440x900 new POST=201 labels=visible keyboard=Tab/Enter link=raw-exact text=exact clipboard=exact db_row=matched
+  ✓  3 verify030-attempt2.spec.ts:169:1 › FT-002-AC-005 · Независимая проверка текста и буфера (3.1s)
+  3 passed (15.0s)
+
+[ stock ]
+  ✓  1 invite-relative.spec.ts:7:1 › FT-002-AC-005 · Приглашение из существующей и новой карточки (3.3s)
+Third invitation position after reopening: 1
+third invitation revoked, first two active, other active, family tree unchanged after Go restart
+  ✓  2 revoke-invitation.spec.ts:9:3 › FT-002-AC-002 · Отзыв своего приглашения (360) (4.1s)
+Third invitation position after reopening: 1
+third invitation revoked, first two active, other active, family tree unchanged after Go restart
+  ✓  3 revoke-invitation.spec.ts:9:3 › FT-002-AC-002 · Отзыв своего приглашения (1440) (4.2s)
+  3 passed (13.2s)
+
+Cleanup: screenshots=0, raw/compressed traces=0, remaining PG clusters=0. Both Playwright output directories and the verifier temporary source copy removed.

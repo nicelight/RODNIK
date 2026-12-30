@@ -14,3 +14,4 @@ probe029	2026-12-30T03:56:07Z	1	2625	npm --prefix frontend exec --offline -- pla
 probe029-frontend	2026-12-30T03:56:26Z	0	8439	bash -c cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ test\ verify029.probe.spec.ts\ --workers=1\ --trace=off\ --output\ \"\$1\"\ --reporter=list _ /tmp/rodnik-verify029.LNsEHX/probe-frontend-output 
 go-target-complete	2026-12-30T03:56:34Z	0	3221	go -C backend test -count=1 -run \^Test\(CreateInvitationFT002AC005\|ModuleImportsFT001AC013\|Isolation\)\$ -v ./... 
 runtime	2026-12-30T03:57:07Z	0	958	bash -c node\ --version\ \&\&\ npm\ --version\ \&\&\ psql\ --version\ \&\&\ initdb\ --version\ \&\&\ cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ --version\ \&\&\ \"\$PLAYWRIGHT_BROWSERS_PATH/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell\"\ --version 
+mb-doctor-strict	2026-12-30T03:59:42Z	1	411	node .memory-bank/scripts/mb-doctor.mjs --strict [checkout проекта]

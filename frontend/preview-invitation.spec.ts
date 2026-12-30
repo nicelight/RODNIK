@@ -69,8 +69,15 @@ for (const mobile of [true, false]) test('FT-002-AC-006 · Предпросмо�
        expect(sql("SELECT state FROM invitations WHERE id='preview'")).toBe('active')
        expect(sql("SELECT count(*) FROM tree_memberships")).toBe('1')
        sql("UPDATE cards SET gender=NULL,thumbnail_key=NULL WHERE id='l'")
+       const originalDocument = await page.evaluateHandle(() => document)
+       let previewRequests = 0
+       page.on('request', request => {
+         if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/tree/invitations/preview') previewRequests++
+       })
        await page.goto(link)
        await expect(preview).toContainText('Лола приглашает вас добавить себя в родословную вашей семьи. Это приглашение для вас?')
+       expect(await originalDocument.evaluate(doc => doc === document && !location.hash)).toBe(true)
+       expect(previewRequests).toBe(1)
        await expect(preview.getByRole('img')).toHaveCount(0)
        await page.evaluate(()=>{const channel=new BroadcastChannel('rodnik-logout');channel.postMessage('login');channel.close()})
        await expect(preview).toHaveCount(0)

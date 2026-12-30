@@ -19,6 +19,10 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900 
     await run(cluster, '', async directory => {
       socket = directory
       let treeId = '', cardId = '', own = '', other = ''
+      const earlier: string[] = []
+      let sentId = ''
+      const revokeButton = (page: Page, id: string) =>
+        page.getByRole('button', { name: 'Отозвать приглашение № ' + id, exact: true })
       const cardName = 'Дедушка для отзыва'
       let before: components['schemas']['FamilyTree']
       const makeContext = async (origin: string) => {
@@ -54,20 +58,33 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900 
           cardId = (await created.json()).card.id
           await page.reload()
           await selectCard(page)
-          const issued = page.waitForResponse(response => response.url().endsWith('/api/tree/invitations') && response.request().method() === 'POST')
-          await page.getByRole('button', { name: 'Пригласить', exact: true }).click()
-          const response = await issued
-          expect(response.status()).toBe(201)
-          own = (await response.json()).id
-          await expect(page.getByRole('button', { name: 'Отозвать приглашение 1' })).toBeVisible()
+          await first.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+          for (let i = 0; i < 3; i++) {
+            if (i > 0) {
+              earlier.push(own)
+              await page.reload()
+              await selectCard(page)
+            }
+            const issued = page.waitForResponse(response => response.url().endsWith('/api/tree/invitations') && response.request().method() === 'POST')
+            await page.getByRole('button', { name: 'Пригласить', exact: true }).click()
+            const response = await issued
+            expect(response.status()).toBe(201)
+            own = (await response.json()).id
+            await page.getByRole('button', { name: 'Скопировать приглашение' }).click()
+            await expect(page.getByRole('status')).toContainText('Приглашение скопировано')
+            sentId = await page.evaluate(async () =>
+              (await navigator.clipboard.readText()).match(/Приглашение № ([a-f0-9-]+)/)?.[1] ?? '')
+            expect(sentId).toBe(own)
+            await expect(revokeButton(page, sentId)).toBeVisible()
+          }
           await signIn(await second.newPage(), origin, 1)
           const secondIssued = await second.request.post(origin + '/api/tree/invitations', { headers, data: { treeId, cardId } })
           expect(secondIssued.status()).toBe(201)
           other = (await secondIssued.json()).id
-          expect(await list(first, origin)).toEqual([own])
+          expect(await list(first, origin)).toEqual([...earlier, own].sort())
           expect(await list(second, origin)).toEqual([other])
           expect((await second.request.post(origin + '/api/access/invitations/revoke', { headers, data: { id: own } })).status()).toBe(403)
-          expect(await list(first, origin)).toEqual([own])
+          expect(await list(first, origin)).toEqual([...earlier, own].sort())
           before = (await (await first.request.get(origin + '/api/tree')).json()).tree
         } finally {
           await first.close()
@@ -81,14 +98,22 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900 
           const page = await first.newPage()
           await signIn(page, origin, 0)
           await selectCard(page)
-          const revoke = page.getByRole('button', { name: 'Отозвать приглашение 1' })
+          const revoke = revokeButton(page, sentId)
+          for (const id of earlier) await expect(revokeButton(page, id)).toBeVisible()
           await expect(revoke).toBeVisible()
+          expect(await revoke.evaluate(button => button.scrollWidth <= button.clientWidth)).toBe(true)
+          const labels = await page.getByRole('button', { name: /^Отозвать приглашение №/ }).allTextContents()
+          expect(labels).toHaveLength(3)
+          console.log('Third invitation position after reopening:', labels.findIndex(label => label.includes(sentId)) + 1)
           await expect(page.getByLabel('Одноразовая ссылка')).toHaveCount(0)
           const revoked = page.waitForResponse(response => response.url().endsWith('/api/access/invitations/revoke'))
           await revoke.click()
-          expect((await revoked).status()).toBe(204)
+          const response = await revoked
+          expect(response.request().postDataJSON()).toEqual({ id: own })
+          expect(response.status()).toBe(204)
           await expect(revoke).toHaveCount(0)
-          expect(await list(first, origin)).toEqual([])
+          for (const id of earlier) await expect(revokeButton(page, id)).toBeVisible()
+          expect(await list(first, origin)).toEqual([...earlier].sort())
           expect((await (await first.request.get(origin + '/api/tree')).json()).tree).toEqual(before)
           await signIn(await second.newPage(), origin, 1)
           expect(await list(second, origin)).toEqual([other])
@@ -103,7 +128,8 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 1440, height: 900 
       expect(sql('SHOW data_directory')).toBe(directory + '/data')
       expect(sql("SELECT state FROM invitations WHERE id='" + own + "'")).toBe('revoked')
       expect(sql("SELECT state FROM invitations WHERE id='" + other + "'")).toBe('active')
-      console.log('own invitation revoked, other active, family tree unchanged after Go restart')
+      for (const id of earlier) expect(sql("SELECT state FROM invitations WHERE id='" + id + "'")).toBe('active')
+      console.log('third invitation revoked, first two active, other active, family tree unchanged after Go restart')
     })
     expect(existsSync(socket)).toBe(false)
   })

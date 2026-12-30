@@ -3,7 +3,7 @@ import StageSignIn from './StageSignIn.vue'
 import FamilyTree from '../tree/FamilyTree.vue'
 import TreeInvitation from './TreeInvitation.vue'
 import InvitationFeedback from './InvitationFeedback.vue'
-import { takeInvitation } from './invitationToken'
+import { captureInvitation, takeInvitation } from './invitationToken'
 import { invitationProblemKey, reportInvitationIssue } from './invitationIssues'
 import { usePresenceHeartbeat } from './presenceHeartbeat'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
@@ -179,7 +179,22 @@ async function invitationExpired(key?:string) {
   await prepare(true)
   if(current(revision))message.value=t('sessionChanged')
 }
-onMounted(()=>prepare())
+function reopenInvitation() {
+  captureInvitation()
+  const token = takeInvitation()
+  if (!token) return
+  // A fresh preview checks the session itself. Keep the active heartbeat.
+  const openFromTree = screen.value === 'account' && !invitationToken.value
+  invitationToken.value = token
+  if (!openFromTree) void prepare()
+}
+
+onMounted(() => {
+  // Consume same-document fragments before Vue Router records the URL.
+  window.addEventListener('popstate', reopenInvitation, true)
+  void prepare()
+})
+onBeforeUnmount(() => window.removeEventListener('popstate', reopenInvitation, true))
 </script>
 
 <template>
