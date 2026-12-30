@@ -1,0 +1,16 @@
+check	started_utc	exit_code	duration_ms	command_from_run_copy
+types	2026-12-30T03:51:55Z	0	1515	npm --prefix frontend run generate:api 
+stage	2026-12-30T03:51:57Z	2	5533	npm --prefix frontend run build:stage 
+stage-with-design	2026-12-30T03:52:18Z	1	6972	npm --prefix frontend run build:stage 
+stage-full-copy	2026-12-30T03:52:53Z	0	6173	npm --prefix frontend run build:stage 
+smoke029	2026-12-30T03:53:00Z	1	3946	npm --prefix frontend run test:smoke -- --grep FT-002-AC-005 --workers=1 --trace=off --output /tmp/rodnik-verify029.LNsEHX/smoke-output 
+go-target	2026-12-30T03:54:04Z	126	4	go -C backend test -count=1 -run \^Test\(CreateInvitationFT002AC005\|ModuleImportsFT001AC013\|Isolation\)\$ -v ./... 
+smoke029-retry	2026-12-30T03:54:35Z	1	2933	npm --prefix frontend run test:smoke -- --grep FT-002-AC-005 --workers=1 --trace=off --output /tmp/rodnik-verify029.LNsEHX/smoke-retry-output 
+go-target-retry	2026-12-30T03:54:49Z	1	29	go -C backend test -count=1 -run \^Test\(CreateInvitationFT002AC005\|ModuleImportsFT001AC013\|Isolation\)\$ -v ./... 
+smoke029-local-cache	2026-12-30T03:55:12Z	1	3228	npm --prefix frontend run test:smoke -- --grep FT-002-AC-005 --workers=1 --trace=off --output /tmp/rodnik-verify029.LNsEHX/smoke-current-output 
+go-version	2026-12-30T03:55:53Z	0	5	go version 
+smoke029-complete	2026-12-30T03:55:53Z	0	13811	npm --prefix frontend run test:smoke -- --grep FT-002-AC-005 --workers=1 --trace=off --output /tmp/rodnik-verify029.LNsEHX/smoke-complete-output 
+probe029	2026-12-30T03:56:07Z	1	2625	npm --prefix frontend exec --offline -- playwright test verify029.probe.spec.ts --workers=1 --trace=off --output /tmp/rodnik-verify029.LNsEHX/probe-output --reporter=list 
+probe029-frontend	2026-12-30T03:56:26Z	0	8439	bash -c cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ test\ verify029.probe.spec.ts\ --workers=1\ --trace=off\ --output\ \"\$1\"\ --reporter=list _ /tmp/rodnik-verify029.LNsEHX/probe-frontend-output 
+go-target-complete	2026-12-30T03:56:34Z	0	3221	go -C backend test -count=1 -run \^Test\(CreateInvitationFT002AC005\|ModuleImportsFT001AC013\|Isolation\)\$ -v ./... 
+runtime	2026-12-30T03:57:07Z	0	958	bash -c node\ --version\ \&\&\ npm\ --version\ \&\&\ psql\ --version\ \&\&\ initdb\ --version\ \&\&\ cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ --version\ \&\&\ \"\$PLAYWRIGHT_BROWSERS_PATH/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell\"\ --version 

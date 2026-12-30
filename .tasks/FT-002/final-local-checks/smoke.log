@@ -1,0 +1,79 @@
+Выборка браузерного прогона. Строки тестов, итог и безопасные измерения.
+
+Running 29 tests using 2 workers
+existing card and membership persisted after restart; repeat did not consume again
+  ✓   2 accept-invitation.spec.ts:6:37 › FT-002-AC-001 / AC-010 · Принятие приглашения mobile/lost response (3.0s)
+  ✓   1 add-relative.spec.ts:7:1 › FT-001-AC-014 · Три поколения через безымянную карточку (4.7s)
+existing card and membership persisted after restart; repeat did not consume again
+  ✓   3 accept-invitation.spec.ts:6:37 › FT-002-AC-001 / AC-010 · Принятие приглашения wide/existing account (2.2s)
+  ✓   4 admin-counts.spec.ts:7:1 › FT-001-AC-019 · Онлайн и зарегистрированные (4.1s)
+  ✓   6 admin-lists.spec.ts:7:1 › FT-001-AC-020 · страницы аккаунтов и отзыв доступа (5.7s)
+  ✓   7 admin-sign-in.spec.ts:7:1 › FT-001-AC-017 · Прямая ссылка, отказ, перезапуск Go и выход (2.7s)
+  ✓   8 first-parent.spec.ts:7:1 › FT-001-AC-001 · Первая связь на телефоне и после входа на компьютере (2.9s)
+  ✘   9 invitation-feedback.spec.ts:7:36 › FT-002-AC-013 · добровольное обращение mobile (8.0s)
+  ✘  10 invitation-feedback.spec.ts:7:36 › FT-002-AC-013 · добровольное обращение wide (8.6s)
+  ✘  11 invitation-issues.spec.ts:6:36 › FT-002-AC-011 · журнал клиентских и серверных ошибок mobile (7.1s)
+  ✘  12 invitation-issues.spec.ts:6:36 › FT-002-AC-011 · журнал клиентских и серверных ошибок wide (7.1s)
+  ✘  13 invite-relative.spec.ts:7:1 › FT-002-AC-005 · Приглашение из существующей и новой карточки (2.3s)
+  ✓  14 link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · поиск (2.4s)
+  ✓  15 link-relatives.spec.ts:9:40 › FT-001-AC-003 · Связать готовые карточки · ветвь (2.2s)
+  ✓  16 person-name.spec.ts:7:1 › FT-001-AC-002 · Уточнение имени и сохранение ввода (2.9s)
+  ✓  17 presence-heartbeat.spec.ts:6:1 › FT-001-AC-018 · Маячки в двух вкладках (2.4s)
+  ✘  18 preview-invitation.spec.ts:6:37 › FT-002-AC-006 · Предпросмотр, отмена и отзыв mobile (6.9s)
+  ✘  19 preview-invitation.spec.ts:6:37 › FT-002-AC-006 · Предпросмотр, отмена и отзыв wide (7.2s)
+  ✓  20 record-smoke.spec.ts:48:1 › REQ-000 · Чтение на экране после перезапуска Go (1.4s)
+  ✓  21 relative-search.spec.ts:9:1 › FT-001-AC-016 · Имя и вариант в свёрнутой ветви и смена аккаунта (3.2s)
+  ✓  22 relative-search.spec.ts:171:1 › FT-001-AC-016 · Отказ маячка закрывает только текущую выдачу (386ms)
+own invitation revoked, other active, family tree unchanged after Go restart
+  ✓  23 revoke-invitation.spec.ts:9:3 › FT-002-AC-002 · Отзыв своего приглашения (360) (3.5s)
+  ✘   5 admin-invitation-issues.spec.ts:8:3 › FT-002-AC-012 · Журнал приглашений (360) (1.5m)
+own invitation revoked, other active, family tree unchanged after Go restart
+  ✓  24 revoke-invitation.spec.ts:9:3 › FT-002-AC-002 · Отзыв своего приглашения (1440) (3.7s)
+  ✓  25 stage-sign-in.spec.ts:8:1 › Stage · Смена семьи, поиск, карточка и статистика (3.6s)
+  ✓  27 start-tree.spec.ts:7:1 › FT-001-AC-013 · Одна карточка после потери ответа и входа на компьютере (2.9s)
+age rejection HTTP 400; accounts=0 bindings=0 sessions=0
+age rejection HTTP 400; accounts=0 bindings=0 sessions=0
+confirmed age: accounts=1 bindings=1 sessions=1
+repeat login after restart: accounts=1 bindings=1 sessions=2
+  ✓  28 telegram-sign-in.spec.ts:7:1 › FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (320x640) (2.2s)
+age rejection HTTP 400; accounts=0 bindings=0 sessions=0
+age rejection HTTP 400; accounts=0 bindings=0 sessions=0
+confirmed age: accounts=1 bindings=1 sessions=1
+repeat login after restart: accounts=1 bindings=1 sessions=2
+  ✓  29 telegram-sign-in.spec.ts:7:1 › FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (1440x900) (2.2s)
+  ✘  26 admin-invitation-issues.spec.ts:8:3 › FT-002-AC-012 · Журнал приглашений (1440) (1.5m)
+  1) admin-invitation-issues.spec.ts:8:3 › FT-002-AC-012 · Журнал приглашений (360) ────────────────
+    Test timeout of 90000ms exceeded.
+  2) admin-invitation-issues.spec.ts:8:3 › FT-002-AC-012 · Журнал приглашений (1440) ───────────────
+    Test timeout of 90000ms exceeded.
+  3) invitation-feedback.spec.ts:7:36 › FT-002-AC-013 · добровольное обращение mobile ──────────────
+        at $RUN/source/frontend/invitation-feedback.spec.ts:94:27
+        at $RUN/source/frontend/invitation-feedback.spec.ts:17:3
+        at $RUN/source/frontend/invitation-feedback.spec.ts:14:2
+  4) invitation-feedback.spec.ts:7:36 › FT-002-AC-013 · добровольное обращение wide ────────────────
+        at $RUN/source/frontend/invitation-feedback.spec.ts:94:27
+        at $RUN/source/frontend/invitation-feedback.spec.ts:17:3
+        at $RUN/source/frontend/invitation-feedback.spec.ts:14:2
+  5) invitation-issues.spec.ts:6:36 › FT-002-AC-011 · журнал клиентских и серверных ошибок mobile ──
+        at $RUN/source/frontend/invitation-issues.spec.ts:47:27
+        at $RUN/source/frontend/invitation-issues.spec.ts:13:3
+        at $RUN/source/frontend/invitation-issues.spec.ts:11:2
+  6) invitation-issues.spec.ts:6:36 › FT-002-AC-011 · журнал клиентских и серверных ошибок wide ────
+        at $RUN/source/frontend/invitation-issues.spec.ts:47:27
+        at $RUN/source/frontend/invitation-issues.spec.ts:13:3
+        at $RUN/source/frontend/invitation-issues.spec.ts:11:2
+  7) invite-relative.spec.ts:7:1 › FT-002-AC-005 · Приглашение из существующей и новой карточки ────
+        at invite ($RUN/source/frontend/invite-relative.spec.ts:59:78)
+        at $RUN/source/frontend/invite-relative.spec.ts:67:11
+        at $RUN/source/frontend/invite-relative.spec.ts:17:7
+        at $RUN/source/frontend/invite-relative.spec.ts:12:3
+  8) preview-invitation.spec.ts:6:37 › FT-002-AC-006 · Предпросмотр, отмена и отзыв mobile ─────────
+        at $RUN/source/frontend/preview-invitation.spec.ts:73:30
+        at $RUN/source/frontend/preview-invitation.spec.ts:13:5
+        at $RUN/source/frontend/preview-invitation.spec.ts:11:3
+  9) preview-invitation.spec.ts:6:37 › FT-002-AC-006 · Предпросмотр, отмена и отзыв wide ───────────
+        at $RUN/source/frontend/preview-invitation.spec.ts:73:30
+        at $RUN/source/frontend/preview-invitation.spec.ts:13:5
+        at $RUN/source/frontend/preview-invitation.spec.ts:11:3
+  9 failed
+  20 passed (3.2m)

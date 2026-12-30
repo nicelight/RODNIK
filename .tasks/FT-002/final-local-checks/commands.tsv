@@ -1,0 +1,31 @@
+check	started_utc	exit_code	duration_ms	command
+go-version	2026-12-30T03:32:08Z	0	34	go version 
+sqlc-version	2026-12-30T03:32:08Z	0	202	sqlc version 
+node-version	2026-12-30T03:32:09Z	0	29	node --version 
+npm-version	2026-12-30T03:32:09Z	0	372	npm --version 
+initdb-version	2026-12-30T03:32:09Z	0	8	initdb --version 
+pg-ctl-version	2026-12-30T03:32:09Z	0	6	pg_ctl --version 
+psql-version	2026-12-30T03:32:09Z	0	9	psql --version 
+npm-ci	2026-12-30T03:32:09Z	0	1970	npm --prefix frontend ci 
+playwright-version	2026-12-30T03:32:11Z	0	1057	bash -c cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ --version 
+chromium-install	2026-12-30T03:32:12Z	0	1104	bash -c cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ install\ chromium 
+chromium-version	2026-12-30T03:32:13Z	0	29	$RUN/browsers/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell --version 
+go-generate	2026-12-30T03:32:13Z	0	37606	go -C backend generate ./... 
+api-generate	2026-12-30T03:32:51Z	0	1200	npm --prefix frontend run generate:api 
+stage-build	2026-12-30T03:32:52Z	0	5621	npm --prefix frontend run build:stage 
+production-build	2026-12-30T03:32:58Z	0	5185	npm --prefix frontend run build 
+smoke-binary	2026-12-30T03:33:10Z	1	81	go -C backend build -o rodnik ./cmd/rodnik
+smoke-binary-retry	2026-12-30T03:33:22Z	0	895	go -C backend build -buildvcs=false -o rodnik ./cmd/rodnik
+go-test	2026-12-30T03:33:03Z	0	38799	go -C backend test -count=1 -v ./... 
+browser-probe-binary	2026-12-30T03:35:59Z	0	647	go -C backend test -c -o "$RUN/work/probe-access.test" ./access
+browser-probe	2026-12-30T03:36:00Z	0	3109	node "$RUN/browser-probe.cjs" "$RUN/work/probe-access.test"
+smoke	2026-12-30T03:33:42Z	1	190237	npm --prefix frontend run test:smoke -- --workers=2 
+admin-probe-binary	2026-12-30T03:37:12Z	0	980	go -C backend test -c -o "$RUN/work/probe-admin.test" ./cmd/rodnik
+admin-probe	2026-12-30T03:37:13Z	0	2151	node "$RUN/admin-probe.cjs" "$RUN/work/probe-access.test" "$RUN/work/probe-admin.test"
+tree	2026-12-30T03:36:52Z	1	34218	npm --prefix frontend run test:tree -- --workers=2 
+unit	2026-12-30T03:37:26Z	0	1795	bash -c cd\ frontend\ \&\&\ npx\ --no-install\ vitest\ run\ src 
+mb-doctor	2026-12-30T03:37:28Z	0	468	node .memory-bank/scripts/mb-doctor.mjs --strict 
+diff-check	2026-12-30T03:37:28Z	0	265	env GIT_INDEX_FILE=$RUN/index git --git-dir=/home/serg/Projects/RODNIK/.git --work-tree=$RUN/source diff --check 
+tracked-diff	2026-12-30T03:37:29Z	0	11	env GIT_INDEX_FILE=$RUN/index git --git-dir=/home/serg/Projects/RODNIK/.git --work-tree=$RUN/source diff --exit-code 
+age-only	2026-12-30T03:37:48Z	0	7463	npm --prefix frontend run test:smoke -- --grep FT-002-AC-003 --workers=1 --output $RUN/age-output 
+tree-isolated	2026-12-30T03:37:55Z	1	19849	bash -c cd\ frontend\ \&\&\ npx\ --no-install\ playwright\ test\ group-drag.spec.ts\ --grep\ \"касание\ no-preference\"\ --workers=1\ --repeat-each=3\ --output\ \"\$1\"\ --reporter=list _ $RUN/tree-output 

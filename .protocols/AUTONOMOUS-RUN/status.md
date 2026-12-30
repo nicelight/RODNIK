@@ -1,6 +1,22 @@
+# FT-002 · /autopilot · 2026-12-30
+
+STATE: RUNNING
+
+Владелец остановил дублирующий тред и поручил продолжить в текущем. Предыдущий Sol остановился на подготовке инструментов, итоговых артефактов локального прогона нет. Возобновляем с `/verify TASK-028-T3-FT-002-W1`.
+
+Объём: восемь T3-карточек FT-002 из [реестра](../../.memory-bank/tasks/index.json). На старте 028/029 в работе, 030–035 запланированы с уже реализованным кодом. Foundation TASK-005 закрыт, ревизия Backbone и плана 2. Порядок закрытия последовательный. Проверки выполняет Sol 6.2 xhigh в независимых контекстах, исправления при подтверждённой необходимости — Astra 6.3 medium. Общий локальный прогон повторно используется как доказательство по карточкам. Исторический RED не воспроизводится по [решению владельца](../FT-002/plan.md), фактический RED не заявляется. HEAD 73a1b6a включает исходники проверяемого дерева a50f5e8 (локальный коммит 680a900).
+
+- max_retries_per_task: 2, TASK-029 — первый повтор после воспроизведённого сбоя копирования
+- max_consecutive_failures: 3, подряд 1
+- max_open_blockers: 3, открыто 0
+- current task: TASK-029-T3-FT-002-W1
+- current stage: verify
+- last durable child verdict/handoff: [TASK-028 закрыта](../../.memory-bank/tasks/TASK-028-T3-FT-002-W1.task.json). Astra передал [исправление TASK-029](../TASK-029-T3-FT-002-W1/handoff.md) после [подтверждённого дефекта копирования](../../.tasks/FT-002/final-local-checks/summary.md#копируемый-текст--029).
+- next action: /verify TASK-029-T3-FT-002-W1
+
 # FT-001 · /autopilot · 2026-12-29
 
-STATE: SUCCESS
+Результат: SUCCESS
 
 [Foundation W1](../TASK-005-T3-FT-000-W1/handoff.md) завершён, [итоговая задача](../../.memory-bank/tasks/TASK-005-T3-FT-000-W1.task.json) закрыта. [План](../../.memory-bank/tasks/plans/IMPL-FT-001.md) и [Backbone](../../.memory-bank/spec-backbone.md#global-backbone-status) на ревизии 2. [Ревью плана с учётом TASK-027](../../.tasks/TASK-MB-REVIEW-TASKS-PLAN/TASK-MB-REVIEW-TASKS-PLAN-S-TASKS-FT-001-final-report-docs-01.md) APPROVE. mb-doctor --strict прошёл.
 

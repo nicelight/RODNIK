@@ -1,0 +1,58 @@
+[Toolchain]
+go version go1.25.5 linux/amd64
+
+[Runtime]
+v22.22.1
+9.2.0
+psql (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+initdb (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+Version 1.62.1
+Google Chrome for Testing 151.0.7922.34
+
+[Frontend dependencies]
+package-lock versions matched=111 absent_optional=26
+
+[OpenAPI frontend types]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [135.1ms]
+
+[Stage build]
+✓ 76 modules transformed.
+[32m✓ built in 593ms[39m
+
+[Native invitation smoke]
+  ✓  1 invite-relative.spec.ts:7:1 › FT-002-AC-005 · Приглашение из существующей и новой карточки (11.2s)
+  1 passed (12.6s)
+
+[Independent invitation probe]
+360x740 existing POST=201 link_fragment=exact text=exact clipboard=exact db_row=matched
+360x740 new POST=201 link_fragment=exact text=exact clipboard=exact db_row=matched
+360x740 cards|links|bindings|invitations 4|1|2|0 -> 5|1|2|2
+1440x900 existing POST=201 link_fragment=exact text=exact clipboard=exact db_row=matched
+1440x900 new POST=201 link_fragment=exact text=exact clipboard=exact db_row=matched
+1440x900 cards|links|bindings|invitations 5|1|2|2 -> 6|1|2|4
+before_restart cards|links|bindings|invitations=6|1|2|4 foreign_card=403 foreign_tree=403 occupied=403 extra_field=400 anonymous=401 write_error=503 snapshots=equal unique_hashes=4 token_columns=1
+after_restart pgx_sqlc_read=4/4 snapshot=equal logout=204 reuse_revoked_session=401 snapshot_after_denial=equal
+https_loopback_instances=3 isolation=0700+unix_socket+no_tcp
+owned_cluster_removed=true
+  ✓  1 verify029.probe.spec.ts:13:1 › FT-002-AC-005 · независимая проверка выпуска и хранения (6.0s)
+  1 passed (7.1s)
+
+[Go and PostgreSQL]
+--- PASS: TestModuleImportsFT001AC013 (0.01s)
+2026/12/30 03:56:36 goose: successfully migrated database to version: 11
+2026/12/30 03:56:37 goose: successfully migrated database to version: 6
+2026/12/30 03:56:37 goose: successfully migrated database to version: 11
+--- PASS: TestCreateInvitationFT002AC005 (1.47s)
+    --- PASS: TestCreateInvitationFT002AC005/upgrade=false (0.76s)
+    --- PASS: TestCreateInvitationFT002AC005/upgrade=true (0.71s)
+    test_cluster_test.go:63: failure=false, cluster stopped and removed: /tmp/rodnik-290592108
+    test_cluster_test.go:63: failure=true, cluster stopped and removed: /tmp/rodnik-2919317984
+--- PASS: TestIsolation (1.41s)
+
+[Prior current-feature regression reproduction]
+{"check":"invite-copy","issueStatus":201,"hasRawLink":false,"hasEscapedSlashes":true,"independentLinkValid":true,"clipboardEqualsText":true,"clipboardContainsRawLink":false}
+
+[Browser artifact cleanup]
+checked_output_directories=6 raw_screenshots_or_traces_removed=0 remaining=0
+removed_owned_playwright_output_directories=6

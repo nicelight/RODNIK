@@ -1,0 +1,182 @@
+Выборка go test -v. Статусы, безопасные диагностические отметки и версии миграций.
+
+=== RUN   TestModuleImportsFT001AC013
+--- PASS: TestModuleImportsFT001AC013 (0.01s)
+PASS
+ok  	rodnik	0.012s
+=== RUN   TestInvitationAcceptanceAge
+--- PASS: TestInvitationAcceptanceAge (0.00s)
+=== RUN   TestCountsFT001AC019
+=== RUN   TestCountsFT001AC019/two_environments
+2026/12/30 03:33:19 goose: successfully migrated database to version: 11
+2026/12/30 03:33:19 goose: successfully migrated database to version: 11
+        --- PASS: TestCountsRestart (0.31s)
+        PASS
+--- PASS: TestCountsFT001AC019 (1.88s)
+    --- PASS: TestCountsFT001AC019/two_environments (0.55s)
+=== RUN   TestCountsRestart
+--- PASS: TestCountsRestart (0.00s)
+=== RUN   TestCountsBrowser
+--- PASS: TestCountsBrowser (0.00s)
+=== RUN   TestInvitationFeedbackFormat
+--- PASS: TestInvitationFeedbackFormat (0.00s)
+=== RUN   TestInvitationFeedbackFT002AC013
+2026/12/30 03:33:21 goose: successfully migrated database to version: 10
+2026/12/30 03:33:21 goose: successfully migrated database to version: 11
+2026/12/30 03:33:21 goose: successfully migrated database to version: 11
+--- PASS: TestInvitationFeedbackFT002AC013 (1.53s)
+=== RUN   TestInvitationIssueReasons
+--- PASS: TestInvitationIssueReasons (0.00s)
+=== RUN   TestListsFT001AC020
+=== RUN   TestListsFT001AC020/lists
+2026/12/30 03:33:22 goose: successfully migrated database to version: 11
+2026/12/30 03:33:22 goose: successfully migrated database to version: 11
+--- PASS: TestListsFT001AC020 (1.43s)
+    --- PASS: TestListsFT001AC020/lists (0.20s)
+=== RUN   TestInvitationIssueFilterFormat
+--- PASS: TestInvitationIssueFilterFormat (0.00s)
+=== RUN   TestVerifiedTelegramUsername
+--- PASS: TestVerifiedTelegramUsername (0.00s)
+=== RUN   TestInvitationIssueJournalFT002AC012
+2026/12/30 03:33:24 goose: successfully migrated database to version: 9
+2026/12/30 03:33:24 goose: successfully migrated database to version: 11
+2026/12/30 03:33:24 goose: successfully migrated database to version: 11
+    list_invitation_issues_test.go:221: upgrade, signed username, filter bounds, pages and environment isolation checked
+--- PASS: TestInvitationIssueJournalFT002AC012 (1.47s)
+=== RUN   TestHeartbeatFT001AC018
+2026/12/30 03:33:25 goose: successfully migrated database to version: 3
+2026/12/30 03:33:25 goose: successfully migrated database to version: 11
+        --- PASS: TestReadHeartbeatAfterRestart (0.00s)
+        PASS
+--- PASS: TestHeartbeatFT001AC018 (0.67s)
+=== RUN   TestReadHeartbeatAfterRestart
+--- PASS: TestReadHeartbeatAfterRestart (0.00s)
+=== RUN   TestInvitationRevokeHTTPFormat
+--- PASS: TestInvitationRevokeHTTPFormat (0.00s)
+=== RUN   TestRegistrationAgeHTTP
+--- PASS: TestRegistrationAgeHTTP (0.00s)
+=== RUN   TestTelegramSite
+2026/12/30 03:33:25 goose: successfully migrated database to version: 11
+=== RUN   TestTelegramSite/signed_identity,_explicit_registration_and_revocation
+    telegram_sign_in_test.go:216: invalid proofs, replay, cancellation and expiry: no accounts or sessions
+    telegram_sign_in_test.go:236: FT-002-AC-003: invalid age confirmation creates no accounts or sessions
+--- PASS: TestTelegramSite (0.94s)
+    --- PASS: TestTelegramSite/signed_identity,_explicit_registration_and_revocation (0.32s)
+=== RUN   TestBrowserCluster
+--- PASS: TestBrowserCluster (0.00s)
+=== RUN   TestBrowserSite
+--- PASS: TestBrowserSite (0.00s)
+PASS
+ok  	rodnik/access	7.920s
+=== RUN   TestAcceptInvitationFT002
+2026/12/30 03:33:27 goose: successfully migrated database to version: 11
+    accept_invitation_test.go:299: one winner per token/card; rollback, age, purpose, member denial, start/revoke races and owner edit checked
+--- PASS: TestAcceptInvitationFT002 (0.80s)
+=== RUN   TestAddParentFT001AC001
+2026/12/30 03:33:28 goose: successfully migrated database to version: 11
+--- PASS: TestAddParentFT001AC001 (0.66s)
+=== RUN   TestAddRelativeFT001AC014
+2026/12/30 03:33:28 goose: successfully migrated database to version: 11
+--- PASS: TestAddRelativeFT001AC014 (0.68s)
+=== RUN   TestAdminFT001AC017
+2026/12/30 03:33:30 goose: successfully migrated database to version: 2
+2026/12/30 03:33:30 goose: successfully migrated database to version: 11
+2026/12/30 03:33:30 goose: successfully migrated database to version: 11
+=== RUN   TestAdminFT001AC017/local_credentials
+--- PASS: TestAdminFT001AC017 (1.35s)
+    --- PASS: TestAdminFT001AC017/local_credentials (0.01s)
+=== RUN   TestAdminBrowser
+--- PASS: TestAdminBrowser (0.00s)
+=== RUN   TestCreateInvitationFT002AC005
+=== RUN   TestCreateInvitationFT002AC005/upgrade=false
+2026/12/30 03:33:31 goose: successfully migrated database to version: 11
+=== RUN   TestCreateInvitationFT002AC005/upgrade=true
+2026/12/30 03:33:31 goose: successfully migrated database to version: 6
+2026/12/30 03:33:31 goose: successfully migrated database to version: 11
+--- PASS: TestCreateInvitationFT002AC005 (1.33s)
+    --- PASS: TestCreateInvitationFT002AC005/upgrade=false (0.66s)
+    --- PASS: TestCreateInvitationFT002AC005/upgrade=true (0.66s)
+=== RUN   TestFindRelativeFT001AC016
+2026/12/30 03:33:32 goose: successfully migrated database to version: 11
+--- PASS: TestFindRelativeFT001AC016 (0.68s)
+=== RUN   TestInvitationIssuesFT002AC011
+=== RUN   TestInvitationIssuesFT002AC011/upgrade=false
+2026/12/30 03:33:33 goose: successfully migrated database to version: 11
+=== RUN   TestInvitationIssuesFT002AC011/upgrade=true
+2026/12/30 03:33:34 goose: successfully migrated database to version: 8
+2026/12/30 03:33:34 goose: successfully migrated database to version: 11
+--- PASS: TestInvitationIssuesFT002AC011 (1.71s)
+    --- PASS: TestInvitationIssuesFT002AC011/upgrade=false (0.94s)
+    --- PASS: TestInvitationIssuesFT002AC011/upgrade=true (0.77s)
+=== RUN   TestLinkRelativesFT001AC003
+2026/12/30 03:33:34 goose: successfully migrated database to version: 11
+--- PASS: TestLinkRelativesFT001AC003 (0.67s)
+=== RUN   TestLocalServer
+=== RUN   TestLocalServer/local-only
+=== RUN   TestLocalServer/records
+--- PASS: TestLocalServer (0.65s)
+    --- PASS: TestLocalServer/local-only (0.01s)
+    --- PASS: TestLocalServer/records (0.00s)
+=== RUN   TestPreviewInvitationFT002AC006
+=== RUN   TestPreviewInvitationFT002AC006/upgrade=false
+2026/12/30 03:33:36 goose: successfully migrated database to version: 11
+=== RUN   TestPreviewInvitationFT002AC006/upgrade=true
+2026/12/30 03:33:36 goose: successfully migrated database to version: 7
+2026/12/30 03:33:36 goose: successfully migrated database to version: 11
+--- PASS: TestPreviewInvitationFT002AC006 (1.27s)
+    --- PASS: TestPreviewInvitationFT002AC006/upgrade=false (0.63s)
+    --- PASS: TestPreviewInvitationFT002AC006/upgrade=true (0.64s)
+=== RUN   TestRevokeInvitationFT002AC002
+2026/12/30 03:33:37 goose: successfully migrated database to version: 11
+    revoke_invitation_test.go:144: sender-only revoke persisted; other and used/interview unchanged; both families unchanged
+--- PASS: TestRevokeInvitationFT002AC002 (0.67s)
+=== RUN   TestStageFamilies
+2026/12/30 03:33:37 goose: successfully migrated database to version: 11
+=== RUN   TestStageFamilies/stage_preparation_and_sign_in
+--- PASS: TestStageFamilies (0.66s)
+    --- PASS: TestStageFamilies/stage_preparation_and_sign_in (0.04s)
+=== RUN   TestStageUpgrade
+2026/12/30 03:33:38 goose: successfully migrated database to version: 5
+2026/12/30 03:33:38 goose: successfully migrated database to version: 11
+=== RUN   TestStageUpgrade/existing_family,_no_stage_credentials
+--- PASS: TestStageUpgrade (0.67s)
+    --- PASS: TestStageUpgrade/existing_family,_no_stage_credentials (0.00s)
+=== RUN   TestStageSessionRevocation
+2026/12/30 03:33:39 goose: successfully migrated database to version: 11
+=== RUN   TestStageSessionRevocation/enabled_disabled_enabled
+--- PASS: TestStageSessionRevocation (0.68s)
+    --- PASS: TestStageSessionRevocation/enabled_disabled_enabled (0.03s)
+=== RUN   TestStage
+2026/12/30 03:33:39 goose: successfully migrated database to version: 11
+2026/12/30 03:33:40 goose: successfully migrated database to version: 1
+--- PASS: TestStage (1.26s)
+=== RUN   TestStartTreeFT001AC013
+2026/12/30 03:33:41 goose: successfully migrated database to version: 1
+2026/12/30 03:33:41 goose: successfully migrated database to version: 11
+--- PASS: TestStartTreeFT001AC013 (0.65s)
+=== RUN   TestPersonNameFT001AC002
+2026/12/30 03:33:41 goose: successfully migrated database to version: 4
+2026/12/30 03:33:41 goose: successfully migrated database to version: 11
+--- PASS: TestPersonNameFT001AC002 (0.67s)
+PASS
+ok  	rodnik/cmd/rodnik	15.059s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+=== RUN   TestIsolation
+    test_cluster_test.go:63: failure=false, cluster stopped and removed: /tmp/rodnik-380742800
+    test_cluster_test.go:63: failure=true, cluster stopped and removed: /tmp/rodnik-2754452836
+--- PASS: TestIsolation (1.35s)
+PASS
+ok  	rodnik/internal/testpostgres	1.351s
+=== RUN   TestAcceptInvitationHTTPFormat
+--- PASS: TestAcceptInvitationHTTPFormat (0.00s)
+=== RUN   TestThumbnailSigner
+--- PASS: TestThumbnailSigner (0.00s)
+PASS
+ok  	rodnik/tree	0.003s
+=== RUN   TestOlderOnSide
+--- PASS: TestOlderOnSide (0.00s)
+=== RUN   TestInvitationRoles
+--- PASS: TestInvitationRoles (0.00s)
+PASS
+ok  	rodnik/tree/kinship	0.001s

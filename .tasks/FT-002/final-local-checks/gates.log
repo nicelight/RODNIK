@@ -1,0 +1,107 @@
+[npm-ci]
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@redocly/openapi-core@1.34.25',
+npm WARN EBADENGINE   required: { node: '>=18.17.0', npm: '>=9.5.0' },
+npm WARN EBADENGINE   current: { node: 'v22.22.1', npm: '9.2.0' }
+npm WARN EBADENGINE }
+npm WARN deprecated uri-js-replace@1.0.4: Broken browser build; use 1.0.5
+
+added 111 packages in 2s
+
+[chromium-install]
+
+[smoke-binary]
+error obtaining VCS status: exit status 128
+	Use -buildvcs=false to disable VCS stamping.
+
+[smoke-binary-retry]
+
+[go-generate]
+go: downloading github.com/aws/aws-sdk-go-v2 v1.39.3
+go: downloading github.com/aws/aws-sdk-go-v2/credentials v1.18.17
+go: downloading github.com/aws/aws-sdk-go-v2/service/s3 v1.88.4
+go: downloading github.com/aws/smithy-go v1.23.1
+go: downloading github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.1
+go: downloading github.com/aws/aws-sdk-go-v2/internal/configsources v1.4.10
+go: downloading github.com/aws/aws-sdk-go-v2/internal/v4a v1.4.9
+go: downloading github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.2
+go: downloading github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.9.0
+go: downloading github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.13.10
+go: downloading github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.19.9
+go: downloading github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.7.10
+
+[api-generate]
+
+> generate:api
+> openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/rodnik.openapi.yaml → src/record-api.d.ts [109.2ms]
+
+[stage-build]
+
+> build:stage
+> vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 76 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage/assets/rodnik-mark-BbHcc6Er.svg              0.48 kB │ gzip:  0.28 kB
+dist-stage/index.html                                   0.63 kB │ gzip:  0.38 kB
+dist-stage/assets/IBM-Plex-LICENSE-ROBxF7yV.txt         4.57 kB │ gzip:  2.00 kB
+dist-stage/assets/IBMPlexSerif-Medium-DKL0G8nF.woff2   59.68 kB
+dist-stage/assets/IBMPlexSans-Regular-C8gI_7ma.woff2   60.18 kB
+dist-stage/assets/IBMPlexSans-Medium-BQ1m8tiN.woff2    63.92 kB
+dist-stage/assets/river-tree-mobile-BkcmLNDa.webp     378.11 kB
+dist-stage/assets/river-tree-0dCyP_LV.webp            449.67 kB
+dist-stage/assets/AdminSignIn-3BFTyvvf.css              3.26 kB │ gzip:  1.03 kB
+dist-stage/assets/index-B54ha1h7.css                   10.25 kB │ gzip:  2.90 kB
+dist-stage/assets/AdminSignIn-BIyzAops.js               8.92 kB │ gzip:  3.25 kB
+dist-stage/assets/index-DbQ6Hbti.js                   193.60 kB │ gzip: 67.83 kB
+
+✓ built in 769ms
+
+[production-build]
+
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.30 kB
+dist/assets/index-Cbbu28yd.css   0.79 kB │ gzip:  0.46 kB
+dist/assets/index-DAuPdNE3.js   67.57 kB │ gzip: 26.56 kB
+
+✓ built in 132ms
+
+[unit]
+
+ RUN  v5.1.2 $RUN/source/frontend
+
+ ✓ src/tree/familyLayout.test.ts (4 tests) 16ms
+ ✓ src/tree/portraitSelection.test.ts (1 test) 11ms
+ ✓ src/tree/visibleFamily.test.ts (3 tests) 23ms
+ ✓ src/tree/portraitReturn.test.ts (2 tests) 17ms
+ ✓ src/tree/treeZoom.test.ts (2 tests) 13ms
+ ✓ src/tree/portraitDrag.test.ts (2 tests) 17ms
+ ✓ src/tree/useNameEditor.test.ts (1 test) 83ms
+
+ Test Files  7 passed (7)
+      Tests  15 passed (15)
+   Start at  03:37:27
+   Duration  627ms (import 43%, tests 29%, transform 17%, worker 10%)
+
+
+[mb-doctor]
+mb-doctor PASS (0 errors, 0 warnings, 2 info)
+[INFO] MB_LINT_PASSED .memory-bank/scripts/mb-lint.mjs: .memory-bank/scripts/mb-lint.mjs passed.
+[INFO] TASK_QUEUE_SUMMARY .memory-bank/tasks/index.json: Task queue summary.
+
+[diff-check]
+
+[tracked-diff]

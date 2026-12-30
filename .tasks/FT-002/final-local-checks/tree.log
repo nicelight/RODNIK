@@ -1,0 +1,35 @@
+Выборка браузерного прогона. Строки тестов, итог и безопасные измерения.
+
+ Test Files  7 passed (7)
+      Tests  15 passed (15)
+   Duration  673ms (transform 54%, import 26%, tests 14%, worker 6%)
+Running 25 tests using 2 workers
+  ✓   2 group-resize.spec.ts:12:3 › FT-001-AC-010 · колесо (726ms)
+  ✓   3 group-resize.spec.ts:12:3 › FT-001-AC-010 · касание (1.2s)
+  ✓   1 group-drag.spec.ts:16:3 › FT-001-AC-011 · мышь reduce (3.5s)
+  ✓   4 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь (1.7s)
+  ✓   6 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · касание (1.3s)
+  ✓   7 portrait-return.spec.ts:4:3 › FT-001-AC-007 · reduce (861ms)
+  ✓   5 group-drag.spec.ts:16:3 › FT-001-AC-011 · мышь no-preference (3.1s)
+  ✓   8 portrait-return.spec.ts:4:3 › FT-001-AC-007 · no-preference (966ms)
+  ✓   9 group-drag.spec.ts:16:3 › FT-001-AC-011 · касание reduce (3.3s)
+  ✓  10 tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева (4.5s)
+  ✓  12 tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 (411ms)
+  ✓  13 tree-layout.spec.ts:102:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 (723ms)
+  ✘  11 group-drag.spec.ts:16:3 › FT-001-AC-011 · касание no-preference (3.2s)
+  ✓  14 tree-lines.spec.ts:30:3 › FT-001-AC-012 · широкое окно (3.4s)
+  ✓  16 tree-lines.spec.ts:30:3 › FT-001-AC-012 · Pixel 5 (3.6s)
+  ✓  17 tree-lines.spec.ts:170:1 › FT-001-AC-012 · вход из-за границы отрисовки при переносе и возврате без прокрутки (1.1s)
+  ✓  18 tree-lines.spec.ts:232:1 › FT-001-AC-012 · поворот при удержании группы и во время её возврата (1.0s)
+  ✓  19 tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393 (936ms)
+  ✓  20 tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440 (995ms)
+  ✓  21 tree-selection.spec.ts:4:3 › FT-001-AC-009 · рамка (2.1s)
+  ✓  22 tree-selection.spec.ts:4:3 › FT-001-AC-009 · два брака (563ms)
+  ✓  15 group-drag.spec.ts:142:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника (14.5s)
+  ✓  23 tree-selection.spec.ts:4:3 › FT-001-AC-009 · касание (2.5s)
+  ✓  24 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl (453ms)
+  ✓  25 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · кнопки (832ms)
+  1) group-drag.spec.ts:16:3 › FT-001-AC-011 · касание no-preference ───────────────────────────────
+        at $RUN/source/frontend/group-drag.spec.ts:113:70
+  1 failed
+  24 passed (31.6s)

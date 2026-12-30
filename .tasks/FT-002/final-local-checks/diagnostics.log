@@ -1,0 +1,10 @@
+[browser-probe]
+{"check":"reopen-same-tab","consumedOnFirstLoad":true,"sameDocument":true,"fragmentRemains":true,"previewRequested":false,"previewVisible":false}
+{"check":"reopen-new-document-control","statusOnNewDocument":403,"consumedOnNewDocument":true}
+{"check":"invite-copy","issueStatus":201,"hasRawLink":false,"hasEscapedSlashes":true,"independentLinkValid":true,"clipboardEqualsText":true,"clipboardContainsRawLink":false}
+cluster stopped and socket directory removed
+
+[admin-probe]
+{"check":"admin-filter","width":360,"exactLabelMatches":0,"accessibleRoleMatches":1,"http":200,"rows":1}
+{"check":"admin-filter","width":1440,"exactLabelMatches":0,"accessibleRoleMatches":1,"http":200,"rows":1}
+cluster stopped and socket directory removed

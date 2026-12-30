@@ -1,0 +1,14 @@
+Выборка браузерного прогона. Строки тестов, итог и безопасные измерения.
+
+Running 2 tests using 1 worker
+age rejection HTTP 400; accounts=0 bindings=0 sessions=0
+age rejection HTTP 400; accounts=0 bindings=0 sessions=0
+confirmed age: accounts=1 bindings=1 sessions=1
+repeat login after restart: accounts=1 bindings=1 sessions=2
+  ✓  1 telegram-sign-in.spec.ts:7:1 › FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (320x640) (2.5s)
+age rejection HTTP 400; accounts=0 bindings=0 sessions=0
+age rejection HTTP 400; accounts=0 bindings=0 sessions=0
+confirmed age: accounts=1 bindings=1 sessions=1
+repeat login after restart: accounts=1 bindings=1 sessions=2
+  ✓  2 telegram-sign-in.spec.ts:7:1 › FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (1440x900) (2.5s)
+  2 passed (6.3s)

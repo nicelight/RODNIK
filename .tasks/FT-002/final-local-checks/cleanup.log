@@ -1,0 +1,13 @@
+Область очистки под $RUN
+source/frontend/test-results
+age-output
+tree-output
+test-results	raw_traces	3
+test-results	screenshots	37
+tree-output	raw_traces	2
+screenshots=37
+raw_traces=5
+compressed_traces=0
+remaining=0
+exit_code=0
+duration_ms=7

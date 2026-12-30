@@ -1,7 +1,7 @@
 {
   "id": "TASK-028-T3-FT-002-W1",
   "title": "Подтвердить при регистрации, что исполнилось 14 лет",
-  "status": "in_progress",
+  "status": "done",
   "wave": "W1",
   "feature": "FT-002",
   "tier": "T3",
@@ -90,7 +90,11 @@
   "evidence_required": [
     "FT-002-AC-003 — RED: Без отметки создан аккаунт или нет способа подтвердить возраст. GREEN: Без подтверждения 400, нет нового аккаунта, привязки и сеанса. С отметкой один аккаунт, при повторном входе он же без вопроса о возрасте. Артефакт — протокол Playwright с ответами и числом записей до и после."
   ],
-  "verify": [],
+  "verify": [
+    "VERDICT: PASS — FT-002-AC-003 проверен в PostgreSQL и в обоих профилях Chromium. .protocols/TASK-028-T3-FT-002-W1/verification.md, .tasks/TASK-028-T3-FT-002-W1/verify-028.md",
+    "SEMANTIC_VERDICT: semantic-pass — .protocols/TASK-028-T3-FT-002-W1/red-verification.md",
+    "Закрыто после двух независимых проверок. Исторический повтор RED отменён владельцем. Фактический RED отсутствует. .protocols/FT-002/plan.md"
+  ],
   "runtime_context": {
     "forbidden_scope": [
       "Выкладка, реальные аккаунты, рассылка приглашений, внешние сервисы и рабочие БД."

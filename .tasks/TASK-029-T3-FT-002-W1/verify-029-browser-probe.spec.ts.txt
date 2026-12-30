@@ -1,0 +1,188 @@
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, statSync } from 'node:fs'
+import { expect, request, test, type APIRequestContext } from '@playwright/test'
+import { run } from './browser-site'
+
+const treeId = 'verify-family'
+const freeCard = 'verify-grand-card'
+const headers = { 'X-Rodnik': '1' }
+const invitationRoute = '/api/tree/invitations'
+const russianPrefix = 'Привет! Присоединяйся к нашему семейному дереву RODNIK: '
+
+test('FT-002-AC-005 · независимая проверка выпуска и хранения', async ({ browser }, info) => {
+  test.setTimeout(90_000)
+  const binary = info.outputPath('access.test')
+  execFileSync('go', ['-C', 'backend', 'test', '-c', '-o', binary, './access'], { cwd: '..' })
+
+  const issued: { cardId: string; personId: string; id: string; hash: string }[] = []
+  let socket = ''
+  await run(binary, '', async directory => {
+    socket = directory
+    const sql = (query: string) => execFileSync('psql',
+      ['-XAtq', '-v', 'ON_ERROR_STOP=1', '-h', directory, '-p', '5432', '-d', 'postgres', '-c', query],
+      { encoding: 'utf8' }).trim()
+    const snapshot = () => sql([
+      "SELECT (SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM cards c),",
+      "(SELECT jsonb_agg(to_jsonb(l) ORDER BY tree_id,parent_id,child_id) FROM parent_links l),",
+      "(SELECT jsonb_agg(to_jsonb(b) ORDER BY tree_id,person_id) FROM tree_bindings b),",
+      "(SELECT jsonb_agg(to_jsonb(m) ORDER BY tree_id,account_id) FROM tree_memberships m),",
+      "(SELECT jsonb_agg(to_jsonb(i) ORDER BY id) FROM invitations i)"
+    ].join(' '))
+    const counts = () => sql('SELECT (SELECT count(*) FROM cards), (SELECT count(*) FROM parent_links), (SELECT count(*) FROM tree_bindings), (SELECT count(*) FROM invitations)')
+    const quote = (value: string) => "'" + value.replaceAll("'", "''") + "'"
+    const matches = (row: typeof issued[number]) => sql([
+      "SELECT count(*) FROM invitations i JOIN cards c ON (i.card_id,i.tree_id,i.person_id)=(c.id,c.tree_id,c.person_id)",
+      "WHERE i.tree_id=" + quote(treeId) + " AND i.card_id=" + quote(row.cardId) + " AND i.person_id=" + quote(row.personId),
+      "AND i.id=" + quote(row.id) + " AND i.sender_id=1 AND i.purpose='tree' AND i.state='active'",
+      "AND i.token_hash=decode(" + quote(row.hash) + ",'hex')"
+    ].join(' ')) === '1'
+    const send = (client: APIRequestContext, address: string, cardId: string, fields: object = {}) =>
+      client.post(address + invitationRoute, { headers, data: { treeId, cardId, ...fields } })
+
+    expect(sql('SHOW data_directory') === directory + '/data').toBe(true)
+    expect(sql('SHOW listen_addresses')).toBe('')
+    expect(sql('SHOW unix_socket_directories') === directory).toBe(true)
+    expect(statSync(directory).mode & 0o777).toBe(0o700)
+    const loopbacks: string[] = []
+    let loggedIn: Awaited<ReturnType<APIRequestContext['storageState']>> | undefined
+    let beforeRestart = ''
+
+    for (const width of [360, 1440]) {
+      await run(binary, directory, async address => {
+        loopbacks.push(address)
+        const mobile = width === 360
+        const context = await browser.newContext({
+          viewport: { width, height: mobile ? 740 : 900 },
+          hasTouch: mobile,
+          ignoreHTTPSErrors: true,
+          serviceWorkers: 'block',
+          permissions: ['clipboard-read', 'clipboard-write'],
+        })
+        try {
+          await context.route('**/*', route => new URL(route.request().url()).origin === address ? route.continue() : route.abort())
+          await context.addInitScript(() => {
+            Object.assign(window, { Telegram: { Login: { async auth(options: { nonce: string }, done: (proof: object) => void) {
+              const response = await fetch('/fake-login', { method: 'POST', body: options.nonce })
+              done({ id_token: await response.text() })
+            } } } })
+          })
+          const page = await context.newPage()
+          await page.goto(address)
+          await page.getByText('Войти через Telegram').click()
+          if (mobile) {
+            await page.getByRole('checkbox', { name: 'Мне уже есть 14 лет' }).check()
+            await page.getByText('Создать аккаунт').click()
+            await expect(page.getByText('Начать дерево')).toBeVisible()
+            expect(sql('SELECT count(*) FROM family_trees')).toBe('0')
+            // Seed a family created independently of the signed-in member.
+            sql("INSERT INTO accounts(telegram_id) VALUES(987654);"
+              + "INSERT INTO family_trees(id) VALUES ('verify-family'),('verify-away');"
+              + "INSERT INTO people(id) VALUES ('verify-member'),('verify-founder'),('verify-grand'),('verify-foreign');"
+              + "INSERT INTO cards(id,tree_id,person_id,name) VALUES"
+              + " ('verify-member-card','verify-family','verify-member','Лола'),"
+              + " ('verify-founder-card','verify-family','verify-founder','Основатель'),"
+              + " ('verify-grand-card','verify-family','verify-grand','Дедушка'),"
+              + " ('verify-foreign-card','verify-away','verify-foreign','Чужой');"
+              + "INSERT INTO tree_memberships VALUES (2,'verify-family'),(1,'verify-family');"
+              + "INSERT INTO tree_bindings VALUES (2,'verify-family','verify-founder'),(1,'verify-family','verify-member');"
+              + "INSERT INTO parent_links VALUES ('verify-family','verify-grand','verify-member');")
+            await page.reload()
+          }
+          const before = counts()
+          const search = page.getByRole('searchbox')
+          await search.fill('Дедушка')
+          await page.getByRole('search').getByRole('button', { name: 'Дедушка', exact: true }).click()
+          const invite = async (expectedCard: { id: string; personId: string }, kind: string) => {
+            const responseReady = page.waitForResponse(response => response.url().endsWith(invitationRoute) && response.request().method() === 'POST')
+            await page.getByRole('button', { name: 'Пригласить', exact: true }).click()
+            const response = await responseReady
+            expect(response.status()).toBe(201)
+            expect(response.headers()['cache-control']).toBe('no-store')
+            expect(response.request().headers()['x-rodnik']).toBe('1')
+            expect(response.request().postDataJSON()).toEqual({ treeId, cardId: expectedCard.id })
+            const { id, token } = await response.json() as { id: string; token: string }
+            const linkField = page.getByLabel('Одноразовая ссылка')
+            const textField = page.getByLabel('Текст приглашения')
+            await expect(linkField).toBeVisible()
+            await expect(textField).toBeVisible()
+            const link = await linkField.inputValue()
+            const message = await textField.inputValue()
+            expect(/^[A-Za-z0-9_-]{43}$/.test(token) && link === address + '/#' + token).toBe(true)
+            expect(message === russianPrefix + link).toBe(true)
+            await page.getByRole('button', { name: 'Скопировать приглашение' }).click()
+            await expect(page.getByRole('status')).toContainText('Приглашение скопировано')
+            expect(await page.evaluate(async expected => await navigator.clipboard.readText() === expected, message)).toBe(true)
+            const row = { id, cardId: expectedCard.id, personId: expectedCard.personId, hash: createHash('sha256').update(token).digest('hex') }
+            expect(matches(row)).toBe(true)
+            issued.push(row)
+            console.log(width + 'x' + (mobile ? '740' : '900') + ' ' + kind + ' POST=201 link_fragment=exact text=exact clipboard=exact db_row=matched')
+          }
+          await invite({ id: freeCard, personId: 'verify-grand' }, 'existing')
+          await page.getByLabel('Кого добавить?').selectOption('separate')
+          await page.getByLabel('Имя', { exact: true }).fill(mobile ? 'Бабушка' : 'Тётя')
+          const addReady = page.waitForResponse(response => response.url().endsWith('/api/tree/cards') && response.request().method() === 'POST')
+          await page.getByRole('button', { name: 'Добавить человека', exact: true }).click()
+          const added = await addReady
+          expect(added.status()).toBe(200)
+          await invite((await added.json()).card, 'new')
+          console.log(width + 'x' + (mobile ? '740' : '900') + ' cards|links|bindings|invitations ' + before + ' -> ' + counts())
+
+          if (!mobile) {
+            const beforeDenials = snapshot()
+            expect((await send(context.request, address, 'verify-foreign-card')).status()).toBe(403)
+            expect((await send(context.request, address, 'verify-foreign-card', { treeId: 'verify-away' })).status()).toBe(403)
+            expect((await send(context.request, address, 'verify-founder-card')).status()).toBe(403)
+            expect((await send(context.request, address, freeCard, { phone: '123' })).status()).toBe(400)
+            const anonymous = await request.newContext({ ignoreHTTPSErrors: true })
+            try {
+              expect((await send(anonymous, address, freeCard)).status()).toBe(401)
+            } finally { await anonymous.dispose() }
+            // Inject a write error in this disposable database and restore its schema.
+            sql("ALTER TABLE invitations ADD CONSTRAINT verify_write_failure CHECK (card_id <> 'verify-grand-card') NOT VALID")
+            try {
+              expect((await send(context.request, address, freeCard)).status()).toBe(503)
+            } finally { sql('ALTER TABLE invitations DROP CONSTRAINT verify_write_failure') }
+            expect(snapshot() === beforeDenials).toBe(true)
+            expect(sql("SELECT count(*) FROM information_schema.columns WHERE table_name='invitations' AND column_name LIKE '%token%' AND column_name='token_hash' AND data_type='bytea'")).toBe('1')
+            expect(sql("SELECT count(*) FROM information_schema.columns WHERE table_name='invitations' AND column_name LIKE '%token%'")).toBe('1')
+            expect(new Set(issued.map(row => row.hash)).size).toBe(4)
+            loggedIn = await context.storageState()
+            beforeRestart = snapshot()
+            console.log('before_restart cards|links|bindings|invitations=' + counts() + ' foreign_card=403 foreign_tree=403 occupied=403 extra_field=400 anonymous=401 write_error=503 snapshots=equal unique_hashes=4 token_columns=1')
+          }
+        } finally { await context.close() }
+      }, undefined, 2)
+    }
+
+    await run(binary, directory, async address => {
+      loopbacks.push(address)
+      const client = await request.newContext({ ignoreHTTPSErrors: true, storageState: loggedIn })
+      const previousSession = await request.newContext({ ignoreHTTPSErrors: true, storageState: loggedIn })
+      try {
+        expect(await Promise.all(issued.map(async row => {
+          const result = await client.get(address + '/api/access/invitations', {
+            params: { treeId, cardId: row.cardId },
+          })
+          if (result.status() !== 200 || !matches(row)) return false
+          const expected = issued.filter(item => item.cardId === row.cardId).map(item => item.id).sort()
+          const values = await result.json()
+          return Array.isArray(values) && JSON.stringify(values.sort()) === JSON.stringify(expected)
+        }))).toEqual([true, true, true, true])
+        const beforeLogout = snapshot()
+        expect(beforeLogout === beforeRestart).toBe(true)
+        expect((await client.post(address + '/api/access/logout', { headers })).status()).toBe(204)
+        expect((await send(previousSession, address, freeCard)).status()).toBe(401)
+        expect(snapshot() === beforeLogout).toBe(true)
+        console.log('after_restart pgx_sqlc_read=4/4 snapshot=equal logout=204 reuse_revoked_session=401 snapshot_after_denial=equal')
+      } finally {
+        await previousSession.dispose()
+        await client.dispose()
+      }
+    }, undefined, 2)
+    expect(loopbacks.every(address => /^https:\/\/127\.0\.0\.1:\d+$/.test(address))).toBe(true)
+    console.log('https_loopback_instances=' + loopbacks.length + ' isolation=0700+unix_socket+no_tcp')
+  })
+  expect(existsSync(socket)).toBe(false)
+  console.log('owned_cluster_removed=true')
+})

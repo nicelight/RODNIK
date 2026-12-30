@@ -105,7 +105,7 @@ async function invite() {
     const url = new URL('/', window.location.origin)
     url.hash = token
     link.value = url.toString()
-    message.value = t('inviteText', { link: link.value })
+    message.value = t('inviteText', { link: link.value, interpolation: { escapeValue: false } })
   } catch {
     const key=await reportInvitationIssue('issue','client_network')
     if (active) {feedbackKey.value=key;error.value = t('inviteUnavailable')}
