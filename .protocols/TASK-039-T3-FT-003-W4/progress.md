@@ -8,3 +8,12 @@
 - Подготовлены `backend/cmd/rodnik/adoption_test.go`, `backend/tree/kinship/nearest_test.go`, `invitation_roles_test.go`, frontend browser и unit fixtures. По статическому review добавлены случаи двух дополнительных биологических матерей, симметричное создание ребёнка и исправление terminal-only UI. Запуска тестов не было.
 
 Typecheck, backend compilation и diff в проверках исполнителей EXIT=0. Независимый итоговый повтор генерации/сборок FT-003 завершён: Go/sqlc и API generation, Go build, stage и production Vue builds, полный diff check и отсутствие backend/frontend tracked изменений после последней кодовой ревизии — EXIT=0. Проверенный checkout чистый. [Точные команды и версии](../FT-003/final-handoff.md).
+
+## Попытка 1 · FT-003-AC-003
+
+[Общий прогон и повтор](../../.tasks/FT-003/final-local-checks/summary.md#диагностика-общего-кода-1) выявили пропуск в ожидании при обоих победителях гонки. Это не RED продукта. Исторический RED пропущен по решению владельца.
+
+В `backend/cmd/rodnik/adoption_test.go` к ожидаемым ролям для girl добавлена `minor / sister / confirmed`. У обеих общий основной родитель adoptive, обе связи подтверждены, у minor указан женский пол. Длина и все шесть записей проверяются строго, поэтому bioSibling через дополнительную связь по-прежнему исключена. Фикстура, продуктовый код и harness без изменений. Вне теста обновлены только статус карточки и её протокол. Запреты карточки соблюдены.
+
+- `go -C backend test -count=1 -run '^TestAdditionalBiologicalParentsFT003AC003$' ./cmd/rodnik` — GREEN, 0,727 с. Пройдены в том числе проверки после прежней точки отказа, включая обратную роль, приглашения, права на изменение minor и чтение после переподключения.
+- `go -C backend test -overlay="$TMPDIR/overlay.json" -v -count=6 -run '^TestAdditionalBiologicalParentsFT003AC003$' ./cmd/rodnik` — 6/6 за 4,167 с. Временная копия adoption_test.go через Go overlay добавляла только `t.Log("winner", a.path)` перед `var second tree.ParentLink` после проверки HTTP 200/409. Пять побед /api/tree/links и одна /api/tree/cards. Порядок не задавался.

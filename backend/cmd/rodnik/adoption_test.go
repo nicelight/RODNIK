@@ -178,6 +178,7 @@ FROM account_devices JOIN accounts a ON a.id=account_id WHERE telegram_id=8333;
 		want := []tree.RelativeRole{
 			{PersonId: "adoptive", Role: "mother", Certainty: "confirmed"},
 			{PersonId: "grand", Role: "grandmother", Certainty: "confirmed"},
+			{PersonId: "minor", Role: "sister", Certainty: "confirmed"},
 			{PersonId: "bioMother", Role: "biologicalMother", Certainty: "confirmed"},
 			{PersonId: second.ParentId, Role: "biologicalMother", Certainty: "unconfirmed"},
 			{PersonId: "child", Role: "son", Certainty: "confirmed"},

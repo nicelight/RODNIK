@@ -1,0 +1,19 @@
+# import config
+packagefile context=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/b8/b8a118b28d45c674a1e4c884518dbb4a2c121bc878da745e575991f6d470beff-d
+packagefile database/sql=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/f6/f6735df33a8ecbd569175b97dd77210e658b71e24679063059eaf7a7cb1aa98b-d
+packagefile encoding/json=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/52/5235cd242b972ace9e7f1326bf217133647fded630a89e97123c81d2e88426b9-d
+packagefile errors=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/5f/5fcff27c1fc1c9cbc7a537832c075fbe6ab4075efd1e0b339147f91c78bc8a10-d
+packagefile fmt=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/fa/fae67c930543d65bc8ddf55accec42da22556792ede08ba15d20204e9b4429c3-d
+packagefile github.com/aws/aws-sdk-go-v2/aws=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/31/3145aea82bada3b3edfad6568887edf512e3bc3d8b0f1feb2794c696d09dceca-d
+packagefile github.com/aws/aws-sdk-go-v2/credentials=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/16/1667e99600f4eaf27624c41418c8c4e6da868e05b959df7e4076813a917bcac5-d
+packagefile github.com/aws/aws-sdk-go-v2/service/s3=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/98/982e757a7343a11bf78df98b3957962e13a3ad90c5d1ba84228e1de252584726-d
+packagefile github.com/oapi-codegen/runtime=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/45/45239218ae9b6458c171bfe244e2ee2479a98392f6bc10810c26c43651d6ce5e-d
+packagefile io=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/8c/8cad9c355dbf0b73adbd1bf3e114d6d52275df85cf29c9d178d1fcb651d55d51-d
+packagefile mime=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/2c/2c121e4c558e1aad2ec963b1c666cf14f2fe03057f1e407eede6a648d0a84f31-d
+packagefile net/http=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/d9/d97713ab35dc70ce391be2b0a990e326137037f85da74012ce9c6d7e362abe24-d
+packagefile net/url=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/ce/ce9c88adec905ac231a5044a4cbf979a7ca6d652363f590e9cfebf472a1cd9cd-d
+packagefile rodnik/access=/home/serg/Projects/RODNIK/.check039.HRLbJitY/go-build834998406/b124/_pkg_.a
+packagefile rodnik/tree/kinship=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/52/52c7e30f67437d41c39aa8a3a97f3fce7abf98f300cc30928da56cf21a285cd5-d
+packagefile strings=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/a5/a513f0a390200a6f9fa387b4efad8c89edb3a3a85515f4569b13c1aab4f696cb-d
+packagefile time=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/db/db6a71cd5ed155f593785deb0eb71517ae6a9e23b3d1b44d0daf1918cae06225-d
+packagefile unicode/utf8=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/48/488dc484f4b3d8fb4a156b813e3184d9d656c49b0550040c6d9564d4a4ae4577-d

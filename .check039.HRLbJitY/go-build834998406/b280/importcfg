@@ -1,0 +1,9 @@
+# import config
+packagefile context=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/b8/b8a118b28d45c674a1e4c884518dbb4a2c121bc878da745e575991f6d470beff-d
+packagefile database/sql=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/f6/f6735df33a8ecbd569175b97dd77210e658b71e24679063059eaf7a7cb1aa98b-d
+packagefile errors=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/5f/5fcff27c1fc1c9cbc7a537832c075fbe6ab4075efd1e0b339147f91c78bc8a10-d
+packagefile net/http=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/d9/d97713ab35dc70ce391be2b0a990e326137037f85da74012ce9c6d7e362abe24-d
+packagefile rodnik/tree=/home/serg/Projects/RODNIK/.check039.HRLbJitY/go-build834998406/b281/_pkg_.a
+packagefile testing=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/23/2374168ae9486cef5806e3f795f4dd3dfd9174f71b06b242e8ce39276e917680-d
+packagefile time=/tmp/rodnik-ft003-verify.0gLBfjSf/go-build/db/db6a71cd5ed155f593785deb0eb71517ae6a9e23b3d1b44d0daf1918cae06225-d
+packagefile rodnik/access=/home/serg/Projects/RODNIK/.check039.HRLbJitY/go-build834998406/b124/_pkg_.a

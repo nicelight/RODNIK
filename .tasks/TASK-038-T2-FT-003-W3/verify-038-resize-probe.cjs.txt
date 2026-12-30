@@ -1,0 +1,130 @@
+const assert = require('node:assert/strict')
+const { resolve } = require('node:path')
+const { chromium, expect } = require(resolve('frontend/node_modules/@playwright/test'))
+
+async function main() {
+  const browser = await chromium.launch()
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+  const origin = 'https://family.test'
+  const tree = {
+    treeId: 'family', personId: 'Али',
+    cards: ['Али', 'Лола', 'Вера', 'Яна'].map(name => ({ name, personId: name, id: 'c' + name, revision: 1, variants: [] })),
+    marriages: [
+      { id: 'first', firstId: 'Али', secondId: 'Лола', active: true },
+      { id: 'second', firstId: 'Али', secondId: 'Вера', active: true },
+    ],
+    links: [{ parentId: 'Али', childId: 'Яна', role: 'primary', certainty: 'confirmed' }],
+  }
+  let releasePatch, patchArrived
+  const patchGate = new Promise(resolve => { releasePatch = resolve })
+  const patchObserved = new Promise(resolve => { patchArrived = resolve })
+  try {
+    await context.route('**/*', async route => {
+      const request = route.request()
+      const url = new URL(request.url())
+      if (url.origin !== origin) return route.abort()
+      if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
+      if (url.pathname === '/api/tree') return route.fulfill({ json: { tree } })
+      if (url.pathname === '/api/tree/marriages/first' && request.method() === 'PATCH') {
+        assert.deepEqual(request.postDataJSON(), { treeId: 'family', active: false })
+        patchArrived()
+        await patchGate
+        tree.marriages[0].active = false
+        return route.fulfill({ json: tree.marriages[0] })
+      }
+      if (url.pathname === '/api/tree/marriages' && request.method() === 'POST') {
+        assert.deepEqual(request.postDataJSON(), { treeId: 'family', firstId: 'Али', secondId: 'Лола' })
+        const renewed = { id: 'repeat', firstId: 'Али', secondId: 'Лола', active: true }
+        tree.marriages.push(renewed)
+        return route.fulfill({ json: renewed })
+      }
+      if (url.pathname.startsWith('/api/access/')) return route.fulfill({ status: 204 })
+      return route.fulfill({ path: resolve('frontend/dist-stage' + (url.pathname === '/' ? '/index.html' : url.pathname)) })
+    })
+    const page = await context.newPage()
+    await page.goto(origin)
+    const portrait = name => page.locator('article button[data-person="' + name + '"]')
+    const vera = portrait('Вера')
+    const yana = portrait('Яна')
+    const size = name => portrait(name).locator('..').evaluate(el => parseFloat(el.style.getPropertyValue('--d')))
+    await expect(vera).toBeVisible()
+    const base = await size('Вера')
+    await vera.hover()
+    await page.keyboard.down('Control')
+    await page.mouse.wheel(0, -200)
+    await page.keyboard.up('Control')
+    await expect.poll(() => size('Вера')).toBeGreaterThan(base)
+    const manual = await size('Вера')
+    const beforeYana = await size('Яна')
+    await vera.click({ modifiers: ['Control'] })
+    await yana.click({ modifiers: ['Control'] })
+    await portrait('Али').click()
+    await expect(vera).toHaveClass(/in-group/)
+    await expect(yana).toHaveClass(/in-group/)
+
+    const history = page.getByRole('complementary', { name: 'История браков' })
+    await history.locator('summary').click()
+    const old = history.locator('li[data-marriage-id="first"]')
+    await old.getByRole('button', { name: 'Расторгнуть этот брак' }).click()
+    await old.getByRole('button', { name: 'Подтвердить развод' }).click()
+    await patchObserved
+
+    const queued = await page.evaluate(() => {
+      const request = window.requestAnimationFrame.bind(window)
+      const cancel = window.cancelAnimationFrame.bind(window)
+      const handle = -501
+      const callbacks = []
+      window.requestAnimationFrame = callback => { callbacks.push(callback); return handle }
+      window.cancelAnimationFrame = id => {
+        if (id === handle) callbacks.length = 0
+        else cancel(id)
+      }
+      try {
+        for (const name of ['Вера', 'Яна']) {
+          document.querySelector('article button[data-person="' + name + '"]').dispatchEvent(
+            new WheelEvent('wheel', { deltaY: -200, ctrlKey: true, bubbles: true, cancelable: true }))
+        }
+      } finally {
+        window.requestAnimationFrame = request
+      }
+      window.releaseResizeFrame = () => {
+        window.cancelAnimationFrame = cancel
+        for (const callback of callbacks) request(callback)
+        return callbacks.length
+      }
+      return callbacks.length
+    })
+    assert.equal(queued, 1, 'exactly one resize animation frame should have been queued')
+    assert.equal(await size('Вера'), manual, 'queued resize executed too early')
+    assert.equal(await size('Яна'), beforeYana, 'queued adjacent resize executed too early')
+    releasePatch()
+    await expect(vera.locator('..')).toHaveClass(/central/)
+    await expect(vera).not.toHaveClass(/in-group/)
+    await expect(yana).toHaveClass(/in-group/)
+    assert.equal(await page.evaluate(() => window.releaseResizeFrame()), 1)
+    await expect.poll(() => size('Яна')).toBeGreaterThan(beforeYana)
+    const afterYana = await size('Яна')
+
+    const nav = page.getByRole('navigation', { name: 'Ближайшие родные' })
+    await page.getByRole('combobox', { name: 'Кого добавить?' }).selectOption('spouse')
+    await page.getByRole('button', { name: 'Выбрать из дерева', exact: true }).click()
+    await nav.getByRole('button', { name: 'Перейти — Лола', exact: true }).click()
+    await page.getByRole('button', { name: 'Сохранить брак', exact: true }).click()
+    await expect(vera.locator('..')).not.toHaveClass(/central/)
+    await expect(vera).not.toHaveClass(/in-group/)
+    await expect.poll(() => size('Вера')).toBe(manual)
+    await expect.poll(() => size('Яна')).toBe(afterYana)
+    console.log('Chromium ' + browser.version() + ' viewport 1440x900. Resize frame queued while PATCH waited: ' + queued)
+    console.log('Only former group member entering center was removed; adjacent member stayed selected and its queued resize applied.')
+    console.log('Restored spouse diameter: ' + manual + ' → ' + await size('Вера') + ' px. Adjacent portrait: ' + beforeYana + ' → ' + afterYana + ' px.')
+  } finally {
+    releasePatch()
+    await context.close()
+    await browser.close()
+  }
+}
+
+main().catch(error => {
+  console.error(error.message)
+  process.exitCode = 1
+})

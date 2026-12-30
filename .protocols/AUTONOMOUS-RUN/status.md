@@ -7,10 +7,10 @@ STATE: RUNNING
 - max_retries_per_task: 2, использовано 0
 - max_consecutive_failures: 3, подряд 0
 - max_open_blockers: 3, открыто 0
-- current task: TASK-037-T3-FT-003-W2
-- current stage: red-verify
-- last durable child verdict/handoff: [функциональный PASS TASK-037](../TASK-037-T3-FT-003-W2/verification.md), повторное чтение на той же базе после перезапуска Go подтверждено.
-- next action: /red-verify TASK-037-T3-FT-003-W2
+- current task: TASK-039-T3-FT-003-W4
+- current stage: execute
+- last durable child verdict/handoff: W3 сверена, [TASK-038 закрыта](../../.memory-bank/tasks/TASK-038-T2-FT-003-W3.task.json). [Воспроизводимый сбой ожидания Go-теста TASK-039](../../.tasks/FT-003/final-local-checks/summary.md#диагностика-общего-кода-1).
+- next action: /exe TASK-039-T3-FT-003-W4, принять реализацию и устранить подтверждённый сбой теста
 
 # FT-002 · /autopilot · 2026-12-30
 

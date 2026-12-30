@@ -1,0 +1,8 @@
+Reproduce from the isolated clone used for the shared run, with its existing stage build and offline tools.
+Copy verify-038-resize-probe.cjs.txt as $RUN/verify-038-resize.cjs in a private temporary directory.
+timeout 45s node "$RUN/verify-038-resize.cjs"
+EXIT=0 MS=1601
+Chromium 151.0.7922.34 viewport 1440x900. Resize frame queued while PATCH waited: 1
+Only former group member entering center was removed; adjacent member stayed selected and its queued resize applied.
+Restored spouse diameter: 86.4 → 86.4 px. Adjacent portrait: 72 → 86.4 px.
+Cleanup: raw log and temporary probe files removed. The probe created no screenshots or traces.
