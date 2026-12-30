@@ -149,6 +149,11 @@ task-owned harm-driving claim required by accepted requirements or evidenced
 material risk, in already authorized isolated/disposable state with safe rerun
 and cleanup. `/red-verify` retains its hostile semantic role.
 
+For a substitute probe approved by the owner, link the decision in
+`accepted alternative proof` alongside the exact claim locator and observed
+GREEN in `progress.md`. The independent verifier records PASS for the same
+claim. An approval without current evidence does not satisfy this path.
+
 Do not fabricate or backfill this evidence for historical
 `in_progress|done|done_for_prod|failed` tasks. Preserve the planned method
 and distinguish equivalent observations from missing proof.

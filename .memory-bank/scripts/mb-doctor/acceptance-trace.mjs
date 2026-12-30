@@ -214,7 +214,7 @@ export function createAcceptanceTraceChecks(context) {
           task_id: record.id,
           details: { acceptance: missing },
           suggested_fix:
-            `Record the exact AC IDs and current-attempt RED/GREEN or accepted not-applicable evidence in .protocols/${record.id}/progress.md, then record verifier-owned PASS evidence for the same IDs in verification.md.`,
+            `Record the exact AC IDs and current-attempt RED/GREEN, accepted not-applicable evidence, or GREEN with accepted alternative proof in .protocols/${record.id}/progress.md, then record verifier-owned PASS evidence for the same IDs in verification.md.`,
         },
       );
     }
@@ -312,8 +312,9 @@ export function createAcceptanceTraceChecks(context) {
       return hasConcreteBulletField(progress, 'accepted not-applicable reason and alternative proof');
     }
     return (
-      hasConcreteBulletField(progress, 'RED observation and evidence')
-      && hasConcreteBulletField(progress, 'GREEN observation and evidence')
+      hasConcreteBulletField(progress, 'GREEN observation and evidence')
+      && (hasConcreteBulletField(progress, 'RED observation and evidence')
+        || hasConcreteBulletField(progress, 'accepted alternative proof'))
     );
   }
   
