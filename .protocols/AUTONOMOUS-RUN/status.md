@@ -1,3 +1,17 @@
+# FT-003 · /autopilot · 2026-12-30
+
+STATE: RUNNING
+
+Проверяем четыре карточки FT-003 на объединённом `main` (`91c9a3b`, tree `ce9df23`). Облачный handoff сообщает о готовом коде и сборках; тесты ранее не запускались. План и Backbone на ревизии 2, Foundation и зависимости 036 закрыты. Исторические RED-прогоны отменены владельцем. Проверки ведёт Sol 6.2 xhigh, исправления подтверждённых дефектов передаются Astra 6.3 medium.
+
+- max_retries_per_task: 2, использовано 0
+- max_consecutive_failures: 3, подряд 0
+- max_open_blockers: 3, открыто 0
+- current task: TASK-037-T3-FT-003-W2
+- current stage: red-verify
+- last durable child verdict/handoff: [функциональный PASS TASK-037](../TASK-037-T3-FT-003-W2/verification.md), повторное чтение на той же базе после перезапуска Go подтверждено.
+- next action: /red-verify TASK-037-T3-FT-003-W2
+
 # FT-002 · /autopilot · 2026-12-30
 
 STATE: SUCCESS

@@ -1,0 +1,16 @@
+HEAD 91c9a3b4ce119c333ec47c5262c108e2a3afc9d7
+TREE ce9df23d0665d91464346bff584ec127c2115217
+Shared checkout and temporary clone: backend and frontend tracked diffs against HEAD were empty before and after. No nonignored untracked sources.
+Go 1.25.5; PostgreSQL 18.7; Node 22.22.1; Playwright 1.62.1.
+From the root of the isolated clone, env and offline toolchain as in the shared run. $RUN denotes the new probe directory.
+go -C backend test -c -o "$RUN/access-037.test" ./access
+timeout 65s node "$RUN/verify-037-restart.cjs" "$RUN/access-037.test"
+go test -c EXIT=0 MS=992
+restart EXIT=0 MS=1768
+Chromium 151.0.7922.34 viewport 1280x900
+Before restart: HTTP 200, both members read 3 marriage IDs/states and 5 links. Divorce and remarriage preserved 4 original links, 2 memberships and 2 bindings.
+Go before restart pid=166 address=https://127.0.0.1:40793
+Go after restart pid=193 address=https://127.0.0.1:39813
+After restart: both fresh contexts read HTTP 200 with identical tree, both person bindings, 3 marriage IDs/statuses and 5 links. Identical SQL rows: 3 marriages, 5 links, 2 memberships, 2 bindings.
+Disposable PostgreSQL stopped and removed
+Cleanup after recording: two raw logs and temporary test binary removed. This probe created no screenshots, videos or traces.

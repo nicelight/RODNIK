@@ -1,0 +1,24 @@
+HEAD 91c9a3b4ce119c333ec47c5262c108e2a3afc9d7
+TREE ce9df23d0665d91464346bff584ec127c2115217
+go version go1.25.5 linux/amd64
+v1.30.0
+v22.22.1
+10.9.4
+initdb (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+pg_ctl (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+psql (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+Vue 3.5.48 | Vite 8.4.6 | Vitest 5.1.2 | Playwright 1.62.1 | openapi-typescript 7.13.0 | vue-tsc 3.4.5
+Chromium 151.0.7922.34 (Playwright Chromium 1234)
+oapi-codegen 2.5.1 (go:generate)
+clone --no-hardlinks --local --no-checkout; checkout --detach; origin removed
+merge parents b99cd1a5fd5fd850757b585770eb051efbd1a01b ee1dfb3eef1619af3f2f05ec5cb4bca82bb46541
+git ls-tree HEAD backend frontend
+040000 tree 1c67ab0224edcbcccc336f2d173a1dbdfd4a230d	backend
+040000 tree 9900f18764763c94d29c72c96c0708484f3d3813	frontend
+tracked backend/frontend files: 234
+git diff --check HEAD EXIT=0
+git diff --exit-code HEAD EXIT=0
+git diff --cached --exit-code EXIT=0
+git status --porcelain=v1 after diagnostics: empty
+shared checkout product diff to pinned HEAD: empty
+shared checkpoint existing worktree blob: a21021289b03fa236361f954f99f390bf7644daf

@@ -1,0 +1,7 @@
+Chromium 151.0.7922.34 viewport 1280x900
+write statuses 200 for creation, linking and both retries; conflict 409 link_facts_conflict; 5 cards, 4 links, 0 marriages; second child has 1 parent
+site ready at https://127.0.0.1:39191
+new Go process and fresh browser context kept exact tree and rendered father, mother, brother, child/son, neutral sibling and isolated uncertainty
+site ready at https://127.0.0.1:41891
+cluster ready at /tmp/rodnik-434432868
+PostgreSQL stopped and its private directory removed

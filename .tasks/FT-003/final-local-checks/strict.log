@@ -1,0 +1,8 @@
+mb-doctor FAIL (5 errors, 0 warnings, 2 info)
+[INFO] MB_LINT_PASSED .memory-bank/scripts/mb-lint.mjs: .memory-bank/scripts/mb-lint.mjs passed.
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-028-T3-FT-002-W1.task.json TASK-028-T3-FT-002-W1: .memory-bank/tasks/TASK-028-T3-FT-002-W1.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-032-T3-FT-002-W3.task.json TASK-032-T3-FT-002-W3: .memory-bank/tasks/TASK-032-T3-FT-002-W3.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-033-T3-FT-002-W4.task.json TASK-033-T3-FT-002-W4: .memory-bank/tasks/TASK-033-T3-FT-002-W4.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-034-T3-FT-002-W5.task.json TASK-034-T3-FT-002-W5: .memory-bank/tasks/TASK-034-T3-FT-002-W5.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.
+[ERROR] TASK_ACCEPTANCE_EVIDENCE_MISSING .memory-bank/tasks/TASK-035-T3-FT-002-W6.task.json TASK-035-T3-FT-002-W6: .memory-bank/tasks/TASK-035-T3-FT-002-W6.task.json: done task does not retain claim-linked execution and verification evidence for its planned AC path.
+[INFO] TASK_QUEUE_SUMMARY .memory-bank/tasks/index.json: Task queue summary.

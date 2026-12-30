@@ -1,0 +1,27 @@
+step	exit	tee_exit	wall_ms	command
+prep-backend-binary	1	-	898	go -C backend build -o rodnik ./cmd/rodnik
+prep-npm-ci	1	0	1259	npm --prefix frontend ci
+prep-local-acceptance	1	-	1522	bash .protocols/FT-003/local-acceptance.sh 91c9a3b4ce119c333ec47c5262c108e2a3afc9d7
+backend-binary	0	-	20806	go -C backend build -o rodnik ./cmd/rodnik
+npm-ci	0	0	2426	npm --prefix frontend ci
+browser-install	0	0	1578	bash -c 'cd frontend && npx --no-install playwright install chromium'
+go-generation	0	0	10798	go -C backend generate ./...
+api-generation	0	0	1563	npm --prefix frontend run generate:api
+stage-build	0	0	9216	npm --prefix frontend run build:stage
+production-build	0	0	10734	npm --prefix frontend run build
+go-build	0	0	1317	go -C backend build ./...
+generated-diff	0	0	11	git diff --exit-code
+generated-index	0	0	8	git diff --cached --exit-code
+go-suite	1	0	161507	go -C backend test -count=1 -v ./...
+browser-smoke	1	0	417274	npm --prefix frontend run test:smoke
+tree-suite	0	0	42562	npm --prefix frontend run test:tree
+mb-doctor	1	0	445	node .memory-bank/scripts/mb-doctor.mjs --strict
+diff-check	0	0	6	git diff --check
+final-diff	0	0	7	git diff --exit-code
+final-index	0	0	5	git diff --cached --exit-code
+local-acceptance	1	-	659819	bash .protocols/FT-003/local-acceptance.sh 91c9a3b4ce119c333ec47c5262c108e2a3afc9d7
+probe-036-build	0	-	2565	go -C backend test -c -o "$RUN/access-036.test" ./access
+probe-036	0	-	7325	timeout 70s node "$RUN/probe-036.cjs" "$RUN/access-036.test"
+diag-036-go	0	-	4004	go -C backend test -count=1 -v ./cmd/rodnik ./tree/kinship -run '^(TestParentFactsFT003AC001|TestUnconfirmedParentDoesNotGrantNameEditFT003|TestNearestRolesFT003|TestAddParentFT001AC001|TestAddRelativeFT001AC014|TestLinkRelativesFT001AC003)$'
+diag-adoption	1	-	2344	go -C backend test -count=1 -v ./cmd/rodnik -run '^TestAdditionalBiologicalParentsFT003AC003$'
+diag-smoke	0	-	30150	npm --prefix frontend run test:smoke -- --workers=2 --output "$RUN/diagnostic-smoke" --grep "$(cat "$RUN/smoke-failed.grep")"

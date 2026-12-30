@@ -1,0 +1,91 @@
+=== Full Go/PostgreSQL ===
+ok  	rodnik	0.033s
+ok  	rodnik/access	19.410s
+--- PASS: TestAddParentFT001AC001 (1.75s)
+--- PASS: TestAddRelativeFT001AC014 (1.32s)
+adoption_test.go:187 expected 5 roles, got 6; extra confirmed minor sister; second biological parent via new-card creation
+--- FAIL: TestAdditionalBiologicalParentsFT003AC003 (1.28s)
+family_relationships_test.go:56: POST /api/tree/cards 200
+family_relationships_test.go:61: POST /api/tree/cards 200
+family_relationships_test.go:66: POST /api/tree/links 200
+family_relationships_test.go:66: POST /api/tree/links 200
+family_relationships_test.go:75: POST /api/tree/links 409
+family_relationships_test.go:86: POST /api/tree/cards 400
+family_relationships_test.go:86: POST /api/tree/cards 400
+family_relationships_test.go:86: POST /api/tree/cards 400
+family_relationships_test.go:86: POST /api/tree/cards 400
+family_relationships_test.go:92: POST /api/tree/links 403
+family_relationships_test.go:92: POST /api/tree/links 403
+family_relationships_test.go:153: GET /api/tree 200
+family_relationships_test.go:153: GET /api/tree/relatives 200
+family_relationships_test.go:153: GET /api/tree/relatives 200
+family_relationships_test.go:153: GET /api/tree/relatives 403
+family_relationships_test.go:153: GET /api/tree/relatives 403
+family_relationships_test.go:153: GET /api/tree/relatives 400
+family_relationships_test.go:153: GET /api/tree/relatives 400
+family_relationships_test.go:153: GET /api/tree/relatives 401
+family_relationships_test.go:159: GET /api/tree 200
+family_relationships_test.go:159: GET /api/tree/relatives 200
+family_relationships_test.go:159: GET /api/tree/relatives 200
+family_relationships_test.go:159: GET /api/tree/relatives 403
+family_relationships_test.go:159: GET /api/tree/relatives 403
+family_relationships_test.go:159: GET /api/tree/relatives 400
+family_relationships_test.go:159: GET /api/tree/relatives 400
+family_relationships_test.go:159: GET /api/tree/relatives 401
+--- PASS: TestParentFactsFT003AC001 (1.20s)
+family_relationships_test.go:196: POST /api/tree/links 200
+family_relationships_test.go:197: PATCH /api/tree/cards/c 403
+family_relationships_test.go:198: PATCH /api/tree/cards/c 200
+--- PASS: TestUnconfirmedParentDoesNotGrantNameEditFT003 (3.73s)
+--- PASS: TestLinkRelativesFT001AC003 (1.31s)
+--- PASS: TestMarriageHistoryFT003AC002 (1.20s)
+FAIL	rodnik/cmd/rodnik	153.641s
+ok  	rodnik/internal/testpostgres	3.918s
+ok  	rodnik/tree	0.011s
+--- PASS: TestInvitationRolesAdditionalBiologicalFT003 (0.00s)
+--- PASS: TestNearestRolesFT003 (0.00s)
+--- PASS: TestAdditionalBiologicalEdgesAreTerminalFT003 (0.00s)
+ok  	rodnik/tree/kinship	0.004s
+=== W1 regression ===
+--- PASS: TestAddParentFT001AC001 (0.66s)
+--- PASS: TestAddRelativeFT001AC014 (0.68s)
+family_relationships_test.go:56: POST /api/tree/cards 200
+family_relationships_test.go:61: POST /api/tree/cards 200
+family_relationships_test.go:66: POST /api/tree/links 200
+family_relationships_test.go:66: POST /api/tree/links 200
+family_relationships_test.go:75: POST /api/tree/links 409
+family_relationships_test.go:86: POST /api/tree/cards 400
+family_relationships_test.go:86: POST /api/tree/cards 400
+family_relationships_test.go:86: POST /api/tree/cards 400
+family_relationships_test.go:86: POST /api/tree/cards 400
+family_relationships_test.go:92: POST /api/tree/links 403
+family_relationships_test.go:92: POST /api/tree/links 403
+family_relationships_test.go:153: GET /api/tree 200
+family_relationships_test.go:153: GET /api/tree/relatives 200
+family_relationships_test.go:153: GET /api/tree/relatives 200
+family_relationships_test.go:153: GET /api/tree/relatives 403
+family_relationships_test.go:153: GET /api/tree/relatives 403
+family_relationships_test.go:153: GET /api/tree/relatives 400
+family_relationships_test.go:153: GET /api/tree/relatives 400
+family_relationships_test.go:153: GET /api/tree/relatives 401
+family_relationships_test.go:159: GET /api/tree 200
+family_relationships_test.go:159: GET /api/tree/relatives 200
+family_relationships_test.go:159: GET /api/tree/relatives 200
+family_relationships_test.go:159: GET /api/tree/relatives 403
+family_relationships_test.go:159: GET /api/tree/relatives 403
+family_relationships_test.go:159: GET /api/tree/relatives 400
+family_relationships_test.go:159: GET /api/tree/relatives 400
+family_relationships_test.go:159: GET /api/tree/relatives 401
+--- PASS: TestParentFactsFT003AC001 (0.70s)
+family_relationships_test.go:196: POST /api/tree/links 200
+family_relationships_test.go:197: PATCH /api/tree/cards/c 403
+family_relationships_test.go:198: PATCH /api/tree/cards/c 200
+--- PASS: TestUnconfirmedParentDoesNotGrantNameEditFT003 (0.68s)
+--- PASS: TestLinkRelativesFT001AC003 (0.72s)
+ok  	rodnik/cmd/rodnik	3.446s
+--- PASS: TestNearestRolesFT003 (0.00s)
+ok  	rodnik/tree/kinship	0.002s
+=== 039 targeted reproduction ===
+adoption_test.go:187 expected 5 roles, got 6; extra confirmed minor sister; second biological parent via existing-card link
+--- FAIL: TestAdditionalBiologicalParentsFT003AC003 (1.22s)
+FAIL	rodnik/cmd/rodnik	1.227s
