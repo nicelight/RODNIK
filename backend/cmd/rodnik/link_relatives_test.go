@@ -75,7 +75,7 @@ func TestLinkRelativesFT001AC003(t *testing.T) {
 			response := treeRequest(t, h, key, "POST", path, input, status)
 			if status == 200 {
 				var got tree.ParentLink
-				if json.Unmarshal([]byte(response), &got) != nil || got != (tree.ParentLink{ParentId: "a", ChildId: "owner"}) {
+				if json.Unmarshal([]byte(response), &got) != nil || got != (tree.ParentLink{ParentId: "a", ChildId: "owner", Certainty: "confirmed", Role: "primary"}) {
 					t.Errorf("link: %s", response)
 				}
 			} else if response != "" {
@@ -93,7 +93,7 @@ func TestLinkRelativesFT001AC003(t *testing.T) {
 		check("mobile", `{"treeId":"home","parentId":"a","childId":"a"}`, 400)
 		check("mobile", `{"treeId":"home","childId":"a"}`, 400)
 		t.Logf("before: %+v", want)
-		want.Home = append([]tree.FamilyLinksRow{{ParentID: "a", ChildID: "owner"}}, want.Home...)
+		want.Home = append([]tree.FamilyLinksRow{{ParentID: "a", ChildID: "owner", Certainty: "confirmed", Role: "primary"}}, want.Home...)
 		check("mobile", body, 200)
 		check("desktop", body, 200)
 		treeRequest(t, h, "mobile", "POST", "/api/access/logout", "", 204)

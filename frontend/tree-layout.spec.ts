@@ -9,7 +9,7 @@ function snapshot(active: number, personId = '0'): NonNullable<components['schem
     cards: names.map((name, i) => ({ name, personId: String(i), id: 'c' + i, variants: [], revision: 1 })),
     marriages: ['1', '2', '3'].map((firstId, i) => ({ id: 'm' + i, firstId, secondId: '0', active: i < active })),
     links: [['0', '4'], ['1', '4'], ['5', '0'], ['6', '0'], ['7', '5']]
-      .map(([parentId, childId]) => ({ parentId, childId })),
+      .map(([parentId, childId]) => ({ parentId, childId, certainty: 'confirmed' as const, role: 'primary' as const })),
   }
 }
 
@@ -89,6 +89,7 @@ async function serveTree(context: BrowserContext, tree: ReturnType<typeof snapsh
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
     if (url.origin !== 'https://family.test') return route.abort()
+    if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
     if (url.pathname === '/api/tree') return route.fulfill({ json: { tree } })
     if (url.pathname.startsWith('/api/access/')) return route.fulfill({ status: 204 })
     const path = 'dist-stage' + (url.pathname === '/' ? '/index.html' : url.pathname)
@@ -133,6 +134,131 @@ for (const device of [devices['Pixel 5'], { viewport: { width: 1440, height: 900
       for (const name of labels.filter(Boolean)) {
         await expect(page.getByRole('heading', { name, exact: true })).toBeInViewport({ ratio: 1 })
       }
+    } finally {
+      await context.close()
+    }
+  })
+}
+
+for (const device of [devices['Pixel 5'], { viewport: { width: 1440, height: 900 }, hasTouch: false }]) {
+  test('FT-003-AC-002 · свернуть ветвь, развод и новый союз · ' + device.viewport.width, async ({ browser }) => {
+    const tree = snapshot(0)
+    const cards = [['a', 'Али'], ['b', 'Лола'], ['c', 'Зухро'], ['d', 'Саид'], ['e', 'Надира'],
+      ['f', 'Умар'], ['g', 'Вера']]
+    tree.personId = 'a'
+    tree.cards = cards.map(([personId, name]) => ({ id: 'c-' + personId, personId, name, revision: 1, variants: [] }))
+    tree.links = ['da', 'db', 'ea', 'ec', 'af', 'cg'].map(([childId, parentId]) =>
+      ({ childId, parentId, role: 'primary', certainty: 'confirmed' }))
+    tree.marriages = [
+      { id: 'first', firstId: 'a', secondId: 'b', active: true },
+      { id: 'second', firstId: 'a', secondId: 'c', active: true },
+    ]
+    const context = await browser.newContext(device)
+    try {
+      await serveTree(context, tree)
+      await context.route(/\/api\/tree\/marriages(?:\/[^?]+)?$/, async route => {
+        const request = route.request()
+        if (request.method() === 'PATCH') {
+          const marriage = tree.marriages.find(m => request.url().endsWith('/' + m.id))!
+          expect(request.postDataJSON()).toEqual({ treeId: tree.treeId, active: false })
+          marriage.active = false
+          return route.fulfill({ json: marriage })
+        }
+        const input = request.postDataJSON()
+        expect(input).toEqual({ treeId: tree.treeId, firstId: 'a', secondId: 'b' })
+        const marriage = { id: 'repeat', firstId: 'a', secondId: 'b', active: true }
+        tree.marriages.push(marriage)
+        return route.fulfill({ json: marriage })
+      })
+      const page = await context.newPage()
+      await page.goto('https://family.test')
+      const portrait = (id: string) => page.locator('article button[data-person="' + id + '"]')
+      const nav = page.getByRole('navigation', { name: 'Ближайшие родные' })
+      const button = (name: string) => page.getByRole('button', { name, exact: true })
+      const center = () => page.locator('article.central button').evaluateAll(nodes => nodes.map(el => (el as HTMLElement).dataset.person))
+      const edge = page.locator('path[data-parent="f"][data-child="a"]')
+      const manualEnd = async () => (await edge.getAttribute('d'))!.split(' ').slice(-2).map(Number)
+      // Все координаты сравниваем в системе дерева (конец линии), независимо от скролла и zoom.
+      await expect.poll(center).toEqual(['a'])
+      await portrait('a').click()
+      await nav.getByRole('button', { name: 'Перейти — Умар', exact: true }).click()
+      await expect(portrait('f')).toBeInViewport()
+      const before = await manualEnd()
+      const box = (await portrait('f').boundingBox())!
+      const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      const viewport = page.viewportSize()!
+      const dy = device.hasTouch ? 62 : 100
+      const end = { x: start.x, y: start.y + (start.y + dy < viewport.height - 10 ? dy : -dy) }
+      if (device.hasTouch) {
+        const session = await context.newCDPSession(page)
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] })
+        await page.evaluate(() => new Promise(requestAnimationFrame))
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      } else {
+        await page.mouse.move(start.x, start.y)
+        await page.mouse.down()
+        await page.mouse.move(end.x, end.y)
+        await page.evaluate(() => new Promise(requestAnimationFrame))
+        await page.mouse.up()
+      }
+      // Проверяем именно сохранённое смещение, а не кадр анимации возврата при наложении.
+      const expected = [before[0], before[1] + end.y - start.y]
+      await expect.poll(async () => {
+        const point = await manualEnd()
+        return Math.max(Math.abs(point[0] - expected[0]), Math.abs(point[1] - expected[1]))
+      }).toBeLessThan(1)
+      const saved = await manualEnd()
+
+      async function hideSecond() {
+        await nav.getByRole('button', { name: 'К центру', exact: true }).click()
+        await nav.getByRole('button', { name: 'Перейти — Зухро', exact: true }).click()
+        await nav.getByRole('button', { name: 'Свернуть ветвь', exact: true }).click()
+        await expect(portrait('c')).toHaveCount(0)
+        await expect(portrait('g')).toHaveCount(0)
+        await expect(nav.getByRole('button', { name: 'Перейти — Надира', exact: true })).toBeVisible()
+        await expect.poll(center).toEqual(['a'])
+        await expect.poll(manualEnd).toEqual(saved)
+      }
+      await hideSecond()
+      await nav.getByRole('button', { name: 'Показать ветвь — Зухро', exact: true }).click()
+      await expect(portrait('c')).toBeVisible()
+      await expect(portrait('c')).toHaveAttribute('aria-pressed', 'true')
+      await expect(nav.getByRole('button', { name: 'Перейти — Вера', exact: true })).toBeVisible()
+      await hideSecond()
+
+      const history = page.getByRole('complementary', { name: 'История браков' })
+      const row = (id: string) => history.locator('li[data-marriage-id="' + id + '"]')
+      await history.locator('summary').click()
+      await row('first').getByRole('button', { name: 'Расторгнуть этот брак', exact: true }).click()
+      await row('first').getByRole('button', { name: 'Подтвердить развод', exact: true }).click()
+      await expect.poll(center).toEqual(['a', 'c'])
+      await expect(nav.getByRole('button', { name: 'Показать ветвь — Зухро', exact: true })).toHaveCount(0)
+      await expect.poll(manualEnd).toEqual(saved)
+      await expect(row('first')).toContainText('Расторгнутый брак')
+      // Явный выбор записи показывает маркер на её портрете, но не на текущей паре.
+      const marker = page.locator('article [data-divorce-marriage-id="first"]')
+      await expect(page.locator('article.central [data-divorce-marriage-id]')).toHaveCount(0)
+      await nav.getByRole('button', { name: 'Перейти — Лола', exact: true }).click()
+      await expect(marker).toContainText('в разводе')
+      await expect(portrait('b').locator('..').locator('[data-divorce-marriage-id="first"]')).toBeVisible()
+
+      await nav.getByRole('button', { name: 'К центру', exact: true }).click()
+      await page.getByRole('combobox', { name: 'Кого добавить?' }).selectOption('spouse')
+      await button('Выбрать из дерева').click()
+      await nav.getByRole('button', { name: 'Перейти — Лола', exact: true }).click()
+      await button('Сохранить брак').click()
+      await expect.poll(center).toEqual(['a'])
+      await expect(marker).toHaveCount(0)
+      await expect.poll(manualEnd).toEqual(saved)
+      await history.locator('summary').click()
+      await row('first').getByRole('button', { name: 'Показать этот союз', exact: true }).click()
+      await expect(row('first').locator('.historical-avatar [data-divorce-marriage-id="first"]')).toContainText('в разводе')
+      await expect(row('repeat')).toContainText('Действующий брак')
+      await expect(page.locator('article [data-divorce-marriage-id]')).toHaveCount(0)
+      await nav.getByRole('button', { name: 'Приблизить', exact: true }).click()
+      await expect(page.locator('.portraits')).not.toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
+      await expect.poll(manualEnd).toEqual(saved)
     } finally {
       await context.close()
     }

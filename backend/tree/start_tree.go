@@ -99,7 +99,7 @@ func (s Service) Read(ctx context.Context, key, requested string) (*FamilyTree, 
 		family.Cards = append(family.Cards, card)
 	}
 	for i, l := range links {
-		family.Links[i] = ParentLink{ParentId: l.ParentID, ChildId: l.ChildID}
+		family.Links[i] = ParentLink{ParentId: l.ParentID, ChildId: l.ChildID, Certainty: LinkCertainty(l.Certainty), Role: ParentRole(l.Role)}
 	}
 	for i, m := range marriages {
 		family.Marriages[i] = Marriage{Id: m.ID, FirstId: m.FirstID, SecondId: m.SecondID, Active: m.Active}

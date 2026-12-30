@@ -53,9 +53,9 @@ func (s Service) PreviewInvitation(ctx context.Context, key string, input Previe
 	if err != nil {
 		return result, err
 	}
-	relations := make([]kinship.Link, 0, len(links))
+	relations := make([]kinship.LinkFact, 0, len(links))
 	for _, l := range links {
-		relations = append(relations, kinship.Link{Parent: l.ParentID, Child: l.ChildID})
+		relations = append(relations, kinship.LinkFact{Parent: l.ParentID, Child: l.ChildID, Role: l.Role, Confirmed: l.Certainty == "confirmed"})
 	}
 	spouses := make([][2]string, 0, len(marriages))
 	for _, m := range marriages {

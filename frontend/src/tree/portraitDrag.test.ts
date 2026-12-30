@@ -11,7 +11,7 @@ test('Движение меняет входящие и исходящие ли�
   const layout = familyLayout({
     treeId: 'f', personId: 'a', marriages: [],
     cards: [...'abcd'].map(personId => ({ personId, id: 'c' + personId, name: personId, variants: [], revision: 1 })),
-    links: ['ab', 'bc', 'ad'].map(([childId, parentId]) => ({ childId, parentId })),
+    links: ['ab', 'bc', 'ad'].map(([childId, parentId], i) => ({ childId, parentId, certainty: i === 0 ? 'unconfirmed' as const : 'confirmed' as const, role: 'primary' as const })),
   }, 100)
   const view = visibleFamily(layout, layout.initial)
   const scene = dragScene(view, new Map())
@@ -29,7 +29,26 @@ test('Движение меняет входящие и исходящие ли�
   expect(scene.points.get('c')).toMatchObject(moved)
   expect(scene.points.get('a')).toMatchObject({ x: 0 })
   expect(scene.paths[0].d).toMatch(/234 123$/)
+  expect(scene.paths[0].certainty).toBe('unconfirmed')
+  expect(scene.paths[1].certainty).toBe('confirmed')
   expect(scene.paths[1].d).toMatch(/^M234 123 /)
   expect(view.paths[0].d).not.toEqual(scene.paths[0].d)
   expect(dragScene(view, new Map([['b', end], ['c', moved]])).paths).toEqual(scene.paths)
+})
+
+
+test('FT-003-AC-003 · геометрия дополнительного ребра сохраняет роль и достоверность при движении', () => {
+  const layout = familyLayout({
+    treeId: 'f', personId: 'a', marriages: [],
+    cards: ['a', 'b'].map(personId => ({ personId, id: 'c' + personId, name: personId, variants: [], revision: 1 })),
+    links: [{ childId: 'a', parentId: 'b', role: 'additionalBiological', certainty: 'unconfirmed' }],
+  }, 100)
+  const view = visibleFamily(layout, layout.initial)
+  const scene = dragScene(view, new Map())
+  const origins = dragOrigins(scene, 'b', new Set())
+  movePortraits(scene, origins, { x: 80, y: 40 })
+  expect(scene.paths[0]).toMatchObject({ childId: 'a', parentId: 'b', role: 'additionalBiological', certainty: 'unconfirmed' })
+  const point = scene.points.get('b')!
+  expect(scene.paths[0].d).toMatch(new RegExp(point.x + ' ' + point.y + '$'))
+  expect(dragScene(view, new Map([['b', { x: point.x, y: point.y }]])).paths).toEqual(scene.paths)
 })

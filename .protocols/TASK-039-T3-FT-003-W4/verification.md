@@ -1,0 +1,5 @@
+# TASK-039 · Приёмка
+
+Реализация в локальной ревизии `ccdb6683b8455a5e27320ab5625991a2eceaa672` (дерево `e65a693ab03bf37496e18818028baa6c962b6b74`). Проверки исполнителей: typecheck, backend compilation, diff EXIT=0. Дополнительная статическая сверка привела к расширению fixtures по двум женщинам, симметричному созданию ребёнка и terminal-only поведению UI. Независимый итоговый повтор на этом коде и документации 58cc29d завершён: Go/sqlc и API generation, Go build, stage и production Vue builds, полный git diff --check от 73a1b6a, неизменность tracked backend/frontend после генерации и отсутствие их изменений после ccdb6683 — EXIT=0; checkout чистый. Точные команды и версии в [общем handoff](../FT-003/final-handoff.md).
+
+Все Go/PG, Vitest, Playwright тесты ожидают [единого итогового локального прогона](../FT-003/local-acceptance.md); реальные проверки лимита при конкуренции, миграций, доступа и видимого поведения не выполнены. RED/GREEN и положительные DevRails verdict не заявлены; карточка planned.

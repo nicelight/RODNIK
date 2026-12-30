@@ -45,7 +45,7 @@ func TestPersonNameFT001AC002(t *testing.T) {
 			var data string
 			if err := db.QueryRow(`SELECT json_build_array(
  (SELECT json_agg(c ORDER BY id) FROM (SELECT id,tree_id,person_id,name,variants,revision FROM cards)c),
- (SELECT json_agg(l ORDER BY parent_id,child_id) FROM parent_links l),
+ (SELECT json_agg(l ORDER BY parent_id,child_id) FROM (SELECT tree_id,parent_id,child_id FROM parent_links) l),
  (SELECT json_agg(b ORDER BY account_id) FROM tree_bindings b),
  (SELECT json_agg(m ORDER BY account_id) FROM tree_memberships m))::text`).Scan(&data); err != nil {
 				t.Fatal(err)

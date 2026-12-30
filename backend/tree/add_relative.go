@@ -33,6 +33,13 @@ func (s Service) addCard(ctx context.Context, key string, input AddRelativeJSONR
 			relative = *id
 		}
 	}
+	certainty, parentRole, err := parentFacts(input.Certainty, input.Role)
+	if err != nil || (relative == "" && (input.Certainty != nil || input.Role != nil)) {
+		return RelativeAdded{}, invalidLink
+	}
+	if input.Gender != nil && *input.Gender != "male" && *input.Gender != "female" {
+		return RelativeAdded{}, invalidName
+	}
 	if strings.TrimSpace(name) == "" && relative != "" {
 		name = ""
 	} else if !validName(name) {
@@ -77,17 +84,26 @@ func (s Service) addCard(ctx context.Context, key string, input AddRelativeJSONR
 	if err != nil {
 		return RelativeAdded{}, err
 	}
-	id, err := q.CreateRelativeCard(ctx, CreateRelativeCardParams{TreeID: owner.TreeID, PersonID: person, Name: name, Variants: encoded})
+	gender := sql.NullString{}
+	if input.Gender != nil {
+		gender = sql.NullString{String: string(*input.Gender), Valid: true}
+	}
+	id, err := q.CreateRelativeCard(ctx, CreateRelativeCardParams{TreeID: owner.TreeID, PersonID: person, Name: name, Variants: encoded, Gender: gender})
 	if err != nil {
 		return RelativeAdded{}, err
 	}
 	saved := RelativeAdded{Card: FamilyCard{Id: id, PersonId: person, Name: name, Variants: variants, Revision: 1}}
 	if relative != "" {
-		link := ParentLink{ParentId: person, ChildId: relative}
+		link := ParentLink{ParentId: person, ChildId: relative, Certainty: certainty, Role: parentRole}
 		if input.ParentId != nil {
-			link = ParentLink{ParentId: relative, ChildId: person}
+			link.ParentId, link.ChildId = relative, person
 		}
-		err = q.CreateParentLink(ctx, CreateParentLinkParams{TreeID: owner.TreeID, ParentID: link.ParentId, ChildID: link.ChildId})
+		if parentRole == "additionalBiological" {
+			if err = ensureAdditionalParentCapacity(ctx, q, owner.TreeID, link.ParentId, link.ChildId); err != nil {
+				return RelativeAdded{}, err
+			}
+		}
+		err = q.CreateParentLinkWithFacts(ctx, CreateParentLinkWithFactsParams{TreeID: owner.TreeID, ParentID: link.ParentId, ChildID: link.ChildId, Certainty: string(certainty), Role: string(parentRole)})
 		if err != nil {
 			return RelativeAdded{}, err
 		}

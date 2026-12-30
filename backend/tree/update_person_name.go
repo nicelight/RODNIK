@@ -58,9 +58,12 @@ func (s Service) UpdatePersonName(ctx context.Context, key, id string, input Upd
 		return 0, err
 	}
 	facts := access.CardFacts{PersonID: card.PersonID, BirthDate: card.BirthDate, Parents: map[string]bool{}}
-	links := make([]kinship.Link, len(rows))
-	for i, row := range rows {
-		links[i] = kinship.Link{Parent: row.ParentID, Child: row.ChildID}
+	links := make([]kinship.Link, 0, len(rows))
+	for _, row := range rows {
+		if row.Certainty != "confirmed" || row.Role != "primary" {
+			continue
+		}
+		links = append(links, kinship.Link{Parent: row.ParentID, Child: row.ChildID})
 		if row.ChildID == card.PersonID {
 			facts.Parents[row.ParentID] = true
 		}

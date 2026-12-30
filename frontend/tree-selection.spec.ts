@@ -11,11 +11,12 @@ for (const variant of ['рамка', 'два брака', 'касание']) {
         treeId: 'family', personId: 'Али',
         cards: ['Али', ...spouses, ...children].map(name => ({ name, personId: name, id: 'c' + name, revision: 1, variants: [] })),
         marriages: spouses.map(secondId => ({ id: 'm' + secondId, firstId: 'Али', secondId, active: true })),
-        links: children.map(childId => ({ childId, parentId: 'Али' })),
+        links: children.map(childId => ({ childId, parentId: 'Али', certainty: 'confirmed' as const, role: 'primary' as const })),
       }
       await context.route('**/*', route => {
         const url = new URL(route.request().url())
         if (url.origin !== 'https://family.test') return route.abort()
+        if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
         if (url.pathname === '/api/tree') return route.fulfill({ json: { tree } })
         if (url.pathname.startsWith('/api/access/')) return route.fulfill({ status: 204 })
         return route.fulfill({ path: 'dist-stage' + (url.pathname === '/' ? '/index.html' : url.pathname) })
@@ -82,3 +83,96 @@ for (const variant of ['рамка', 'два брака', 'касание']) {
     }
   })
 }
+
+test('FT-003-AC-002 · новый центр выходит из группы, прежний размер и место возвращаются', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  try {
+    const tree = {
+      treeId: 'family', personId: 'Али',
+      cards: ['Али', 'Лола', 'Вера'].map(name => ({ name, personId: name, id: 'c' + name, revision: 1, variants: [] })),
+      marriages: [
+        { id: 'first', firstId: 'Али', secondId: 'Лола', active: true },
+        { id: 'second', firstId: 'Али', secondId: 'Вера', active: true },
+      ],
+      links: [],
+    }
+    await context.route('**/*', async route => {
+      const request = route.request()
+      const url = new URL(request.url())
+      if (url.origin !== 'https://family.test') return route.abort()
+      if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
+      if (url.pathname === '/api/tree') return route.fulfill({ json: { tree } })
+      if (url.pathname === '/api/tree/marriages/first' && request.method() === 'PATCH') {
+        tree.marriages[0].active = false
+        return route.fulfill({ json: tree.marriages[0] })
+      }
+      if (url.pathname === '/api/tree/marriages' && request.method() === 'POST') {
+        const next = { id: 'repeat', firstId: 'Али', secondId: 'Лола', active: true }
+        tree.marriages.push(next)
+        return route.fulfill({ json: next })
+      }
+      if (url.pathname.startsWith('/api/access/')) return route.fulfill({ status: 204 })
+      return route.fulfill({ path: 'dist-stage' + (url.pathname === '/' ? '/index.html' : url.pathname) })
+    })
+    const page = await context.newPage()
+    await page.goto('https://family.test')
+    const portrait = (id: string) => page.locator('article button[data-person="' + id + '"]')
+    const vera = portrait('Вера')
+    const article = vera.locator('..')
+    const size = () => article.evaluate(el => parseFloat((el as HTMLElement).style.getPropertyValue('--d')))
+    const x = () => article.evaluate(el => (el as HTMLElement).style.left)
+    await expect(vera).toBeVisible()
+    const originalSize = await size()
+    await vera.hover()
+    await page.keyboard.down('Control')
+    await page.mouse.wheel(0, -200)
+    await page.keyboard.up('Control')
+    await expect.poll(size).toBeGreaterThan(originalSize)
+    const manualSize = await size()
+    const originalX = await x()
+    const box = (await vera.boundingBox())!
+    const ownerBox = (await portrait('Али').boundingBox())!
+    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const dx = start.x < ownerBox.x + ownerBox.width / 2 ? -85 : 85
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await page.mouse.move(start.x + dx, start.y)
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+    await page.mouse.up()
+    await expect.poll(x).not.toEqual(originalX)
+    const manualX = await x()
+
+    await vera.click({ modifiers: ['Control'] })
+    await expect(vera).toHaveClass(/in-group/)
+    await expect(vera).toHaveAttribute('aria-description', 'В группе для перемещения')
+    await portrait('Али').click()
+    await expect(vera).toHaveClass(/in-group/)
+    const history = page.getByRole('complementary', { name: 'История браков' })
+    await history.locator('summary').click()
+    const first = history.locator('li[data-marriage-id="first"]')
+    await first.getByRole('button', { name: 'Расторгнуть этот брак' }).click()
+    await first.getByRole('button', { name: 'Подтвердить развод' }).click()
+    await expect(article).toHaveClass(/central/)
+    await expect(vera).not.toHaveClass(/in-group/)
+    await expect(vera).not.toHaveAttribute('aria-description', 'В группе для перемещения')
+    const nav = page.getByRole('navigation', { name: 'Ближайшие родные' })
+    await nav.getByRole('button', { name: 'Приблизить', exact: true }).click()
+    await expect(page.locator('.portraits')).toHaveCSS('transform', 'matrix(1.1, 0, 0, 1.1, 0, 0)')
+    // Ctrl+колесо над новым центром не меняет его прежнюю ручную настройку.
+    await vera.hover()
+    await page.keyboard.down('Control')
+    await page.mouse.wheel(0, -200)
+    await page.keyboard.up('Control')
+
+    await page.getByRole('combobox', { name: 'Кого добавить?' }).selectOption('spouse')
+    await page.getByRole('button', { name: 'Выбрать из дерева', exact: true }).click()
+    await nav.getByRole('button', { name: 'Перейти — Лола', exact: true }).click()
+    await page.getByRole('button', { name: 'Сохранить брак', exact: true }).click()
+    await expect(article).not.toHaveClass(/central/)
+    await expect(vera).not.toHaveClass(/in-group/)
+    await expect.poll(size).toEqual(manualSize)
+    await expect.poll(x).toEqual(manualX)
+  } finally {
+    await context.close()
+  }
+})

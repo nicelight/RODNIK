@@ -7,6 +7,7 @@ package tree
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 )
 
@@ -25,9 +26,33 @@ func (q *Queries) CreateParentLink(ctx context.Context, arg CreateParentLinkPara
 	return err
 }
 
+const createParentLinkWithFacts = `-- name: CreateParentLinkWithFacts :exec
+INSERT INTO parent_links(tree_id,parent_id,child_id,certainty,role)
+VALUES ($1,$2,$3,$4,$5)
+`
+
+type CreateParentLinkWithFactsParams struct {
+	TreeID    string
+	ParentID  string
+	ChildID   string
+	Certainty string
+	Role      string
+}
+
+func (q *Queries) CreateParentLinkWithFacts(ctx context.Context, arg CreateParentLinkWithFactsParams) error {
+	_, err := q.db.ExecContext(ctx, createParentLinkWithFacts,
+		arg.TreeID,
+		arg.ParentID,
+		arg.ChildID,
+		arg.Certainty,
+		arg.Role,
+	)
+	return err
+}
+
 const createRelativeCard = `-- name: CreateRelativeCard :one
-INSERT INTO cards(tree_id, person_id, name, variants)
-VALUES ($1, $2, $3, ARRAY(SELECT jsonb_array_elements_text($4::jsonb)))
+INSERT INTO cards(tree_id, person_id, name, variants, gender)
+VALUES ($1, $2, $3, ARRAY(SELECT jsonb_array_elements_text($4::jsonb)), $5)
 RETURNING id
 `
 
@@ -36,6 +61,7 @@ type CreateRelativeCardParams struct {
 	PersonID string
 	Name     string
 	Variants json.RawMessage
+	Gender   sql.NullString
 }
 
 func (q *Queries) CreateRelativeCard(ctx context.Context, arg CreateRelativeCardParams) (string, error) {
@@ -44,6 +70,7 @@ func (q *Queries) CreateRelativeCard(ctx context.Context, arg CreateRelativeCard
 		arg.PersonID,
 		arg.Name,
 		arg.Variants,
+		arg.Gender,
 	)
 	var id string
 	err := row.Scan(&id)

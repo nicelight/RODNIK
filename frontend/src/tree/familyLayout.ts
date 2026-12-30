@@ -2,53 +2,124 @@ import { overlap } from '../../../docs/design/rodnik-preferences.json'
 import type { components } from '../record-api'
 
 type Family = NonNullable<components['schemas']['FamilyTree']>
+type Certainty = components['schemas']['ParentLink']['certainty']
+type ParentRole = components['schemas']['ParentLink']['role']
+type Neighbor = [id: string, step: number, terminal?: boolean]
 
+type Marriage = components['schemas']['Marriage']
+
+export function marriageCounterpart(marriage: Marriage, personId: string) {
+  if (marriage.firstId === personId) return marriage.secondId
+  if (marriage.secondId === personId) return marriage.firstId
+}
+
+function currentSpouses(tree: Family, personId: string) {
+  const spouses = new Set<string>()
+  for (const marriage of tree.marriages) {
+    if (!marriage.active) continue
+    const other = marriageCounterpart(marriage, personId)
+    if (other) spouses.add(other)
+  }
+  return spouses
+}
+
+// Общий селектор для дерева и будущего личного таймлайна: только факты
+// полного дерева, независимо от раскладки, фотографии и видимости ветви.
 export function centralPeople(tree: Family) {
   const owner = tree.personId
-  const spouses = new Set<string>()
-  for (const { firstId, secondId, active } of tree.marriages) {
-    if (!active) continue
-    if (firstId === owner) spouses.add(secondId)
-    if (secondId === owner) spouses.add(firstId)
-  }
+  const spouses = currentSpouses(tree, owner)
   return spouses.size === 1 ? [owner, ...spouses] : [owner]
 }
 
-// От владельца по кратчайшему пути. Вниз по экрану идём к родителям.
+// Метка принадлежит записи брака. Действующую пару нельзя пометить
+// как разведённую из-за прошлой записи или развода с третьим человеком.
+export function divorcePresentation(tree: Family, anchor: string, selectedId?: string):
+  { markers: Map<string, Marriage>, historical?: Marriage } {
+  const markers = new Map<string, Marriage>()
+  const current = currentSpouses(tree, anchor)
+  const center = centralPeople(tree)
+  for (const marriage of tree.marriages) {
+    if (marriage.active || (selectedId && marriage.id !== selectedId)) continue
+    const other = marriageCounterpart(marriage, anchor)
+    if (!other) continue
+    if (current.has(other)) {
+      if (selectedId) return { markers, historical: marriage }
+      continue
+    }
+    // Не кладём статус прежнего союза поверх другой текущей пары в центре.
+    const endpoint = other === tree.personId || (center.length === 2 && center.includes(other)) ? anchor : other
+    if (!markers.has(endpoint)) markers.set(endpoint, marriage)
+  }
+  return { markers }
+}
+
+// Прямой дополнительный биологический конец виден, но не является
+// переходом для вычисления поколений и раскрытия родословной V1.
 function generations(tree: Family, center: string[]) {
-  const neighbors = new Map<string, [string, number][]>()
+  const neighbors = new Map<string, Neighbor[]>()
   for (const card of tree.cards) neighbors.set(card.personId, [])
-  for (const { parentId, childId } of tree.links) {
-    neighbors.get(childId)?.push([parentId, 1])
-    neighbors.get(parentId)?.push([childId, -1])
+  for (const { parentId, childId, role } of tree.links) {
+    const terminal = role === 'additionalBiological'
+    neighbors.get(childId)?.push([parentId, 1, terminal])
+    neighbors.get(parentId)?.push([childId, -1, terminal])
   }
   for (const { firstId, secondId } of tree.marriages) {
     neighbors.get(firstId)?.push([secondId, 0])
     neighbors.get(secondId)?.push([firstId, 0])
   }
-  const levels = new Map(center.map(id => [id, 0]))
-  // Отдельно добавленные семьи ещё не связаны с центральной карточкой.
-  // Видны первые два шага от центра и от начала каждой отдельной семьи.
-  const initial = new Set<string>()
-  const queue = center.map(id => ({ id, depth: 0 }))
-  let cursor = 0
+  // Только определяем корни отдельных компонентов хранения, не поколения:
+  // нельзя автоматически открыть вторую родословную как отдельную семью
+  // лишь потому, что она связана с первой дополнительным ребром.
+  const roots = [...center]
+  const connected = new Set(roots)
+  const component = [...roots]
+  let componentCursor = 0
   for (const seed of [tree.personId, ...neighbors.keys()]) {
-    if (!levels.has(seed)) {
-      levels.set(seed, 0)
-      queue.push({ id: seed, depth: 0 })
+    if (!connected.has(seed)) {
+      connected.add(seed)
+      roots.push(seed)
+      component.push(seed)
     }
-    while (cursor < queue.length) {
-      const { id, depth } = queue[cursor++]
-      if (depth <= 2) initial.add(id)
+    while (componentCursor < component.length) {
+      for (const [id] of neighbors.get(component[componentCursor++]) ?? []) {
+        if (connected.has(id)) continue
+        connected.add(id)
+        component.push(id)
+      }
+    }
+  }
+
+  const levels = new Map(roots.map(id => [id, 0]))
+  const hints = new Map<string, number>()
+  const initial = new Set<string>()
+  function arrange(seeds: string[], visible: boolean) {
+    const queue = seeds.map(id => ({ id, depth: 0 }))
+    for (let i = 0; i < queue.length; i++) {
+      const { id, depth } = queue[i]
+      if (visible && depth <= 2) initial.add(id)
       const level = levels.get(id)!
-      for (const [next, step] of neighbors.get(id) ?? []) {
+      for (const [next, step, terminal] of neighbors.get(id) ?? []) {
+        if (terminal) {
+          // Геометрия доступного прямого конца; не продолжаем его путь.
+          if (visible && depth < 2) initial.add(next)
+          if (!levels.has(next) && !hints.has(next)) hints.set(next, level + step)
+          continue
+        }
         if (levels.has(next)) continue
         levels.set(next, level + step)
         queue.push({ id: next, depth: depth + 1 })
       }
     }
   }
-  return { levels, neighbors, initial }
+  arrange(roots, true)
+  // Карточки второй линии не пропадают: размещаем их собственными
+  // основными связями, но не раскрываем автоматически через биосвязь.
+  for (const seed of [...hints.keys(), ...neighbors.keys()]) {
+    if (levels.has(seed)) continue
+    levels.set(seed, hints.get(seed) ?? 0)
+    arrange([seed], false)
+  }
+  return { levels, neighbors, initial, roots }
 }
 
 type View = {
@@ -60,7 +131,7 @@ type View = {
 export function familyLayout(tree: Family, diameter: number, hidden: ReadonlySet<string> = new Set(),
                              { labelHeights = new Map(), width = Infinity, positions: manual }: View = {}) {
   const center = centralPeople(tree)
-  const { levels, neighbors, initial } = generations(tree, center)
+  const { levels, neighbors, initial, roots } = generations(tree, center)
   const rows = new Map<number, Family['cards']>()
   for (const card of tree.cards) {
     if (center.includes(card.personId) || hidden.has(card.personId)) continue
@@ -109,18 +180,18 @@ export function familyLayout(tree: Family, diameter: number, hidden: ReadonlySet
   }
 
   const positions = new Map(people.map(person => [person.card.personId, person]))
-  const edges = tree.links.flatMap(({ parentId, childId }) => {
+  const edges = tree.links.flatMap(({ parentId, childId, certainty, role }) => {
     const a = positions.get(childId)
     const b = positions.get(parentId)
     if (!a || !b) return []
-    return [familyCurve(a, b)]
+    return [familyCurve(a, b, certainty, role)]
   })
-  return { people, initial, neighbors, edges, paths: edges.map(e => e.d), height, pair: center.length === 2 }
+  return { people, initial, neighbors, roots, center, edges, paths: edges.map(e => e.d), height, pair: center.length === 2 }
 }
 
 type Point = { x: number, y: number, card: { personId: string } }
 
-export function familyCurve(a: Point, b: Point) {
+export function familyCurve(a: Point, b: Point, certainty: Certainty = 'confirmed', role: ParentRole = 'primary') {
   const dx = b.x - a.x
   const dy = b.y - a.y
   const x1 = a.x + .38*dx - .2*dy
@@ -128,7 +199,7 @@ export function familyCurve(a: Point, b: Point) {
   const x2 = a.x + .62*dx + .2*dy
   const y2 = a.y + .62*dy - .2*dx
   return {
-    childId: a.card.personId, parentId: b.card.personId, startY: a.y, endY: b.y,
+    childId: a.card.personId, parentId: b.card.personId, certainty, role, startY: a.y, endY: b.y,
     d: `M${a.x} ${a.y} C${x1} ${y1} ${x2} ${y2} ${b.x} ${b.y}`,
     left: Math.min(a.x, x1, x2, b.x), right: Math.max(a.x, x1, x2, b.x),
     top: Math.min(a.y, y1, y2, b.y), bottom: Math.max(a.y, y1, y2, b.y),
