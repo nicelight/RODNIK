@@ -47,6 +47,7 @@ test('Stage · Смена семьи, поиск, карточка и стати
         expect(a.cards).toHaveLength(8)
         const card = a.cards.find(c => c.personId === a.personId)!
         expect(card.name).toBe('Малика')
+        await page.getByRole('button', { name: 'Настройки' }).click()
         await page.getByRole('button', { name: 'Выйти' }).click()
         await enter(8)
         const b = await read()
@@ -61,6 +62,7 @@ test('Stage · Смена семьи, поиск, карточка и стати
         const denied = await api.patch(tree + '/cards/' + card.id, { headers, data: { revision: card.revision, name: 'Чужое' } })
         expect(denied.status()).toBe(403)
         expect(await denied.text()).toBe('')
+        await page.getByRole('button', { name: 'Настройки' }).click()
         await page.getByRole('button', { name: 'Выйти' }).click()
         await expect(page.getByLabel('Логин')).toBeVisible()
         const data = { login: config.ADMIN_LOGIN, password: config.ADMIN_PASSWORD }

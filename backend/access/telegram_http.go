@@ -37,7 +37,7 @@ func Register(mux *http.ServeMux, service *Service) {
 		Middlewares: []MiddlewareFunc{func(next http.Handler) http.Handler {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Cache-Control", "no-store")
-				if r.Method == "POST" && r.Header.Get("X-Rodnik") != "1" {
+				if (r.Method == "POST" || r.Method == "PATCH") && r.Header.Get("X-Rodnik") != "1" {
 					if step := invitationStep(r); step != "" {
 						site{service}.writeInvitationFailure(w, r, step, ErrTreeAccess)
 						return

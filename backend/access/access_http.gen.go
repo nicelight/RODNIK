@@ -18,6 +18,13 @@ const (
 	SiteSessionScopes = "siteSession.Scopes"
 )
 
+// Defines values for AccountPalettePalette.
+const (
+	Honey  AccountPalettePalette = "honey"
+	Leaf   AccountPalettePalette = "leaf"
+	Spring AccountPalettePalette = "spring"
+)
+
 // Defines values for InvitationProblemCode.
 const (
 	InvitationProblemCodeAlreadyMember InvitationProblemCode = "already_member"
@@ -104,6 +111,11 @@ const (
 	EndSessionParamsXRodnikN1 EndSessionParamsXRodnik = "1"
 )
 
+// Defines values for UpdatePaletteParamsXRodnik.
+const (
+	UpdatePaletteParamsXRodnikN1 UpdatePaletteParamsXRodnik = "1"
+)
+
 // Defines values for SignInStageParamsXRodnik.
 const (
 	SignInStageParamsXRodnikN1 SignInStageParamsXRodnik = "1"
@@ -146,7 +158,7 @@ const (
 
 // Defines values for RegisterTelegramParamsXRodnikInvitation.
 const (
-	N1 RegisterTelegramParamsXRodnikInvitation = "1"
+	RegisterTelegramParamsXRodnikInvitationN1 RegisterTelegramParamsXRodnikInvitation = "1"
 )
 
 // AccountActivity defines model for AccountActivity.
@@ -167,6 +179,14 @@ type AccountPage struct {
 	Page     int64             `json:"page"`
 	Total    int64             `json:"total"`
 }
+
+// AccountPalette defines model for AccountPalette.
+type AccountPalette struct {
+	Palette AccountPalettePalette `json:"palette"`
+}
+
+// AccountPalettePalette defines model for AccountPalette.Palette.
+type AccountPalettePalette string
 
 // Credentials defines model for Credentials.
 type Credentials struct {
@@ -212,6 +232,9 @@ type InvitationContext string
 
 // Rodnik defines model for Rodnik.
 type Rodnik string
+
+// AccountPaletteResult defines model for AccountPaletteResult.
+type AccountPaletteResult = AccountPalette
 
 // SignInAdminParams defines parameters for SignInAdmin.
 type SignInAdminParams struct {
@@ -312,6 +335,14 @@ type EndSessionParams struct {
 // EndSessionParamsXRodnik defines parameters for EndSession.
 type EndSessionParamsXRodnik string
 
+// UpdatePaletteParams defines parameters for UpdatePalette.
+type UpdatePaletteParams struct {
+	XRodnik UpdatePaletteParamsXRodnik `json:"X-Rodnik"`
+}
+
+// UpdatePaletteParamsXRodnik defines parameters for UpdatePalette.
+type UpdatePaletteParamsXRodnik string
+
 // SignInStageParams defines parameters for SignInStage.
 type SignInStageParams struct {
 	XRodnik SignInStageParamsXRodnik `json:"X-Rodnik"`
@@ -399,6 +430,9 @@ type ReportInvitationIssueJSONRequestBody ReportInvitationIssueJSONBody
 // RevokeInvitationJSONRequestBody defines body for RevokeInvitation for application/json ContentType.
 type RevokeInvitationJSONRequestBody RevokeInvitationJSONBody
 
+// UpdatePaletteJSONRequestBody defines body for UpdatePalette for application/json ContentType.
+type UpdatePaletteJSONRequestBody = AccountPalette
+
 // SignInStageJSONRequestBody defines body for SignInStage for application/json ContentType.
 type SignInStageJSONRequestBody = Credentials
 
@@ -443,6 +477,12 @@ type ServerInterface interface {
 
 	// (POST /api/access/logout)
 	EndSession(w http.ResponseWriter, r *http.Request, params EndSessionParams)
+
+	// (GET /api/access/palette)
+	ReadPalette(w http.ResponseWriter, r *http.Request)
+
+	// (PATCH /api/access/palette)
+	UpdatePalette(w http.ResponseWriter, r *http.Request, params UpdatePaletteParams)
 
 	// (GET /api/access/session)
 	ReadSession(w http.ResponseWriter, r *http.Request)
@@ -932,6 +972,64 @@ func (siw *ServerInterfaceWrapper) EndSession(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// ReadPalette operation middleware
+func (siw *ServerInterfaceWrapper) ReadPalette(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadPalette(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdatePalette operation middleware
+func (siw *ServerInterfaceWrapper) UpdatePalette(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdatePaletteParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik UpdatePaletteParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdatePalette(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ReadSession operation middleware
 func (siw *ServerInterfaceWrapper) ReadSession(w http.ResponseWriter, r *http.Request) {
 
@@ -1373,6 +1471,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/invitations", wrapper.ListInvitations)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/invitations/revoke", wrapper.RevokeInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/logout", wrapper.EndSession)
+	m.HandleFunc("GET "+options.BaseURL+"/api/access/palette", wrapper.ReadPalette)
+	m.HandleFunc("PATCH "+options.BaseURL+"/api/access/palette", wrapper.UpdatePalette)
 	m.HandleFunc("GET "+options.BaseURL+"/api/access/session", wrapper.ReadSession)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/stage", wrapper.SignInStage)
 	m.HandleFunc("POST "+options.BaseURL+"/api/access/telegram", wrapper.BeginTelegram)

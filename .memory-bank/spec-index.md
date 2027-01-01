@@ -1,7 +1,7 @@
 ---
 description: Pure SDD spec registry and planned-spec index.
 status: active
-last_updated: 2026-12-29
+last_updated: 2027-01-01
 source_of_truth:
   - .memory-bank/spec-index.md
 ---
@@ -20,15 +20,16 @@ source_of_truth:
 |---|---|---|---|---|
 | governance | [.memory-bank/constitution.md](constitution.md) | active | Top governing policy. | /constitution |
 | architecture | [.memory-bank/architecture/system-architecture.md](architecture/system-architecture.md) | active | Архитектура V1, Go, PostgreSQL, граф родства и сквозные операции. | /spec-design |
-| architecture | [.memory-bank/architecture/frontend-architecture.md](architecture/frontend-architecture.md) | active | Общий клиент Vue 3 для сайта и Telegram Mini App, вертикальные срезы, владение состоянием и проверки. | /spec-design |
+| architecture | [.memory-bank/architecture/frontend-architecture.md](architecture/frontend-architecture.md) | active | Общий клиент Vue 3 для сайта и Telegram Mini App, настройки пользователя, вертикальные срезы, владение состоянием и проверки. | /spec-design |
 | guide | [.memory-bank/guides/design.md](guides/design.md) | active | Образ дерева жизни, выбор оформления, навигация, пропорции и доступность. | Project design decisions |
+| guide | [.memory-bank/guides/frontend-state.md](guides/frontend-state.md) | active | Владение состоянием UI, доступ, черновики, асинхронные операции и проверка переходов. | Project frontend decisions |
 | invariants | [.memory-bank/invariants.md](invariants.md) | active | Сохранность истории, родство, права на правку и доступ в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | glossary | [.memory-bank/glossary.md](glossary.md) | active | Люди и родство, события и архив, беседы и переписка в V1. | /spec-init or initial /spec-design, post-acceptance /spec-redesign |
 | foundation | [.memory-bank/foundation.md](foundation.md) | active | Сквозная проверка Vue, Go и PostgreSQL до первой функции. | /spec-design |
-| data | [.memory-bank/domains/account-access.md](domains/account-access.md) | active | Данные входа, сеанса, членства, приглашений, журнала проблем, служебных записей и активности. | /feature-to-tasks |
+| data | [.memory-bank/domains/account-access.md](domains/account-access.md) | active | Данные входа, сеанса, оформления пользователя, членства, приглашений, журнала проблем, служебных записей и активности. | /feature-to-tasks |
 | data | [.memory-bank/domains/family-tree.md](domains/family-tree.md) | active | Хранение карточек и связей, начало дерева, сведения для приглашения и уточнение имени. | /feature-to-tasks |
 | contract | [.memory-bank/contracts/boundary-map.md](contracts/boundary-map.md) | active | Владельцы данных, разрешённые вызовы и взаимодействие пяти модулей при удалении аккаунта. | /spec-design |
-| contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, сеансы, дерево, маячки, админка, ссылки приглашений, генерация из OpenAPI и контроль ревизии карточки. | /spec-design |
+| contract | [.memory-bank/contracts/http-api.md](contracts/http-api.md) | active | HTTP API сайта и Mini App, сеансы, оформление пользователя, дерево, маячки, админка, ссылки приглашений, генерация из OpenAPI и контроль ревизии карточки. | /spec-design |
 | contract | [.memory-bank/contracts/telegram-bot.md](contracts/telegram-bot.md) | active | Webhook Telegram, выбор беседы, приём голоса и доставка напоминаний. | /spec-design |
 | contract | [.memory-bank/contracts/voice-processing.md](contracts/voice-processing.md) | active | OpenAI API для распознавания речи, подписей и вопросов интервью. | /spec-design |
 | contract | [.memory-bank/contracts/archive-files.md](contracts/archive-files.md) | active | Прямая загрузка в закрытое хранилище S3, проверка оригинала, повтор и очистка. | /spec-design |

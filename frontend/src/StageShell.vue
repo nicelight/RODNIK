@@ -25,6 +25,15 @@ const version = import.meta.env.VITE_STAGE_VERSION || 'dev'
   font-weight: 500;
   font-display: swap;
 }
+:root {
+  --honey: #f5d49c;
+  --spring: #8ce8db;
+  --leaf: #c1e6aa;
+  --accent: var(--honey);
+}
+:root[data-palette=spring] { --accent: var(--spring) }
+:root[data-palette=leaf] { --accent: var(--leaf) }
+main { --accent-border: color-mix(in srgb, var(--accent) 60%, transparent) }
 body {
   margin: 0;
   background: #071925;
@@ -49,7 +58,7 @@ main::before, main::after {
   z-index: -1;
 }
 main::before {
-  background: center / cover no-repeat url('../../docs/design/river-tree.webp');
+  background: center 38% / cover no-repeat url('../../docs/design/river-tree.webp');
   opacity: var(--light);
 }
 main::after {
@@ -77,7 +86,7 @@ footer {
   letter-spacing: .04em;
 }
 footer span {
-  color: #f5d49c;
+  color: var(--accent);
   letter-spacing: .19em;
   text-transform: uppercase;
 }

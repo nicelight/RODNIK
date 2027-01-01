@@ -985,16 +985,16 @@ strong { overflow-wrap: anywhere; min-width: 0 }
 .relative-roles ul { display: grid; list-style: none; padding: 0; gap: .38em }
 .relative-roles button {
   width: 100%; min-height: 44px; border-radius: .5em; background: #071925;
-  border: 1px solid #f5d49c99; color: #fff7e8; overflow-wrap: anywhere;
+  border: 1px solid var(--accent-border); color: #fff7e8; overflow-wrap: anywhere;
 }
 .relative-roles small { display: block }
-.relative-roles .role-fact { padding: .62em; background: #071925; border: 1px solid #f5d49c99; border-radius: .5em }
+.relative-roles .role-fact { padding: .62em; background: #071925; border: 1px solid var(--accent-border); border-radius: .5em }
 .branch-context { max-width: min(32ch, calc(100vw - 2rem)); margin: 0; font-size: .9em }
 .marriage-history { width: min(18em, calc(100vw - 2rem)); box-sizing: border-box }
 .marriage-history ul { display: grid; list-style: none; padding: 0; gap: .5em }
 .marriage-history li {
   display: grid; gap: .38em; padding: .62em; border-radius: .5em;
-  background: #071925; border: 1px solid #f5d49c99;
+  background: #071925; border: 1px solid var(--accent-border);
 }
 .marriage-history button { min-height: 44px; border-radius: .5em }
 .marriage-history span { display: block; width: auto; height: auto; font-size: .9em; color: #fff7e8; background: none; border-radius: 0 }
@@ -1026,7 +1026,7 @@ input, button, select, textarea {
 }
 button {
   cursor: pointer;
-  background: #f5d49c;
+  background: var(--accent);
   border-radius: 3em;
 }
 button:disabled { opacity: .65; cursor: default }
@@ -1038,8 +1038,7 @@ section {
   overflow: auto;
   max-height: 65dvh;
   scrollbar-width: none;
-  --accent: #f5d49c;
-  --halo: 0 0 20px rgb(245 212 156 / var(--glow));
+  --halo: 0 0 20px color-mix(in srgb, var(--accent) calc(100% * var(--glow)), transparent);
 }
 .portraits { position: absolute; inset: 0; transform-origin: top center }
 .pick { display: none }
@@ -1050,7 +1049,7 @@ section {
   position: absolute;
   pointer-events: none;
   border: 1px solid var(--accent);
-  background: rgb(245 212 156 / .14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   box-sizing: border-box;
 }
 .canvas { user-select: none; position: relative; min-width: 100%; overflow: clip }
@@ -1064,7 +1063,7 @@ nav {
 nav button {
   background: #071925dc;
   color: #fff7e8;
-  border: 1px solid #f5d49c99;
+  border: 1px solid var(--accent-border);
   font-size: 16px;
   min-width: 44px;
   min-height: 44px;

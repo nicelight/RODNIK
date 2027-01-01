@@ -1,7 +1,7 @@
 ---
 description: "Пять серверных модулей RODNIK V1 и операция DeleteAccount. Владельцы данных, разрешённые вызовы и контракты."
 status: active
-last_updated: 2026-12-29
+last_updated: 2027-01-01
 source_of_truth:
   - .memory-bank/architecture/system-architecture.md
   - .memory-bank/invariants.md
@@ -16,7 +16,7 @@ source_of_truth:
 ## Modules
 | Module / Change Unit | Parent Architecture Unit | Code Root | Responsibility |
 |---|---|---|---|
-| Доступ | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/access/` | Аккаунт, [служебный доступ](resource-access.md#служебный-доступ), [отметки активности и статистика аккаунтов](../domains/account-access.md#последний-маячок), [журнал приглашений](../domains/account-access.md#журнал-приглашений), [серверные сеансы](resource-access.md#серверные-сеансы), членство, привязка к человеку, полномочия по ссылке, решение о праве на действие. [Повторное использование приглашения](../features/FT-002-tree-invitation.md#ft-002-ac-002) и [прекращение входа](../features/FT-012-account-deletion.md#ft-012-ac-002). |
+| Доступ | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/access/` | Аккаунт и [личное оформление](../domains/account-access.md#оформление-пользователя), [служебный доступ](resource-access.md#служебный-доступ), [отметки активности и статистика аккаунтов](../domains/account-access.md#последний-маячок), [журнал приглашений](../domains/account-access.md#журнал-приглашений), [серверные сеансы](resource-access.md#серверные-сеансы), членство, привязка к человеку, полномочия по ссылке, решение о праве на действие. [Повторное использование приглашения](../features/FT-002-tree-invitation.md#ft-002-ac-002) и [прекращение входа](../features/FT-012-account-deletion.md#ft-012-ac-002). |
 | Дерево | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/tree/` | Люди, связи и браки, карточки, источники и самостоятельные воспоминания с [подписями](voice-processing.md#применение-результата), согласование правок и журнал. [Путь родства](../features/FT-004-kinship-path.md), [правка с одобрением](../features/FT-009-profile-editing.md#ft-009-ac-004). |
 | События | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/events/` | Событие, создатели и участники, таймлайны, личная значимость, статус, видимость, материалы события, альбом и хроника. [Вклад второго автора](../features/FT-015-shared-event-album.md#ft-015-ac-002) и [одна запись в хронике](../features/FT-017-family-chronicle.md#ft-017-ac-001). |
 | Интервью | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/interviews/` | Беседа, вопросы, порядок ответов, привязка ответа к материалу, [подписи к ответам](voice-processing.md#применение-результата), паузы и напоминания. [Сбой распознавания](../features/FT-020-interview-recordings.md#ft-020-ac-002) и [отказ от продолжения](../features/FT-021-telegram-reminders.md#ft-021-ac-002). |

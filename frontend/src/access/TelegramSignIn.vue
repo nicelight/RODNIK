@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UserSettings from './UserSettings.vue'
+import type { TelegramBackButton } from './telegramBack'
 import StageSignIn from './StageSignIn.vue'
 import FamilyTree from '../tree/FamilyTree.vue'
 import TreeInvitation from './TreeInvitation.vue'
@@ -18,7 +20,7 @@ type Login = {
        callback: (result?: { id_token?: string }) => void): void
 }
 declare global {
-  interface Window { Telegram?: { Login?: Login } }
+  interface Window { Telegram?: { Login?: Login; WebApp?: { BackButton?: TelegramBackButton } } }
 }
 
 const props = defineProps<{ stage?: boolean }>()
@@ -216,7 +218,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', reopenInvitation, t
     <template v-else-if="screen === 'account'">
       <TreeInvitation v-if="invitationToken" :token="invitationToken" @close="discardInvitation" @accepted="discardInvitation" @expired="invitationExpired" />
       <FamilyTree v-else @expired="invitationExpired" />
-      <button class="secondary" @click="logout">{{ t('signOut') }}</button>
+      <UserSettings @logout="logout" @expired="invitationExpired" />
     </template>
     <template v-else-if="screen === 'changed'">
       <p>{{ t('sessionChanged') }}</p>

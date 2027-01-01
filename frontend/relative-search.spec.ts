@@ -146,6 +146,7 @@ test('FT-001-AC-016 · Имя и вариант в свёрнутой ветви
           })
           await search.fill('Ҷамшед')
           await received
+          await other.getByRole('button', { name: 'Настройки' }).click()
           await other.getByText('Выйти').click()
           await expect(page.getByText('Сеанс изменился или завершён.')).toBeVisible()
           release()
@@ -186,6 +187,7 @@ test('FT-001-AC-016 · Отказ маячка закрывает только �
       return route.fulfill({ status: beat === 3 ? 204 : 401 })
     }
     if (url.pathname === '/api/access/session') return route.fulfill({ status: 204 })
+    if (url.pathname === '/api/access/palette') return route.fulfill({ json: { palette: 'honey' } })
     if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
     if (url.pathname === '/api/tree') return route.fulfill({ json: { tree } })
     if (url.pathname === '/api/tree/search') {

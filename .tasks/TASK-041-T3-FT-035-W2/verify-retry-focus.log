@@ -1,0 +1,3 @@
+Chromium 151.0.7922.34 1366×768, /, 8 вымышленных карточек, внешние сети заблокированы
+До исправления {"bundled":"index-DCiLz_5R.js","sha256":"26bb386647137eb57f841a58dfe3f81819f768f88ddc71258986dbf0f6cbfb65","focusDuringWrite":"BODY","selectionAfterEscape":0,"sameTreeAfterEscape":false,"windowEscapeEvents":1,"treeReads":1,"patchStatuses":[403,200]}
+После исправления {"bundled":"index-4Tx3H0VP.js","sha256":"3182380b6299a1ffd1967e2083b403ff26be29f1fba53f7ff62b619638109e92","focusDuringWrite":"Закрыть","selectionAfterEscape":2,"sameTreeAfterEscape":true,"windowEscapeEvents":0,"treeReads":1,"patchStatuses":[403,200]}

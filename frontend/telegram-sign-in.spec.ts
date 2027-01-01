@@ -79,6 +79,7 @@ test(`FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (${viewport.wi
         await expect(age).not.toBeChecked()
         await age.check()
         await button('Создать аккаунт').click()
+        await button('Настройки').click()
         await expect(logout).toBeVisible()
         expect(await counts()).toEqual({ accounts: 1, bindings: 1, sessions: 1 })
         console.log('confirmed age: accounts=1 bindings=1 sessions=1')
@@ -86,6 +87,7 @@ test(`FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (${viewport.wi
       await run(binary, directory, async address => {
         origins.add(address)
         await page.goto(address)
+        await button('Настройки').click()
         await expect(logout).toBeVisible()
         await logout.click()
         await expect(login).toBeVisible()
@@ -95,6 +97,7 @@ test(`FT-001-AC-004 / FT-002-AC-003 · Вход и возраст (${viewport.wi
         // A fresh server uses a different port and has its own sessionStorage.
         await page.evaluate(() => sessionStorage.setItem('tried', 'yes'))
         await login.click()
+        await button('Настройки').click()
         await expect(logout).toBeVisible()
         await expect(warning).toHaveCount(0)
         await expect(age).toHaveCount(0)

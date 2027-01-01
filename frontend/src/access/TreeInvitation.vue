@@ -134,8 +134,8 @@ onMounted(load)
 </template>
 <style scoped>
 .invitation-preview { display: grid; justify-items: center; gap: .62em; }
-.invitation-portrait { width: 88px; aspect-ratio: 1; border-radius: 50%; border: 2px solid #f5d49c; background: #173b49; overflow: hidden; }
+.invitation-portrait { width: 88px; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--accent); background: #173b49; overflow: hidden; }
 .invitation-portrait img { width: 100%; height: 100%; object-fit: cover; }
 .invitation-preview p { max-width: 38ch; background: #071925e6; padding: .8em 1em; border-radius: 1em; }
-.invitation-preview button { background: #f5d49c; color: #071925; font: inherit; border: 0; padding: .62em 1.3em; border-radius: 3em; cursor: pointer; }
+.invitation-preview button { background: var(--accent); color: #071925; font: inherit; border: 0; padding: .62em 1.3em; border-radius: 3em; cursor: pointer; }
 </style>

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test:tree": "vitest run src/tree && playwright test tree-layout.spec.ts tree-navigation.spec.ts tree-zoom.spec.ts portrait-drag.spec.ts portrait-return.spec.ts tree-selection.spec.ts group-resize.spec.ts group-drag.spec.ts tree-lines.spec.ts --reporter=list",
-    "test:smoke": "playwright test record-smoke.spec.ts telegram-sign-in.spec.ts start-tree.spec.ts first-parent.spec.ts add-relative.spec.ts person-name.spec.ts relative-search.spec.ts link-relatives.spec.ts stage-sign-in.spec.ts admin-sign-in.spec.ts admin-counts.spec.ts admin-lists.spec.ts presence-heartbeat.spec.ts invite-relative.spec.ts revoke-invitation.spec.ts preview-invitation.spec.ts accept-invitation.spec.ts invitation-issues.spec.ts admin-invitation-issues.spec.ts invitation-feedback.spec.ts --reporter=list",
+    "test:smoke": "playwright test user-settings.spec.ts record-smoke.spec.ts telegram-sign-in.spec.ts start-tree.spec.ts first-parent.spec.ts add-relative.spec.ts person-name.spec.ts relative-search.spec.ts link-relatives.spec.ts stage-sign-in.spec.ts admin-sign-in.spec.ts admin-counts.spec.ts admin-lists.spec.ts presence-heartbeat.spec.ts invite-relative.spec.ts revoke-invitation.spec.ts preview-invitation.spec.ts accept-invitation.spec.ts invitation-issues.spec.ts admin-invitation-issues.spec.ts invitation-feedback.spec.ts --reporter=list",
     "generate:api": "openapi-typescript ../backend/rodnik.openapi.yaml -o src/record-api.d.ts",
     "build": "vue-tsc --noEmit && vite build",
     "build:stage": "vue-tsc --noEmit && vite build stage --config vite.config.ts --outDir ../dist-stage --emptyOutDir"

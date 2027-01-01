@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/access/palette": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readPalette"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updatePalette"];
+        trace?: never;
+    };
     "/api/access/heartbeat": {
         parameters: {
             query?: never;
@@ -489,6 +505,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccountPalette: {
+            /** @enum {string} */
+            palette: "honey" | "spring" | "leaf";
+        };
         Credentials: {
             login: string;
             /** Format: password */
@@ -608,6 +628,15 @@ export interface components {
         };
     };
     responses: {
+        /** @description Сохранённый оттенок текущего пользователя */
+        AccountPaletteResult: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["AccountPalette"];
+            };
+        };
         /** @description Сохранённая запись */
         RecordResult: {
             headers: {
@@ -691,6 +720,85 @@ export interface operations {
             };
             /** @description Ошибка чтения */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readPalette: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["AccountPaletteResult"];
+            /** @description Лишние параметры */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет действующего пользовательского сеанса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Чтение временно недоступно */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePalette: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountPalette"];
+            };
+        };
+        responses: {
+            200: components["responses"]["AccountPaletteResult"];
+            /** @description Неизвестный оттенок или неверная форма запроса */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет действующего пользовательского сеанса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нужен X-Rodnik */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Запись временно недоступна */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

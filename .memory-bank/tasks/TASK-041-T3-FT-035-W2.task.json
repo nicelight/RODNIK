@@ -1,0 +1,94 @@
+{
+  "id": "TASK-041-T3-FT-035-W2",
+  "title": "Управлять сеансом и оттенком из настроек с возвратом к открытому дереву",
+  "status": "done",
+  "wave": "W2",
+  "feature": "FT-035",
+  "tier": "T3",
+  "reqs": [
+    "REQ-046"
+  ],
+  "depends_on": [
+    "TASK-040-T3-FT-035-W1",
+    "TASK-020-T2-FT-001-W6"
+  ],
+  "purpose": "Дать человеку доступ к личным действиям без потери места и выделения в приложении.",
+  "success_outcome": "В общей навигации после входа работает единый экран «Аккаунт» и «Интерфейс». Выход завершает текущий сеанс, оформление следует аккаунту, способ показа подтверждён замерами.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-035-user-settings.md#FT-035-AC-001",
+    ".memory-bank/features/FT-035-user-settings.md#FT-035-AC-002",
+    ".memory-bank/features/FT-035-user-settings.md#FT-035-AC-003",
+    ".memory-bank/features/FT-035-user-settings.md#FT-035-AC-004",
+    "docs/design/rodnik-preferences.json",
+    "docs/Front-optimisation.md#6-проверять-выигрыш-на-устройстве"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/http-api.md#оформление-пользователя",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#оформление-пользователя",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#стек",
+    ".memory-bank/architecture/frontend-architecture.md#настройки-пользователя",
+    ".memory-bank/architecture/frontend-architecture.md#управление-деревом",
+    ".memory-bank/architecture/frontend-architecture.md#telegram-mini-app",
+    ".memory-bank/guides/design.md#настройки-пользователя",
+    ".memory-bank/guides/design.md#цвет-и-шрифт"
+  ],
+  "touched_files": [
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/src/access/UserSettings.vue",
+    "frontend/src/stage.ts",
+    "frontend/src/StageShell.vue",
+    "frontend/src/tree/FamilyTree.vue",
+    "frontend/user-settings.spec.ts",
+    "frontend/package.json",
+    "frontend/telegram-sign-in.spec.ts",
+    "frontend/stage-sign-in.spec.ts",
+    "frontend/presence-heartbeat.spec.ts",
+    "frontend/invitation-feedback.spec.ts",
+    "frontend/relative-search.spec.ts"
+  ],
+  "constraints": [
+    "Владелец — пользовательский интерфейс frontend/src/access/. Использовать существующий logout и смену сеанса, Fetch с типами OpenAPI. Оформление задаётся общими CSS-переменными. Не переносить координаты дерева в настройки или данные аккаунта в локальное хранилище.",
+    "Реализовать общий экран Vue для сайта и Mini App и обработку «Назад» через адаптер Telegram. Новый канал входа в FT-035 не входит. Сквозную проверку в настоящем клиенте Telegram провести при выпуске Mini App. Не добавлять будущие действия FT-012, FT-025–029, V2. Хроника проверяется с выпуском FT-017. Сохранить смысл проверок выхода у существующих потребителей.",
+    "До правок сохранить исходную production-сборку или подтвердить воспроизводимость подготовленного снимка с локальными изменениями. Включить сценарии в Playwright smoke. Записать команды, условия и замеры в протокол, после диагностики удалить снимки экрана и сырые трассировки со сжатыми копиями.",
+    "Только вымышленные данные, временный PostgreSQL с проверкой data_directory и очисткой после остановки при каждом прогоне. Без внешних служб, выкладки и журналирования ключей."
+  ],
+  "verification_targets": [
+    "FT-035-AC-001 · На телефоне и ПК изменить ветвь, масштаб, позиции и выделение группы. Проверить фокус, клавиатуру, жесты, внутреннюю прокрутку, смену раздела, закрытие кнопкой, Esc, «Назад» браузера. Для Mini App локально имитировать контракт адаптера и проверить, что «Назад» сначала закрывает настройки и возвращает фокус к кнопке. Сравнить состояние, загрузки и пересчёты дерева.",
+    "FT-035-AC-002 · Два браузерных контекста одного владельца. Выйти из настроек в одном, проверить доступ в другом. Сменить аккаунт при открытом окне, задержать ответы прежнего сеанса. Проверить состав действий и отсутствие настроек до входа, по одной ссылке интервью и в админке.",
+    "FT-035-AC-003 · Интеграция Vue с API. Разные оттенки у родственников, повторный вход с другого устройства. Имитировать отказ PATCH и потерю ответа после записи, сверить подтверждённый цвет, повтор и возврат к «Мёду».",
+    "REQ-046 / FT-035-AC-004 · По docs/Front-optimisation.md §6 и архитектуре сравнить production-сборки локального сайта на одном и том же заполненном дереве на физическом телефоне TECNO LI6 и ПК. Повторить холодное открытие, масштабирование, перенос группы до изменений и после нескольких циклов окна. Измерить отклик окна, прокрутки и выбора. Отделить эмуляцию от проверки на устройстве."
+  ],
+  "evidence_required": [
+    "FT-035-AC-001 RED: нет кнопки настроек. GREEN: доступны оба раздела и все способы закрытия. В progress.md отдельно отметить имитацию адаптера Mini App и записать проверки изоляции ввода и возврата фокуса без изменения состояния, загрузки или перерасчёта дерева.",
+    "FT-035-AC-002 RED: выйти из настроек нельзя. GREEN: завершение только текущего сеанса. В progress.md зафиксировать видимые команды, закрытие окна при смене, отсутствие прежнего цвета и влияния поздних ответов.",
+    "FT-035-AC-003 RED: выбора нет. GREEN: мгновенная смена общих акцентов с различимой отметкой, восстановление при входе, откат с ошибкой и повтором при отказе, сверка GET после потери ответа. В progress.md привести результаты по обоим аккаунтам.",
+    "REQ-046 / FT-035-AC-004 RED: до изменений окно отсутствует, измерить базовый разброс. GREEN: в progress.md указать устройства, браузер, число людей и видимых портретов, задержки и пропуски кадров по сериям. При устойчивом ухудшении вне разброса сравнить тот же экран отдельной страницей. Выбрать её только при подтверждённой причине в окне. Записать решение и повторную проверку возврата и доступности."
+  ],
+  "gates": [
+    {
+      "name": "Vue и TypeScript",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Playwright smoke",
+      "command": "npm --prefix frontend run test:smoke -- --workers=2",
+      "required": true
+    },
+    {
+      "name": "Vitest и Playwright дерева",
+      "command": "npm --prefix frontend run test:tree -- --workers=2",
+      "required": true
+    }
+  ],
+  "verify": [
+    "VERDICT: PASS — FT-035-AC-001–004. Обе части настроек проверены, фокус и выделение при повторе сохраняются. Сравнение на ПК и TECNO поддерживает выбор окна. .protocols/TASK-041-T3-FT-035-W2/verification.md",
+    "SEMANTIC_VERDICT: semantic-pass — Попытка 2. Повторная проверка Esc подтвердила возврат без потери группы. .protocols/TASK-041-T3-FT-035-W2/red-verification.md"
+  ]
+}

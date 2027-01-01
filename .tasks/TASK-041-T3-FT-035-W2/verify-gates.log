@@ -1,0 +1,14 @@
+npm --prefix frontend run build:stage → 0
+dist-stage/assets/index-D9nzdOkt.css                   15.42 kB │ gzip:  3.98 kB
+dist-stage/assets/index-DpXltVOv.js                   216.06 kB │ gzip: 74.21 kB
+✓ built in 716ms
+
+npm --prefix frontend run test:tree -- --workers=2 → 0
+      Tests  19 passed (19)
+  28 passed (34.2s)
+
+npm --prefix frontend run test:smoke -- --workers=2 → 0
+  ✓  32 user-settings.spec.ts:12:3 › FT-035-AC-001 · возврат к дереву сайт (1.6s)
+  ✓  34 user-settings.spec.ts:12:3 › FT-035-AC-001 · возврат к дереву Mini App (2.4s)
+  ✓  35 user-settings.spec.ts:125:1 › FT-035-AC-002 и AC-003 · сеансы и личные оттенки (4.9s)
+  35 passed (1.0m)

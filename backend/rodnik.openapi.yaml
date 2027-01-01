@@ -53,6 +53,41 @@ paths:
           description: Запись не найдена
         '500':
           description: Ошибка чтения
+  /api/access/palette:
+    get:
+      tags: [access]
+      operationId: readPalette
+      responses:
+        '200':
+          $ref: '#/components/responses/AccountPaletteResult'
+        '400':
+          description: Лишние параметры
+        '401':
+          description: Нет действующего пользовательского сеанса
+        '503':
+          description: Чтение временно недоступно
+    patch:
+      tags: [access]
+      operationId: updatePalette
+      parameters:
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountPalette'
+      responses:
+        '200':
+          $ref: '#/components/responses/AccountPaletteResult'
+        '400':
+          description: Неизвестный оттенок или неверная форма запроса
+        '401':
+          description: Нет действующего пользовательского сеанса
+        '403':
+          description: Нужен X-Rodnik
+        '503':
+          description: Запись временно недоступна
   /api/access/heartbeat:
     post:
       tags: [access]
@@ -1009,6 +1044,12 @@ components:
       required: true
       schema: {type: string, enum: ["1"]}
   responses:
+    AccountPaletteResult:
+      description: Сохранённый оттенок текущего пользователя
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AccountPalette'
     RecordResult:
       description: Сохранённая запись
       content:
@@ -1016,6 +1057,14 @@ components:
           schema:
             $ref: '#/components/schemas/TestRecord'
   schemas:
+    AccountPalette:
+      type: object
+      additionalProperties: false
+      required: [palette]
+      properties:
+        palette:
+          type: string
+          enum: [honey, spring, leaf]
     Credentials:
       type: object
       additionalProperties: false

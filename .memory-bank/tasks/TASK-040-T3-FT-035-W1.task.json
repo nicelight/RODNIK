@@ -1,0 +1,83 @@
+{
+  "id": "TASK-040-T3-FT-035-W1",
+  "title": "Сохранять и выдавать личный оттенок только владельцу аккаунта",
+  "status": "done",
+  "wave": "W1",
+  "feature": "FT-035",
+  "tier": "T3",
+  "reqs": [
+    "REQ-046"
+  ],
+  "depends_on": [
+    "TASK-006-T3-FT-001-W1"
+  ],
+  "purpose": "Сохранять выбор между сеансами и устройствами независимо от семейной карточки.",
+  "success_outcome": "GET и PATCH возвращают palette текущего пользователя. Для старых и новых аккаунтов исходно honey. Отказы не меняют данные, выбор переживает выход и перезапуск Go.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-035-user-settings.md#FT-035-AC-003"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/http-api.md#оформление-пользователя",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/domains/account-access.md#оформление-пользователя",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/system-architecture.md#ad-007",
+    ".memory-bank/domains/account-access.md#проверка-хранения",
+    ".memory-bank/testing/postgresql-integration.md#сохранность-данных"
+  ],
+  "touched_files": [
+    "backend/migrations/00015_account_palette.sql",
+    "backend/rodnik.openapi.yaml",
+    "backend/access/account_palette.sql",
+    "backend/access/account_palette.sql.go",
+    "backend/access/account_palette.go",
+    "backend/access/account_palette_http.go",
+    "backend/access/account_palette_test.go",
+    "backend/access/access_http.gen.go",
+    "backend/access/models.go",
+    "frontend/src/record-api.d.ts"
+  ],
+  "constraints": [
+    "Владелец — Доступ (backend/access/), хранение в PostgreSQL у accounts через Goose и sqlc. HTTP передаёт данные операции, не определяет владельца из тела. Не менять дерево, членство, права, сроки сеансов или правила входа.",
+    "Обновить OpenAPI и обе генерации. Использовать действующий пользовательский сеанс и X-Rodnik: 1 для записи на сайте. Служебный доступ и интервью без сеанса не дают прав.",
+    "Только вымышленные данные, временный PostgreSQL с проверкой data_directory и очисткой после остановки при каждом прогоне. Без внешних служб, выкладки и журналирования ключей."
+  ],
+  "verification_targets": [
+    "FT-035-AC-003 · Хранение и API. На пустой и заполненной предыдущей схеме сравнить аккаунты, семейные данные, права и сроки сеансов. Два родственника, смена и повтор каждого оттенка, выход, повторный вход и чтение после перезапуска Go на той же БД. Сверить GET с PostgreSQL.",
+    "FT-035-AC-003 · Изоляция. Прямые запросы с неверным значением, ID владельца, без заголовка, без сеанса, с отозванным сеансом, только служебной cookie или ссылкой на интервью. Сверить обе записи до и после."
+  ],
+  "evidence_required": [
+    "FT-035-AC-003 RED: сохранённый оттенок недоступен. GREEN: honey для старого и нового аккаунта, spring/leaf/honey сохраняются только у автора, остальные данные неизменны. В progress.md сохранить команду Go, результаты миграции, чтений и сравнения строк.",
+    "FT-035-AC-003 RED: вместо договорных отказов маршрут отсутствует. GREEN: в progress.md показать 400 для неверного тела или ID, 403 без заголовка записи, 401 без действующего пользовательского сеанса, отсутствие выдачи и записи чужих данных."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы Vue",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go, PostgreSQL и границы импортов",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue и TypeScript",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    }
+  ],
+  "verify": [
+    "VERDICT: PASS — FT-035-AC-003. Подтверждены обе миграции, отказы и сохранность данных после смены сеанса и процесса Go. .protocols/TASK-040-T3-FT-035-W1/verification.md",
+    "SEMANTIC_VERDICT: semantic-pass — Оттенок привязан к владельцу действующего сеанса. .protocols/TASK-040-T3-FT-035-W1/red-verification.md"
+  ]
+}

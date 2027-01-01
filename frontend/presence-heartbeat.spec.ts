@@ -63,6 +63,7 @@ test('FT-001-AC-018 · Маячки в двух вкладках', async ({ brow
         await b.reload()
         await expect.poll(() => beats.length).toBe(7)
         expect(beats[6]).toBe('b600')
+        await a.getByRole('button', { name: 'Настройки' }).dispatchEvent('click')
         await a.getByText('Выйти').dispatchEvent('click')
         await expect(a.getByText('Войти через Telegram')).toBeVisible()
         seconds = 900

@@ -65,7 +65,7 @@ function close(){
 .invitation-feedback { width:min(100%, 30rem); text-align:left; }
 input,textarea { width:100%; box-sizing:border-box; padding:.55em; font:inherit; }
 textarea { min-height:6em; }
-button { font:inherit; padding:.55em; border:0; border-radius:.5em; background:#f5d49c; color:#071925; }
+button { font:inherit; padding:.55em; border:0; border-radius:.5em; background:var(--accent); color:#071925; }
 button:disabled { opacity:.6; cursor:default; }
 p { margin:0; overflow-wrap:anywhere; }
 </style>

@@ -1,3 +1,17 @@
+# FT-035 · /autopilot · 2027-01-01
+
+STATE: SUCCESS
+
+[План](../../.memory-bank/tasks/plans/IMPL-FT-035.md) · [Очередь](../../.memory-bank/tasks/index.json). Только разработка и локальная проверка настроек. Сборки без публикации. По решению владельца повторять функциональные сценарии для каждого оттенка не нужно. Реализация Astra 6.3 medium, независимые проверки Sol 6.2 xhigh. Ревизия 2, [независимое ревью](../../.tasks/TASK-MB-REVIEW-TASKS-PLAN/TASK-MB-REVIEW-TASKS-PLAN-S-TASKS-FT-035-final-report-docs-01.md) APPROVE.
+
+- max_retries_per_task: 2, TASK-041 — 1 повтор
+- max_consecutive_failures: 3, подряд 0
+- max_open_blockers: 3, открыто 0
+- current task: none
+- current stage: wave-boundary
+- last durable child verdict/handoff: [FT-035](../../.memory-bank/features/FT-035-user-settings.md) и [REQ-046](../../.memory-bank/requirements.md#traceability-rtm) verified. Обе задачи закрыты после /verify и /red-verify. [Сравнение на ПК и TECNO](../../.tasks/FT-035/performance/comparison.md) поддерживает окно. На TECNO проверена версия до правок шрифта и фокуса. После них выполнены целевые проверки на ПК. Telegram BackButton проверен с имитацией адаптера, сквозная приёмка остаётся за выпуском Mini App. /mb-doctor --strict без ошибок и предупреждений.
+- next action: none
+
 # FT-003 · /autopilot · 2026-12-30
 
 STATE: SUCCESS

@@ -64,7 +64,7 @@ input, button {
   font: inherit;
   text-align: left;
   border-radius: 1.4em;
-  border: 1px solid #f5d49c99;
+  border: 1px solid var(--accent-border);
   background: #071925e6;
 }
 input::placeholder, small { color: #bdcdd4 }
@@ -74,13 +74,13 @@ input::placeholder, small { color: #bdcdd4 }
   max-height: 38dvh;
   overflow: auto;
   background: #071925;
-  border: 1px solid #f5d49c99;
+  border: 1px solid var(--accent-border);
   border-radius: 1em;
   box-shadow: 0 8px 20px #02132199;
 }
 button { display: block; cursor: pointer; border: none; border-radius: 0; overflow-wrap: anywhere }
 button:hover, button:focus-visible { background: #193849 }
-button:focus-visible, input:focus-visible { outline: 2px solid #f5d49c; outline-offset: -3px }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px }
 small, span { display: block }
 span { padding: .62em }
 </style>
