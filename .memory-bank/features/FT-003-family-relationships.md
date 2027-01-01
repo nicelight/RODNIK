@@ -6,6 +6,7 @@ spec_design_status: complete
 spec_design_links:
   - .memory-bank/architecture/system-architecture.md
   - .memory-bank/architecture/frontend-architecture.md
+  - .memory-bank/guides/frontend-state.md
   - .memory-bank/contracts/boundary-map.md
   - .memory-bank/contracts/resource-access.md
   - .memory-bank/contracts/http-api.md
@@ -30,6 +31,10 @@ spec_design_links:
 ## Производительность интерфейса
 
 При изменении брака определяем состав центра по всем действующим союзам, включая [свёрнутые ветви](../../docs/Front-optimisation.md#1-ограничивать-число-элементов-на-экране). Обновляем затронутые портреты, подписи и связи. Свернуть ветвь второго супруга и проверить, что в центре остаётся один человек, а ручные позиции в соседней ветви сохраняются.
+
+## Состояния интерфейса
+
+[Имитируй потерю ответа на развод](../guides/frontend-state.md#проверка-переходов), затем получи отказ при добавлении родителя. До сверки брака не разрешай повторный развод. Сверяй по ID брака, даже если пара вступала в брак повторно. При пустом `403` на развод [скрой дерево и ссылки](../guides/frontend-state.md#доступ-и-сохранность) до проверки прав.
 
 ## Acceptance Criteria
 
