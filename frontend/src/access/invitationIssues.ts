@@ -18,3 +18,14 @@ export async function invitationProblemKey(response:Response):Promise<string>{
     return typeof data.feedbackKey==='string' ? data.feedbackKey : ''
   } catch { return '' }
 }
+
+// Один случай отказа. Храним только данные обращения, без ссылки приглашения.
+export function feedbackDraft() {
+  return { expanded: false, busy: false, sent: false, finished: false, phone: '', message: '', error: '', retry: false }
+}
+
+export type CardInvitations = {
+  writing?: Promise<void>
+  listDenied?: boolean
+  issue?: { error: string, key: string, draft: ReturnType<typeof feedbackDraft> }
+}

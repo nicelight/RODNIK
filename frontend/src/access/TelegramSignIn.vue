@@ -48,10 +48,12 @@ async function failedLogin(revision:number,response?:Response){
 async function showLoginFailure(revision:number,response?:Response){
   if(await failedLogin(revision,response)&&current(revision))screen.value='retry'
 }
-function sessionChanged() {
+function sessionChanged(feedback?: Promise<string>) {
   discardInvitation()
   message.value = ''
   screen.value = 'changed'
+  const revision = loginRevision
+  void feedback?.then(key => { if (current(revision)) feedbackKey.value = key })
 }
 const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => {
   if (screen.value === 'account' || screen.value === 'leaving' || screen.value === 'logoutUnknown') sessionChanged()
@@ -202,9 +204,9 @@ function reopenInvitation() {
   const token = takeInvitation()
   if (!token) return
   // A fresh preview checks the session itself. Keep the active heartbeat.
-  const openFromTree = screen.value === 'account' && !invitationToken.value
+  const signedIn = screen.value === 'account'
   invitationToken.value = token
-  if (!openFromTree) void prepare()
+  if (!signedIn) void prepare()
 }
 
 onMounted(() => {
@@ -232,8 +234,8 @@ onBeforeUnmount(() => window.removeEventListener('popstate', reopenInvitation, t
       <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
     </template>
     <template v-else-if="screen === 'account'">
-      <TreeInvitation v-if="invitationToken" :token="invitationToken" @close="discardInvitation" @accepted="discardInvitation" @expired="invitationExpired" />
-      <FamilyTree v-else @expired="invitationExpired" @changed="sessionChanged" />
+      <TreeInvitation v-if="invitationToken" :key="invitationToken" :token="invitationToken" @close="discardInvitation" @accepted="discardInvitation" @expired="invitationExpired" />
+      <FamilyTree :suspended="!!invitationToken" @changed="sessionChanged" />
       <UserSettings @logout="logout" @expired="invitationExpired" />
     </template>
     <template v-else-if="screen === 'logoutUnknown'">

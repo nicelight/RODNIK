@@ -1,4 +1,5 @@
-import { computed, onScopeDispose, reactive, watch, type Ref } from 'vue'
+import { computed, ref, onScopeDispose, reactive, watch, type Ref } from 'vue'
+import { mergeFamily } from './mergeFamily'
 import { readFamily } from './readFamily'
 import { t } from 'i18next'
 import type { components, operations } from '../record-api'
@@ -21,8 +22,8 @@ function dirty(draft: Draft) {
   return patch.name !== undefined || patch.variants !== undefined
 }
 
-export function useNameEditor(family: Ref<Family | null | undefined>, target: Ref<Card | undefined>, expired: () => void,
-                              verifyAccess: () => void, changedSession: () => void) {
+export function useNameEditor(family: Ref<Family | null | undefined>, target: Ref<Card | undefined>, changedSession: () => void,
+                              verifyAccess: () => void) {
   const lifetime = new AbortController()
   onScopeDispose(() => lifetime.abort(), true)
   const drafts = reactive(new Map<string, Draft>())
@@ -34,8 +35,8 @@ export function useNameEditor(family: Ref<Family | null | undefined>, target: Re
     drafts.set(card.id, { base: { ...card, variants: [...card.variants] }, name: card.name, variants: card.variants.join('\n'), state: 'idle', error: '' })
   }
 
-  watch(changed, value => {
-    if (value && draft.value?.state === 'idle') draft.value.error = ''
+  watch([draft, () => draft.value?.name, () => draft.value?.variants], ([edit], [previous]) => {
+    if (edit && edit === previous && edit.state === 'idle') edit.error = ''
   })
   watch([target, changed], () => {
     if (target.value && draft.value && !changed.value && conflict.value) reset(target.value)
@@ -46,20 +47,19 @@ export function useNameEditor(family: Ref<Family | null | undefined>, target: Re
     if (!tree || signal.aborted) return
     const result = await readFamily(tree, changedSession, signal)
     if (!result || signal.aborted || drafts.get(edit.base.id) !== edit) return
-    const latest = result.cards.find(c => c.id === edit.base.id)
-    const cards = family.value?.cards
-    const index = cards?.findIndex(c => c.id === edit.base.id) ?? -1
-    if (!latest || !cards || index < 0) throw new Error()
-    if (latest.revision > cards[index].revision) cards[index] = latest
-    return cards[index]
+    if (!result.cards.some(card => card.id === edit.base.id)) throw new Error()
+    mergeFamily(tree, result)
+    return tree.cards.find(card => card.id === edit.base.id)
   }
 
   function openEditor() {
     if (target.value) reset(target.value)
   }
 
+  const openingError = ref('')
   let opening: AbortController | undefined
   watch(() => draft.value?.base.id, async (_, __, cleanup) => {
+    openingError.value = ''
     const edit = draft.value
     if (!edit || edit.state !== 'idle') return
     const controller = opening = new AbortController()
@@ -67,7 +67,7 @@ export function useNameEditor(family: Ref<Family | null | undefined>, target: Re
     try {
       await refresh(edit, controller.signal)
     } catch {
-      if (!controller.signal.aborted) edit.error = t('treeUnavailable')
+      if (!controller.signal.aborted) openingError.value = t('treeUnavailable')
     }
   })
 
@@ -96,6 +96,7 @@ export function useNameEditor(family: Ref<Family | null | undefined>, target: Re
     const edit = draft.value
     if (!edit || edit.state !== 'idle' || !changed.value || conflict.value) return
     opening?.abort()
+    openingError.value = ''
     const patch = changes(edit)
     edit.state = 'saving'
     edit.error = ''
@@ -105,7 +106,8 @@ export function useNameEditor(family: Ref<Family | null | undefined>, target: Re
         headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
       })
-      if (response.status === 401) return expired()
+      if (lifetime.signal.aborted) return
+      if (response.status === 401) return changedSession()
       if (response.status === 409) {
         await refresh(edit).catch(() => { edit.error = t('treeUnavailable') })
         return
@@ -124,8 +126,8 @@ export function useNameEditor(family: Ref<Family | null | undefined>, target: Re
         return
       }
       const { revision } = await response.json()
-      const card = family.value?.cards.find(c => c.id === edit.base.id)
-      if (card && revision > card.revision) Object.assign(card, patch, { revision })
+      if (!family.value || lifetime.signal.aborted) return
+      mergeFamily(family.value, { cards: [{ ...edit.base, ...patch, revision }] })
       drafts.delete(edit.base.id)
     } catch {
       await reconcile(edit)
@@ -134,5 +136,5 @@ export function useNameEditor(family: Ref<Family | null | undefined>, target: Re
     }
   }
 
-  return { draft, changed, conflict, openEditor, saveName, reconcile, cancelEdit: () => drafts.delete(target.value!.id) }
+  return { draft, openingError, changed, conflict, openEditor, saveName, reconcile, cancelEdit: () => drafts.delete(target.value!.id) }
 }

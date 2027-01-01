@@ -8,7 +8,7 @@ test.each([200, 503])('FT-001-AC-002 · поздний ответ %i для А �
     cards: [card, { ...card, id: 'b', personId: 'second', name: 'Б' }] })
   const selected = ref(0)
   const target = computed(() => family.value.cards[selected.value])
-  const editor = useNameEditor(family, target, vi.fn(), vi.fn(), vi.fn())
+  const editor = useNameEditor(family, target, vi.fn(), vi.fn())
   const responses: ((value: Response) => void)[] = []
   const signals: AbortSignal[] = []
   vi.stubGlobal('fetch', (_url: string, options: RequestInit) => {

@@ -1,24 +1,38 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { t } from 'i18next'
 import type { operations } from '../record-api'
-import { invitationProblemKey, reportInvitationIssue } from '../access/invitationIssues'
+import { feedbackDraft, invitationProblemKey, reportInvitationIssue, type CardInvitations } from '../access/invitationIssues'
 import InvitationFeedback from '../access/InvitationFeedback.vue'
 
-const props = defineProps<{ treeId: string; cardId: string; cardName: string; busy: boolean; denial?: { message?: string; feedback?: Promise<string> }; writes: Map<string, Promise<void>> }>()
-const emit = defineEmits<{ expired: [key?: string], denied: [message?: string, feedback?: Promise<string>], listed: [] }>()
+const props = defineProps<{
+  treeId: string; cardId: string; cardName: string
+  invitations: Map<string, CardInvitations>
+  session: AbortSignal
+  sessionEnded: (feedback?: Promise<string>) => void
+  verifyAccess: () => void
+}>()
+const state: CardInvitations = props.invitations.get(props.cardId) ?? reactive({})
+const issue = computed(() => state.issue)
 const message = ref('')
 const link = ref('')
-const error = ref(props.denial?.message ?? '')
-const feedbackKey = ref('')
-const status = ref<'listing' | 'failed' | 'writing' | 'ready'>(props.denial && !props.denial.message ? 'failed' : 'listing')
+const status = ref<'listing' | 'failed' | 'writing' | 'ready'>('listing')
 const copied = ref(false)
 const ownIds = ref<string[]>([])
 const issuedId = ref('')
 const controller = new AbortController()
 let active = true
-let revision = 0
-onBeforeUnmount(() => { active = false; controller.abort() })
+function failed(error: string, key?: Promise<string>) {
+  const problem = reactive({ error, key: '', draft: feedbackDraft() })
+  state.issue = problem
+  void key?.then(value => { problem.key = value })
+}
+
+onBeforeUnmount(() => {
+  active = false
+  controller.abort()
+  if (!state.writing && !state.listDenied && !state.issue) props.invitations.delete(props.cardId)
+})
 
 async function loadInvitations() {
   status.value = 'listing'
@@ -26,54 +40,65 @@ async function loadInvitations() {
     const query = new URLSearchParams({ treeId: props.treeId, cardId: props.cardId })
     const response = await fetch('/api/access/invitations?' + query, { cache: 'no-store', signal: controller.signal })
     if (!active) return
-    if (response.status === 401) return emit('expired')
-    if (response.status === 403) return emit('denied')
+    if (response.status === 401) return props.sessionEnded()
+    if (response.status === 403) {
+      status.value = 'failed'
+      // При возврате после проверки прав ждём явного повтора чтения.
+      state.listDenied = true
+      props.verifyAccess()
+      return
+    }
     if (response.status !== 200) throw new Error()
     const ids: operations['listInvitations']['responses'][200]['content']['application/json'] = await response.json()
     if (!active) return
     ownIds.value = ids
     if (issuedId.value && !ids.includes(issuedId.value)) clearIssued()
     status.value = 'ready'
-    emit('listed')
+    state.listDenied = false
   } catch {
     if (active) status.value = 'failed'
   }
 }
 onMounted(async () => {
   // При повторном открытии карточки сверяем список только после завершения её записи.
-  await props.writes.get(props.cardId)
-  if (!active || status.value === 'failed') return
-  if (props.denial?.feedback) receiveFeedback(props.denial.feedback)
+  props.invitations.set(props.cardId, state)
+  await state.writing
+  if (!active) return
+  if (state.listDenied) { status.value = 'failed'; return }
   await loadInvitations()
 })
 
 async function submit(id?: string) {
-  if (status.value !== 'ready' || props.busy || (!id && message.value)) return
-  revision++
+  if (status.value !== 'ready' || (!id && message.value)) return
   status.value = 'writing'
-  error.value = ''
-  feedbackKey.value = ''
-  const operation = id ? revoke(id) : invite()
-  props.writes.set(props.cardId, operation)
+  state.issue = undefined
+  state.writing = id ? revoke(id) : invite()
   try {
-    await operation
+    await state.writing
   } finally {
-    props.writes.delete(props.cardId)
+    state.writing = undefined
     if (active && status.value === 'writing') status.value = 'ready'
   }
 }
 
-async function receiveFeedback(key: Promise<string>) {
-  const current = revision
-  const result = await key
-  if (active && current === revision) feedbackKey.value = result
+async function uncertain(step: 'issue' | 'revoke') {
+  if (props.session.aborted) return
+  failed(t(step === 'issue' ? 'issueUnknown' : 'revokeUnknown'), reportInvitationIssue(step, 'client_network'))
+  if (active) await loadInvitations()
 }
 
-async function uncertain(step: 'issue' | 'revoke') {
-  if (!active) return
-  void receiveFeedback(reportInvitationIssue(step, 'client_network'))
-  error.value = t(step === 'issue' ? 'issueUnknown' : 'revokeUnknown')
-  await loadInvitations()
+// Запись переживает форму. Потеря доступа относится ко всему сеансу.
+function denied(response: Response, error: string) {
+  if (response.status === 401) {
+    props.sessionEnded(invitationProblemKey(response))
+    return true
+  }
+  if (response.status === 403) {
+    failed(t(error), invitationProblemKey(response))
+    props.verifyAccess()
+    return true
+  }
+  return false
 }
 
 async function revoke(id: string) {
@@ -85,16 +110,11 @@ async function revoke(id: string) {
       headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
-    if (!active) return
-    if (response.status === 401) return await expire(response)
-    if (response.status === 403) return emit('denied', t('invitationRevokeUnavailable'), invitationProblemKey(response))
+    if (denied(response, 'invitationRevokeUnavailable')) return
     if (response.status !== 204) {
-      const key=await invitationProblemKey(response)
-      if (!active) return
-      feedbackKey.value=key
-      error.value = t('invitationRevokeUnavailable')
+      failed(t('invitationRevokeUnavailable'), invitationProblemKey(response))
       // A concurrent acceptance/revoke can make this listing stale.
-      await loadInvitations()
+      if (active) await loadInvitations()
       return
     }
     ownIds.value = ownIds.value.filter(item => item !== id)
@@ -116,14 +136,9 @@ async function invite() {
       headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
-    if (!active) return
-    if (response.status === 401) return await expire(response)
-    if (response.status === 403) return emit('denied', t('inviteDenied'), invitationProblemKey(response))
+    if (denied(response, 'inviteDenied')) return
     if (response.status !== 201) {
-      const key=await invitationProblemKey(response)
-      if (!active) return
-      feedbackKey.value=key
-      error.value = t('inviteUnavailable')
+      failed(t('inviteUnavailable'), invitationProblemKey(response))
       return
     }
     const { id, token }: operations['createInvitation']['responses'][201]['content']['application/json'] = await response.json()
@@ -138,11 +153,6 @@ async function invite() {
     await uncertain('issue')
   }
 }
-async function expire(response:Response){
-  clearIssued();ownIds.value=[];feedbackKey.value=''
-  const key=await invitationProblemKey(response)
-  if(active) emit('expired',key)
-}
 async function copy() {
   copied.value = false
   const id = issuedId.value
@@ -150,14 +160,14 @@ async function copy() {
     await navigator.clipboard.writeText(message.value)
     if (id === issuedId.value) copied.value = true
   } catch {
-    if (id === issuedId.value) error.value = t('inviteManualCopy')
+    if (active && id === issuedId.value) failed(t('inviteManualCopy'))
   }
 }
 </script>
 <template>
   <section :aria-label="t('inviteRelative')">
     <strong>{{ t('inviteFor', { name: cardName }) }}</strong>
-    <button v-if="!message" type="button" :disabled="busy || status !== 'ready'" @click="submit()">{{ t('inviteRelative') }}</button>
+    <button v-if="!message" type="button" :disabled="status !== 'ready'" @click="submit()">{{ t('inviteRelative') }}</button>
     <template v-else>
       <label>{{ t('inviteMessage') }}
         <textarea rows="5" :value="message" readonly />
@@ -172,18 +182,18 @@ async function copy() {
       <strong>{{ t('ownInvitations') }}</strong>
       <ul>
         <li v-for="id in ownIds" :key="id">
-          <button :disabled="busy || status !== 'ready'" type="button" @click="submit(id)">{{ t('revokeInvitation', { id }) }}</button>
+          <button :disabled="status !== 'ready'" type="button" @click="submit(id)">{{ t('revokeInvitation', { id }) }}</button>
         </li>
       </ul>
     </div>
-    <div v-if="error || status === 'failed'" role="alert">
-      {{ error }}
+    <div v-if="issue?.error || status === 'failed'" role="alert">
+      {{ issue?.error }}
       <template v-if="status === 'failed'">
         {{ t('invitationListUnavailable') }}
         <button type="button" @click="loadInvitations">{{ t('retry') }}</button>
       </template>
     </div>
-    <InvitationFeedback v-if="feedbackKey && error" :key="feedbackKey" :feedback-key="feedbackKey" />
+    <InvitationFeedback v-if="issue?.key" :key="issue.key" :feedback-key="issue.key" :draft="issue.draft" />
   </section>
 </template>
 <style scoped>

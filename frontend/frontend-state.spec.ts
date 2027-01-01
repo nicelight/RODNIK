@@ -165,7 +165,7 @@ test('Потерянный развод и отказ другой записи 
   await expect(button(page, 'Обновить дерево')).toHaveCount(0)
 })
 
-test('Поздний GET после добавления · новая связь и подтверждённое имя видны вместе', async ({ page }) => {
+test('Поздний GET при сверке потерянного добавления · новая связь и подтверждённое имя видны вместе', async ({ page }) => {
   const tree = await open(page)
   await edit(page)
   const patch = hold(page, '/api/tree/cards/cA')
@@ -174,16 +174,18 @@ test('Поздний GET после добавления · новая связ�
   const saved = card('D', 'Кирилл'), edge = link('D', 'C')
   tree.cards.push(saved)
   tree.links.push(edge)
-  await page.route('**/api/tree/cards', r => r.fulfill({ status: 201, json: { card: saved, link: edge } }))
+  await page.route('**/api/tree/cards', r => r.abort())
   const read = hold(page, '/api/tree')
   await page.locator('#name').fill('Кирилл')
   await button(page, 'Добавить родителя').click()
+  await button(page, 'Попробовать ещё раз').click()
   const stale = await read
   await (await patch).fulfill({ json: { revision: 2 } })
   const label = page.locator('h2[data-person=A]')
   await expect(label).toHaveText('Валерия')
   await stale.fulfill({ json: { tree } })
   await expect(portrait(page, 'D')).toBeVisible()
+  await expect(page.locator('path[data-parent=D][data-child=C]')).toHaveCount(1)
   await expect(label).toHaveText('Валерия')
 })
 
@@ -373,3 +375,298 @@ for (const source of ['приглашение', 'выход']) {
     await expect(button(page, 'Скопировать приглашение')).toHaveCount(0)
   })
 }
+
+async function visitInvitation(page: Page) {
+  await page.route('**/api/tree/invitations/preview', route =>
+    route.fulfill({ status: 409, json: { code: 'already_member' } }), { times: 1 })
+  await page.evaluate(() => { location.hash = 'fixture' })
+  await expect(page.locator('.invitation-preview [role=alert]')).toBeVisible()
+  await expect(page.locator('button[data-person],#name,#edit-name,input[readonly]')).toHaveCount(0)
+  await button(page, 'Закрыть').click()
+}
+
+test('Переход к приглашению сохраняет редактор и не снимает блокировку добавления другого адресата', async ({ page }) => {
+  await open(page)
+  await edit(page)
+  await page.locator('#edit-variants').fill('Лера')
+  await portrait(page, 'C').click()
+  await page.locator('#name').fill('Роза')
+  await page.route('**/api/tree/cards', route => route.abort())
+  await button(page, 'Добавить родителя').click()
+  await expect(page.getByRole('alert')).toContainText('Не удалось подтвердить добавление')
+  await visitInvitation(page)
+  await expect(page.locator('#name')).toHaveValue('Роза')
+  await expect(button(page, 'Добавить родителя')).toBeDisabled()
+  await expect(page.getByRole('alert')).toContainText('Не удалось подтвердить добавление')
+  await portrait(page, 'A').click()
+  await expect(page.locator('#edit-name')).toHaveValue('Валерия')
+  await expect(page.locator('#edit-variants')).toHaveValue('Лера')
+  await button(page, 'Отмена').click()
+  await expect(page.locator('#name')).toHaveValue('')
+  await portrait(page, 'C').click()
+  await expect(page.locator('#name')).toHaveValue('Роза')
+  await button(page, 'Попробовать ещё раз').click()
+  await expect(button(page, 'Добавить родителя')).toBeEnabled()
+})
+
+test('Возврат из приглашения · другой участник той же семьи не видит черновик и оформление', async ({ page }) => {
+  const tree = await open(page)
+  await edit(page)
+  tree.personId = 'B'
+  const check = hold(page, '/api/tree?treeId=family')
+  await visitInvitation(page)
+  const request = await check
+  await expect(page.locator('button[data-person],#edit-name')).toHaveCount(0)
+  await request.fulfill({ json: { tree } })
+  await expect(page.getByText('Сеанс изменился или завершён.')).toBeVisible()
+  await expect(page.locator('html')).not.toHaveAttribute('data-palette')
+  await button(page, 'Попробовать ещё раз').click()
+  await portrait(page, 'A').click()
+  await expect(button(page, 'Уточнить имя')).toBeVisible()
+  await expect(page.locator('#edit-name')).toHaveCount(0)
+})
+
+test('Обращение по конкретному отказу · ввод, ожидание и точный повтор остаются у своей карточки', async ({ page }) => {
+  await open(page)
+  await page.route('**/api/tree/invitations', route =>
+    route.fulfill({ status: 503, json: { feedbackKey: 'issue-' + route.request().postDataJSON().cardId } }))
+  const phone = page.getByLabel('Телефон для ответа')
+  const message = page.getByLabel('Сообщение разработчикам')
+  for (const id of ['C', 'B']) {
+    await portrait(page, id).click()
+    await button(page, 'Пригласить').click()
+    await button(page, 'Написать разработчикам').click()
+    await expect(phone).toHaveValue('')
+    await expect(message).toHaveValue('')
+    await phone.fill(id === 'C' ? '+000 100' : '+000 200')
+    await message.fill('Ошибка ' + id)
+  }
+  await portrait(page, 'C').click()
+  await visitInvitation(page)
+  await expect(phone).toHaveValue('+000 100')
+  await expect(message).toHaveValue('Ошибка C')
+  const post = hold(page, '/api/access/invitation-feedback')
+  await button(page, 'Отправить обращение').click()
+  const write = await post
+  await portrait(page, 'B').click()
+  await expect(message).toHaveValue('Ошибка B')
+  await expect(message).toBeEnabled()
+  await portrait(page, 'C').click()
+  await expect(message).toBeDisabled()
+  await write.abort()
+  const retry = hold(page, '/api/access/invitation-feedback')
+  await button(page, 'Попробовать ещё раз').click()
+  const same = await retry
+  expect(same.request().postDataJSON()).toEqual({ feedbackKey: 'issue-cC', phone: '+000 100', message: 'Ошибка C' })
+  expect(same.request().postData()).toBe(write.request().postData())
+  await same.fulfill({ status: 204 })
+  await expect(page.getByText('Обращение отправлено.')).toBeVisible()
+  await portrait(page, 'B').click()
+  await expect(message).toHaveValue('Ошибка B')
+})
+
+for (const revoke of [false, true]) {
+  test('401 после перехода в другую карточку закрывает сеанс · ' + (revoke ? 'отзыв' : 'выпуск'), async ({ page }) => {
+    await open(page)
+    await portrait(page, 'C').click()
+    if (revoke) await button(page, 'Пригласить').click()
+    const pending = hold(page, revoke ? '/api/access/invitations/revoke' : '/api/tree/invitations')
+    await button(page, revoke ? 'Отозвать приглашение № 10' : 'Пригласить').click()
+    const write = await pending
+    await portrait(page, 'A').click()
+    await expect(button(page, 'Пригласить')).toBeEnabled()
+    await button(page, 'Настройки').click()
+    await write.fulfill({ status: 401 })
+    await expect(page.getByText('Сеанс изменился или завершён.')).toBeVisible()
+    await expect(page.locator('dialog,button[data-person],input[readonly]')).toHaveCount(0)
+    await expect(page.locator('html')).not.toHaveAttribute('data-palette')
+    await page.evaluate(() => history.pushState({}, '', location.href))
+    await page.goBack()
+    await expect(button(page, 'Пригласить')).toHaveCount(0)
+  })
+}
+
+test('401 старого выпуска после нового входа не закрывает настройки и дерево нового участника', async ({ page }) => {
+  const tree = await open(page)
+  await portrait(page, 'C').click()
+  const pending = hold(page, '/api/tree/invitations')
+  await button(page, 'Пригласить').click()
+  const write = await pending
+  await page.evaluate(() => {
+    const channel = new BroadcastChannel('rodnik-logout')
+    channel.postMessage('login')
+    channel.close()
+  })
+  tree.personId = 'B'
+  await page.route('**/api/access/palette', r => r.fulfill({ json: { palette: 'leaf' } }))
+  await button(page, 'Попробовать ещё раз').click()
+  await expect(portrait(page, 'B')).toBeVisible()
+  await button(page, 'Настройки').click()
+  const late = page.waitForResponse('**/api/tree/invitations')
+  await write.fulfill({ status: 401, json: { feedbackKey: 'old' } })
+  await (await late).finished()
+  await page.goBack()
+  await expect(button(page, 'Настройки')).toBeFocused()
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'leaf')
+  await expect(portrait(page, 'B')).toBeVisible()
+  await expect(button(page, 'Написать разработчикам')).toHaveCount(0)
+})
+
+test('Поиск · запоздалое совпадение не возвращает прежнее имя, новая ревизия сразу видна на портрете', async ({ page }) => {
+  const tree = await open(page)
+  await edit(page)
+  const delayed = hold(page, '/api/tree/search?*')
+  const search = page.getByRole('searchbox')
+  const result = page.getByRole('search').getByRole('button')
+  await search.fill('Вера')
+  const stale = await delayed
+  await page.route('**/api/tree/search?*', r => r.fulfill({ json: [tree.cards[0]] }))
+  await page.route('**/api/tree/cards/cA', r => r.fulfill({ json: { revision: 2 } }))
+  await button(page, 'Сохранить имя').click()
+  await expect(portrait(page, 'A')).toHaveAccessibleName('Валерия')
+  await stale.fulfill({ json: [tree.cards[0]] })
+  await expect(page.getByRole('search')).toContainText('Совпадений нет')
+  await expect(result).toHaveCount(0)
+  const next = { ...tree.cards[0], revision: 3, name: 'Валя', variants: ['Лера'] }
+  await page.route('**/api/tree/search?*', r => r.fulfill({ json: [next] }))
+  await search.fill('Лера')
+  await expect(result).toContainText('Валя')
+  await expect(result).toContainText('Лера')
+  await expect(portrait(page, 'A')).toHaveAccessibleName('Валя')
+  await result.click()
+  await button(page, 'Уточнить имя').click()
+  await expect(page.locator('#edit-name')).toHaveValue('Валя')
+  await expect(page.locator('#edit-variants')).toHaveValue('Лера')
+})
+
+test('Повторное открытие редактора убирает ошибку чтения, оставляет ввод и отказ записи', async ({ page }) => {
+  await open(page)
+  await portrait(page, 'A').click()
+  await page.route('**/api/tree?treeId=family', route => route.abort(), { times: 1 })
+  await button(page, 'Уточнить имя').click()
+  await expect(page.getByRole('alert')).toContainText('Не удалось открыть дерево')
+  await page.locator('#edit-name').fill('Валерия')
+  const reopen = async () => {
+    await portrait(page, 'C').click()
+    const success = page.waitForResponse('**/api/tree?treeId=family')
+    await portrait(page, 'A').click()
+    await (await success).finished()
+    await expect(page.locator('#edit-name')).toHaveValue('Валерия')
+  }
+  await reopen()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.route('**/api/tree/cards/cA', r => r.fulfill({ status: 403, json: { code: 'approval_required' } }))
+  await button(page, 'Сохранить имя').click()
+  await expect(page.getByRole('alert')).toContainText('Нужно одобрение')
+  await reopen()
+  await expect(page.getByRole('alert')).toContainText('Нужно одобрение')
+})
+
+test('Добавление · только исходная форма заблокирована, карточка, связь и роли появляются без GET дерева', async ({ page }) => {
+  await open(page)
+  let reads = 0
+  await page.route(/\/api\/tree(\?|$)/, r => { reads++; return r.abort() })
+  const position = () => portrait(page, 'C').evaluate(el => el.closest('article')!.style.left)
+  const initial = await position()
+  const box = (await portrait(page, 'C').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2)
+  await page.mouse.up()
+  await expect.poll(position).not.toBe(initial)
+  const manual = await position()
+  await portrait(page, 'A').click()
+  const pending = hold(page, '/api/tree/cards')
+  await page.locator('#name').fill('Лола')
+  await button(page, 'Добавить родителя').click()
+  const post = await pending
+  await expect(page.locator('#name')).toBeDisabled()
+  await expect(button(page, 'Добавить родителя')).toBeDisabled()
+  await expect(page.getByRole('searchbox')).toBeEnabled()
+  await expect(button(page, 'Пригласить')).toBeEnabled()
+  await expect(button(page, 'Уточнить имя')).toBeEnabled()
+  await portrait(page, 'B').click()
+  await page.locator('#name').fill('Другой ввод')
+  await page.route('**/api/tree/relatives?*', route => route.fulfill({ json: [
+    { personId: 'D', role: 'mother', certainty: 'confirmed' },
+  ] }))
+  await post.fulfill({ status: 201, json: { card: card('D', 'Лола'), link: link('D', 'A') } })
+  await expect(portrait(page, 'D')).toBeVisible()
+  await expect(page.locator('path[data-parent=D][data-child=A]')).toHaveCount(1)
+  await expect(page.getByRole('article', { name: 'Мать', exact: true })).toBeVisible()
+  await expect(portrait(page, 'B')).toHaveAttribute('aria-pressed', 'true')
+  expect(await position()).toBe(manual)
+  await expect(page.locator('#name')).toHaveValue('Другой ввод')
+  await portrait(page, 'A').click()
+  await expect(page.locator('#name')).toHaveValue('')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(reads).toBe(0)
+})
+
+test('Связь · обрыв POST разрешает точный повтор, повторный ответ не дублирует линию и не требует GET', async ({ page }) => {
+  await open(page)
+  let reads = 0
+  await page.route(/\/api\/tree(\?|$)/, r => { reads++; return r.abort() })
+  const writes: unknown[] = []
+  await page.route('**/api/tree/links', r => {
+    writes.push(r.request().postDataJSON())
+    return writes.length === 1 ? r.abort() : r.fulfill({ json: link('B', 'C') })
+  })
+  const connect = async () => {
+    await portrait(page, 'C').click()
+    await button(page, 'Выбрать из дерева').click()
+    await portrait(page, 'B').click()
+    await button(page, 'Сохранить связь').click()
+  }
+  await connect()
+  await expect(page.getByRole('alert')).toContainText('Не удалось подтвердить связь')
+  await expect(page.locator('#parent-role-link')).toBeDisabled()
+  await button(page, 'Попробовать ещё раз').click()
+  const edge = page.locator('path[data-parent=B][data-child=C]')
+  await expect(edge).toHaveCount(1)
+  await connect()
+  await expect(button(page, 'Сохранить связь')).toHaveCount(0)
+  await expect(edge).toHaveCount(1)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  const payload = { treeId: 'family', ...link('B', 'C') }
+  expect(writes).toEqual([payload, payload, payload])
+  expect(reads).toBe(0)
+})
+
+test('Сохранение вариантов заново проверяет уже открытую выдачу', async ({ page }) => {
+  const tree = await open(page)
+  tree.cards[0].variants = ['Веруня']
+  tree.cards[0].revision++
+  await page.route('**/api/tree/search?*', r => r.fulfill({ json: tree.cards[0].variants.length ? [tree.cards[0]] : [] }))
+  await portrait(page, 'A').click()
+  await button(page, 'Уточнить имя').click()
+  await expect(page.locator('#edit-variants')).toHaveValue('Веруня')
+  await page.getByRole('searchbox').fill('Веруня')
+  await expect(page.getByRole('search').getByRole('button')).toContainText('Веруня')
+  await page.locator('#edit-variants').fill('')
+  await page.route('**/api/tree/cards/cA', r => {
+    expect(r.request().postDataJSON()).toEqual({ revision: 2, variants: [] })
+    tree.cards[0].variants = []
+    return r.fulfill({ json: { revision: 3 } })
+  })
+  await button(page, 'Сохранить имя').click()
+  await expect(page.getByRole('search')).toContainText('Совпадений нет')
+  await expect(page.getByRole('search').getByRole('button')).toHaveCount(0)
+})
+
+test('Запоздалый развод не закрывает другую форму и не меняет её адресата', async ({ page }) => {
+  const tree = await open(page)
+  await portrait(page, 'A').click()
+  const pending = hold(page, '/api/tree/marriages/m')
+  await divorce(page)
+  const post = await pending
+  await expect(button(page, 'Подтвердить развод')).toBeDisabled()
+  await expect(button(page, 'Добавить родителя')).toBeEnabled()
+  await portrait(page, 'C').click()
+  await page.locator('#name').fill('Для Анны')
+  await post.fulfill({ json: { ...tree.marriages[0], active: false } })
+  await expect(page.locator('article.paired')).toHaveCount(0)
+  await expect(portrait(page, 'C')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#name')).toHaveValue('Для Анны')
+  await expect(page.getByText('Выбранный брак расторгнут.')).toHaveCount(0)
+})

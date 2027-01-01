@@ -1,18 +1,27 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { t } from 'i18next'
-import type { operations, paths } from '../record-api'
+import { mergeFamily } from './mergeFamily'
+import type { components, operations, paths } from '../record-api'
 
 type Search = operations['findRelative']
 type Matches = Search['responses'][200]['content']['application/json']
-const props = defineProps<{ treeId: string, busy: boolean }>()
+const props = defineProps<{ tree: NonNullable<components['schemas']['FamilyTree']> }>()
 const emit = defineEmits<{ choose: [card: Matches[number]], expired: [], denied: [] }>()
 const name = ref('')
-const matches = ref<Matches>([])
+const ids = ref<string[]>([])
+const matches = computed(() => {
+  if (!ids.value.length) return []
+  const byId = new Map(props.tree.cards.map(card => [card.id, card]))
+  return ids.value.map(id => byId.get(id)!)
+})
 const message = ref('')
 
-watch(name, async (value, _, cleanup) => {
-  matches.value = []
+// После правки прежний набор совпадений может измениться в обе стороны.
+let applyingResults = false
+watch([name, () => props.tree.cards], async ([value], _, cleanup) => {
+  if (applyingResults) return
+  ids.value = []
   message.value = ''
   if (!value.trim()) return
   const controller = new AbortController()
@@ -20,7 +29,7 @@ watch(name, async (value, _, cleanup) => {
   const { signal } = controller
   message.value = t('waiting')
   try {
-    const query: Search['parameters']['query'] = { treeId: props.treeId, name: value }
+    const query: Search['parameters']['query'] = { treeId: props.tree.treeId, name: value }
     const path = '/api/tree/search' satisfies keyof paths
     const response = await fetch(path + '?' + new URLSearchParams(query), {
       signal, headers: { 'X-Rodnik': '1' },
@@ -31,21 +40,24 @@ watch(name, async (value, _, cleanup) => {
     if (!response.ok) throw new Error()
     const cards: Matches = await response.json()
     if (signal.aborted) return
-    matches.value = cards
-    message.value = cards.length ? '' : t('noRelatives')
+    applyingResults = true
+    ids.value = mergeFamily(props.tree, { cards })
+    applyingResults = false
+    message.value = ids.value.length ? '' : t('noRelatives')
   } catch {
+    applyingResults = false
     if (!signal.aborted) message.value = t('searchFailed')
   }
-})
+}, { flush: 'sync' })
 </script>
 
 <template>
   <div role="search" @keydown.esc="name = ''">
     <input v-model="name" type="search" autocomplete="off" :placeholder="t('findRelative')"
-           :aria-label="t('findRelative')" :disabled="busy" />
+           :aria-label="t('findRelative')" />
     <div v-if="message || matches.length" class="results">
       <span v-if="message">{{ message }}</span>
-      <button v-for="card in matches" :key="card.id" :disabled="busy"
+      <button v-for="card in matches" :key="card.id"
               @click="name = ''; emit('choose', card)">
         {{ card.name || t('unknownName') }}
         <small v-if="card.variants.length">{{ card.variants.join(' · ') }}</small>
