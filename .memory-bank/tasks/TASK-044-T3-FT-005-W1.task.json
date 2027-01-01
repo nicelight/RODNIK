@@ -82,7 +82,7 @@
     },
     {
       "name": "Vitest",
-      "command": "cd frontend && npx vitest run",
+      "command": "cd frontend && npx vitest run src",
       "required": true
     },
     {

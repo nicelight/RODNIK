@@ -2,7 +2,7 @@
 description: "FT-029. Срок сеанса, бессрочный вход на всех устройствах и завершение остальных сеансов в RODNIK V1."
 status: draft
 lifecycle: planned
-spec_design_status: complete
+spec_design_status: blocked
 spec_design_links:
   - .memory-bank/domains/account-access.md
   - .memory-bank/contracts/http-api.md
@@ -14,6 +14,10 @@ spec_design_links:
   - .memory-bank/testing/postgresql-integration.md
 ---
 # FT-029 · Управление сеансами
+
+PLANNING_RECONCILIATION_REQUIRED
+
+W1 не требует нового контракта отзыва, но W2 нельзя передавать до решения о потере ответа на конкретную команду: [рекомендация](../tasks/plans/IMPL-FT-029.md#потеря-ответа-на-завершение-остальных-сеансов). W3 ждёт W2. Никаких автоматических повторов новой команды вместо неизвестной.
 
 [EP-001 · Дерево и родство](../epics/EP-001-family-tree.md)
 

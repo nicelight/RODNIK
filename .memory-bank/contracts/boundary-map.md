@@ -17,7 +17,7 @@ source_of_truth:
 | Module / Change Unit | Parent Architecture Unit | Code Root | Responsibility |
 |---|---|---|---|
 | Доступ | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/access/` | Аккаунт и [личное оформление](../domains/account-access.md#оформление-пользователя), [служебный доступ](resource-access.md#служебный-доступ), [отметки активности и статистика аккаунтов](../domains/account-access.md#последний-маячок), [журнал приглашений](../domains/account-access.md#журнал-приглашений), [серверные сеансы](resource-access.md#серверные-сеансы), членство, привязка к человеку, полномочия по ссылке, решение о праве на действие. [Повторное использование приглашения](../features/FT-002-tree-invitation.md#ft-002-ac-002) и [прекращение входа](../features/FT-012-account-deletion.md#ft-012-ac-002). |
-| Дерево | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/tree/` | Люди, связи и браки, карточки, источники и самостоятельные воспоминания с [подписями](voice-processing.md#применение-результата), согласование правок и журнал. [Путь родства](../features/FT-004-kinship-path.md), [правка с одобрением](../features/FT-009-profile-editing.md#ft-009-ac-004). |
+| Дерево | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/tree/` | Люди, связи и браки, карточки, [скрытые персональные фотографии](../domains/family-tree.md#скрытые-персональные-фотографии), источники и самостоятельные воспоминания с [подписями](voice-processing.md#применение-результата), согласование правок и журнал. [Путь родства](../features/FT-004-kinship-path.md), [правка с одобрением](../features/FT-009-profile-editing.md#ft-009-ac-004). |
 | События | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/events/` | Событие, создатели и участники, таймлайны, личная значимость, статус, видимость, материалы события, альбом и хроника. [Собственный вклад второго участника](../features/FT-015-shared-event-album.md#ft-015-ac-002) и [одна запись в хронике](../features/FT-017-family-chronicle.md#ft-017-ac-001). |
 | Интервью | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/interviews/` | Беседа, вопросы, порядок ответов, привязка ответа к материалу, [подписи к ответам](voice-processing.md#применение-результата), паузы и напоминания. [Сбой распознавания](../features/FT-020-interview-recordings.md#ft-020-ac-002) и [отказ от продолжения](../features/FT-021-telegram-reminders.md#ft-021-ac-002). |
 | Чаты | [Бэкенд](../architecture/system-architecture.md#main-architecture-units) | `backend/chats/` | Разговор и его исходный контекст, порядок сообщений, авторство и удаление сообщения. [Обсуждение после удаления снимка](../features/FT-024-photo-discussion.md#ft-024-ac-003). |
@@ -97,7 +97,7 @@ source_of_truth:
 
 ### Вклад в карточки
 
-«Дерево» обрабатывает выбранные самостоятельные рассказы и материалы карточек. Сохраняет человека, родство, оставленные записи и авторство. Удаление аккаунта само по себе не отмечает человека умершим.
+«Дерево» обрабатывает выбранные самостоятельные рассказы, источники и скрытые персональные фотографии карточек; оставленные скрытые фотографии не становятся видимыми семье. Сохраняет человека, родство, оставленные записи и авторство. Удаление аккаунта само по себе не отмечает человека умершим.
 
 ### Материалы автора
 
