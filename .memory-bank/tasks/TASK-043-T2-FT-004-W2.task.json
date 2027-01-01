@@ -1,0 +1,74 @@
+{
+  "id": "TASK-043-T2-FT-004-W2",
+  "title": "Выбирать произвольную пару и подсвечивать один путь в дереве",
+  "status": "planned",
+  "wave": "W2",
+  "feature": "FT-004",
+  "tier": "T2",
+  "reqs": [
+    "REQ-004",
+    "REQ-026",
+    "REQ-042"
+  ],
+  "depends_on": [
+    "TASK-042-T3-FT-004-W1"
+  ],
+  "purpose": "Расширить работающий путь до сравнения любых двух людей без смешивания выбора и перемещения.",
+  "success_outcome": "Пользователь задаёт пару, видит имя, пояснение и один путь с неизменной толщиной линий; при возврате остаётся его раскладка.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-004-kinship-path.md#FT-004-AC-001"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/contracts/http-api.md#путь-родства",
+    ".memory-bank/architecture/frontend-architecture.md#выбор-пары-и-путь",
+    ".memory-bank/guides/frontend-state.md#проверка-переходов",
+    ".memory-bank/guides/design.md#линии-родства",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "frontend/src/tree/FamilyTree.vue",
+    "frontend/src/tree/KinshipCurve.vue",
+    "frontend/src/tree/visibleFamily.ts",
+    "frontend/src/tree/portraitSelection.ts",
+    "frontend/src/tree/useKinshipPath.ts",
+    "frontend/src/stage.ts",
+    "frontend/kinship-path.spec.ts",
+    "frontend/src/tree/readFamily.ts",
+    "frontend/frontend-state.spec.ts"
+  ],
+  "constraints": [
+    "Владелец UI — срез дерева. Использовать API W1, не вычислять родство по геометрии; отделить режимы выбора, раскрытие пути и group selection. Пара — обычные ID, пригодные FT-008 без обязательной зависимости реализации FT-008. Не менять ручную расстановку, масштаб, жесты, формы приглашений.",
+    "Не реализуем карточку FT-005 и сравнение биографий FT-008. Оставляем простой отдельный контрол выбора/сброса, доступный без hover.",
+    "На базе 1b407ca использовать lifetime/opening существующего дерева, readFamily и verifyAccess/changeSession для проверки текущих treeId и personId, поздний 401/403 из старого сеанса не закрывает новый. При сомнении о чтении скрыть дерево/результат до проверки. Запрос пути отменяется при смене пары, уходе или скрытии дерева; никаких новых диспетчеров/кешей и ручной оптимизации вне измеренного холста."
+  ],
+  "verification_targets": [
+    "FT-004-AC-001 · Для владельца и пары из свёрнутой ветви (в том числе поиск человека), бабушка и альтернативные пути, перестановка/зум, смена порядка и быстрая смена пары; чужой человек в API недоступен (регрессия W1).",
+    "FT-004-AC-001 · два пути с общим сегментом: сравнить d, stroke-width и цвет неизменившихся путей до/после. Подсветка не запускает relayout без изменения множества раскрытых узлов. Профилирование на физическом мобильном, отдельно указать недоступность устройства.",
+    "FT-004-AC-001 · Поменять концы местами, затем перейти к паре без пути при сохранённой группе перемещения; задержать результат прежнего направления, проверить поздние успех, ошибку и «Назад»."
+  ],
+  "evidence_required": [
+    "FT-004-AC-001 RED: в UI нет независимой пары/подсветки; GREEN: обе пары показывают допустимую цепочку, селект группы не запускает поиск, неизменная геометрия/толщина и видимые правильные цвета. Сохранить измерения, команду и вывод в progress.md. Поменять порядок, после перехода к неизвестной паре группа перемещения сохраняется, старая цепочка не возвращается."
+  ],
+  "gates": [
+    {
+      "name": "Vitest и Playwright дерева",
+      "command": "npm --prefix frontend run test:tree",
+      "required": true
+    },
+    {
+      "name": "Сборка сайта",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Сценарий пути",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts kinship-path.spec.ts --reporter=list",
+      "required": true
+    }
+  ],
+  "verify": []
+}

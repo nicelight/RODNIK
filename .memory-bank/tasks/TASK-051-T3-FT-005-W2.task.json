@@ -1,0 +1,96 @@
+{
+  "id": "TASK-051-T3-FT-005-W2",
+  "title": "Дополнять основные сведения, биографию и даты с исходной точностью",
+  "status": "planned",
+  "wave": "W2",
+  "feature": "FT-005",
+  "tier": "T3",
+  "reqs": [
+    "REQ-005",
+    "REQ-027",
+    "REQ-026"
+  ],
+  "depends_on": [
+    "TASK-044-T3-FT-005-W1"
+  ],
+  "verify": [],
+  "purpose": "Расширить работающую карточку новыми скалярными полями, не переписывая навигацию и редактор, изолировать изменение возраста от остальных сценариев.",
+  "success_outcome": "Сохраняются ФИО, пол, прозвище, девичья фамилия, места рождения/смерти, биография, точные и неполные даты с их типом, история и ревизия; старые записи не потеряны.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-001"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#чтение-полной-карточки-и-изменения",
+    ".memory-bank/contracts/http-api.md#отправка-и-одобрение",
+    ".memory-bank/domains/family-tree.md#содержимое-карточки",
+    ".memory-bank/architecture/frontend-architecture.md#самостоятельная-карточка",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/guides/design.md#эскиз-карточки-человека",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "backend/migrations/",
+    "backend/tree/person_profile.go",
+    "backend/tree/update_person_name.go",
+    "backend/tree/update_person_name.sql",
+    "backend/access/card_permissions.go",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/profile/",
+    "frontend/src/tree/mergeFamily.ts",
+    "frontend/person-profile.spec.ts",
+    "frontend/frontend-state.spec.ts"
+  ],
+  "constraints": [
+    "Только вымышленные данные, изолированный PostgreSQL с проверкой data_directory и очисткой, без выкладки/реальных медиа. Владелец Дерево; права через Доступ. Не менять права или границу модулей.",
+    "Владелец Дерево, решение о правке у Доступа. Переиспользовать чтение и редактор W1. Миграция без автоматического разбора имени/додумывания даты; существующую card_name_history сохранить/перенести структурированно без дублей. PATCH отличает пропуск/null/значение; краткое представление обновлять через mergeFamily из подтверждённого ответа, не перечитывая всё дерево без нужды. Сохранение блокирует только эту форму. При потере ответа сверять все отправленные значения, не приписывать авторство по совпадению; вложенные поля изолированы.",
+    "Вопрос изменения точной даты несовершеннолетнего на неоднозначную — см. план. Не менять правила возраста по собственной инициативе и не выдавать неопределённую дату за точную. До решения владельца не исполнять ветвь, меняющую возрастные полномочия; не ослаблять существующие ограничения. Остальные поля и отдельные задачи независимы."
+  ],
+  "verification_targets": [
+    "FT-005-AC-001 · Заполнить новые поля частями, сохранить «около 1890» и «1880–1895», отсутствие месяца/дня, очистку и пропуск, повторно открыть с компьютера и телефона. Сверить миграцию старых имён, дат, ID, историю до/после и транзакцию. Проверить сохранение имени в лёгком дереве и поиск.",
+    "FT-005-AC-001 · Права/ревизия: одновременное изменение другого поля даёт 409, повтор без нового решения не применяется, approval_required сохраняет черновик. Проверить отказ для чужого ID, точную детскую дату и запрет обхода ранее известного ограничения; пограничную неоднозначную дату проверять только по согласованному правилу владельца."
+  ],
+  "evidence_required": [
+    "FT-005-AC-001 RED: расширенные сведения и даты исходной точности ещё не сохраняются. GREEN: полная текстовая часть, пропуск/очистка, миграция и актуальная ревизия/структурированная запись истории проверены. Отдельно приложить доказательство неизменных детских прав и согласованного владельцем решения для неоднозначной даты; не считать частичный результат полным AC."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "OpenAPI Vue",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Карточка",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts person-profile.spec.ts person-name.spec.ts relative-search.spec.ts --reporter=list",
+      "required": true
+    }
+  ],
+  "runtime_context": {
+    "stop_conditions": [
+      "До изменения возрастных полномочий и применения дат, которые делают ранее установленный возраст неоднозначным, получить решение владельца по сценарию из IMPL-FT-005#возрастные-полномочия. Не подменять его предположением. Независимые поля можно продолжать без изменения полномочий."
+    ]
+  }
+}

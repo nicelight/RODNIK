@@ -1,0 +1,94 @@
+{
+  "id": "TASK-049-T3-FT-029-W2",
+  "title": "Завершать остальные сеансы после независимого отсчёта устройства",
+  "status": "planned",
+  "wave": "W2",
+  "feature": "FT-029",
+  "tier": "T3",
+  "reqs": [
+    "REQ-027",
+    "REQ-033",
+    "REQ-026"
+  ],
+  "depends_on": [
+    "TASK-048-T3-FT-029-W1"
+  ],
+  "verify": [],
+  "purpose": "Позволить владельцу прекратить доступ с потерянных устройств, не затронув текущий сеанс.",
+  "success_outcome": "Действие доступно только по серверной метке данного аккаунта/канала через ровно 10 суток. Все другие сеансы того же аккаунта прекращаются и не выдают данные после перезапуска, текущий и чужой неизменны.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-004",
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-005"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/http-api.md#управление-сеансами",
+    ".memory-bank/domains/account-access.md#срок-и-отзыв-сеанса",
+    ".memory-bank/architecture/frontend-architecture.md#настройки-входа",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#состояния-управления-сеансами",
+    ".memory-bank/contracts/resource-access.md#выдача-файла",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "backend/access/session_settings.go",
+    "backend/access/telegram_sign_in.sql",
+    "backend/access/telegram_http.go",
+    "backend/access/record_heartbeat.sql",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/access/UserSettings.vue",
+    "frontend/src/access/sessionSettings.ts",
+    "frontend/src/access/presenceHeartbeat.ts",
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/session-revoke.spec.ts",
+    "frontend/frontend-state.spec.ts"
+  ],
+  "constraints": [
+    "Владелец — Доступ. Вымышленные аккаунты и управляемые часы, изолированный PostgreSQL с проверкой data_directory, без реальных Telegram/SMS, production и журналов ключей. Учитывать общий API и генерации. Не трогать служебную авторизацию, семейные права, привязки/сессии других пользователей.",
+    "На сайте уже account_devices и device_hash, не создавать второй идентификатор профиля. Первый вход хранить независимо от выхода; очистка/неузнанная метка открывает новый отсчёт. Проверять совпадение с привязанной к текущему действительному сеансу меткой и срок по серверным часам в одной транзакции; запрос до срока/без метки ничего не меняет. При подтверждённом 401 закрывать текущие пользовательские данные по принятому правилу, не удалять сохранённые материалы. Не обещать мгновенный push на бездействующем экране: закрытие при ближайшей серверной проверке.",
+    "Сохранить новую схему 1b407ca: UserSettings отдельно различает отказ и неизвестный paletteUnknown, TelegramSignIn сразу снимает семейные экраны в leaving/logoutUnknown и проверяет сеанс; loginRevision и lifetime не дают позднему ответу закрыть/открыть другой аккаунт. readFamily при возвращении проверяет и treeId, и personId. Для новых операций состояния saving/checking/unknown и отдельная блокировка: неудачная сверка не разрешает новую операцию взамен предыдущей; не блокировать другие настройки/выход. Сверять срок и метку при смене аккаунта, даже в том же дереве."
+  ],
+  "verification_targets": [
+    "FT-029-AC-004 · В браузере A 1 марта 14:30, B 15 марта 14:30, повторный вход B 18 марта, до/ровно 25 марта 14:30, очистка A и повторный вход; проверить кнопку, серверный прямой вызов и отсутствие записи до границы. Отдельный канал Mini App проверяется W3.",
+    "FT-029-AC-005 · Действующий/бессрочный/вчерашний сеанс одного аккаунта, текущий профиль и чужой аккаунт; отзыв, повтор, перезапуск Go, проверка закрытых API и отсутствия изменения привязок/карточек. Открытый экран, старый ответ, Back, возобновление после паузы и потеря ответа на отзыв. На втором устройстве открыть карточку (на текущем этапе существующую информацию/редактор имени, при наличии FT-005 повторить полный экран), задержать чтение, отозвать остальные, подтвердить 401/маячок. После позднего ответа и Back карточка не возвращается. Отдельно смена аккаунта того же дерева и проверка своей даты."
+  ],
+  "evidence_required": [
+    "FT-029-AC-004 RED: нет защищённой команды и времени кнопки; GREEN: отдельный отсчёт, точная граница, неизменность строк до неё.",
+    "FT-029-AC-005 RED: отзыв остальных отсутствует; GREEN: только остальные ключи недействительны после фиксации и перезапуска, остальные данные идентичны. В progress.md результаты прямых проверок и браузера. Доказать отсутствие прежней карточки после подтверждения отзыва, даже с поздним ответом и Back."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы API",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Браузер",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts session-revoke.spec.ts session-settings.spec.ts presence-heartbeat.spec.ts user-settings.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}

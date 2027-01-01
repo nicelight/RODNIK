@@ -1,0 +1,92 @@
+{
+  "id": "TASK-047-T3-FT-005-W6",
+  "title": "Открывать безопасную текстовую карточку Mini App и переходить на сайт",
+  "status": "planned",
+  "wave": "W6",
+  "feature": "FT-005",
+  "tier": "T3",
+  "reqs": [
+    "REQ-005",
+    "REQ-026"
+  ],
+  "depends_on": [
+    "TASK-052-T3-FT-005-W5",
+    "TASK-050-T3-FT-029-W3"
+  ],
+  "verify": [],
+  "purpose": "Читать карточку без семейных изображений в Telegram и переходить к полной версии без переноса полномочий.",
+  "success_outcome": "Один вид нейтральной аватарки, разрешённые подписи, ноль запросов семейных файлов, ссылка ведёт к точной карточке на сайте после отдельной серверной проверки.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-004"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#чтение-полной-карточки-и-изменения",
+    ".memory-bank/contracts/http-api.md#отправка-и-одобрение",
+    ".memory-bank/domains/family-tree.md#содержимое-карточки",
+    ".memory-bank/architecture/frontend-architecture.md#самостоятельная-карточка",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/guides/design.md#эскиз-карточки-человека",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#подписи-и-переход-в-полную-версию",
+    ".memory-bank/contracts/resource-access.md#подписи-в-mini-app",
+    ".memory-bank/contracts/http-api.md#фотографии-карточки",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "frontend/src/profile/",
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/src/access/telegramBack.ts",
+    "frontend/src/tree/TreePortrait.vue",
+    "backend/tree/",
+    "backend/rodnik.openapi.yaml",
+    "frontend/profile-mini-app.spec.ts"
+  ],
+  "constraints": [
+    "Только вымышленные данные, изолированный PostgreSQL с проверкой data_directory и очисткой, без выкладки/реальных медиа. Владелец Дерево; права через Доступ. Не менять права или границу модулей.",
+    "Общий Vue UI и адаптер Telegram по договору; использовать проверяемый серверный канал уже привязанного аккаунта из TASK-050. Это реальная предпосылка серверного запрета файлов, а не зависимость от порядка планирования. Не выдавать URL и не использовать CSS-скрытие скачанного медиа. Back — один переход, не стирает черновик другого адресата. Не делать отдельный редактор Mini App, если требуется отдельная логика. Реальный Telegram — отдельная проверка выпуска.",
+    "Проверки 1b407ca: при скрытом дереве и смене участника (даже того же дерева) карточка, подписи и ссылки невидимы до сверки обоих ID. Поздний ответ не открывает URL, изображения или чужой черновик. Не использовать признак наличия фото как видимый флаг; реальные закрытые события остаются будущей интеграцией."
+  ],
+  "verification_targets": [
+    "FT-005-AC-004 · Вымышленные доступные подписи карточки и карточка с/без аватара, сетевой журнал без URL изображений/оригиналов; переход по ссылке через вход, посторонний получает отказ, старый ответ чтения не виден другому аккаунту.",
+    "FT-005-AC-004 · Закрытые события пока не реализованы; прикрепить проверку двух ролей к FT-016 и проверке выпуска Mini App. Локально доказать запрет семейных файлов и одинаковую метку, не имитировать реальный доступ к событию."
+  ],
+  "evidence_required": [
+    "FT-005-AC-004 RED: нет совместимого безопасного открытия карточки без фото; GREEN: нейтральная метка и подписи в рамках карточки, ноль запросов медиа и пересланная ссылка не раскрывает данные. В progress.md сетевой журнал, результат проверок и явно отложенные сценарии."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "OpenAPI Vue",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Mini App",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts profile-mini-app.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}
