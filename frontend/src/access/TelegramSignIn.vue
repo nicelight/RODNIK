@@ -24,7 +24,7 @@ declare global {
 }
 
 const props = defineProps<{ stage?: boolean }>()
-const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry'>('waiting')
+const screen = ref<'waiting' | 'login' | 'warning' | 'account' | 'changed' | 'retry' | 'leaving' | 'logoutUnknown'>('waiting')
 const invitationToken = ref(takeInvitation())
 const feedbackKey = ref('')
 let loginRevision=0
@@ -48,7 +48,14 @@ async function failedLogin(revision:number,response?:Response){
 async function showLoginFailure(revision:number,response?:Response){
   if(await failedLogin(revision,response)&&current(revision))screen.value='retry'
 }
-const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => { discardInvitation(); screen.value = 'changed' })
+function sessionChanged() {
+  discardInvitation()
+  message.value = ''
+  screen.value = 'changed'
+}
+const notifySession = usePresenceHeartbeat(() => screen.value === 'account', () => {
+  if (screen.value === 'account' || screen.value === 'leaving' || screen.value === 'logoutUnknown') sessionChanged()
+})
 const message = ref('')
 const ageConfirmed = ref(false)
 let attempt: Attempt
@@ -61,20 +68,25 @@ function post(path: keyof paths, body?: Proof | Registration) {
   })
 }
 
-async function prepare(preserveFeedback=false) {
+async function prepare(preserveFeedback=false, checkingLogout=false) {
   const revision=beginAction(preserveFeedback)
   ageConfirmed.value = false
-  screen.value = 'waiting'
+  screen.value = checkingLogout ? 'leaving' : 'waiting'
   message.value = ''
   try {
     const session = await fetch('/api/access/session')
     if(!current(revision))return
     if (session.status === 204) {
+      if (checkingLogout) message.value = t('logoutFailed')
       feedbackKey.value=''
       screen.value = 'account'
       return
     }
-    if (session.status !== 401) { screen.value='retry';return }
+    if (session.status !== 401) throw new Error()
+    if (checkingLogout) {
+      notifySession('logout')
+      checkingLogout = false
+    }
     if (props.stage) {
       screen.value = 'login'
       return
@@ -98,6 +110,10 @@ async function prepare(preserveFeedback=false) {
     if (!window.Telegram?.Login) throw new Error()
     screen.value = 'login'
   } catch {
+    if (checkingLogout && current(revision)) {
+      screen.value = 'logoutUnknown'
+      return
+    }
     await showLoginFailure(revision)
   }
 }
@@ -160,7 +176,8 @@ async function login() {
 async function logout() {
   discardInvitation()
   const revision=loginRevision
-  screen.value = 'waiting'
+  message.value = ''
+  screen.value = 'leaving'
   try {
     const response = await post('/api/access/logout')
     if(!current(revision))return
@@ -169,8 +186,7 @@ async function logout() {
     await prepare()
   } catch {
     if(!current(revision))return
-    screen.value = 'account'
-    message.value = t('logoutFailed')
+    await prepare(false, true)
   }
 }
 
@@ -217,8 +233,12 @@ onBeforeUnmount(() => window.removeEventListener('popstate', reopenInvitation, t
     </template>
     <template v-else-if="screen === 'account'">
       <TreeInvitation v-if="invitationToken" :token="invitationToken" @close="discardInvitation" @accepted="discardInvitation" @expired="invitationExpired" />
-      <FamilyTree v-else @expired="invitationExpired" />
+      <FamilyTree v-else @expired="invitationExpired" @changed="sessionChanged" />
       <UserSettings @logout="logout" @expired="invitationExpired" />
+    </template>
+    <template v-else-if="screen === 'logoutUnknown'">
+      <p role="alert">{{ t('logoutUnknown') }}</p>
+      <button @click="prepare(false, true)">{{ t('retry') }}</button>
     </template>
     <template v-else-if="screen === 'changed'">
       <p>{{ t('sessionChanged') }}</p>

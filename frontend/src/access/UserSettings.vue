@@ -38,20 +38,28 @@ async function request(color?: Palette) {
 }
 
 async function update(color?: Palette) {
-  if (pending.value || (color && selected.value === color)) return
+  if (pending.value || (color && (selected.value === color || error.value === 'paletteUnknown'))) return
   pending.value = true
-  error.value = ''
   const previous = selected.value
   if (color) apply(color)
   let saved: Palette | undefined
+  let verifying = error.value === 'paletteUnknown'
+  error.value = ''
   try {
     saved = await request(color)
   } catch {
     // Сервер мог записать выбор до потери ответа.
     if (active && color) saved = await request().catch(() => undefined)
+    if (color) verifying = true
   }
   if (!active) return
   pending.value = false
+  if (!saved && verifying) {
+    apply(previous)
+    retryChoice = undefined
+    error.value = 'paletteUnknown'
+    return
+  }
   apply(saved ?? previous)
   if (!saved || (color && saved !== color)) {
     retryChoice = color
@@ -139,7 +147,7 @@ onBeforeUnmount(() => {
         <h3>{{ t('paletteTitle') }}</h3>
         <p>{{ t('paletteHint') }}</p>
         <button v-for="color in colors" :key="color" class="choice" :aria-pressed="selected === color"
-                :aria-disabled="pending" @click="update(color)">
+                :aria-disabled="pending || error === 'paletteUnknown'" @click="update(color)">
           <span :style="{ background: 'var(--' + color + ')' }"></span>
           {{ t(color) }}
           <svg v-if="selected === color" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4,12 9,17 20,6"/></svg>

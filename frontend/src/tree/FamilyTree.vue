@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, toRaw, nextTick, watch, onMounted, onUnmounted, ref } from 'vue'
+import { computed, reactive, toRaw, nextTick, watch, onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
 import { t } from 'i18next'
 import { glow, size, overlap } from '../../../docs/design/rodnik-preferences.json'
+import { readFamily } from './readFamily'
 import { useNameEditor } from './useNameEditor'
 import RelativeSearch from './RelativeSearch.vue'
 import InviteRelative from './InviteRelative.vue'
@@ -17,19 +18,64 @@ import type { components, operations } from '../record-api'
 
 type Family = components['schemas']['FamilyTree']
 type Start = operations['startTree']['requestBody']['content']['application/json']
-const emit = defineEmits<{ expired: [key?: string] }>()
+const emit = defineEmits<{ expired: [key?: string], changed: [] }>()
 const family = ref<Family>()
 const owner = computed(() => family.value?.cards.find(c => c.personId === family.value?.personId))
 const selected = ref<string>()
 const newCard = ref<string>()
 const invitationCard = computed(() => selected.value ? target.value : family.value?.cards.find(c => c.id === newCard.value))
 const target = computed(() => family.value?.cards.find(c => c.personId === selected.value) ?? owner.value)
-const { draft, changed, conflict, openEditor, saveName, cancelEdit } = useNameEditor(family, target, () => emit('expired'))
-const role = ref<'parent' | 'child' | 'separate' | 'spouse'>('parent')
-const variants = ref('')
-const certainty = ref<components['schemas']['ParentLink']['certainty']>('confirmed')
-const parentRole = ref<components['schemas']['ParentLink']['role']>('primary')
-const gender = ref<NonNullable<operations['addRelative']['requestBody']['content']['application/json']['gender']> | ''>('')
+const lifetime = new AbortController()
+onBeforeUnmount(() => lifetime.abort())
+const access = ref<'open' | 'checking' | 'unknown'>('open')
+const deniedInvitation = ref<{ cardId: string, message?: string, feedback?: Promise<string> }>()
+const invitationWrites = new Map<string, Promise<void>>()
+const changeSession = () => emit('changed')
+function verifyInvitation(message?: string, feedback?: Promise<string>) {
+  if (invitationCard.value) deniedInvitation.value = { cardId: invitationCard.value.id, message, feedback }
+  void verifyAccess()
+}
+async function verifyAccess() {
+  if (access.value === 'checking' || lifetime.signal.aborted) return
+  access.value = 'checking'
+  try {
+    const tree = await readFamily(family.value, changeSession, lifetime.signal)
+    if (tree) access.value = 'open'
+    else if (tree === null) changeSession()
+  } catch {
+    access.value = 'unknown'
+  }
+}
+const { draft, changed, conflict, openEditor, saveName, cancelEdit, reconcile } =
+  useNameEditor(family, target, () => emit('expired'), verifyAccess, changeSession)
+type Addition = {
+  role: 'parent' | 'child' | 'spouse' | 'separate'
+  certainty: components['schemas']['ParentLink']['certainty']
+  parentRole: components['schemas']['ParentLink']['role']
+  gender: NonNullable<Relative['gender']> | ''
+  name: string
+  variants: string
+  before?: Set<string>
+  ambiguous?: boolean
+}
+function emptyForm(): Addition {
+  return { role: 'parent', certainty: 'confirmed', parentRole: 'primary', gender: '', name: '', variants: '' }
+}
+const form = ref(emptyForm())
+const additionLocked = computed(() => busy.value || !!form.value.before || refreshTree.value)
+const additions = new Map<string, Addition>()
+const anchor = ref<components['schemas']['FamilyCard']>()
+const recipient = computed(() => anchor.value?.id ?? target.value?.id)
+watch(recipient, (id, previous) => {
+  if (previous && (form.value.before || form.value.name || form.value.variants)) {
+    additions.set(previous, form.value)
+  }
+  form.value = (id && additions.get(id)) || emptyForm()
+}, { flush: 'sync' })
+function resetForm() {
+  if (recipient.value) additions.delete(recipient.value)
+  form.value = emptyForm()
+}
 function chooseResult(card: components['schemas']['FamilyCard']) {
   const cards = family.value?.cards
   if (!cards) return
@@ -45,15 +91,7 @@ function chooseResult(card: components['schemas']['FamilyCard']) {
 function choose(id: string) {
   selected.value = id
   newCard.value = undefined
-  if (!anchor.value) {
-    role.value = 'parent'
-    certainty.value = 'confirmed'
-    parentRole.value = 'primary'
-  }
-  gender.value = ''
-  name.value = ''
-  variants.value = ''
-  if (!refreshMarriage.value) error.value = ''
+  error.value = ''
   marriageNotice.value = ''
   divorceCandidate.value = undefined
   selectedMarriageId.value = undefined
@@ -483,7 +521,8 @@ function useRelativeRoles(personId: () => string | undefined) {
       const query = new URLSearchParams({ treeId: tree.treeId, personId: id })
       const response = await fetch('/api/tree/relatives?' + query, { signal, headers: { 'X-Rodnik': '1' } })
       if (signal.aborted) return
-      if (response.status === 401 || response.status === 403) return emit('expired')
+      if (response.status === 401) return emit('expired')
+      if (response.status === 403) return verifyAccess()
       if (!response.ok) throw new Error()
       const result: RelativeRole[] = await response.json()
       if (!signal.aborted) roles.value = result
@@ -538,11 +577,12 @@ const segmenter = new Intl.Segmenter('ru')
 function initial(name: string) {
   return segmenter.segment(name.trim())[Symbol.iterator]().next().value?.segment
 }
-const name = ref('')
 const busy = ref(false)
 const error = ref('')
 const marriageNotice = ref('')
-const refreshMarriage = ref(false)
+const refreshMarriage = ref<NewMarriage | { marriageId: string }>()
+const refreshTree = ref(false)
+const startUnknown = ref(false)
 const divorceCandidate = ref<string>()
 const selectedMarriageId = ref<string>()
 type Marriage = components['schemas']['Marriage']
@@ -568,12 +608,11 @@ function historicalPartner(marriage: Marriage) {
 type Relative = operations['addRelative']['requestBody']['content']['application/json']
 
 type Link = operations['linkRelatives']['requestBody']['content']['application/json']
-const anchor = ref<components['schemas']['FamilyCard']>()
 const pair = computed(() => {
   const first = anchor.value
   const second = target.value
-  if (!first || !second || first.personId === second.personId || role.value === 'spouse') return
-  return role.value === 'parent' ? { parent: second, child: first } : { parent: first, child: second }
+  if (!first || !second || first.personId === second.personId || form.value.role === 'spouse') return
+  return form.value.role === 'parent' ? { parent: second, child: first } : { parent: first, child: second }
 })
 
 function beginLink() {
@@ -593,7 +632,7 @@ function cancelLink() {
 
 const marriagePair = computed(() => {
   const first = anchor.value, second = target.value
-  if (role.value === 'spouse' && first && second && first.personId !== second.personId) return { first, second }
+  if (form.value.role === 'spouse' && first && second && first.personId !== second.personId) return { first, second }
 })
 function personName(id: string) {
   return cardsByPerson.value.get(id)?.name || t('unknownName')
@@ -610,15 +649,14 @@ function saveMarriage() {
 function endMarriage(marriage: Marriage) {
   if (!family.value || !marriage.active || divorceCandidate.value !== marriage.id || busy.value || refreshMarriage.value) return
   const input: EndMarriage = { treeId: family.value.treeId, active: false }
-  return mutateMarriage('/api/tree/marriages/' + encodeURIComponent(marriage.id), 'PATCH', input, target.value!.personId)
+  return mutateMarriage('/api/tree/marriages/' + encodeURIComponent(marriage.id), 'PATCH', input, target.value!.personId, marriage.id)
 }
-async function mutateMarriage(path: string, method: 'POST' | 'PATCH', input: NewMarriage | EndMarriage, focus: string) {
+async function mutateMarriage(path: string, method: 'POST' | 'PATCH', input: NewMarriage | EndMarriage, focus: string, marriageId?: string) {
   const tree = family.value
   if (!tree) return
   busy.value = true
   error.value = ''
   marriageNotice.value = ''
-  refreshMarriage.value = false
   try {
     const response = await fetch(path, {
       method, headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
@@ -631,7 +669,7 @@ async function mutateMarriage(path: string, method: 'POST' | 'PATCH', input: New
     }
     if (response.status === 403) {
       error.value = t('treeDenied')
-      return
+      return verifyAccess()
     }
     if (!response.ok) throw new Error()
     const saved: Marriage = await response.json()
@@ -640,44 +678,43 @@ async function mutateMarriage(path: string, method: 'POST' | 'PATCH', input: New
     else tree.marriages[index] = saved
     revealed.value.add(saved.firstId)
     revealed.value.add(saved.secondId)
-    anchor.value = undefined
     choose(focus)
+    anchor.value = undefined
     if (method === 'PATCH') selectedMarriageId.value = saved.id
     marriageNotice.value = t(method === 'POST' ? 'marriageSaved' : 'marriageEndedNotice')
   } catch {
     // Потерянный ответ не доказывает отказ записи. Сначала перечитать сервер.
-    error.value = t('marriageUnknown')
-    refreshMarriage.value = true
+    refreshMarriage.value = 'firstId' in input ? input : { marriageId: marriageId! }
   } finally {
     busy.value = false
   }
 }
 
 function saveLink() {
-  if (role.value === 'spouse') return saveMarriage()
+  if (form.value.role === 'spouse') return saveMarriage()
   if (!pair.value || !family.value) return
   const input: Link = {
     treeId: family.value.treeId,
     parentId: pair.value.parent.personId,
     childId: pair.value.child.personId,
-    certainty: certainty.value,
-    role: parentRole.value,
+    certainty: form.value.certainty,
+    role: form.value.parentRole,
   }
   return load(input, '/api/tree/links')
 }
 
 function save() {
-  if (role.value === 'spouse') return
+  if (form.value.role === 'spouse' || form.value.before || refreshTree.value) return
   const id = target.value?.personId
-  if (!id || !family.value) return load({ name: name.value })
-  const input: Relative = { treeId: family.value.treeId, name: name.value, variants: variants.value.split('\n').filter(v => v.trim()) }
-  if (role.value === 'parent') input.childId = id
-  if (role.value === 'child') input.parentId = id
-  if (role.value !== 'separate') {
-    input.certainty = certainty.value
-    input.role = parentRole.value
+  if (!id || !family.value) return load({ name: form.value.name })
+  const input: Relative = { treeId: family.value.treeId, name: form.value.name, variants: form.value.variants.split('\n').filter(v => v.trim()) }
+  if (form.value.role === 'parent') input.childId = id
+  if (form.value.role === 'child') input.parentId = id
+  if (form.value.role !== 'separate') {
+    input.certainty = form.value.certainty
+    input.role = form.value.parentRole
   }
-  if (gender.value) input.gender = gender.value
+  if (form.value.gender) input.gender = form.value.gender
   return load(input)
 }
 
@@ -685,7 +722,6 @@ async function load(input?: Start | Relative | Link, path = family.value ? '/api
   if (busy.value) return
   busy.value = true
   error.value = ''
-  refreshMarriage.value = false
   marriageNotice.value = ''
   divorceCandidate.value = undefined
   selectedMarriageId.value = undefined
@@ -697,7 +733,10 @@ async function load(input?: Start | Relative | Link, path = family.value ? '/api
         body: JSON.stringify(input),
       })
       if (!response.ok) {
-        if (anchor.value && response.status === 403) return emit('expired')
+        if (response.status === 403) {
+          error.value = t('treeDenied')
+          return verifyAccess()
+        }
         if (response.status === 409 && (path === '/api/tree/links' || path === '/api/tree/cards')) {
           const conflict = await response.json().catch(() => null)
           if (conflict?.code === 'additional_parent_limit') {
@@ -727,26 +766,69 @@ async function load(input?: Start | Relative | Link, path = family.value ? '/api
         revealed.value.add(link.parentId)
         revealed.value.add(link.childId)
       }
+      startUnknown.value = false
+      resetForm()
+      selected.value = undefined
+      anchor.value = undefined
+      refreshTree.value = true
     }
-    anchor.value = undefined
-    const response = await fetch('/api/tree')
-    if (!response.ok) {
-      family.value = undefined
-      return failure(response.status)
+    const tree = await readFamily(family.value, changeSession, lifetime.signal, false)
+    if (tree === undefined) return
+    if (tree && family.value) {
+      // Во время чтения мог завершиться PATCH. У связей и карточек разные изменения.
+      const known = new Map(family.value.cards.map(card => [card.id, card]))
+      tree.cards = tree.cards.map(card => {
+        const current = known.get(card.id)
+        return current && current.revision > card.revision ? current : card
+      })
+      const pending = refreshMarriage.value
+      if (pending && 'marriageId' in pending) {
+        const result = tree.marriages.find(m => m.id === pending.marriageId)
+        if (result) {
+          refreshMarriage.value = undefined
+          if (!result.active) {
+            selectedMarriageId.value = result.id
+            marriageNotice.value = t('marriageEndedNotice')
+          }
+        }
+      } else if (pending) {
+        const result = tree.marriages.find(m => m.active &&
+          ((m.firstId === pending.firstId && m.secondId === pending.secondId) ||
+           (m.secondId === pending.firstId && m.firstId === pending.secondId)))
+        if (result) {
+          choose(pending.firstId)
+          anchor.value = undefined
+          marriageNotice.value = t('marriageSaved')
+        }
+        refreshMarriage.value = undefined
+      }
+      if (form.value.before) {
+        const before = form.value.before
+        const id = target.value?.personId
+        // У потерянного POST нет ID. Одно имя не отличает новую запись от тёзки.
+        const candidates = tree.cards.filter(card => !before.has(card.id) &&
+          (form.value.role === 'separate' || tree.links.some(link =>
+            form.value.role === 'parent' ? link.parentId === card.personId && link.childId === id
+                                         : link.childId === card.personId && link.parentId === id)))
+        if (candidates.length) {
+          form.value.ambiguous = true
+          selected.value = id
+          for (const card of candidates) revealed.value.add(card.personId)
+        } else form.value.before = undefined
+      }
     }
-    const result: { tree: Family } = await response.json()
-    family.value = result.tree
-    name.value = ''
-    variants.value = ''
-    selected.value = undefined
-    role.value = 'parent'
-    certainty.value = 'confirmed'
-    parentRole.value = 'primary'
-    gender.value = ''
+    family.value = tree
+    refreshTree.value = false
   } catch {
-    anchor.value = undefined
-    if (family.value) family.value = undefined
-    failure(503)
+    if (input && path === '/api/tree/cards' && !refreshTree.value && family.value) {
+      form.value.before = new Set(family.value.cards.map(card => card.id))
+    } else if (input && !family.value && !refreshTree.value) {
+      startUnknown.value = true
+      error.value = t('startUnknown')
+    } else {
+      if (!form.value.before && !refreshMarriage.value) refreshTree.value = true
+      error.value = t('treeUnavailable')
+    }
   } finally {
     busy.value = false
   }
@@ -761,8 +843,13 @@ onMounted(() => load())
 </script>
 
 <template>
+  <div v-if="access !== 'open'" role="alert">
+    {{ t(access === 'checking' ? 'checkingAccess' : 'accessUnknown') }}
+    <button v-if="access === 'unknown'" @click="verifyAccess()">{{ t('retry') }}</button>
+  </div>
+  <template v-else>
   <RelativeSearch v-if="family" :key="family.treeId" :tree-id="family.treeId" :busy="busy"
-                  @choose="chooseResult" @expired="emit('expired')" />
+                  @choose="chooseResult" @expired="emit('expired')" @denied="verifyAccess()" />
   <section v-if="layout && visible && fragment && onScreen && owner" class="family-tree" ref="viewport" @scroll="readWindow" @wheel="wheel" :aria-label="t('familyTree')"
            :style="{ height: visible.height * scale + 'px', '--glow': glow / 100, '--cut': overlap / 2 + '%' }">
     <div v-canvas class="canvas" @pointerdown="startBox" @pointermove="trackBox"
@@ -850,10 +937,10 @@ onMounted(() => load())
           <template v-if="marriage.active">
             <template v-if="divorceCandidate === marriage.id">
               <p>{{ t('confirmMarriageEnd') }}</p>
-              <button type="button" :disabled="busy || refreshMarriage" @click="endMarriage(marriage)">{{ t('confirmDivorce') }}</button>
+              <button type="button" :disabled="busy || !!refreshMarriage" @click="endMarriage(marriage)">{{ t('confirmDivorce') }}</button>
               <button type="button" :disabled="busy" @click="divorceCandidate = undefined">{{ t('cancel') }}</button>
             </template>
-            <button v-else type="button" :disabled="busy || refreshMarriage" @click="divorceCandidate = marriage.id">{{ t('endMarriage') }}</button>
+            <button v-else type="button" :disabled="busy || !!refreshMarriage" @click="divorceCandidate = marriage.id">{{ t('endMarriage') }}</button>
           </template>
         </li>
       </ul>
@@ -863,38 +950,39 @@ onMounted(() => load())
   <form v-if="draft && target && !anchor" @submit.prevent="saveName">
     <strong>{{ target.name || t('unknownName') }}</strong>
     <label for="edit-name">{{ t('cardName') }}</label>
-    <input id="edit-name" v-model="draft.name" :disabled="draft.saving" autocomplete="off">
+    <input id="edit-name" v-model="draft.name" :disabled="draft.state !== 'idle'" autocomplete="off">
     <label for="edit-variants">{{ t('variants') }} · {{ t('onePerLine') }}</label>
-    <textarea id="edit-variants" v-model="draft.variants" :disabled="draft.saving" />
+    <textarea id="edit-variants" v-model="draft.variants" :disabled="draft.state !== 'idle'" />
     <strong v-if="conflict" role="alert">{{ t('nameConflict') }} {{ target.name || t('unknownName') }} {{ target.variants.join(', ') }}</strong>
     <strong v-else-if="draft.error" role="alert">{{ draft.error }}</strong>
-    <button v-if="changed && !conflict" :disabled="draft.saving">{{ t('saveName') }}</button>
-    <button type="button" :disabled="draft.saving" @click="cancelEdit">{{ t('cancel') }}</button>
+    <button v-if="draft.state === 'unknown'" type="button" @click="reconcile(draft)">{{ t('retry') }}</button>
+    <button v-if="changed && !conflict" :disabled="draft.state !== 'idle'">{{ t('saveName') }}</button>
+    <button type="button" :disabled="draft.state !== 'idle'" @click="cancelEdit">{{ t('cancel') }}</button>
   </form>
   <form v-else-if="anchor && family" @submit.prevent="saveLink">
     <template v-if="marriagePair">
       <strong>{{ marriagePair.first.name || t('unknownName') }}</strong>
       <strong>{{ marriagePair.second.name || t('unknownName') }}</strong>
-      <button :disabled="busy || refreshMarriage">{{ t('saveMarriage') }}</button>
+      <button :disabled="busy || !!refreshMarriage">{{ t('saveMarriage') }}</button>
     </template>
     <template v-else-if="pair">
-      <strong>{{ t(parentRole === 'additionalBiological' ? 'biologicalParent' : 'parent') }} · {{ pair.parent.name || t('unknownName') }}</strong>
-      <strong>{{ t(parentRole === 'additionalBiological' ? 'biologicalChild' : 'child') }} · {{ pair.child.name || t('unknownName') }}</strong>
+      <strong>{{ t(form.parentRole === 'additionalBiological' ? 'biologicalParent' : 'parent') }} · {{ pair.parent.name || t('unknownName') }}</strong>
+      <strong>{{ t(form.parentRole === 'additionalBiological' ? 'biologicalChild' : 'child') }} · {{ pair.child.name || t('unknownName') }}</strong>
       <label for="parent-role-link">{{ t('parentRole') }}</label>
-      <select id="parent-role-link" v-model="parentRole" :disabled="busy">
+      <select id="parent-role-link" v-model="form.parentRole" :disabled="busy">
         <option value="primary">{{ t('primaryParentRole') }}</option>
         <option value="additionalBiological">{{ t('additionalBiologicalRole') }}</option>
       </select>
       <label class="relation-option">
-        <input type="checkbox" :checked="certainty === 'unconfirmed'" :disabled="busy"
-               @change="certainty = ($event.target as HTMLInputElement).checked ? 'unconfirmed' : 'confirmed'">
+        <input type="checkbox" :checked="form.certainty === 'unconfirmed'" :disabled="busy"
+               @change="form.certainty = ($event.target as HTMLInputElement).checked ? 'unconfirmed' : 'confirmed'">
         {{ t('unconfirmedRelation') }}
       </label>
       <button :disabled="busy">{{ t('saveLink') }}</button>
     </template>
     <template v-else>
       <strong>{{ anchor.name || t('unknownName') }}</strong>
-      {{ t(role === 'spouse' ? 'chooseSpouse' : role === 'parent' ? 'chooseParent' : 'chooseChild') }}
+      {{ t(form.role === 'spouse' ? 'chooseSpouse' : form.role === 'parent' ? 'chooseParent' : 'chooseChild') }}
     </template>
     <button type="button" :disabled="busy" @click="cancelLink">{{ t('cancel') }}</button>
   </form>
@@ -902,37 +990,37 @@ onMounted(() => load())
     <template v-if="target">
       <strong v-if="selected">{{ target.name || t('unknownName') }}</strong>
       <button v-if="selected" type="button" :disabled="busy" @click="openEditor">{{ t('editName') }}</button>
-      <select v-model="role" :aria-label="t('newRelation')" :disabled="busy">
+      <select v-model="form.role" :aria-label="t('newRelation')" :disabled="additionLocked">
         <option value="parent">{{ t('parent') }}</option>
         <option value="child">{{ t('child') }}</option>
         <option value="spouse">{{ t('spouse') }}</option>
         <option value="separate">{{ t('separate') }}</option>
       </select>
-      <template v-if="role === 'parent' || role === 'child'">
+      <template v-if="form.role === 'parent' || form.role === 'child'">
         <label for="parent-role-new">{{ t('parentRole') }}</label>
-        <select id="parent-role-new" v-model="parentRole" :disabled="busy">
+        <select id="parent-role-new" v-model="form.parentRole" :disabled="additionLocked">
           <option value="primary">{{ t('primaryParentRole') }}</option>
           <option value="additionalBiological">{{ t('additionalBiologicalRole') }}</option>
         </select>
-        <small v-if="parentRole === 'additionalBiological'">{{ t('additionalBiologicalHint') }}</small>
+        <small v-if="form.parentRole === 'additionalBiological'">{{ t('additionalBiologicalHint') }}</small>
       </template>
-      <label v-if="role === 'parent' || role === 'child'" class="relation-option">
-        <input type="checkbox" :checked="certainty === 'unconfirmed'" :disabled="busy"
-               @change="certainty = ($event.target as HTMLInputElement).checked ? 'unconfirmed' : 'confirmed'">
+      <label v-if="form.role === 'parent' || form.role === 'child'" class="relation-option">
+        <input type="checkbox" :checked="form.certainty === 'unconfirmed'" :disabled="additionLocked"
+               @change="form.certainty = ($event.target as HTMLInputElement).checked ? 'unconfirmed' : 'confirmed'">
         {{ t('unconfirmedRelation') }}
       </label>
-      <button v-if="role !== 'separate'" type="button" :disabled="busy || refreshMarriage" @click="beginLink">
+      <button v-if="form.role !== 'separate'" type="button" :disabled="additionLocked || !!refreshMarriage" @click="beginLink">
         {{ t('chooseExisting') }}
       </button>
-      <p v-if="role === 'spouse'">{{ t('chooseExistingSpouse') }}</p>
+      <p v-if="form.role === 'spouse'">{{ t('chooseExistingSpouse') }}</p>
     </template>
-    <template v-if="!target || role !== 'spouse'">
-      <label for="name">{{ t(!target ? 'yourName' : role === 'parent' ? 'parentName' : 'relativeName') }}</label>
-      <input id="name" :key="target?.id" v-model="name" :autocomplete="target ? 'off' : 'name'"
-             :required="!target || role === 'separate'" :disabled="busy"
-             :placeholder="target && role !== 'separate' ? t('optionalName') : ''">
+    <template v-if="!target || form.role !== 'spouse'">
+      <label for="name">{{ t(!target ? 'yourName' : form.role === 'parent' ? 'parentName' : 'relativeName') }}</label>
+      <input id="name" :key="target?.id" v-model="form.name" :readonly="startUnknown" :autocomplete="target ? 'off' : 'name'"
+             :required="!target || form.role === 'separate'" :disabled="additionLocked"
+             :placeholder="target && form.role !== 'separate' ? t('optionalName') : ''">
       <label v-if="target" for="relative-gender">{{ t('personGender') }}</label>
-      <select v-if="target" id="relative-gender" v-model="gender" :disabled="busy">
+      <select v-if="target" id="relative-gender" v-model="form.gender" :disabled="additionLocked">
         <option value="">{{ t('genderUnknown') }}</option>
         <option value="female">{{ t('female') }}</option>
         <option value="male">{{ t('male') }}</option>
@@ -940,21 +1028,27 @@ onMounted(() => load())
       <details v-if="target" :key="selected">
         <summary>{{ t('variants') }}</summary>
         <label for="variants">{{ t('onePerLine') }}</label>
-        <textarea id="variants" v-model="variants" :disabled="busy" />
+        <textarea id="variants" v-model="form.variants" :disabled="additionLocked" />
       </details>
-      <button :disabled="busy || ((!target || role === 'separate') && !name.trim())">
-        {{ t(!target ? 'startTree' : role === 'parent' ? 'addParent' : role === 'child' ? 'addChild' : 'addPerson') }}
+      <button :disabled="additionLocked || ((!target || form.role === 'separate') && !form.name.trim())">
+        {{ t(!target ? 'startTree' : form.role === 'parent' ? 'addParent' : form.role === 'child' ? 'addChild' : 'addPerson') }}
       </button>
     </template>
   </form>
   <button v-else-if="owner" :disabled="busy" @click="choose(owner.personId)">{{ t('addPerson') }}</button>
   <InviteRelative v-if="family && invitationCard && !draft && !anchor" :key="invitationCard.id"
-    :tree-id="family.treeId" :card-id="invitationCard.id" :card-name="invitationCard.name || t('unknownName')" :busy="busy" @expired="key => emit('expired', key)" />
-  <div v-if="error" role="alert">
-    {{ error }}
-    <button v-if="family === undefined || refreshMarriage" @click="load()">{{ t(refreshMarriage ? 'refreshTree' : 'retry') }}</button>
+    :tree-id="family.treeId" :card-id="invitationCard.id" :card-name="invitationCard.name || t('unknownName')" :busy="busy"
+    :writes="invitationWrites" :denial="deniedInvitation?.cardId === invitationCard.id ? deniedInvitation : undefined"
+    @listed="deniedInvitation = undefined" @denied="verifyInvitation" @expired="key => emit('expired', key)" />
+  <div v-if="form.before || refreshMarriage || refreshTree || error" role="alert">
+    <span v-if="error">{{ error }}</span>
+    <span v-if="refreshMarriage">{{ t('marriageUnknown') }}</span>
+    <span v-if="form.before">{{ t(form.ambiguous ? 'additionCheck' : 'additionUnknown') }}</span>
+    <button v-if="refreshTree || refreshMarriage || form.before" :disabled="busy" @click="load()">{{ t(refreshMarriage ? 'refreshTree' : 'retry') }}</button>
+    <button v-if="form.ambiguous" :disabled="busy" @click="resetForm">{{ t('cancel') }}</button>
   </div>
   <div v-else-if="busy">{{ t('waiting') }}</div>
+  </template>
 </template>
 
 <style scoped>

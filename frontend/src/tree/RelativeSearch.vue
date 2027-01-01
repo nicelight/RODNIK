@@ -6,7 +6,7 @@ import type { operations, paths } from '../record-api'
 type Search = operations['findRelative']
 type Matches = Search['responses'][200]['content']['application/json']
 const props = defineProps<{ treeId: string, busy: boolean }>()
-const emit = defineEmits<{ choose: [card: Matches[number]], expired: [] }>()
+const emit = defineEmits<{ choose: [card: Matches[number]], expired: [], denied: [] }>()
 const name = ref('')
 const matches = ref<Matches>([])
 const message = ref('')
@@ -26,7 +26,8 @@ watch(name, async (value, _, cleanup) => {
       signal, headers: { 'X-Rodnik': '1' },
     })
     if (signal.aborted) return
-    if (response.status === 401 || response.status === 403) return emit('expired')
+    if (response.status === 401) return emit('expired')
+    if (response.status === 403) return emit('denied')
     if (!response.ok) throw new Error()
     const cards: Matches = await response.json()
     if (signal.aborted) return

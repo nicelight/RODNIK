@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref } from 'vue'
 import AccountList from './AccountList.vue'
 import InvitationIssues from './InvitationIssues.vue'
 import { t } from 'i18next'
@@ -13,6 +13,7 @@ const password = ref('')
 const counts = ref<components['schemas']['AccountCounts']>()
 const busy = ref(true)
 const message = ref('')
+const logoutUnknown = ref(false)
 
 const logoutChannel = new BroadcastChannel('rodnik-logout')
 let revision = 0
@@ -20,21 +21,30 @@ let revision = 0
 function clearSession() {
   revision++
   counts.value = undefined
+  message.value = ''
+  logoutUnknown.value = false
 }
 logoutChannel.onmessage = clearSession
 
-async function check() {
+async function check(checkingLogout = false) {
   const current = ++revision
   try {
     const response = await fetch('/api/access/admin/counts' satisfies keyof paths)
     if (![200, 401, 403].includes(response.status)) throw new Error()
     const result = response.status === 200 ? await response.json() : undefined
     // Выход в другой вкладке мог произойти, пока загружалась сводка.
-    if (current === revision) counts.value = result
+    if (current !== revision) return
+    counts.value = result
+    if (checkingLogout) {
+      logoutUnknown.value = false
+      message.value = result ? t('logoutFailed') : ''
+      if (!result) logoutChannel.postMessage('logout')
+    }
   } catch {
     if (current !== revision) return
     clearSession()
-    message.value = t('unavailable')
+    logoutUnknown.value = checkingLogout
+    message.value = t(checkingLogout ? 'logoutUnknown' : 'unavailable')
   }
 }
 
@@ -46,7 +56,17 @@ async function submit() {
   if (busy.value) return
   busy.value = true
   message.value = ''
+  if (logoutUnknown.value) {
+    await check(true)
+    busy.value = false
+    return
+  }
   const leaving = counts.value
+  if (leaving) {
+    clearSession()
+    login.value = ''
+  }
+  const current = revision
   try {
     const credentials: Credentials = { login: login.value, password: password.value }
     password.value = ''
@@ -55,6 +75,7 @@ async function submit() {
       headers: { 'X-Rodnik': '1', 'Content-Type': 'application/json' },
       body: leaving ? undefined : JSON.stringify(credentials),
     })
+    if (current !== revision) return
     if (leaving && [204, 401, 403].includes(response.status)) {
       clearSession()
       logoutChannel.postMessage('logout')
@@ -63,10 +84,12 @@ async function submit() {
     } else if (response.status === 204) {
       logoutChannel.postMessage('login')
       await check()
-      if (!counts.value) message.value = t('unavailable')
+      if (current + 1 === revision && !counts.value) message.value = t('unavailable')
     } else throw new Error()
   } catch {
-    message.value = t(leaving ? 'logoutFailed' : 'unavailable')
+    if (current !== revision) return
+    if (leaving) await check(true)
+    else message.value = t('unavailable')
   } finally {
     busy.value = false
   }
@@ -78,8 +101,9 @@ onMounted(async () => {
   busy.value = false
 })
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
   window.removeEventListener('focus', onFocus)
+  clearSession()
   logoutChannel.close()
 })
 </script>
@@ -91,6 +115,7 @@ onUnmounted(() => {
     <AccountList v-if="counts" :counts="counts" @denied="clearSession" />
     <InvitationIssues v-if="counts" @denied="clearSession" />
     <button v-if="counts" :disabled="busy" @click="submit">{{ t('signOut') }}</button>
+    <button v-else-if="logoutUnknown" :disabled="busy" @click="submit">{{ t('retry') }}</button>
     <form v-else @submit.prevent="submit">
       <label>{{ t('login') }}<input v-model="login" autocomplete="username" required></label>
       <label>{{ t('password') }}<input v-model="password" type="password" autocomplete="current-password" required></label>

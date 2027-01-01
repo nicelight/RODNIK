@@ -5,46 +5,79 @@ import type { operations } from '../record-api'
 import { invitationProblemKey, reportInvitationIssue } from '../access/invitationIssues'
 import InvitationFeedback from '../access/InvitationFeedback.vue'
 
-const props = defineProps<{ treeId: string; cardId: string; cardName: string; busy: boolean }>()
-const emit = defineEmits<{ expired: [key?: string] }>()
+const props = defineProps<{ treeId: string; cardId: string; cardName: string; busy: boolean; denial?: { message?: string; feedback?: Promise<string> }; writes: Map<string, Promise<void>> }>()
+const emit = defineEmits<{ expired: [key?: string], denied: [message?: string, feedback?: Promise<string>], listed: [] }>()
 const message = ref('')
 const link = ref('')
-const error = ref('')
+const error = ref(props.denial?.message ?? '')
 const feedbackKey = ref('')
-const pending = ref(false)
+const status = ref<'listing' | 'failed' | 'writing' | 'ready'>(props.denial && !props.denial.message ? 'failed' : 'listing')
 const copied = ref(false)
 const ownIds = ref<string[]>([])
 const issuedId = ref('')
-const listing = ref(false)
-const revokePending = ref(false)
+const controller = new AbortController()
 let active = true
-onBeforeUnmount(() => { active = false })
+let revision = 0
+onBeforeUnmount(() => { active = false; controller.abort() })
+
 async function loadInvitations() {
-  listing.value = true
+  status.value = 'listing'
   try {
     const query = new URLSearchParams({ treeId: props.treeId, cardId: props.cardId })
-    const response = await fetch('/api/access/invitations?' + query, { cache: 'no-store' })
+    const response = await fetch('/api/access/invitations?' + query, { cache: 'no-store', signal: controller.signal })
     if (!active) return
     if (response.status === 401) return emit('expired')
-    if (response.status !== 200) {
-      error.value = t('invitationListUnavailable')
-      return
-    }
+    if (response.status === 403) return emit('denied')
+    if (response.status !== 200) throw new Error()
     const ids: operations['listInvitations']['responses'][200]['content']['application/json'] = await response.json()
-    if (active) {
-      ownIds.value = ids
-      if (error.value === t('invitationListUnavailable')) error.value = ''
-    }
+    if (!active) return
+    ownIds.value = ids
+    if (issuedId.value && !ids.includes(issuedId.value)) clearIssued()
+    status.value = 'ready'
+    emit('listed')
   } catch {
-    if (active) error.value = t('invitationListUnavailable')
-  } finally { listing.value = false }
+    if (active) status.value = 'failed'
+  }
 }
-onMounted(loadInvitations)
-async function revoke(id: string) {
-  if (pending.value || revokePending.value || props.busy || listing.value) return
-  revokePending.value = true
+onMounted(async () => {
+  // При повторном открытии карточки сверяем список только после завершения её записи.
+  await props.writes.get(props.cardId)
+  if (!active || status.value === 'failed') return
+  if (props.denial?.feedback) receiveFeedback(props.denial.feedback)
+  await loadInvitations()
+})
+
+async function submit(id?: string) {
+  if (status.value !== 'ready' || props.busy || (!id && message.value)) return
+  revision++
+  status.value = 'writing'
   error.value = ''
   feedbackKey.value = ''
+  const operation = id ? revoke(id) : invite()
+  props.writes.set(props.cardId, operation)
+  try {
+    await operation
+  } finally {
+    props.writes.delete(props.cardId)
+    if (active && status.value === 'writing') status.value = 'ready'
+  }
+}
+
+async function receiveFeedback(key: Promise<string>) {
+  const current = revision
+  const result = await key
+  if (active && current === revision) feedbackKey.value = result
+}
+
+async function uncertain(step: 'issue' | 'revoke') {
+  if (!active) return
+  void receiveFeedback(reportInvitationIssue(step, 'client_network'))
+  error.value = t(step === 'issue' ? 'issueUnknown' : 'revokeUnknown')
+  await loadInvitations()
+}
+
+async function revoke(id: string) {
+  if (id === issuedId.value) clearIssued()
   try {
     const body: operations['revokeInvitation']['requestBody']['content']['application/json'] = { id }
     const response = await fetch('/api/access/invitations/revoke', {
@@ -54,6 +87,7 @@ async function revoke(id: string) {
     })
     if (!active) return
     if (response.status === 401) return await expire(response)
+    if (response.status === 403) return emit('denied', t('invitationRevokeUnavailable'), invitationProblemKey(response))
     if (response.status !== 204) {
       const key=await invitationProblemKey(response)
       if (!active) return
@@ -61,15 +95,12 @@ async function revoke(id: string) {
       error.value = t('invitationRevokeUnavailable')
       // A concurrent acceptance/revoke can make this listing stale.
       await loadInvitations()
-      if (issuedId.value && !ownIds.value.includes(issuedId.value)) clearIssued()
       return
     }
     ownIds.value = ownIds.value.filter(item => item !== id)
-    if (id === issuedId.value) clearIssued()
   } catch {
-    const key=await reportInvitationIssue('revoke','client_network')
-    if (active) {feedbackKey.value=key;error.value = t('invitationRevokeUnavailable')}
-  } finally { revokePending.value = false }
+    await uncertain('revoke')
+  }
 }
 function clearIssued() {
   issuedId.value = ''
@@ -78,10 +109,6 @@ function clearIssued() {
   copied.value = false
 }
 async function invite() {
-  if (pending.value || props.busy || message.value || listing.value || revokePending.value) return
-  pending.value = true
-  error.value = ''
-  feedbackKey.value = ''
   try {
     const body: operations['createInvitation']['requestBody']['content']['application/json'] = { treeId: props.treeId, cardId: props.cardId }
     const response = await fetch('/api/tree/invitations', {
@@ -91,11 +118,12 @@ async function invite() {
     })
     if (!active) return
     if (response.status === 401) return await expire(response)
+    if (response.status === 403) return emit('denied', t('inviteDenied'), invitationProblemKey(response))
     if (response.status !== 201) {
       const key=await invitationProblemKey(response)
       if (!active) return
       feedbackKey.value=key
-      error.value = t(response.status === 403 ? 'inviteDenied' : 'inviteUnavailable')
+      error.value = t('inviteUnavailable')
       return
     }
     const { id, token }: operations['createInvitation']['responses'][201]['content']['application/json'] = await response.json()
@@ -107,9 +135,8 @@ async function invite() {
     link.value = url.toString()
     message.value = t('inviteText', { id, link: link.value, interpolation: { escapeValue: false } })
   } catch {
-    const key=await reportInvitationIssue('issue','client_network')
-    if (active) {feedbackKey.value=key;error.value = t('inviteUnavailable')}
-  } finally { pending.value = false }
+    await uncertain('issue')
+  }
 }
 async function expire(response:Response){
   clearIssued();ownIds.value=[];feedbackKey.value=''
@@ -118,18 +145,19 @@ async function expire(response:Response){
 }
 async function copy() {
   copied.value = false
+  const id = issuedId.value
   try {
     await navigator.clipboard.writeText(message.value)
-    copied.value = true
+    if (id === issuedId.value) copied.value = true
   } catch {
-    error.value = t('inviteManualCopy')
+    if (id === issuedId.value) error.value = t('inviteManualCopy')
   }
 }
 </script>
 <template>
   <section :aria-label="t('inviteRelative')">
     <strong>{{ t('inviteFor', { name: cardName }) }}</strong>
-    <button v-if="!message" type="button" :disabled="busy || pending || listing || revokePending" @click="invite">{{ t('inviteRelative') }}</button>
+    <button v-if="!message" type="button" :disabled="busy || status !== 'ready'" @click="submit()">{{ t('inviteRelative') }}</button>
     <template v-else>
       <label>{{ t('inviteMessage') }}
         <textarea rows="5" :value="message" readonly />
@@ -144,12 +172,17 @@ async function copy() {
       <strong>{{ t('ownInvitations') }}</strong>
       <ul>
         <li v-for="id in ownIds" :key="id">
-          <button :disabled="busy || pending || listing || revokePending" type="button" @click="revoke(id)">{{ t('revokeInvitation', { id }) }}</button>
+          <button :disabled="busy || status !== 'ready'" type="button" @click="submit(id)">{{ t('revokeInvitation', { id }) }}</button>
         </li>
       </ul>
     </div>
-    <button v-if="error === t('invitationListUnavailable')" :disabled="listing" type="button" @click="loadInvitations">{{ t('retry') }}</button>
-    <div v-if="error" role="alert">{{ error }}</div>
+    <div v-if="error || status === 'failed'" role="alert">
+      {{ error }}
+      <template v-if="status === 'failed'">
+        {{ t('invitationListUnavailable') }}
+        <button type="button" @click="loadInvitations">{{ t('retry') }}</button>
+      </template>
+    </div>
     <InvitationFeedback v-if="feedbackKey && error" :key="feedbackKey" :feedback-key="feedbackKey" />
   </section>
 </template>

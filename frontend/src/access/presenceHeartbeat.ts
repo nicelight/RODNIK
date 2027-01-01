@@ -3,6 +3,7 @@ import type { paths } from '../record-api'
 
 export function usePresenceHeartbeat(signedIn: () => boolean, onSessionChange: () => void) {
   const logout = new BroadcastChannel('rodnik-logout')
+  logout.onmessage = onSessionChange
   onUnmounted(() => logout.close())
 
   watch(signedIn, (active, _, onCleanup) => {
@@ -12,7 +13,6 @@ export function usePresenceHeartbeat(signedIn: () => boolean, onSessionChange: (
     function stop() {
       current = false
       window.clearInterval(timer)
-      logout.onmessage = null
     }
     async function send() {
       try {
@@ -24,7 +24,6 @@ export function usePresenceHeartbeat(signedIn: () => boolean, onSessionChange: (
         // После сетевого сбоя повторим в обычный срок.
       }
     }
-    logout.onmessage = onSessionChange
     onCleanup(stop)
     void send()
   })
