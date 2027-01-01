@@ -2,6 +2,17 @@
 description: "FT-005. Карточка человека в RODNIK V1."
 status: draft
 lifecycle: planned
+spec_design_status: complete
+spec_design_links:
+  - .memory-bank/domains/family-tree.md
+  - .memory-bank/contracts/http-api.md
+  - .memory-bank/contracts/boundary-map.md
+  - .memory-bank/contracts/resource-access.md
+  - .memory-bank/contracts/archive-files.md
+  - .memory-bank/architecture/frontend-architecture.md
+  - .memory-bank/guides/frontend-state.md
+  - .memory-bank/guides/design.md
+  - .memory-bank/testing/postgresql-integration.md
 ---
 # FT-005 · Карточка человека
 
@@ -51,3 +62,7 @@ lifecycle: planned
 - REQ: REQ-005, REQ-026
 - На доступных экранах [Mini App](../architecture/frontend-architecture.md#подписи-и-переход-в-полную-версию) из семейных медиа видны только разрешённые подписи. Значок аватарки одинаков с фотографией и без неё. По нажатию предлагается открыть ту же карточку на сайте.
 - **Как проверить.** Сравнить участника закрытого события и родственника вне него. Подпись видит только участник. Оригиналы, обложки и миниатюры не загружаются у обоих. Перейти по ссылке, войти на сайте и сверить карточку и доступ. Пересланная ссылка не открывает карточку постороннему.
+
+## Границы проверки
+
+[План реализации](../tasks/plans/IMPL-FT-005.md#сквозная-приёмка) разделяет доступные результаты этого этапа и будущие интеграционные прогоны исходных AC. Отложенные сценарии остаются незавершёнными, не считаются пройденными на основании заглушек.

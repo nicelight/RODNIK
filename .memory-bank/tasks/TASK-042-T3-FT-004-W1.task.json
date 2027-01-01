@@ -1,0 +1,90 @@
+{
+  "id": "TASK-042-T3-FT-004-W1",
+  "title": "Объяснять связь владельца с выбранным человеком по допустимому кратчайшему пути",
+  "status": "ready",
+  "wave": "W1",
+  "feature": "FT-004",
+  "tier": "T3",
+  "reqs": [
+    "REQ-004",
+    "REQ-026"
+  ],
+  "depends_on": [
+    "TASK-039-T3-FT-003-W4"
+  ],
+  "purpose": "Получить первый работающий сценарий от обычного выбора портрета до пояснения.",
+  "success_outcome": "Сервер выдаёт путь по всему доступному дереву, экран владельца показывает последовательность и роль, различает неизвестную и предположительную связь без выдумывания.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-004-kinship-path.md#FT-004-AC-002"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/architecture/system-architecture.md#граф-родства",
+    ".memory-bank/contracts/http-api.md#путь-родства",
+    ".memory-bank/architecture/frontend-architecture.md#выбор-пары-и-путь",
+    ".memory-bank/guides/frontend-state.md#проверка-переходов",
+    ".memory-bank/guides/design.md#линии-родства",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "backend/tree/kinship/",
+    "backend/tree/nearest_relatives.go",
+    "backend/tree/kinship_path.go",
+    "backend/tree/tree_http.go",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/record-api.d.ts",
+    "frontend/src/tree/FamilyTree.vue",
+    "frontend/src/tree/useKinshipPath.ts",
+    "frontend/src/stage.ts",
+    "frontend/src/tree/readFamily.ts",
+    "frontend/frontend-state.spec.ts"
+  ],
+  "constraints": [
+    "Владелец — Дерево; Доступ только по существующей публичной проверке ForTreeRead. Переиспользовать типы LinkFact и правила nearest, не менять алгоритмы приглашений и поколений. BFS в независимом пакете, read-only snapshot для проверок и данных; не хранить вычисленную цепочку в БД. Роль вычислять из направления шага и известного пола; неизвестные роли нейтральны. Не проходим через дополнительного биологического родителя кроме пары непосредственных концов.",
+    "Сценарий сайта и общей Vue-разметки: простой выбор, текст ожидания/нет сведений/ошибка, отмена/защита устаревшего ответа. Без выборки произвольной пары в UI, она следующая волна. Условие безопасности: вымышленные семьи, локальная БД, никаких внешних вызовов.",
+    "На базе 1b407ca использовать lifetime/opening существующего дерева, readFamily и verifyAccess/changeSession для проверки текущих treeId и personId, поздний 401/403 из старого сеанса не закрывает новый. При сомнении о чтении скрыть дерево/результат до проверки. Запрос пути отменяется при смене пары, уходе или скрытии дерева; никаких новых диспетчеров/кешей и ручной оптимизации вне измеренного холста."
+  ],
+  "verification_targets": [
+    "FT-004-AC-002 · Через реальный UI сравнить предположительный и отсутствующий путь; состояние неизвестности отдельно от 401, 403 и сетевого сбоя.",
+    "API и пакет: Али→отец→бабушка и обратный путь, две равные/неравные цепочки, циклы, повторный брак, усыновление, нейтральный пол; чужая пара и отсутствие сеанса не раскрывают сведения. Замер времени, памяти и прочитанных строк на 1k/10k/100k синтетических узлах без искусственного порога.",
+    "FT-004-AC-002 · После известного пути выбрать пару без пути; задержать прежний успешный ответ и отдельно ошибку. Свежая неизвестность не исчезает. При возврате из приглашения сверить тот же treeId и personId; при другом участнике дерева прежние подписи не возвращаются."
+  ],
+  "evidence_required": [
+    "FT-004-AC-002 RED: нет пояснения пути с неполными сведениями; GREEN: помечен конкретный предположительный шаг, отсутствующий путь не выдаёт роль. В progress.md результаты браузера и направленного серверного теста. В том же прогоне доказать, что неизвестность и ошибка чтения не восстанавливают старый путь, даже при смене сеанса/участника."
+  ],
+  "gates": [
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Генерация Go",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы API",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run src/tree",
+      "required": true
+    },
+    {
+      "name": "Путь и регрессия состояний",
+      "command": "cd frontend && npx playwright test kinship-path.spec.ts frontend-state.spec.ts --reporter=list",
+      "required": true
+    }
+  ],
+  "verify": []
+}

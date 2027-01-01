@@ -2,6 +2,16 @@
 description: "FT-004. Объяснение родства в RODNIK V1."
 status: draft
 lifecycle: planned
+spec_design_status: complete
+spec_design_links:
+  - .memory-bank/architecture/system-architecture.md
+  - .memory-bank/contracts/http-api.md
+  - .memory-bank/contracts/resource-access.md
+  - .memory-bank/contracts/boundary-map.md
+  - .memory-bank/architecture/frontend-architecture.md
+  - .memory-bank/guides/frontend-state.md
+  - .memory-bank/guides/design.md
+  - .memory-bank/testing/postgresql-integration.md
 ---
 # FT-004 · Объяснение родства
 

@@ -1,0 +1,94 @@
+{
+  "id": "TASK-044-T3-FT-005-W1",
+  "title": "Открывать самостоятельную карточку и редактировать имя без потери контекста",
+  "status": "ready",
+  "wave": "W1",
+  "feature": "FT-005",
+  "tier": "T3",
+  "reqs": [
+    "REQ-005",
+    "REQ-027",
+    "REQ-026"
+  ],
+  "depends_on": [
+    "TASK-039-T3-FT-003-W4"
+  ],
+  "verify": [],
+  "purpose": "Получить ограниченный, проверяемый вертикальный срез самостоятельной карточки на уже существующих полях и редакторе имени.",
+  "success_outcome": "Из дерева, поиска и прямого адреса открывается разрешённая карточка с существующим именем, вариантами и доступными основными сведениями; сохраняется редактор имени с ревизией. Закрытие и возврат из приглашения сохраняют выбор/раскладку и черновик исходного адресата.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-001"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#чтение-полной-карточки-и-изменения",
+    ".memory-bank/contracts/http-api.md#отправка-и-одобрение",
+    ".memory-bank/domains/family-tree.md#содержимое-карточки",
+    ".memory-bank/architecture/frontend-architecture.md#самостоятельная-карточка",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/guides/design.md#эскиз-карточки-человека",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "backend/tree/person_profile.go",
+    "backend/tree/tree_http.go",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/tree/FamilyTree.vue",
+    "frontend/src/tree/mergeFamily.ts",
+    "frontend/src/tree/readFamily.ts",
+    "frontend/src/tree/useNameEditor.ts",
+    "frontend/src/profile/",
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/src/stage.ts",
+    "frontend/person-profile.spec.ts",
+    "frontend/frontend-state.spec.ts"
+  ],
+  "constraints": [
+    "Только вымышленные данные, изолированный PostgreSQL с проверкой data_directory и очисткой, без выкладки/реальных медиа. Владелец Дерево; права через Доступ. Не менять права или границу модулей.",
+    "На W1 не расширяем модель полей и не переделываем схему истории: только защищённое чтение карточки, самостоятельная навигация, вынос имеющегося редактора с прежним PATCH. Остальная биография и фото — отдельные результаты.",
+    "Существующая реализация 1b407ca: mergeFamily — единый владелец кратких подтверждённых карточек/графа; readFamily сверяет treeId и personId участника; FamilyTree живёт весь сеанс, props.suspended скрывает дерево при приглашении. Расширяем/переносим этот контракт без второго кеша. Черновики живут в памяти приложения текущего сеанса, а форма владеет полями. При скрытии дерева состояние не видно до повторной проверки обоих ID, при смене аккаунта — сброс независимо от совпадения дерева.",
+    "Переиспользовать useNameEditor: idle/saving/checking/unknown, отмена чтений по opening/lifetime, отдельная ошибка открытия, сверка отправленных значений, отсутствие доказательства авторства при совпадении. Блокировка только своей формы, прочие действия доступны. При неудачной сверке оставлять блокировку до повторной сверки; потеря ответа другого запроса её не снимает. Пустой 403 скрывает дерево/карточку, approval_required сохраняет данные и ввод. Не вводить Pinia/IndexedDB/диспетчер запросов."
+  ],
+  "verification_targets": [
+    "FT-005-AC-001 · Открыть карточку Джамшеда (Ҷамшед) из дерева, поиска и прямой ссылки; сохранить имя/варианты, новое значение с ревизией доступно при повторном входе; неизвестные поля не показаны. Проверить свой/чужой адрес и действующий PATCH прежнего клиента.",
+    "FT-005-AC-001 · A→B→A и отдельно поздний успех/ошибка первого открытия; сохранить имя в A с поздним GET дерева, который добавляет новые связи, но не откатывает имя. Во время сохранения ввод и повтор этой формы заблокированы, остальные действия доступны. Неудачная сверка остаётся заблокированной даже после другого действия. Проверить 409/approval_required, пустой 403, смену участника в том же дереве, поздний 401 прежней сессии, выход/Back, возврат из приглашения с собственным черновиком. Прокрутка карточки не двигает холст."
+  ],
+  "evidence_required": [
+    "FT-005-AC-001 RED: отдельное открытие карточки отсутствует; GREEN: адрес/навигация и прежняя правка имени работают независимо, подтверждённая ревизия видна в дереве. В progress.md новая проверка API/браузера, включая сохранность переходов; исходно работающий name PATCH не выдавать за новый RED."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "OpenAPI Vue",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Карточка",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts person-profile.spec.ts person-name.spec.ts relative-search.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}

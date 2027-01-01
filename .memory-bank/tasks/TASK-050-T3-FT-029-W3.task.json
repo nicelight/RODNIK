@@ -1,0 +1,102 @@
+{
+  "id": "TASK-050-T3-FT-029-W3",
+  "title": "Применять управление сеансами в Mini App с учётом двух хранилищ",
+  "status": "planned",
+  "wave": "W3",
+  "feature": "FT-029",
+  "tier": "T3",
+  "reqs": [
+    "REQ-027",
+    "REQ-033"
+  ],
+  "depends_on": [
+    "TASK-049-T3-FT-029-W2"
+  ],
+  "verify": [],
+  "purpose": "Дать уже привязанному пользователю Telegram те же настройки без обязательного хранения ключа и метки.",
+  "success_outcome": "При каждом запуске проверяется Telegram; при отсутствии SecureStorage создаётся новый сеанс без SMS, отсутствие DeviceStorage не открывает отзыв. Сохранение метки сохраняет отсчёт независимо от ключа, предупреждение одно.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-002",
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-004",
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-006",
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-007"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/http-api.md#управление-сеансами",
+    ".memory-bank/domains/account-access.md#срок-и-отзыв-сеанса",
+    ".memory-bank/architecture/frontend-architecture.md#настройки-входа",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#хранилище-mini-app",
+    ".memory-bank/architecture/frontend-architecture.md#telegram-mini-app",
+    ".memory-bank/contracts/resource-access.md#привязка-telegram",
+    ".memory-bank/architecture/frontend-architecture.md#состояния-управления-сеансами",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "backend/access/telegram_http.go",
+    "backend/access/telegram_sign_in.go",
+    "backend/access/telegram_sign_in.sql",
+    "backend/access/tree_membership.sql",
+    "backend/access/session_settings.go",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/src/access/telegramBack.ts",
+    "frontend/src/access/miniAppSession.ts",
+    "frontend/src/access/sessionSettings.ts",
+    "frontend/src/access/UserSettings.vue",
+    "frontend/mini-app-sessions.spec.ts",
+    "frontend/frontend-state.spec.ts"
+  ],
+  "constraints": [
+    "Владелец — Доступ. Вымышленные аккаунты и управляемые часы, изолированный PostgreSQL с проверкой data_directory, без реальных Telegram/SMS, production и журналов ключей. Учитывать общий API и генерации. Не трогать служебную авторизацию, семейные права, привязки/сессии других пользователей.",
+    "Минимальный общий канал уже зарегистрированного/привязанного Telegram: использовать проверенные initData и серверный аккаунт; не строить первичную регистрацию/привязку номера FT-026/027/028, не использовать OIDC сайта в Mini App. Не вводить глобальную auth-библиотеку сверх фактически общих запросов, но единственный входной выбор канала и проверка сеанса должны обслуживать все существующие закрытые API, без случайного обхода site cookie. Использовать имитатор адаптера и вымышленные проверяемые/непроверяемые данные, реальный Telegram — отдельная приёмка выпуска.",
+    "Сохранить новую схему 1b407ca: UserSettings отдельно различает отказ и неизвестный paletteUnknown, TelegramSignIn сразу снимает семейные экраны в leaving/logoutUnknown и проверяет сеанс; loginRevision и lifetime не дают позднему ответу закрыть/открыть другой аккаунт. readFamily при возвращении проверяет и treeId, и personId. Для новых операций состояния saving/checking/unknown и отдельная блокировка: неудачная сверка не разрешает новую операцию взамен предыдущей; не блокировать другие настройки/выход. Сверять срок и метку при смене аккаунта, даже в том же дереве."
+  ],
+  "verification_targets": [
+    "FT-029-AC-002 · Настройка через Mini App и сайт отражается после перечитывания; третье устройство и выключение (W1 серверный результат — предпосылка).",
+    "FT-029-AC-004 · Сайт и Mini App на одном телефоне отсчитывают независимо; повторный вход с той же меткой, точная граница, очистка отдельно.",
+    "FT-029-AC-006 · SecureStorage недоступно, метка сохранилась, закрытие/новый проверенный запуск после 10 суток — новый сеанс и та же дата. Неподтверждённый Telegram/чужая привязка/неверный канал не открывают семью.",
+    "FT-029-AC-007 · DeviceStorage недоступно, SecureStorage доступно/нет: вход работает, даты нет, кнопка не действует даже после 10 суток, серверный отказ, удалённый отзыв с сайта прекращает старый ключ. Оба исправных пустых хранилища не предупреждают; любое недоступное даёт одно предупреждение на запуск. При смене связанного Telegram-аккаунта сбросить сеансовые настройки, текущую дату доступности и старые данные; никакие поздние ответы другой авторизации не применяются."
+  ],
+  "evidence_required": [
+    "FT-029-AC-002/FT-029-AC-004 RED: общие настройки и отсчёт ещё не доступны через Mini App; GREEN: оба канала подчинены общей настройке аккаунта, метки и дата раздельны.",
+    "FT-029-AC-006 RED: нет штатного повторного входа без SecureStorage; GREEN: новый сеанс и сохранённый отсчёт при проверенном Telegram, отказ без подтверждения.",
+    "FT-029-AC-007 RED: нет режима работы без DeviceStorage; GREEN: вход и одно уведомление, прямой отзыв отклонён. В progress.md матрица четырёх комбинаций хранилищ, серверные и UI наблюдения; не считать реальный Telegram проверенным имитацией."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы API",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Браузер",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts mini-app-sessions.spec.ts session-revoke.spec.ts user-settings.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "TASK-045-T3-FT-005-W3",
+  "title": "Дополнять биографию самостоятельными записями и социальными ссылками",
+  "status": "planned",
+  "wave": "W3",
+  "feature": "FT-005",
+  "tier": "T3",
+  "reqs": [
+    "REQ-005",
+    "REQ-008",
+    "REQ-027",
+    "REQ-025"
+  ],
+  "depends_on": [
+    "TASK-044-T3-FT-005-W1"
+  ],
+  "verify": [],
+  "purpose": "Заполнять жизнь человека по частям без замены соседних данных.",
+  "success_outcome": "В карточке сохраняются работа, образование, проживание, увлечения, социальные ссылки; пустые разделы скрыты, добавление и порядок записей не сбрасывают их ID.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-001",
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-002"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#чтение-полной-карточки-и-изменения",
+    ".memory-bank/contracts/http-api.md#отправка-и-одобрение",
+    ".memory-bank/domains/family-tree.md#содержимое-карточки",
+    ".memory-bank/architecture/frontend-architecture.md#самостоятельная-карточка",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/guides/design.md#эскиз-карточки-человека",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "backend/migrations/",
+    "backend/tree/person_profile.go",
+    "backend/tree/",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/profile/",
+    "frontend/src/record-api.d.ts",
+    "frontend/person-profile.spec.ts"
+  ],
+  "constraints": [
+    "Только вымышленные данные, изолированный PostgreSQL с проверкой data_directory и очисткой, без выкладки/реальных медиа. Владелец Дерево; права через Доступ. Не менять права или границу модулей.",
+    "Расширить тот же редактор и API W1. Не реализовать словарь и сравнение FT-008, записи источников FT-006, воспоминания FT-007, таймлайн FT-013 и интервью FT-018/020. При отсутствии их данных/маршрутов не имитировать результат; точки подключения через адрес карточки, без пустых универсальных плагинов.",
+    "Повторяющиеся записи используют общий согласованный формат периода из SDD; при наличии W2 переиспользовать, иначе локально реализовать только период записей без изменения birth_date и возрастных прав. Общее состояние подтверждённой карточки и черновики W1. Сравнивать ID записей, поля и порядок. При редактировании учебного периода A и A→B→A старый успех/ошибка не подменяют черновик; блокируется только сохраняемая форма."
+  ],
+  "verification_targets": [
+    "FT-005-AC-002 · Добавить предприятие без должности/лет, позже образование, место жительства с диапазоном и хобби, открыть снова, переставить/исправить/удалить конкретную запись; образование скрыто до заполнения. Доступ к связанным разделам проверяется при реализации соответствующих FT, см. план.",
+    "FT-005-AC-001 · Соцссылки в исходном написании, безопасное открытие HTTP(S), отклонение неразрешённых схем. 409 даже при другом поле, пропуск не очищает, явная очистка не меняет соседа, ID чужой записи отклонён.",
+    "FT-005-AC-002 · Изменить период учёбы в A (вложенный ввод), задержать обновление A, открыть B, затем A. Поздний успех и ошибка не меняют опубликованные значения, исходная ревизия и черновик A сохранены; из B ввод A недоступен."
+  ],
+  "evidence_required": [
+    "FT-005-AC-002 RED: нет сохранения неполной работы и остальных самостоятельных записей; GREEN: при повторном чтении записи/порядок/ID и периоды соответствуют вводу, соседние данные сохранены. В progress.md также результат A→B→A с вложенной записью, отдельно поздний успех/ошибка.",
+    "FT-005-AC-001 RED: нет социальных ссылок; GREEN: сохранены и открываются разрешённые ссылки, отсутствуют пустые разделы. В progress.md — тест записи/чтения и воспроизводимый UI."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "OpenAPI Vue",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Биография",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts person-profile.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}

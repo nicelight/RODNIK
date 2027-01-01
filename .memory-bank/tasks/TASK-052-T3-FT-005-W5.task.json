@@ -1,0 +1,91 @@
+{
+  "id": "TASK-052-T3-FT-005-W5",
+  "title": "Выбирать аватар карточки из сохранённых фотографий",
+  "status": "planned",
+  "wave": "W5",
+  "feature": "FT-005",
+  "tier": "T3",
+  "reqs": [
+    "REQ-005",
+    "REQ-027",
+    "REQ-025",
+    "REQ-026"
+  ],
+  "depends_on": [
+    "TASK-046-T3-FT-005-W4"
+  ],
+  "verify": [],
+  "purpose": "Вернуть работающую пользовательскую картинку дерева без соединения жизненных циклов оригинала и биографической правки.",
+  "success_outcome": "Из разрешённой галереи можно выбрать/сменить/убрать аватар; карточка и дерево показывают подтверждённый результат, прежний материал и автор остаются, произвольное изменение чужого ID отклоняется.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-001"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#чтение-полной-карточки-и-изменения",
+    ".memory-bank/contracts/http-api.md#отправка-и-одобрение",
+    ".memory-bank/domains/family-tree.md#содержимое-карточки",
+    ".memory-bank/architecture/frontend-architecture.md#самостоятельная-карточка",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/guides/design.md#эскиз-карточки-человека",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения",
+    ".memory-bank/domains/family-tree.md#фотографии-карточки",
+    ".memory-bank/contracts/http-api.md#фотографии-карточки",
+    ".memory-bank/contracts/resource-access.md#выдача-файла"
+  ],
+  "touched_files": [
+    "backend/tree/profile_photos.go",
+    "backend/tree/thumbnail_signer.go",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/profile/",
+    "frontend/src/tree/mergeFamily.ts",
+    "frontend/src/tree/TreePortrait.vue",
+    "frontend/profile-avatar.spec.ts"
+  ],
+  "constraints": [
+    "Только вымышленные данные, изолированный PostgreSQL с проверкой data_directory и очисткой, без выкладки/реальных медиа. Владелец Дерево; права через Доступ. Не менять права или границу модулей.",
+    "Повторно использовать сохранённые фото и их ID из W4. Назначение/снятие аватара проверяет текущее право правки, карточку/материал и исходную ревизию, сохраняет историю и ревизию; не удаляет фото и не меняет автора. Не строить новый загрузчик, переиспользовать W4. Лёгкий результат mergeFamily, старый GET не возвращает старый аватар. При недоступной миниатюре показывать нейтральное место, не сдвигать раскладку. Состояния saving/checking/unknown у своей операции, только она заблокирована; без автоматического повтора новой записи."
+  ],
+  "verification_targets": [
+    "FT-005-AC-001 · Выбрать аватар из галереи, сменить другим, снять и повторно открыть карточку/дерево. Фото прежних авторов остались. Отказ чужому ID или устаревшей ревизии; прежний клиент не теряет имя/связи.",
+    "FT-005-AC-001 · Задержать GET дерева до подтверждения назначения, задержать миниатюру: прежний аватар не возвращается, текст/раскладка стабильны. Неуспешная сверка сохраняет намерение и блокировку именно данной формы; закрытие доступа скрывает старую картинку."
+  ],
+  "evidence_required": [
+    "FT-005-AC-001 RED: нет назначения аватара из штатно сохранённой галереи. GREEN: новый и снятый аватар подтверждены, старый оригинал/автор сохранены, поздний ответ не отменяет подтверждённую карточку. progress.md: API, PostgreSQL, браузер и cold-cache."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "OpenAPI Vue",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Карточка",
+      "command": "cd frontend && npx playwright test profile-avatar.spec.ts frontend-state.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}

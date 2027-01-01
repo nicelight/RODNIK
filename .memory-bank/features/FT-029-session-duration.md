@@ -2,6 +2,16 @@
 description: "FT-029. Срок сеанса, бессрочный вход на всех устройствах и завершение остальных сеансов в RODNIK V1."
 status: draft
 lifecycle: planned
+spec_design_status: complete
+spec_design_links:
+  - .memory-bank/domains/account-access.md
+  - .memory-bank/contracts/http-api.md
+  - .memory-bank/contracts/resource-access.md
+  - .memory-bank/contracts/boundary-map.md
+  - .memory-bank/architecture/system-architecture.md
+  - .memory-bank/architecture/frontend-architecture.md
+  - .memory-bank/guides/frontend-state.md
+  - .memory-bank/testing/postgresql-integration.md
 ---
 # FT-029 · Управление сеансами
 
@@ -63,3 +73,7 @@ lifecycle: planned
 - Если Mini App не может сохранить метку, вход по Telegram работает. Завершить остальные сеансы здесь нельзя.
 - **Как проверить.** Отключить хранение метки. Вместо даты видна [подсказка](../architecture/frontend-architecture.md#настройки-входа). Даже через 10 суток сервер отклоняет прямой запрос. Из браузера, где срок уже прошёл, завершить сеанс Mini App.
 - Проверить [уведомление об официальном Telegram](../architecture/frontend-architecture.md#хранилище-mini-app) при отсутствии одного или обоих хранилищ. Оно появляется один раз. При пустых исправных хранилищах уведомления нет.
+
+## Границы проверки
+
+[План](../tasks/plans/IMPL-FT-029.md) назначает владельцев сквозной части AC-003 и фактического прогона Mini App. Проверки будущих функций сохраняются как невыполненные до их реализации.

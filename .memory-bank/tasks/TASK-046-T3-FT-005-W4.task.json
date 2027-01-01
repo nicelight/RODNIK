@@ -1,0 +1,99 @@
+{
+  "id": "TASK-046-T3-FT-005-W4",
+  "title": "Сохранять и читать снимки галереи без потери оригинала и авторства",
+  "status": "planned",
+  "wave": "W4",
+  "feature": "FT-005",
+  "tier": "T3",
+  "reqs": [
+    "REQ-005",
+    "REQ-025",
+    "REQ-028",
+    "REQ-027",
+    "REQ-026"
+  ],
+  "depends_on": [
+    "TASK-044-T3-FT-005-W1"
+  ],
+  "verify": [],
+  "purpose": "Семья сохраняет фотографии и читает одну карточку с разных устройств, не затирая чужой вклад.",
+  "success_outcome": "На сайте разрешённые снимки галереи открываются, запись оригинала и безопасный повтор не создают дубль; биографическая правка другого родного оставляет исходный материал и автора.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-001",
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-003"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/http-api.md#чтение-полной-карточки-и-изменения",
+    ".memory-bank/contracts/http-api.md#отправка-и-одобрение",
+    ".memory-bank/domains/family-tree.md#содержимое-карточки",
+    ".memory-bank/architecture/frontend-architecture.md#самостоятельная-карточка",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/guides/design.md#эскиз-карточки-человека",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/domains/family-tree.md#фотографии-карточки",
+    ".memory-bank/contracts/http-api.md#фотографии-карточки",
+    ".memory-bank/contracts/archive-files.md#загрузка-с-сайта",
+    ".memory-bank/contracts/archive-files.md#повтор-и-очистка",
+    ".memory-bank/contracts/resource-access.md#выдача-файла",
+    ".memory-bank/architecture/system-architecture.md#приём-оригинала",
+    ".memory-bank/architecture/system-architecture.md#фоновая-обработка",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "backend/migrations/",
+    "backend/tree/thumbnail_signer.go",
+    "backend/tree/profile_photos.go",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/profile/",
+    "frontend/profile-photos.spec.ts"
+  ],
+  "constraints": [
+    "Только вымышленные данные, изолированный PostgreSQL с проверкой data_directory и очисткой, без выкладки/реальных медиа. Владелец Дерево; права через Доступ. Не менять права или границу модулей.",
+    "Сайт и локальное тестовое S3-совместимое хранилище, использовать существующий signer там, где подходит; без production credentials. Проверять sha256/size, условную запись, повтор по исходному ID и фоновое подтверждение после закрытия. Назначение и исходный автор — серверные данные. Нет прямого доступа к будущим Events/Interviews, не строить общую систему архивов сверх необходимого контрактного пути. Для разрешения чтения актуальная проверка, старые ссылки живут согласно контракту.",
+    "Отдельная операция галереи с идентификатором отправки, поддержкой повторного разрешённого чтения и завершения после ухода. Назначение аватара — W5, не меняем здесь краткую карточку/ревизию из-за независимого снимка. При потере ответа либо повтор того же ID по контракту, либо сверка; новая отправка не создаётся. Состоянием владеет операция, освобождает ресурсы после завершения."
+  ],
+  "verification_targets": [
+    "FT-005-AC-001 · Загрузка и повторное чтение галереи; открытие только выбранного полного снимка, зарезервированное место миниатюры, холодный кеш на телефоне.",
+    "FT-005-AC-003 · Два родственника/два устройства: загрузка, потеря ответа и безопасный повтор; отдельный сценарий закрытия сайта после PUT до подтверждения, восстановление фоновой обработкой; один ID, хеш и исходный автор. Правка биографии другим не удаляет снимок/автора. Прямое чтение/запись чужим, отказ при перезаписи. История/родство/рассказ — отдельные интеграционные проверки по плану."
+  ],
+  "evidence_required": [
+    "FT-005-AC-001 RED: нет штатной записи/просмотра галереи. GREEN: снимки открываются после повторного входа, исходный снимок и автор сохраняются, оригинал запрошен только по выбору.",
+    "FT-005-AC-003 RED: штатная отправка с восстановлением недоступна; GREEN: два независимых сбоя дают один сохранённый материал каждый, тот же автор и байты, без чужого доступа. В progress.md — тесты PostgreSQL и тестового хранилища, сеть/браузер, профиль загрузки."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "OpenAPI Vue",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Снимки",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts profile-photos.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}

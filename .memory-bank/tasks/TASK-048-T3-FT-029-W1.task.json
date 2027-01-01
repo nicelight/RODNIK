@@ -1,0 +1,102 @@
+{
+  "id": "TASK-048-T3-FT-029-W1",
+  "title": "Управлять сроком всех сеансов аккаунта и обычным выходом на сайте",
+  "status": "ready",
+  "wave": "W1",
+  "feature": "FT-029",
+  "tier": "T3",
+  "reqs": [
+    "REQ-013",
+    "REQ-029",
+    "REQ-027",
+    "REQ-033"
+  ],
+  "depends_on": [
+    "TASK-041-T3-FT-035-W2"
+  ],
+  "verify": [],
+  "purpose": "Получить законченное действие настройки бессрочного входа в существующем окне, не изменяя членство.",
+  "success_outcome": "Сайт по умолчанию ограничен тремя календарными месяцами, чекбокс изменяет срок всех живых сеансов, выход немедленно прекращает один сеанс независимо от режима.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-001",
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-002",
+    ".memory-bank/features/FT-029-session-duration.md#FT-029-AC-003"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/resource-access.md#серверные-сеансы",
+    ".memory-bank/contracts/http-api.md#передача-сеанса",
+    ".memory-bank/contracts/http-api.md#управление-сеансами",
+    ".memory-bank/domains/account-access.md#срок-и-отзыв-сеанса",
+    ".memory-bank/architecture/frontend-architecture.md#настройки-входа",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/contracts/http-api.md#контракт-go-и-vue",
+    ".memory-bank/architecture/system-architecture.md#ad-013",
+    ".memory-bank/architecture/frontend-architecture.md#состояния-управления-сеансами",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения"
+  ],
+  "touched_files": [
+    "backend/migrations/",
+    "backend/access/telegram_sign_in.go",
+    "backend/access/telegram_sign_in.sql",
+    "backend/access/tree_membership.sql",
+    "backend/access/account_palette.sql",
+    "backend/access/record_heartbeat.sql",
+    "backend/access/telegram_http.go",
+    "backend/access/session_settings.go",
+    "backend/rodnik.openapi.yaml",
+    "frontend/src/access/UserSettings.vue",
+    "frontend/src/access/TelegramSignIn.vue",
+    "frontend/src/access/presenceHeartbeat.ts",
+    "frontend/session-settings.spec.ts",
+    "frontend/frontend-state.spec.ts"
+  ],
+  "constraints": [
+    "Владелец — Доступ. Вымышленные аккаунты и управляемые часы, изолированный PostgreSQL с проверкой data_directory, без реальных Telegram/SMS, production и журналов ключей. Учитывать общий API и генерации. Не трогать служебную авторизацию, семейные права, привязки/сессии других пользователей.",
+    "Переиспользовать expires(t) и текущую генерацию cookie. При изменении схемы инвентаризировать все SQL с expires_at > now, включая служебные операции чтения пользовательского сеанса (не изменяя admin_sessions), именованные запросы и handlers. Проверка активного режима также на записи. Подстройка cookie не продлевает серверный срок. На W1 обычный выход из бессрочного проверяем; интеграционные проверки старого номера/удаления аккаунта — FT-025/012, Mini App — W3.",
+    "Сохранить новую схему 1b407ca: UserSettings отдельно различает отказ и неизвестный paletteUnknown, TelegramSignIn сразу снимает семейные экраны в leaving/logoutUnknown и проверяет сеанс; loginRevision и lifetime не дают позднему ответу закрыть/открыть другой аккаунт. readFamily при возвращении проверяет и treeId, и personId. Для новых операций состояния saving/checking/unknown и отдельная блокировка: неудачная сверка не разрешает новую операцию взамен предыдущей; не блокировать другие настройки/выход. Сверять срок и метку при смене аккаунта, даже в том же дереве."
+  ],
+  "verification_targets": [
+    "FT-029-AC-001 · 31 января→30 апреля тот же момент, непосредственно до/на границе, запрос/маячок не продлевает; календарные случаи (високосный год, UTC), миграция старых строк.",
+    "FT-029-AC-002 · Два сайта и третий вход после включения; более трёх месяцев, снятие галочки даёт три месяца с момента переключения на всех; повтор значения не продлевает. Сверить в БД и через настройки, дерево, маячок, профиль, приглашения. Истёкшие/отозванные не возобновляются, конкурентные вход и переключение, другой аккаунт и admin неизменны.",
+    "FT-029-AC-003 · Обычный выход бессрочного: старый ключ не позволяет получить закрытые данные, остальные сеансы/права/настройки не меняются. FT-025/012 будущие проверки по плану. Потерянный ответ, повторное чтение, быстрый переход аккаунта и поздняя ошибка в UI. Сразу скрыть семейные данные при обычном выходе; потеря ответа и потеря сверки — logoutUnknown, старый 401 после нового входа не сбрасывает новый сеанс. Смена аккаунта до завершения сверки не меняет чужую галочку/оттенок; неизвестная запись остаётся заблокированной и не разблокируется ошибкой другой операции."
+  ],
+  "evidence_required": [
+    "FT-029-AC-001 RED: сохранённое до реализации поведение границы может уже быть GREEN; зафиксировать фактический предтест вместо вымышленного RED и доказать после миграции неизменность. GREEN: тот же срок и 401 в момент истечения.",
+    "FT-029-AC-002 RED: нет настройки и общего перехода срока. GREEN: серверные строки и UI всех профилей согласованы, прежние недействительные сеансы не возвращены.",
+    "FT-029-AC-003 RED: нет бессрочного сеанса для проверки выхода (если часть уже работает, зафиксировать исходный факт). GREEN: отказ старому ключу, другие сеансы/данные сохранны. В progress.md результаты обоих видов тестов и указание будущих интеграций. Проверка сохраняет существующее leaving/logoutUnknown, один Back, прежние данные не всплывают."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "Типы API",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go и PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run",
+      "required": true
+    },
+    {
+      "name": "Браузер",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts session-settings.spec.ts user-settings.spec.ts presence-heartbeat.spec.ts telegram-sign-in.spec.ts stage-sign-in.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}
