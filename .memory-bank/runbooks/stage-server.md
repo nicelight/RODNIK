@@ -30,7 +30,7 @@ status: active
 ./deploy/stage.sh
 ```
 
-Нужны Bash, Go 1.24+, Node.js 22.12+, npm, Docker с Buildx и доступ по SSH. После клонирования или изменения зависимостей выполните `npm --prefix frontend ci`. Если на машине владельца Go не в PATH, доступен `export PATH="$HOME/Projects/GPTG/.local/toolchain/go/bin:$PATH"`.
+Нужны Bash, Go 1.24+, Node.js 22.12+, npm, Docker с Buildx и доступ по SSH. На Acer используйте [локальное окружение RODNIK](../foundation.md#minimal-work-path). После клонирования или изменения зависимостей выполните `npm --prefix frontend ci`.
 
 Выкладывается текущая рабочая копия, включая незакоммиченные изменения. В этом случае в версии будет `-dev`. Push ничего не выкладывает. Скрипт собирает Vue и Go локально, передаёт образ по SSH, применяет [миграции Goose](../../backend/migrations/README.md) и запускает приложение. Ответ `ok` означает, что сайт по HTTPS видит БД.
 

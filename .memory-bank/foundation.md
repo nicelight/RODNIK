@@ -17,15 +17,17 @@ W0 проверяет локальную запись. Vue сохраняет т
 
 ## Minimal Work Path
 
-Все команды выполняются из корня репозитория под обычным пользователем. Нужны [Go, PostgreSQL и sqlc](../backend/README.md), Node.js 22.12+ и npm 9.5+. Установить зависимости и Chromium для Playwright, затем обновить код из [общей схемы](../backend/rodnik.openapi.yaml) и SQL.
+Все команды выполняются из корня репозитория под обычным пользователем. Нужны [Go, PostgreSQL и sqlc](../backend/README.md), Node.js 22.12+ и npm 9.5+. На Acer инструменты Go 1.25.5, sqlc 1.30.0 и npm 10.9.4 установлены в `~/.local/share/rodnik/toolchain`. В новой сессии добавьте их и утилиты PostgreSQL в PATH первой командой ниже. Node.js берётся из системы. Go, npm и Playwright используют обычные пользовательские кеши.
 
 ```sh
-export PATH="$(pg_config --bindir):$PATH"
+export PATH="$HOME/.local/share/rodnik/toolchain/bin:$(pg_config --bindir):$PATH"
 npm --prefix frontend ci
 ./frontend/node_modules/.bin/playwright install chromium
 go -C backend generate ./...
 npm --prefix frontend run generate:api
 ```
+
+При восстановлении окружения Acer распакуйте [Go для Linux amd64](https://go.dev/dl/) в `~/.local/share/rodnik/toolchain/go`, добавьте ссылку `bin/go` на `../go/bin/go` и положите [sqlc 1.30.0](https://github.com/sqlc-dev/sqlc/releases/tag/v1.30.0) в тот же `bin`. npm устанавливается командой `/usr/bin/npm install --global --prefix "$HOME/.local/share/rodnik/toolchain" npm@10.9.4`. На другой машине используйте свои пути к этим инструментам.
 
 - Build command: `npm --prefix frontend run build` и `go -C backend build -o rodnik ./cmd/rodnik`.
 - Start command: для [ручного запуска](../backend/README.md) оставить `go -C backend run ./cmd/testpostgres` открытым и передать напечатанный каталог команде `./backend/rodnik -local-test <каталог>`. При автоматической проверке запуском и очисткой управляет Playwright.
@@ -33,6 +35,8 @@ npm --prefix frontend run generate:api
 - Smoke path: в браузере сохранить уникальное значение, перезапустить Go с той же БД, открыть страницу в новом контексте браузера и сверить значение по идентификатору записи.
 - Test command: `go -C backend test -count=1 ./...` и `npm --prefix frontend run test:smoke`. Проверка Playwright сама готовит [изолированный PostgreSQL](testing/postgresql-integration.md#изоляция), применяет миграции, запускает приложение и очищает окружение.
 - Evidence: для приёмки выполнить `npm --prefix frontend run test:smoke` дважды. В каждом прогоне на чистой БД должны совпасть идентификатор и значение до и после перезапуска. [Результаты приёмки](../.protocols/TASK-003-T2-FT-000-W0/verification.md).
+
+Для разовой проверки в отдельной копии создайте свой каталог через `mktemp -d` и настройте его удаление через `trap` при выходе. Если в нём запущен PostgreSQL, дождитесь его остановки перед удалением. Сохраните команду, результат и существенные замеры в протоколе, затем удалите скриншоты и сырые трассировки Playwright.
 
 ## Локальный режим
 

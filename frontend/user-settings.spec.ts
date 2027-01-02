@@ -41,6 +41,7 @@ for (const mobile of [false, true]) {
           return route.fulfill({ json: { tree } })
         }
         if (url.pathname === '/api/tree/relatives') return route.fulfill({ json: [] })
+        if (url.pathname === '/api/tree/kinship') return route.fulfill({ json: { kind: 'unknown', nodes: [], steps: [] } })
         if (url.pathname === '/api/access/palette') return route.fulfill({ json: { palette: 'honey' } })
         if (url.pathname.startsWith('/api/access/')) return route.fulfill({ status: 204 })
         return route.fulfill({ path: 'dist-stage' + (url.pathname === '/' ? '/index.html' : url.pathname) })
