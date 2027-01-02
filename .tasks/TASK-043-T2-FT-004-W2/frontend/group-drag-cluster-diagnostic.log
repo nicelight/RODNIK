@@ -1,0 +1,9 @@
+Original SHA256: 73cd9d65c7a04ce87c828e89b1d0fa3f1d55df3dbd17abd8a5ea8929c1341816 (256 bytes). Trailing whitespace normalized only; original retained outside Git checkout.
+
+=== RUN   TestBrowserCluster
+    telegram_sign_in_test.go:329: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestBrowserCluster (1.56s)
+FAIL

@@ -1,0 +1,96 @@
+Compact verbatim excerpts from test-tree.log (verbose synthetic browser traces omitted).
+Original SHA256: 1557b3cb59768c876057141d7c627a01dff048e313d89fe9f3e59db521b9db97 (234929 bytes).
+Original retained locally outside the Git working tree. Not a new test execution.
+
+1: npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2:
+3: > test:tree
+4: > vitest run src/tree && playwright test tree-layout.spec.ts tree-navigation.spec.ts tree-zoom.spec.ts portrait-drag.spec.ts portrait-return.spec.ts tree-selection.spec.ts group-resize.spec.ts group-drag.spec.ts tree-lines.spec.ts --reporter=list --config=/tmp/borey-playwright.config.ts --workers=2
+5:
+6:
+7:  RUN  v5.1.2 /workspace/scratch/d1edd49bd904/borey-ft004/frontend
+8:
+9:
+10:  Test Files  9 passed (9)
+11:       Tests  26 passed (26)
+12:    Start at  10:42:41
+13:    Duration  832ms (import 40%, transform 33%, tests 18%, worker 10%)
+14:
+15:
+16: Running 28 tests using 2 workers
+17:
+18: (node:145) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+19: (Use `node --trace-warnings ...` to show where the warning was created)
+20: (node:151) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+104:   ✓   2 group-resize.spec.ts:12:3 › FT-001-AC-010 · колесо (1.4s)
+150:   ✓   3 group-resize.spec.ts:12:3 › FT-001-AC-010 · касание (2.2s)
+167:   ✓   1 group-drag.spec.ts:16:3 › FT-001-AC-011 · мышь reduce (4.9s)
+230:   ✘   4 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь (2.7s)
+236:   ✓   5 group-drag.spec.ts:16:3 › FT-001-AC-011 · мышь no-preference (3.9s)
+342:   ✓   6 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · касание (3.8s)
+344:   ✓   7 group-drag.spec.ts:16:3 › FT-001-AC-011 · касание reduce (4.3s)
+346:   ✓   8 portrait-return.spec.ts:4:3 › FT-001-AC-007 · reduce (2.1s)
+364:   ✓  10 portrait-return.spec.ts:4:3 › FT-001-AC-007 · no-preference (2.1s)
+413:   ✘  11 tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева (2.7s)
+416:   ✓   9 group-drag.spec.ts:16:3 › FT-001-AC-011 · касание no-preference (6.4s)
+417: Go: Unknown option: -C
+418:   ✘  13 group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника (57ms)
+419:   ✘  12 tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 (661ms)
+427:   ✘  15 tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 (573ms)
+434:   ✘  16 tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 393 (547ms)
+437:   ✘  17 tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 1440 (571ms)
+441:   ✓  14 tree-lines.spec.ts:31:3 › FT-001-AC-012 · широкое окно (4.4s)
+447:   ✘  19 tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393 (488ms)
+454:   ✘  20 tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440 (417ms)
+462:   ✓  18 tree-lines.spec.ts:31:3 › FT-001-AC-012 · Pixel 5 (4.2s)
+466:   ✓  22 tree-lines.spec.ts:171:1 › FT-001-AC-012 · вход из-за границы отрисовки при переносе и возврате без прокрутки (1.6s)
+468:   ✓  21 tree-selection.spec.ts:4:3 › FT-001-AC-009 · рамка (3.4s)
+476:   ✓  23 tree-lines.spec.ts:233:1 › FT-001-AC-012 · поворот при удержании группы и во время её возврата (1.8s)
+477:   ✓  24 tree-selection.spec.ts:4:3 › FT-001-AC-009 · два брака (1.5s)
+492:   ✓  25 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl (1.2s)
+502:   ✓  27 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · кнопки (1.3s)
+505:   ✓  26 tree-selection.spec.ts:4:3 › FT-001-AC-009 · касание (4.3s)
+506:   ✘  28 tree-selection.spec.ts:87:1 › FT-003-AC-002 · новый центр выходит из группы, прежний размер и место возвращаются (1.2s)
+509:   1) group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника
+511:     Error: Command failed: go -C backend test -c -o /workspace/scratch/d1edd49bd904/borey-ft004/frontend/test-results/group-drag-FT-001-AC-011-0-3dbca-к-и-переход-от-родственника/rodnik.test ./cmd/rodnik
+512:     Go: Unknown option: -C
+524:     Error Context: test-results/group-drag-FT-001-AC-011-0-3dbca-к-и-переход-от-родственника/error-context.md
+526:   2) portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь ──────────────────────────────────────────────
+528:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+561:     Error Context: test-results/portrait-drag-FT-001-AC-006-·-мышь/error-context.md
+563:   3) tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева ───────────────────────────
+565:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+578:     Error Context: test-results/tree-layout-FT-001-AC-008-·-поколения-и-центр-дерева/error-context.md
+580:   4) tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 ──────────────
+582:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+595:     Error Context: test-results/tree-layout-FT-001-AC-008--43f5d-имена-пары-и-соседей-на-393/error-context.md
+597:   5) tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 ─────────────
+599:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+612:     Error Context: test-results/tree-layout-FT-001-AC-008--23f81-мена-пары-и-соседей-на-1440/error-context.md
+614:   6) tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 393 ─────────
+616:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+629:     Error Context: test-results/tree-layout-FT-003-AC-002--7ff78-ь-развод-и-новый-союз-·-393/error-context.md
+631:   7) tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 1440 ────────
+633:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+664:     Error Context: test-results/tree-layout-FT-003-AC-002--ff220--развод-и-новый-союз-·-1440/error-context.md
+666:   8) tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393 ───────────────────────
+668:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+681:     Error Context: test-results/tree-navigation-FT-001-AC-015-·-переходы-и-раскрытие-393/error-context.md
+683:   9) tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440 ──────────────────────
+685:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+698:     Error Context: test-results/tree-navigation-FT-001-AC-015-·-переходы-и-раскрытие-1440/error-context.md
+700:   10) tree-selection.spec.ts:87:1 › FT-003-AC-002 · новый центр выходит из группы, прежний размер и место возвращаются
+702:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+715:     Error Context: test-results/tree-selection-FT-003-AC-0-2f074-размер-и-место-возвращаются/error-context.md
+717:   10 failed
+718:     group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника
+719:     portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь ───────────────────────────────────────────────
+720:     tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева ────────────────────────────
+721:     tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 ───────────────
+722:     tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 ──────────────
+723:     tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 393 ──────────
+724:     tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 1440 ─────────
+725:     tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393 ────────────────────────
+726:     tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440 ───────────────────────
+727:     tree-selection.spec.ts:87:1 › FT-003-AC-002 · новый центр выходит из группы, прежний размер и место возвращаются
+728:   18 passed (41.5s)

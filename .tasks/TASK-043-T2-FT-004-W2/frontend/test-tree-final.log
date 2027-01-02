@@ -1,0 +1,77 @@
+Compact verbatim excerpts from test-tree-final.log (verbose synthetic browser traces omitted).
+Original SHA256: ea3b96fc7d19daa739369898d81c62772c4025a3a1ca400fba7bfabfd789ea2a (217440 bytes).
+Original retained locally outside the Git working tree. Not a new test execution.
+
+1: npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2:
+3: > test:tree
+4: > vitest run src/tree && playwright test tree-layout.spec.ts tree-navigation.spec.ts tree-zoom.spec.ts portrait-drag.spec.ts portrait-return.spec.ts tree-selection.spec.ts group-resize.spec.ts group-drag.spec.ts tree-lines.spec.ts --reporter=list --config=/tmp/borey-playwright.config.ts --workers=2
+5:
+6:
+7:  RUN  v5.1.2 /workspace/scratch/d1edd49bd904/borey-ft004/frontend
+8:
+9:
+10:  Test Files  9 passed (9)
+11:       Tests  26 passed (26)
+12:    Start at  10:44:47
+13:    Duration  1.00s (import 46%, transform 26%, tests 18%, worker 10%)
+14:
+15:
+16: Running 28 tests using 2 workers
+17:
+18: (node:150) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+19: (Use `node --trace-warnings ...` to show where the warning was created)
+20: (node:149) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+104:   ✓   1 group-resize.spec.ts:12:3 › FT-001-AC-010 · колесо (1.6s)
+149:   ✓   3 group-resize.spec.ts:12:3 › FT-001-AC-010 · касание (1.9s)
+182:   ✓   2 group-drag.spec.ts:16:3 › FT-001-AC-011 · мышь reduce (5.4s)
+275:   ✓   4 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь (4.9s)
+293:   ✓   5 group-drag.spec.ts:16:3 › FT-001-AC-011 · мышь no-preference (3.7s)
+385:   ✓   6 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · касание (3.1s)
+388:   ✓   7 group-drag.spec.ts:16:3 › FT-001-AC-011 · касание reduce (4.0s)
+389:   ✓   8 portrait-return.spec.ts:4:3 › FT-001-AC-007 · reduce (1.9s)
+407:   ✓  10 portrait-return.spec.ts:4:3 › FT-001-AC-007 · no-preference (2.2s)
+494:   ✓   9 group-drag.spec.ts:16:3 › FT-001-AC-011 · касание no-preference (6.9s)
+552:   ✓  11 tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева (8.6s)
+554:   ✓  13 tree-layout.spec.ts:109:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 (889ms)
+556:   ✘  12 group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника (5.6s)
+559:   ✓  14 tree-layout.spec.ts:109:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 (1.2s)
+567:   ✓  16 tree-layout.spec.ts:150:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 393 (2.8s)
+571:   ✓  15 tree-lines.spec.ts:31:3 › FT-001-AC-012 · широкое окно (5.0s)
+572:   ✓  17 tree-layout.spec.ts:150:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 1440 (2.6s)
+588:   ✓  19 tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393 (2.2s)
+598:   ✓  20 tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440 (2.2s)
+601:   ✓  18 tree-lines.spec.ts:31:3 › FT-001-AC-012 · Pixel 5 (5.0s)
+605:   ✓  22 tree-lines.spec.ts:171:1 › FT-001-AC-012 · вход из-за границы отрисовки при переносе и возврате без прокрутки (2.0s)
+614:   ✓  21 tree-selection.spec.ts:4:3 › FT-001-AC-009 · рамка (3.7s)
+616:   ✓  23 tree-lines.spec.ts:233:1 › FT-001-AC-012 · поворот при удержании группы и во время её возврата (1.6s)
+631:   ✓  24 tree-selection.spec.ts:4:3 › FT-001-AC-009 · два брака (1.3s)
+632:   ✓  25 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · колесо и Ctrl (1.0s)
+643:   ✓  27 tree-zoom.spec.ts:12:3 › FT-001-AC-005 · кнопки (1.6s)
+646:   ✓  26 tree-selection.spec.ts:4:3 › FT-001-AC-009 · касание (4.1s)
+647:   ✓  28 tree-selection.spec.ts:93:1 › FT-003-AC-002 · новый центр выходит из группы, прежний размер и место возвращаются (1.3s)
+649:
+650:   1) group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника
+651:
+652:     Error: expect(received).toBe(expected) // Object.is equality
+653:
+654:     Expected: 0
+655:     Received: 1
+656:
+657:        at browser-site.ts:23
+658:
+659:       21 |   } finally {
+660:       22 |     child.stdin.end(expected ?? '')
+661:     > 23 |     expect(await closed).toBe(0)
+662:          |                          ^
+663:       24 |   }
+664:       25 | }
+665:       26 |
+666:         at run (/workspace/scratch/d1edd49bd904/borey-ft004/frontend/browser-site.ts:23:26)
+667:         at /workspace/scratch/d1edd49bd904/borey-ft004/frontend/group-drag.spec.ts:156:5
+668:
+669:     Error Context: test-results/group-drag-FT-001-AC-011-0-3dbca-к-и-переход-от-родственника/error-context.md
+670:
+671:   1 failed
+672:     group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника
+673:   27 passed (48.8s)

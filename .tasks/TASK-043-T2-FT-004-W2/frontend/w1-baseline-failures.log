@@ -1,0 +1,76 @@
+Compact verbatim excerpts from w1-baseline-failures.log (verbose synthetic browser traces omitted).
+Original SHA256: 5d9e9cf3096556be8d5d698080f075bcb3be9663df23ed8753ee871367bb20e8 (32380 bytes).
+Original retained locally outside the Git working tree. Not a new test execution.
+Baseline: targeted same ten failed Playwright scenarios on exact W1, 2 workers, alternative local Chromium config; raw output does not echo CLI args.
+
+1: npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2:
+3: Running 10 tests using 2 workers
+4:
+5: (node:101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+6: (Use `node --trace-warnings ...` to show where the warning was created)
+7: (node:100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+8: (Use `node --trace-warnings ...` to show where the warning was created)
+9: Go: Unknown option: -C
+10:   ✘   2 group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника (19ms)
+11: Вера move { x: 790, y: 474.3125 } { x: 790, y: 474.3125 }
+12: Вера move { x: 920, y: 464.3125 } { x: 920, y: 464.3125 }
+13: (node:250) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+14: (Use `node --trace-warnings ...` to show where the warning was created)
+15: Вера up { x: 650, y: 474.3125 } { x: 920, y: 464.3125 } { x: 920, y: 464.3125 } [
+16:   {
+17:     parentId: 'Вера',
+18:     childId: 'Али',
+19:     certainty: 'confirmed',
+20:     role: 'primary'
+103:   ✘   1 portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь (2.6s)
+125:   ✘   4 tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393 (500ms)
+126:   ✘   3 tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева (3.1s)
+131:   ✘   5 tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440 (527ms)
+132:   ✘   6 tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 (472ms)
+137:   ✘   8 tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 (532ms)
+138:   ✘   7 tree-selection.spec.ts:87:1 › FT-003-AC-002 · новый центр выходит из группы, прежний размер и место возвращаются (1.3s)
+141:   ✘   9 tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 393 (543ms)
+144:   ✘  10 tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 1440 (522ms)
+147:   1) group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника
+149:     Error: Command failed: go -C backend test -c -o /workspace/scratch/d1edd49bd904/borey-w1-baseline/frontend/test-results/group-drag-FT-001-AC-011-0-3dbca-к-и-переход-от-родственника/rodnik.test ./cmd/rodnik
+150:     Go: Unknown option: -C
+162:     Error Context: test-results/group-drag-FT-001-AC-011-0-3dbca-к-и-переход-от-родственника/error-context.md
+164:   2) portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь ──────────────────────────────────────────────
+166:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+179:     Error Context: test-results/portrait-drag-FT-001-AC-006-·-мышь/error-context.md
+181:   3) tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева ───────────────────────────
+183:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+215:     Error Context: test-results/tree-layout-FT-001-AC-008-·-поколения-и-центр-дерева/error-context.md
+217:   4) tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 ──────────────
+219:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+232:     Error Context: test-results/tree-layout-FT-001-AC-008--43f5d-имена-пары-и-соседей-на-393/error-context.md
+234:   5) tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 ─────────────
+236:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+267:     Error Context: test-results/tree-layout-FT-001-AC-008--23f81-мена-пары-и-соседей-на-1440/error-context.md
+269:   6) tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 393 ─────────
+271:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+284:     Error Context: test-results/tree-layout-FT-003-AC-002--7ff78-ь-развод-и-новый-союз-·-393/error-context.md
+286:   7) tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 1440 ────────
+288:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+301:     Error Context: test-results/tree-layout-FT-003-AC-002--ff220--развод-и-новый-союз-·-1440/error-context.md
+303:   8) tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393 ───────────────────────
+305:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+336:     Error Context: test-results/tree-navigation-FT-001-AC-015-·-переходы-и-раскрытие-393/error-context.md
+338:   9) tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440 ──────────────────────
+340:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+353:     Error Context: test-results/tree-navigation-FT-001-AC-015-·-переходы-и-раскрытие-1440/error-context.md
+355:   10) tree-selection.spec.ts:87:1 › FT-003-AC-002 · новый центр выходит из группы, прежний размер и место возвращаются
+357:     Error: ENOENT: no such file or directory, open 'dist-stage/api/tree/kinship'
+388:     Error Context: test-results/tree-selection-FT-003-AC-0-2f074-размер-и-место-возвращаются/error-context.md
+390:   10 failed
+391:     group-drag.spec.ts:143:1 › FT-001-AC-011/016/015 · Группа за краем, поиск и переход от родственника
+392:     portrait-drag.spec.ts:5:3 › FT-001-AC-006 · мышь ───────────────────────────────────────────────
+393:     tree-layout.spec.ts:16:1 › FT-001-AC-008 · поколения и центр дерева ────────────────────────────
+394:     tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 393 ───────────────
+395:     tree-layout.spec.ts:103:3 › FT-001-AC-008 · читаются имена пары и соседей на 1440 ──────────────
+396:     tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 393 ──────────
+397:     tree-layout.spec.ts:144:3 › FT-003-AC-002 · свернуть ветвь, развод и новый союз · 1440 ─────────
+398:     tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 393 ────────────────────────
+399:     tree-navigation.spec.ts:13:3 › FT-001-AC-015 · переходы и раскрытие 1440 ───────────────────────
+400:     tree-selection.spec.ts:87:1 › FT-003-AC-002 · новый центр выходит из группы, прежний размер и место возвращаются

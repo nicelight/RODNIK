@@ -54,3 +54,7 @@ LOG: database system is shut down
 [verification.md](verification.md): `VERDICT: NEEDS-CLARIFICATION`. Независимые Go FT004 чистые алгоритмы, route-only и wire PASS, компиляция всех пакетов PASS; изолированный HTTP/PG fixture снова остановлен pg_ctl до SQL/HTTP, не дефект приложения и не PASS. Независимый Vitest 26/26, Playwright 45/45 (11 FT-004 + 34 регрессии, 36.7 s, mock API, альтернативный chromium 156). Первичный Playwright 44/44 был отдельным предыдущим прогоном, не итоговым независимым результатом. Функциональная проверка не выявила конкретных дефектов; обязательная реальная проверка доступа и DB-замеры открыты.
 
 Строгая диагностика `node .memory-bank/scripts/mb-doctor.mjs --strict` — PASS (0 errors, 0 warnings, 2 info: MB_LINT_PASSED, TASK_QUEUE_SUMMARY). Эта структурная диагностика не закрывает функциональную/семантическую приёмку.
+
+## Финальный полный Go gate после W2
+
+[go generate](../../.tasks/TASK-042-T3-FT-004-W1/backend/final-go-generate.log) `go -C backend generate ./...` EXIT=0; исходники byte-identical, Go1.24.4/sqlc1.30.0/PostgreSQL17.12. [Полный go test](../../.tasks/TASK-042-T3-FT-004-W1/backend/final-go-test.log) `go -C backend test -count=1 ./...` EXIT=1: 31 top-level cases, все отказы на `pg_ctl` старте в access/cmd/rodnik/internal/testpostgres, других причин отказа не наблюдалось; rodnik, tree, tree/kinship PASS. Никакие фактические HTTP/DB утверждения этим не доказаны. Статус W1 `in_progress`.

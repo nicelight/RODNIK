@@ -1,0 +1,64 @@
+Original SHA256: be8f221ecb325ba73e0252ab0fc0ace5e5e5846e09f26ae24aae0df0cda1b368 (3616 bytes). Trailing whitespace normalized only; original retained outside Git checkout.
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Running 2 tests using 1 worker
+
+(node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 kinship-path.spec.ts:165:1 › FT-004 W2 RED/GREEN · обычный путь меняет только цвет SVG (5.9s)
+(node:118) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 kinship-path.spec.ts:184:1 › FT-004 W2 RED/GREEN · отдельная пара, направление и выделение для переноса (15.1s)
+
+
+  1) kinship-path.spec.ts:165:1 › FT-004 W2 RED/GREEN · обычный путь меняет только цвет SVG ────────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('path[data-parent="B"][data-child="A"]')
+    Expected: "true"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" with timeout 5000ms
+      - waiting for locator('path[data-parent="B"][data-child="A"]')
+        14 × locator resolved to <path data-child="A" data-parent="B" data-v-0d2d2bce="" stroke-width="1.8" data-role="primary" data-certainty="confirmed" vector-effect="non-scaling-stroke" d="M0 58 C-30.400000000000002 115.75999999999999 30.400000000000002 152.24 0 210"></path>
+           - unexpected value "null"
+
+
+      171 |   await portrait(page, 'C').click()
+      172 |   await expect(panel(page)).toContainText('Бабушка')
+    > 173 |   await expect(page.locator('path[data-parent="B"][data-child="A"]')).toHaveAttribute('data-kinship-path', 'true')
+          |                                                                       ^
+      174 |   const result = await lines(page)
+      175 |   for (const key of Object.keys(baseline)) {
+      176 |     expect(result[key].d).toBe(baseline[key].d)
+        at /workspace/scratch/d1edd49bd904/borey-ft004/frontend/kinship-path.spec.ts:173:71
+
+    Error Context: test-results/kinship-path-FT-004-W2-RED-54f89-путь-меняет-только-цвет-SVG/error-context.md
+
+  2) kinship-path.spec.ts:184:1 › FT-004 W2 RED/GREEN · отдельная пара, направление и выделение для переноса
+
+    Test timeout of 15000ms exceeded.
+
+    Error: locator.click: Test timeout of 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Сравнить двух людей', exact: true })
+
+
+      187 |   await portrait(page, 'C').click({ modifiers: ['Control'] })
+      188 |   expect(await groupIds(page)).toEqual(['C'])
+    > 189 |   await compare(page).click()
+          |                       ^
+      190 |   await portrait(page, 'A').click()
+      191 |   await portrait(page, 'C').click()
+      192 |   await expect(panel(page)).toContainText('Бабушка')
+        at /workspace/scratch/d1edd49bd904/borey-ft004/frontend/kinship-path.spec.ts:189:23
+
+    Error Context: test-results/kinship-path-FT-004-W2-RED-3708a-ие-и-выделение-для-переноса/error-context.md
+
+  2 failed
+    kinship-path.spec.ts:165:1 › FT-004 W2 RED/GREEN · обычный путь меняет только цвет SVG ─────────
+    kinship-path.spec.ts:184:1 › FT-004 W2 RED/GREEN · отдельная пара, направление и выделение для переноса

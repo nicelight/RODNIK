@@ -6,7 +6,8 @@ import { mergeFamily } from './mergeFamily'
 import type { CardInvitations } from '../access/invitationIssues'
 import { readFamily } from './readFamily'
 import { useNameEditor } from './useNameEditor'
-import { useKinshipPath } from './useKinshipPath'
+import { useKinshipPath, type KinshipPair } from './useKinshipPath'
+import { bindTelegramBack } from '../access/telegramBack'
 import RelativeSearch from './RelativeSearch.vue'
 import InviteRelative from './InviteRelative.vue'
 import TreePortrait from './TreePortrait.vue'
@@ -32,6 +33,7 @@ const target = computed(() => family.value?.cards.find(c => c.personId === selec
 const lifetime = new AbortController()
 onBeforeUnmount(() => lifetime.abort())
 const access = ref<'open' | 'checking' | 'unknown'>('open')
+const anchorId = ref<string>()
 // Этот экземпляр живёт до конца сеанса. На экране приглашения снимаем
 // содержимое, включая одноразовые ссылки, но оставляем черновики и записи.
 const invitations = new Map<string, CardInvitations>()
@@ -39,10 +41,98 @@ function changeSession(feedback?: Promise<string>) {
   if (!lifetime.signal.aborted) emit('changed', feedback)
 }
 const visibleTree = computed(() => !props.suspended && access.value === 'open')
-const kinshipPair = computed(() => family.value && selected.value && selected.value !== family.value.personId
-  ? { firstId: family.value.personId, secondId: selected.value } : undefined)
+// Пара сравнения не меняет выбранную карточку и группу перемещения.
+const comparison = ref<Partial<KinshipPair>>()
+const compareEnd = ref<keyof KinshipPair>('firstId')
+const kinshipPair = computed(() => {
+  if (anchorId.value) return undefined
+  if (comparison.value) {
+    const { firstId, secondId } = comparison.value
+    return firstId && secondId && firstId !== secondId ? { firstId, secondId } : undefined
+  }
+  return family.value && selected.value && selected.value !== family.value.personId
+    ? { firstId: family.value.personId, secondId: selected.value } : undefined
+})
 const { state: kinship, retry: retryKinship } =
   useKinshipPath(family, kinshipPair, visibleTree, lifetime.signal, changeSession, verifyAccess)
+const kinshipPath = computed(() => kinship.value.kind === 'ready' && kinship.value.path.kind === 'found'
+  ? kinship.value.path : undefined)
+const highlightedParents = computed(() => new Set(kinshipPath.value?.steps.flatMap(step => step.type === 'parent'
+  ? [step.direction === 'parent' ? step.toId + ':' + step.fromId : step.fromId + ':' + step.toId] : [])))
+const highlightedMarriages = computed(() => new Set(kinshipPath.value?.steps.flatMap(step =>
+  step.type === 'marriage' && step.marriageId ? [step.marriageId] : [])))
+const marriageEndpoints = computed(() => {
+  const byPerson = new Map<string, string[]>()
+  for (const step of kinshipPath.value?.steps ?? []) {
+    if (step.type !== 'marriage' || !step.marriageId) continue
+    for (const id of [step.fromId, step.toId]) {
+      const ids = byPerson.get(id) ?? []
+      ids.push(step.marriageId)
+      byPerson.set(id, ids)
+    }
+  }
+  return byPerson
+})
+const revealKinship = ref(false)
+watch(kinship, () => { revealKinship.value = false }, { flush: 'sync' })
+
+let releaseCompareBack: (() => void) | undefined
+function bindCompareBack() {
+  if (!comparison.value || lifetime.signal.aborted || props.suspended) return
+  releaseCompareBack?.()
+  releaseCompareBack = bindTelegramBack(() => {
+    if (!props.suspended && !document.querySelector('dialog[open]')) finishComparison()
+  })
+}
+function beginComparison() {
+  if (comparison.value) return
+  comparison.value = {}
+  compareEnd.value = 'firstId'
+  history.pushState({ ...history.state, kinshipComparison: true }, '')
+  bindCompareBack()
+}
+function finishComparison(fromBack = false) {
+  if (!comparison.value) return
+  comparison.value = undefined
+  revealKinship.value = false
+  releaseCompareBack?.()
+  releaseCompareBack = undefined
+  if (!fromBack && history.state?.kinshipComparison) history.back()
+}
+function comparePop() {
+  if (!comparison.value) return
+  if (!history.state?.kinshipComparison) finishComparison(true)
+  else if (!history.state?.settings && !props.suspended) void nextTick(bindCompareBack)
+}
+onMounted(() => window.addEventListener('popstate', comparePop))
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', comparePop)
+  releaseCompareBack?.()
+  if (comparison.value && history.state?.kinshipComparison)
+    history.replaceState({ ...history.state, kinshipComparison: false }, '')
+})
+watch(() => props.suspended, hidden => {
+  if (!comparison.value) return
+  if (hidden) { releaseCompareBack?.(); releaseCompareBack = undefined }
+  else bindCompareBack()
+})
+function chooseComparison(id: string) {
+  const current = comparison.value
+  if (!current) return
+  const end = compareEnd.value
+  if (id === current[end === 'firstId' ? 'secondId' : 'firstId']) return
+  comparison.value = { ...current, [end]: id }
+  if (end === 'firstId') compareEnd.value = 'secondId'
+}
+function swapComparison() {
+  if (!comparison.value?.firstId || !comparison.value.secondId) return
+  comparison.value = { firstId: comparison.value.secondId, secondId: comparison.value.firstId }
+}
+function resetComparison() {
+  comparison.value = {}
+  compareEnd.value = 'firstId'
+}
+
 
 const { draft, openingError, changed, conflict, openEditor, saveName, cancelEdit, reconcile } =
   useNameEditor(family, computed(() => visibleTree.value ? target.value : undefined), changeSession, verifyAccess)
@@ -68,7 +158,6 @@ const readError = ref('')
 const additionLocked = computed(() => form.value.pending || !!form.value.before || !!form.value.retryLink ||
   (!family.value && (reading.value || !!readError.value)))
 const additions = new Map<string, Addition>()
-const anchorId = ref<string>()
 const anchor = computed(() => family.value?.cards.find(card => card.personId === anchorId.value))
 const recipient = computed(() => anchor.value?.id ?? target.value?.id)
 watch(recipient, (id, previous) => {
@@ -82,6 +171,11 @@ function resetForm() {
   form.value = emptyForm()
 }
 function chooseResult(card: components['schemas']['FamilyCard']) {
+  if (comparison.value) {
+    chooseComparison(card.personId)
+    void focusPerson(card.personId, false)
+    return
+  }
   // Результат поиска открывает карточку самостоятельно, не продолжая
   // дополнительную ветвь от предыдущего выбранного человека.
   if (!anchor.value) openPrimaryContext(card.personId)
@@ -162,8 +256,25 @@ function unfold(id: string) {
   revealPerson(id)
   choose(id)
 }
+// Слой просмотра пути добавляет только нужные ID, не раскрывает соседей
+// и не меняет сохранённые folded/revealed. Без новых ID возвращаем исходный Set.
+const comparisonOpen = computed<ReadonlySet<string>>(previous => {
+  const base = open.value
+  const endpoints = comparison.value ? [comparison.value.firstId, comparison.value.secondId] : []
+  const ids = endpoints.filter((id): id is string => !!id && !base.has(id))
+  if (!ids.length) return base
+  const next = new Set([...base, ...ids])
+  return previous && next.size === previous.size && [...next].every(id => previous.has(id)) ? previous : next
+})
+const hiddenPath = computed(() => kinshipPath.value?.nodes.some(node => !comparisonOpen.value.has(node.personId)) ?? false)
+const displayOpen = computed<ReadonlySet<string>>(previous => {
+  const base = comparisonOpen.value
+  if (!revealKinship.value || !hiddenPath.value || !kinshipPath.value) return base
+  const next = new Set([...base, ...kinshipPath.value.nodes.map(node => node.personId)])
+  return previous && next.size === previous.size && [...next].every(id => previous.has(id)) ? previous : next
+})
 const visible = computed<ReturnType<typeof visibleFamily> | undefined>(previous =>
-  layout.value && visibleFamily(layout.value, open.value, labelHeights.value, previous))
+  layout.value && visibleFamily(layout.value, displayOpen.value, labelHeights.value, previous))
 const fragment = computed(() => visible.value && reactive(dragScene(visible.value, positions)))
 const nearby = computed(() => {
   const links = layout.value?.neighbors.get(target.value?.personId ?? '') ?? []
@@ -273,7 +384,7 @@ watch(() => layout.value?.center, center => {
 })
 function activate(event: MouseEvent, id: string, central: boolean) {
   if (suppressClick && event.detail) return
-  if (!event.ctrlKey && !picking.value) return choose(id)
+  if (!event.ctrlKey && !picking.value) return comparison.value ? chooseComparison(id) : choose(id)
   if (!central && !layout.value?.center.includes(id) && !group.value.delete(id)) group.value.add(id)
 }
 
@@ -292,7 +403,11 @@ function clearGroup() {
   picking.value = false
 }
 function escape(event: KeyboardEvent) {
-  if (event.key === 'Escape') clearGroup()
+  if (event.key !== 'Escape') return
+  if (picking.value) clearGroup()
+  else if (comparison.value) finishComparison()
+  else if (revealKinship.value) revealKinship.value = false
+  else clearGroup()
 }
 onMounted(() => window.addEventListener('keydown', escape))
 onUnmounted(() => {
@@ -618,6 +733,7 @@ const pair = computed(() => {
 
 function beginLink() {
   if (additionLocked.value) return
+  if (comparison.value) finishComparison()
   opening++
   clearGroup()
   anchorId.value = target.value?.personId
@@ -898,7 +1014,7 @@ watch(() => props.suspended, (hidden, previous) => {
          :style="{ height: fragment.height * scale + 'px', width: fragment.width * scale + width % 2 + 'px' }">
       <svg v-if="onScreen.paths.size" aria-hidden="true" :style="{ top: -fragment.top * scale + 'px' }">
         <g :transform="'scale(' + scale + ')'">
-          <KinshipCurve v-for="path in onScreen.paths" :key="path.childId + ':' + path.parentId" :path="path" />
+          <KinshipCurve v-for="path in onScreen.paths" :key="path.childId + ':' + path.parentId" :path="path" :highlighted="highlightedParents.has(path.parentId + ':' + path.childId)" />
         </g>
       </svg>
       <div class="portraits" :style="{ transform: 'scale(' + scale + ')' }">
@@ -910,6 +1026,8 @@ watch(() => props.suspended, (hidden, previous) => {
                   @pointerdown="startDrag($event, person.card.personId)" @pointermove="trackDrag"
                   @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag"
                   :class="{ 'in-group': !person.central && group.has(person.card.personId) }"
+                  :data-kinship-end="comparison?.firstId === person.card.personId ? 'first' : comparison?.secondId === person.card.personId ? 'second' : undefined"
+                  :data-kinship-marriages="marriageEndpoints.get(person.card.personId)?.join(' ')"
                   :aria-description="!person.central && group.has(person.card.personId) ? t('inGroup') : undefined"
                   @click="activate($event, person.card.personId, person.central)">
             <span aria-hidden="true">{{ initial(person.card.name) || '?' }}</span>
@@ -917,7 +1035,8 @@ watch(() => props.suspended, (hidden, previous) => {
           <small v-if="divorceView.markers.has(person.card.personId)" class="divorce-marker"
                  :data-divorce-marriage-id="divorceView.markers.get(person.card.personId)!.id"
                  :aria-label="t('divorcePair', { pair: marriageName(divorceView.markers.get(person.card.personId)!) })"
-                 :title="marriageName(divorceView.markers.get(person.card.personId)!)">{{ t('divorcedMarker') }}</small>
+                 :title="marriageName(divorceView.markers.get(person.card.personId)!)"
+                 :data-kinship-path="highlightedMarriages.has(divorceView.markers.get(person.card.personId)!.id) ? 'true' : undefined" >{{ t('divorcedMarker') }}</small>
           <h2 v-measure :data-person="person.card.personId">{{ portraitName(person.card) }}</h2>
         </TreePortrait>
       </div>
@@ -942,6 +1061,22 @@ watch(() => props.suspended, (hidden, previous) => {
   </nav>
   <p v-if="target && selected && !anchor && !targetCanExpand" class="branch-context">{{ t('terminalBranchContext') }}</p>
   <p v-else-if="target && selected && !anchor && independentTarget" class="branch-context">{{ t('independentBranchContext') }}</p>
+  <button v-if="owner && !anchor && !comparison" type="button" @click="beginComparison">{{ t('kinshipCompare') }}</button>
+  <section v-if="comparison" class="kinship-comparison" :aria-label="t('kinshipPairTitle')">
+    <strong>{{ t('kinshipPairTitle') }}</strong>
+    <p>{{ t(compareEnd === 'firstId' ? 'kinshipChooseFirst' : 'kinshipChooseSecond') }}</p>
+    <div>
+      <button type="button" :aria-pressed="compareEnd === 'firstId'" @click="compareEnd = 'firstId'">
+        {{ t('kinshipFirst') }}: {{ comparison.firstId ? personName(comparison.firstId) : t('kinshipNotSelected') }}
+      </button>
+      <button type="button" :aria-pressed="compareEnd === 'secondId'" @click="compareEnd = 'secondId'">
+        {{ t('kinshipSecond') }}: {{ comparison.secondId ? personName(comparison.secondId) : t('kinshipNotSelected') }}
+      </button>
+      <button type="button" :disabled="!kinshipPair" @click="swapComparison">{{ t('kinshipSwap') }}</button>
+      <button type="button" @click="resetComparison">{{ t('kinshipResetPair') }}</button>
+      <button type="button" @click="finishComparison()">{{ t('kinshipFinish') }}</button>
+    </div>
+  </section>
   <section v-if="kinshipPair && !anchor && kinship.kind !== 'idle'" class="kinship-explanation" :aria-label="t('kinshipExplanation')" aria-live="polite">
     <strong>{{ t('kinshipExplanation') }}</strong>
     <p v-if="kinship.kind === 'waiting'">{{ t('kinshipWaiting') }}</p>
@@ -955,13 +1090,17 @@ watch(() => props.suspended, (hidden, previous) => {
           {{ kinship.path.nodes.at(-1)?.name || t('unknownName') }} · {{ t(kinship.path.roleCode) }}
         </p>
         <ol>
-          <li v-for="(step, index) in kinship.path.steps" :key="index">
+          <li v-for="(step, index) in kinship.path.steps" :key="index" :data-marriage-id="step.marriageId"
+              :data-kinship-path="step.type === 'marriage' ? 'true' : undefined">
             {{ kinship.path.nodes[index]?.name || t('unknownName') }} →
             {{ t(step.roleCode) }} →
             {{ kinship.path.nodes[index + 1]?.name || t('unknownName') }}
             <small v-if="step.certainty === 'unconfirmed'"> · {{ t('unconfirmedRelation') }}</small>
           </li>
         </ol>
+        <button v-if="hiddenPath" type="button" @click="revealKinship = !revealKinship">
+          {{ t(revealKinship ? 'kinshipRestoreBranches' : 'kinshipShowPath') }}
+        </button>
       </template>
     </template>
   </section>
@@ -1134,6 +1273,13 @@ watch(() => props.suspended, (hidden, previous) => {
 .kinship-explanation p { margin: .38em 0; }
 .kinship-explanation ol { margin: .38em 0; padding-inline-start: 1.6em; }
 .kinship-explanation li { margin-block: .24em; }
+.kinship-comparison { width: min(32em, 92vw); text-align: left; }
+.kinship-comparison div { display: flex; flex-wrap: wrap; gap: .38em; }
+.kinship-comparison button[aria-pressed=true] { border-color: var(--accent); }
+.kinship-explanation li[data-kinship-path=true], .divorce-marker[data-kinship-path=true] { color: var(--accent); }
+article button[data-kinship-end], article button[data-kinship-marriages] { border-color: var(--accent); }
+article button[data-kinship-end=first] span, article button[data-kinship-end=second] span { color: var(--accent); }
+
 
 @font-face {
   font-family: 'IBM Plex Sans';

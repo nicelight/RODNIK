@@ -1,0 +1,7 @@
+Tooling: go version go1.24.4 linux/amd64
+v1.30.0
+initdb (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+Baseline backend diff:
+Command: go -C backend generate ./...
+Exit status: 0
+Backend diff after generation:

@@ -1,0 +1,189 @@
+Original SHA256: ef628aeca344fd7d11436d5c99ff97ba6c9ac54d9e31dd865ed40922905deee4 (8418 bytes). Trailing whitespace normalized only; original retained outside Git checkout.
+
+Command: go -C backend test -count=1 ./...
+ok  	rodnik	0.029s
+--- FAIL: TestCountsFT001AC019 (0.95s)
+    account_counts_test.go:78: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestAccountPalette (0.83s)
+    account_palette_test.go:62: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestAccountPaletteUpgrade (1.01s)
+    account_palette_test.go:100: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestInvitationFeedbackFT002AC013 (0.84s)
+    invitation_feedback_test.go:51: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestListsFT001AC020 (0.74s)
+    list_accounts_test.go:23: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestInvitationIssueJournalFT002AC012 (0.96s)
+    list_invitation_issues_test.go:54: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestHeartbeatFT001AC018 (0.66s)
+    record_heartbeat_test.go:17: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestTelegramSite (0.77s)
+    telegram_sign_in_test.go:136: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+FAIL
+FAIL	rodnik/access	6.773s
+--- FAIL: TestAcceptInvitationFT002 (0.89s)
+    accept_invitation_test.go:303: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestAddParentFT001AC001 (0.82s)
+    add_parent_test.go:105: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestAddRelativeFT001AC014 (1.14s)
+    add_relative_test.go:131: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestAdminFT001AC017 (0.85s)
+    admin_sign_in_test.go:50: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestAdditionalBiologicalParentsFT003AC003 (0.65s)
+    adoption_test.go:285: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestCreateInvitationFT002AC005 (1.58s)
+    --- FAIL: TestCreateInvitationFT002AC005/upgrade=false (0.93s)
+        create_invitation_test.go:120: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+            pg_ctl: could not start server
+            Examine the log output.
+
+    --- FAIL: TestCreateInvitationFT002AC005/upgrade=true (0.65s)
+        create_invitation_test.go:120: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+            pg_ctl: could not start server
+            Examine the log output.
+
+--- FAIL: TestParentFactsFT003AC001 (0.82s)
+    family_relationships_test.go:163: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestUnconfirmedParentDoesNotGrantNameEditFT003 (0.78s)
+    family_relationships_test.go:202: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestFindRelativeFT001AC016 (0.70s)
+    find_relative_test.go:93: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestInvitationIssuesFT002AC011 (1.74s)
+    --- FAIL: TestInvitationIssuesFT002AC011/upgrade=false (0.94s)
+        invitation_issues_test.go:243: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+            pg_ctl: could not start server
+            Examine the log output.
+
+    --- FAIL: TestInvitationIssuesFT002AC011/upgrade=true (0.80s)
+        invitation_issues_test.go:243: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+            pg_ctl: could not start server
+            Examine the log output.
+
+--- FAIL: TestKinshipPathFT004 (0.75s)
+    kinship_path_test.go:123: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestLinkRelativesFT001AC003 (1.00s)
+    link_relatives_test.go:105: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestLocalServer (0.70s)
+    local_server_test.go:66: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestMarriageHistoryFT003AC002 (0.79s)
+    marriages_test.go:272: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestPreviewInvitationFT002AC006 (1.90s)
+    --- FAIL: TestPreviewInvitationFT002AC006/upgrade=false (1.21s)
+        preview_invitation_test.go:141: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+            pg_ctl: could not start server
+            Examine the log output.
+
+    --- FAIL: TestPreviewInvitationFT002AC006/upgrade=true (0.69s)
+        preview_invitation_test.go:141: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+            pg_ctl: could not start server
+            Examine the log output.
+
+--- FAIL: TestRevokeInvitationFT002AC002 (0.76s)
+    revoke_invitation_test.go:148: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestStageFamilies (0.87s)
+    stage_families_test.go:139: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestStageUpgrade (0.70s)
+    stage_families_test.go:204: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestStageSessionRevocation (1.14s)
+    stage_families_test.go:303: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestStage (0.75s)
+    stage_test.go:76: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestStartTreeFT001AC013 (0.76s)
+    start_tree_test.go:63: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+--- FAIL: TestPersonNameFT001AC002 (1.21s)
+    update_person_name_test.go:178: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+
+FAIL
+FAIL	rodnik/cmd/rodnik	21.329s
+?   	rodnik/cmd/testpostgres	[no test files]
+?   	rodnik/internal/localcheck	[no test files]
+--- FAIL: TestIsolation (0.90s)
+    test_cluster_test.go:58: run: pg_ctl: exit status 1: waiting for server to start.... stopped waiting
+        pg_ctl: could not start server
+        Examine the log output.
+FAIL
+FAIL	rodnik/internal/testpostgres	0.909s
+ok  	rodnik/tree	0.006s
+ok  	rodnik/tree/kinship	0.004s
+FAIL
+
+Exit status: 1
