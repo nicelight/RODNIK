@@ -29,6 +29,8 @@ npm --prefix frontend run generate:api
 
 При восстановлении окружения Acer распакуйте [Go для Linux amd64](https://go.dev/dl/) в `~/.local/share/rodnik/toolchain/go`, добавьте ссылку `bin/go` на `../go/bin/go` и положите [sqlc 1.30.0](https://github.com/sqlc-dev/sqlc/releases/tag/v1.30.0) в тот же `bin`. npm устанавливается командой `/usr/bin/npm install --global --prefix "$HOME/.local/share/rodnik/toolchain" npm@10.9.4`. На другой машине используйте свои пути к этим инструментам.
 
+Команде `go generate` нужен доступ к настроенному Go proxy для запроса метаданных закреплённой версии `oapi-codegen`.
+
 - Build command: `npm --prefix frontend run build` и `go -C backend build -o rodnik ./cmd/rodnik`.
 - Start command: для [ручного запуска](../backend/README.md) оставить `go -C backend run ./cmd/testpostgres` открытым и передать напечатанный каталог команде `./backend/rodnik -local-test <каталог>`. При автоматической проверке запуском и очисткой управляет Playwright.
 - Primary entrypoint: `backend/cmd/rodnik/` обслуживает сборку Vue и [HTTP API](contracts/http-api.md#контракт-go-и-vue).
@@ -36,7 +38,7 @@ npm --prefix frontend run generate:api
 - Test command: `go -C backend test -count=1 ./...` и `npm --prefix frontend run test:smoke`. Проверка Playwright сама готовит [изолированный PostgreSQL](testing/postgresql-integration.md#изоляция), применяет миграции, запускает приложение и очищает окружение.
 - Evidence: для приёмки выполнить `npm --prefix frontend run test:smoke` дважды. В каждом прогоне на чистой БД должны совпасть идентификатор и значение до и после перезапуска. [Результаты приёмки](../.protocols/TASK-003-T2-FT-000-W0/verification.md).
 
-Для разовой проверки в отдельной копии создайте свой каталог через `mktemp -d` и настройте его удаление через `trap` при выходе. Если в нём запущен PostgreSQL, дождитесь его остановки перед удалением. Сохраните команду, результат и существенные замеры в протоколе, затем удалите скриншоты и сырые трассировки Playwright.
+Для разовой проверки в отдельной копии создайте свой каталог через `mktemp -d` и настройте его удаление через `trap` при выходе. Направьте временные файлы Playwright в этот каталог через `TMPDIR`, а результаты через `--output`. Если в нём запущен PostgreSQL, дождитесь его остановки перед удалением. Сохраните команду, результат и существенные замеры в протоколе, затем удалите скриншоты и сырые трассировки Playwright.
 
 ## Локальный режим
 
