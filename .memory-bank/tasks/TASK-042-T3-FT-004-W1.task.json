@@ -88,5 +88,7 @@
       "required": true
     }
   ],
-  "verify": []
+  "verify": [
+    "VERDICT: PASS — 2027-01-02, W1. Изолированный PostgreSQL и HTTP RED/GREEN, доступ, путь, UI и замеры подтверждены. .protocols/TASK-042-T3-FT-004-W1/verification.md и .protocols/TASK-042-T3-FT-004-W1/progress.md#локальная-проверка-w1"
+  ]
 }

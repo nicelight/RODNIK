@@ -70,5 +70,7 @@
       "required": true
     }
   ],
-  "verify": []
+  "verify": [
+    "VERDICT: PASS — FT-004-AC-001, пользовательская часть W2 на 5396314. Сборка прошла, Vitest 26/26, Playwright 28/28 и 54/54, включая group-drag с Go и PostgreSQL. На физическом телефоне четыре выбора без изменения геометрии SVG. Решение о закрытии после TASK-042. .protocols/TASK-043-T2-FT-004-W2/verification.md · .protocols/TASK-043-T2-FT-004-W2/progress.md · .tasks/TASK-043-T2-FT-004-W2/mobile/README.md"
+  ]
 }

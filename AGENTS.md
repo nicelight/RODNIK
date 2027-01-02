@@ -13,6 +13,10 @@ Preserve explicit project rules and operator decisions.
 
 Не занимайся провайдерами и юридическими вопросами без явной просьбы оператора.
 
+По умолчанию ведём разработку в общей ветке `main`. Это относится и к
+поручениям облачным агентам. Отдельные ветки используем только при
+одновременном запуске независимых потоков разработки.
+
 Stop affected work for any material architecture choice without a concrete
 accepted answer, even under broad autonomy. When the answer is settled, an
 authorized writer can update the owning spec directly during implementation.

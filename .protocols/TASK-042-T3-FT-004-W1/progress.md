@@ -58,3 +58,28 @@ LOG: database system is shut down
 ## Финальный полный Go gate после W2
 
 [go generate](../../.tasks/TASK-042-T3-FT-004-W1/backend/final-go-generate.log) `go -C backend generate ./...` EXIT=0; исходники byte-identical, Go1.24.4/sqlc1.30.0/PostgreSQL17.12. [Полный go test](../../.tasks/TASK-042-T3-FT-004-W1/backend/final-go-test.log) `go -C backend test -count=1 ./...` EXIT=1: 31 top-level cases, все отказы на `pg_ctl` старте в access/cmd/rodnik/internal/testpostgres, других причин отказа не наблюдалось; rodnik, tree, tree/kinship PASS. Никакие фактические HTTP/DB утверждения этим не доказаны. Статус W1 `in_progress`.
+
+## Локальная проверка W1
+
+2027-01-02. Go 1.27.4 и PostgreSQL 18, синтетические данные. Код backend и frontend совпадает на `5396314` и `9df8373`. Каждый кластер создан через `testpostgres.WithCluster`, проверка `TestIsolation` прошла. Отдельный каталог 0700, Unix-сокет, peer/reject, без TCP, проверка `data_directory` до миграций, штатная остановка и очистка.
+
+**FT-004-AC-001.** Для сравнения после реализации выгружен `git archive e2b88fe backend` во временный каталог и добавлена только [та же фикстура](../../backend/cmd/rodnik/kinship_path_test.go). Команда `go -C backend test -count=1 ./cmd/rodnik -run '^TestKinshipPathFT004$' -v` в исходном экспорте после миграции до версии 15 дала 404 вместо 200 на Али → Марьям. В текущей версии прошли все 13 запросов.
+
+- Ожидаемый и фактический путь совпали. Али → отец → Марьям за два шага `parent`, роль `grandmother`, второй шаг `unconfirmed`. Обратно два шага `child`, роль `grandson`, первый шаг `unconfirmed`. Прямой дополнительный биологический родитель доступен, путь через него к другому ребёнку отсутствует. Повторный брак выбрал действующую супругу, расторгнутый дал `formerWife`.
+- Семь 200, без чужих имён и ID. Дважды получено `{"kind":"unknown","nodes":[],"steps":[]}`. Чужое дерево и каждый чужой конец по отдельности дали три пустых 403. Без сеанса пустой 401, для одинаковых и неполных ID два 400.
+- `go -C backend test -count=1 -json ./...` прошёл. 57 тестов верхнего уровня, всего 80 с подтестами, без пропусков. Все 31 имени из [облачных отказов](../../.tasks/TASK-042-T3-FT-004-W1/backend/final-go-test.log) сопоставлены с локальными PASS. Покрыты также циклы и неизвестный пол.
+- [Измерения](../../.tasks/TASK-042-T3-FT-004-W1/local-measure/README.md) для 1 000 / 10 000 / 100 000 человек дали 2 359 / 23 624 / 236 261 строку графа. Медианы времени HTTP-обработчика 3,74 / 33,74 / 315,84 мс. Время чтения и выделенная память BFS приведены отдельно в таблице по ссылке.
+
+Дополнительная проверка AC-001 на изолированной БД прошла. В обоих направлениях путь проходит через `x`, с предположительным шагом в зеркальных позициях. Роли `sister` и нейтральная `sibling`. После удаления связи `x → c` получен путь через `y` в два шага. Участники разных семей получают 200 для своей пары и пустой 403 для другой. Команда для повтора из корня репозитория приведена ниже.
+
+```bash
+(
+  set -eu
+  overlay=$(mktemp)
+  trap 'rm -f "$overlay"' EXIT
+  printf '{"Replace":{"cmd/rodnik/ft004_compare_test.go":"%s/.tasks/TASK-042-T3-FT-004-W1/ft004_compare_test.go"}}\n' "$PWD" > "$overlay"
+  go -C backend test -count=1 -overlay="$overlay" -run '^TestIndependentFT004Pair$' -v ./cmd/rodnik
+)
+```
+
+**FT-004-AC-002.** В изолированном экспорте `9df8373` с backend, frontend и docs/design повторены `go -C backend generate ./...` и `npm --prefix frontend run generate:api`. Отслеживаемые файлы backend и типы API совпали побайтно. `npm --prefix frontend run build:stage` прошла. Из frontend запущены `npx vitest run src/tree` (26/26) и `npx playwright test kinship-path.spec.ts frontend-state.spec.ts --reporter=list --workers=2` (54/54 за 22,7 с, включая 11 проверок W1). Chromium 151.0.7922.34, 1280 × 720, `https://family.test`, тестовые HTTP-ответы. Исходный [RED](../../.tasks/TASK-042-T3-FT-004-W1/frontend/red.md) восполнен наблюдаемым объяснением «Бабушка» с одной пометкой «Не подтверждено». При выборе Зары видна нехватка сведений без роли. Поздние 200/401/403/503 это состояние не изменили. Проверены сетевой отказ с повтором, закрытие при текущем 401, скрытие при 403 и возврат из приглашения с тем же и изменившимся участником.
