@@ -108,7 +108,7 @@ func TestAcceptInvitationFT002(t *testing.T) {
 			var got string
 			if e := db.QueryRow(`SELECT jsonb_build_object(
              'cards',(SELECT jsonb_agg(to_jsonb(cards) ORDER BY id) FROM cards WHERE tree_id IN ('f','away')),
-             'history',(SELECT jsonb_agg(to_jsonb(h) ORDER BY h.card_id,h.revision) FROM card_name_history h JOIN cards c ON c.id=h.card_id WHERE c.tree_id IN ('f','away')),
+             'history',(SELECT jsonb_agg(to_jsonb(h) ORDER BY h.card_id,h.revision,h.field_id) FROM card_change_history h JOIN cards c ON c.id=h.card_id WHERE c.tree_id IN ('f','away')),
              'links',(SELECT jsonb_agg(to_jsonb(parent_links) ORDER BY tree_id,parent_id,child_id) FROM parent_links WHERE tree_id IN ('f','away')),
              'marriages',(SELECT jsonb_agg(to_jsonb(marriages) ORDER BY id) FROM marriages WHERE tree_id IN ('f','away'))
             )::text`).Scan(&got); e != nil {
@@ -247,11 +247,11 @@ func TestAcceptInvitationFT002(t *testing.T) {
 		v = issue("target7")
 		mustStatus(preview("recv11", v), 200)
 		today := time.Now().UTC().Truncate(24 * time.Hour)
-		exec("UPDATE cards SET birth_date=$1 WHERE id='target7'", today.AddDate(-14, 0, 1))
+		exec("UPDATE cards SET birth_date=jsonb_build_object('precision','day','value',to_char($1::date,'YYYY-MM-DD')) WHERE id='target7'", today.AddDate(-14, 0, 1))
 		mustStatus(accept("recv11", v), 403)
 		state(v, "active")
 		membership(11, "", "")
-		exec("UPDATE cards SET birth_date=$1 WHERE id='target7'", today.AddDate(-14, 0, 0))
+		exec("UPDATE cards SET birth_date=jsonb_build_object('precision','day','value',to_char($1::date,'YYYY-MM-DD')) WHERE id='target7'", today.AddDate(-14, 0, 0))
 		mustStatus(accept("recv11", v), 200)
 		membership(11, "f", "target7")
 

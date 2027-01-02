@@ -7,11 +7,12 @@ package tree
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 )
 
 const matchingCards = `-- name: MatchingCards :many
-SELECT c.id, c.person_id, c.name, to_json(c.variants) AS variants, c.revision
+SELECT c.id, c.person_id, c.name, to_json(c.variants) AS variants, c.revision, c.portrait_manual,c.portrait_material_id,c.thumbnail_key
 FROM cards c
 WHERE c.tree_id = $1 AND EXISTS (
     SELECT 1 FROM unnest(array_prepend(c.name, c.variants)) AS names(spelling)
@@ -26,11 +27,14 @@ type MatchingCardsParams struct {
 }
 
 type MatchingCardsRow struct {
-	ID       string
-	PersonID string
-	Name     string
-	Variants json.RawMessage
-	Revision int32
+	ID                 string
+	PersonID           string
+	Name               string
+	Variants           json.RawMessage
+	Revision           int32
+	PortraitManual     bool
+	PortraitMaterialID sql.NullString
+	ThumbnailKey       sql.NullString
 }
 
 func (q *Queries) MatchingCards(ctx context.Context, arg MatchingCardsParams) ([]MatchingCardsRow, error) {
@@ -48,6 +52,9 @@ func (q *Queries) MatchingCards(ctx context.Context, arg MatchingCardsParams) ([
 			&i.Name,
 			&i.Variants,
 			&i.Revision,
+			&i.PortraitManual,
+			&i.PortraitMaterialID,
+			&i.ThumbnailKey,
 		); err != nil {
 			return nil, err
 		}

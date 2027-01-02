@@ -71,7 +71,7 @@ func (s Service) PreviewInvitation(ctx context.Context, key string, input Previe
 		result.InviterRole = &a
 		result.RecipientRole = &b
 	}
-	if sender.ThumbnailKey.Valid {
+	if sender.PortraitManual && sender.ThumbnailKey.Valid {
 		if s.thumbnailSigner == nil {
 			return InvitationPreview{}, errors.New("thumbnail signer unavailable")
 		}

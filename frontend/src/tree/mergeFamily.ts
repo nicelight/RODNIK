@@ -2,6 +2,23 @@ import type { components } from '../record-api'
 
 type Family = NonNullable<components['schemas']['FamilyTree']>
 type Facts = Partial<Pick<Family, 'cards' | 'links' | 'marriages'>>
+type Card = Family['cards'][number]
+
+// URLs are short-lived S3 descriptors, not durable card facts.
+// SigV4 dates have a fixed UTC lexicographic format.
+function signedAt(url: string) {
+  try { const stamp = new URL(url).searchParams.get('X-Amz-Date')
+    return stamp && /^\d{8}T\d{6}Z$/.test(stamp) ? stamp : undefined
+  } catch { return undefined }
+}
+function refreshPortrait(current: Card, incoming: Card) {
+  const old=current.portrait, next=incoming.portrait
+  if (old?.state !== 'manual' || next?.state !== 'manual' || old.materialId !== next.materialId ||
+      current.personId !== incoming.personId || !next.thumbnailUrl || old.thumbnailUrl === next.thumbnailUrl) return
+  const previous=old.thumbnailUrl && signedAt(old.thumbnailUrl), fresh=signedAt(next.thumbnailUrl)
+  if (previous && (!fresh || fresh < previous)) return
+  current.portrait={...old,thumbnailUrl:next.thumbnailUrl}
+}
 
 // В открытом дереве V1 карточки и связи только добавляются. Поздний снимок
 // может дополнить граф, но не отменить подтверждённую правку или развод.
@@ -17,6 +34,8 @@ export function mergeFamily(tree: Family, { cards, links, marriages }: Facts) {
       if (!current || current.revision < card.revision) {
         known.set(card.id, card)
         changed = true
+      } else {
+        refreshPortrait(current,card)
       }
     }
     if (changed) tree.cards = [...known.values()]

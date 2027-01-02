@@ -41,7 +41,9 @@ func runStage(migrate bool) error {
 	if migrate {
 		return migrateStage(db, "backend/migrations")
 	}
-	handler, err := initializeStage(db, "frontend/dist-stage", os.Getenv("STAGE_LOGINS"), os.Getenv("STAGE_PASSWORD"))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	handler, err := initializeStageWorker(db, "frontend/dist-stage", os.Getenv("STAGE_LOGINS"), os.Getenv("STAGE_PASSWORD"), ctx)
 	if err != nil {
 		return err
 	}
@@ -58,6 +60,10 @@ func migrateStage(db *sql.DB, dir string) error {
 }
 
 func initializeStage(db *sql.DB, static, logins, password string) (*http.ServeMux, error) {
+	return initializeStageWorker(db, static, logins, password, nil)
+}
+
+func initializeStageWorker(db *sql.DB, static, logins, password string, worker context.Context) (*http.ServeMux, error) {
 	service := access.NewService(db, os.Getenv("TELEGRAM_CLIENT_ID"), os.Getenv("ADMIN_LOGIN"), os.Getenv("ADMIN_PASSWORD"))
 	if logins != "" || password != "" {
 		if err := service.ConfigureStage(logins, password); err != nil {
@@ -71,17 +77,20 @@ func initializeStage(db *sql.DB, static, logins, password string) (*http.ServeMu
 	}
 	mux := http.NewServeMux()
 	access.Register(mux, service)
-	var signer tree.ThumbnailSigner
+	var storage tree.ProfilePhotoStorage
 	endpoint, region, bucket := os.Getenv("S3_ENDPOINT"), os.Getenv("S3_REGION"), os.Getenv("S3_BUCKET")
 	keyID, secret := os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY")
 	if endpoint != "" || region != "" || bucket != "" || keyID != "" || secret != "" {
 		var err error
-		signer, err = tree.NewS3ThumbnailSigner(endpoint, region, bucket, keyID, secret)
+		storage, err = tree.NewS3ProfilePhotoStorage(endpoint, region, bucket, keyID, secret)
 		if err != nil {
 			return nil, err
 		}
 	}
-	tree.RegisterWithThumbnailSigner(mux, db, service, signer)
+	photos := tree.RegisterWithProfilePhotos(mux, db, service, storage)
+	if worker != nil {
+		go photos.Run(worker)
+	}
 	files := http.FileServer(http.Dir(static))
 	mux.Handle("GET /{$}", files)
 	serveIndex := func(w http.ResponseWriter, r *http.Request) {

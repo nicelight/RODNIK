@@ -291,7 +291,7 @@ func TestStageSessionRevocation(t *testing.T) {
 			fresh := login(path, names[0], password)
 			treeRequest(t, h, fresh, "GET", "/api/access/session", "", 204)
 			var intact bool
-			if err := db.QueryRow(`SELECT name='Лола' AND revision=2 AND (SELECT count(*) FROM card_name_history)=1
+			if err := db.QueryRow(`SELECT name='Лола' AND revision=2 AND (SELECT count(*) FROM card_change_history)=1
  AND NOT EXISTS(SELECT FROM accounts WHERE stage_key IS NOT NULL AND last_heartbeat_at IS NOT NULL)
  FROM cards WHERE id=$1`, card).Scan(&intact); err != nil || !intact {
 				t.Fatal("unexpected card, history or heartbeat change", err)

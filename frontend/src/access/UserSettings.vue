@@ -178,6 +178,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .gear, .close { width: 44px; padding: 0; color: var(--accent) }
 .gear {
   position: absolute;
+  z-index: 21;
   top: max(6px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
   border-color: var(--accent-border);

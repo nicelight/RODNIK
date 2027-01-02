@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"time"
 )
 
 // Lock the receiving account before the invitation. The same account lock
@@ -41,14 +40,10 @@ func (s *Service) PrepareInvitationAcceptance(ctx context.Context, tx *sql.Tx, k
 	return target, err
 }
 
-func invitationAgeAllowed(birthDate sql.NullTime, now time.Time) bool {
-	return !birthDate.Valid || !now.Before(birthDate.Time.AddDate(14, 0, 0))
-}
-
 // The Tree owns and holds the card lock. A competing token for the same
 // person cannot pass the occupancy check until the first transaction ends.
 // All access writes are part of the transaction owned by Tree.
-func (s *Service) AcceptInvitation(ctx context.Context, tx *sql.Tx, key, token, treeID, cardID, personID string, birthDate sql.NullTime) error {
+func (s *Service) AcceptInvitation(ctx context.Context, tx *sql.Tx, key, token, treeID, cardID, personID string, birthDate []byte) error {
 	account, target, err := s.lockInvitationAcceptance(ctx, tx, key, token)
 	if err != nil {
 		return err
@@ -56,7 +51,11 @@ func (s *Service) AcceptInvitation(ctx context.Context, tx *sql.Tx, key, token, 
 	if target.TreeID != treeID || target.CardID != cardID || target.PersonID != personID {
 		return ErrTreeAccess
 	}
-	if !invitationAgeAllowed(birthDate, s.now()) {
+	minor, err := knownChild(birthDate, s.now())
+	if err != nil {
+		return err
+	}
+	if minor {
 		return invitationDenial{"age_restricted"}
 	}
 	q := New(tx)

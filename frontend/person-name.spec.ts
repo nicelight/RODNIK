@@ -49,6 +49,9 @@ test('FT-001-AC-002 · Уточнение имени и сохранение в�
         const sql = (query: string) => execFileSync('psql', ['-XAt', '-v', 'ON_ERROR_STOP=1', '-h', directory, '-p', '5432', '-d', 'postgres', '-c', query], { encoding: 'utf8' }).trim()
         expect(sql('SHOW data_directory')).toBe(directory + '/data')
         await button('Уточнить имя').click()
+        const panel = page.getByRole('region',{name:'Карточка человека'})
+        const close = async()=>{await panel.getByRole('button',{name:'Закрыть',exact:true}).click();await expect(panel).toHaveCount(0)}
+        const openProfile = async()=>{await button('Карточка').click();await expect(panel).toBeVisible()}
         const field = page.getByLabel('Имя в карточке')
         const save = async (value: string, status: number) => {
           await field.fill(value)
@@ -57,10 +60,11 @@ test('FT-001-AC-002 · Уточнение имени и сохранение в�
           const patch = await response
           expect(patch.status()).toBe(status)
           expect(patch.url()).toBe(address + '/api/tree/cards/' + middle.id)
-          expect(patch.request().postDataJSON()).toEqual({ revision: status === 200 ? 1 : 2, name: value })
+          expect(patch.request().postDataJSON()).toEqual({ revision: status === 200 ? 1 : 2, name: value, treeId: before.treeId, viewerPersonId: before.personId })
           if (status === 403) expect(await patch.json()).toEqual({ code: 'approval_required' })
         }
         await save('Саид', 200)
+        await close()
         await button('Саид').click()
         middle.name = 'Саид'
         middle.revision++
@@ -74,16 +78,18 @@ test('FT-001-AC-002 · Уточнение имени и сохранение в�
           await expect(field).toHaveValue('Саидҷон')
           await expect(page.getByRole('alert')).toContainText('Нужно одобрение. Запрос не отправлен')
           expect(await read()).toEqual(before)
-          expect(sql('SELECT count(*) FROM card_name_history')).toBe('1')
+          expect(sql('SELECT count(DISTINCT (card_id,revision)) FROM card_change_history')).toBe('1')
           await page.screenshot({ path: info.outputPath('approval.png'), fullPage: true })
         } finally {
           sql(`DELETE FROM tree_bindings WHERE account_id=(SELECT id FROM accounts WHERE telegram_id=81111);
                DELETE FROM tree_memberships WHERE account_id=(SELECT id FROM accounts WHERE telegram_id=81111);
                DELETE FROM accounts WHERE telegram_id=81111`)
         }
+        await close()
         await button('Лола').click()
         const refreshed = page.waitForResponse(r => r.url().includes('/api/tree?treeId='))
         await button('Саид').click()
+        await openProfile()
         await refreshed
         await expect(field).toHaveValue('Саидҷон')
         const concurrent = await context.request.patch(address + '/api/tree/cards/' + middle.id, {
@@ -97,13 +103,15 @@ test('FT-001-AC-002 · Уточнение имени и сохранение в�
         await field.fill('Саид')
         await expect(field).toHaveValue('Саидбек')
         await expect(button('Сохранить имя')).toHaveCount(0)
-        expect(sql('SELECT count(*) FROM card_name_history')).toBe('2')
+        expect(sql('SELECT count(DISTINCT (card_id,revision)) FROM card_change_history')).toBe('2')
+        await close()
         await button('Лола').click()
         const changed = await context.request.patch(address + '/api/tree/cards/' + middle.id, {
           headers: { 'X-Rodnik': '1' }, data: { revision: 3, variants: ['Saidbek'] },
         })
         expect(changed.status()).toBe(200)
         await button('Саидбек').click()
+        await openProfile()
         const variants = page.getByLabel(/Каждый вариант/)
         await expect(variants).toHaveValue('Saidbek')
         await variants.fill('Saidbek\nСаидҷон')
@@ -112,15 +120,15 @@ test('FT-001-AC-002 · Уточнение имени и сохранение в�
         await expect(button('Сохранить имя')).toHaveCount(0)
         await variants.fill('  \nSaidbek\n  ')
         await expect(button('Сохранить имя')).toHaveCount(0)
-        expect(sql('SELECT count(*) FROM card_name_history')).toBe('3')
+        expect(sql('SELECT count(DISTINCT (card_id,revision)) FROM card_change_history')).toBe('3')
         await field.fill('Саид')
         const saved = page.waitForResponse(r => r.request().method() === 'PATCH')
         await button('Сохранить имя').click()
         const response = await saved
-        expect(response.request().postDataJSON()).toEqual({ revision: 4, name: 'Саид' })
+        expect(response.request().postDataJSON()).toEqual({ revision: 4, name: 'Саид', treeId: before.treeId, viewerPersonId: before.personId })
         expect(response.status()).toBe(200)
         await expect(button('Саид')).toBeVisible()
-        expect(sql('SELECT count(*) FROM card_name_history')).toBe('4')
+        expect(sql('SELECT count(DISTINCT (card_id,revision)) FROM card_change_history')).toBe('4')
         expect((await read()).cards.find(c => c.id === middle.id)).toMatchObject({
           variants: ['Saidbek'], name: 'Саид', revision: 5,
         })

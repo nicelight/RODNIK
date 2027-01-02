@@ -7,11 +7,11 @@ package tree
 
 import (
 	"context"
-	"database/sql"
+	"encoding/json"
 )
 
 const lockInvitationCardFacts = `-- name: LockInvitationCardFacts :one
-SELECT person_id,birth_date FROM cards
+SELECT person_id,coalesce(birth_date, 'null'::jsonb)::jsonb AS birth_date FROM cards
 WHERE tree_id=$1 AND id=$2 FOR UPDATE
 `
 
@@ -22,7 +22,7 @@ type LockInvitationCardFactsParams struct {
 
 type LockInvitationCardFactsRow struct {
 	PersonID  string
-	BirthDate sql.NullTime
+	BirthDate json.RawMessage
 }
 
 func (q *Queries) LockInvitationCardFacts(ctx context.Context, arg LockInvitationCardFactsParams) (LockInvitationCardFactsRow, error) {

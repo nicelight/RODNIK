@@ -11,7 +11,7 @@ var ErrApprovalRequired = errors.New("approval required")
 
 type CardFacts struct {
 	PersonID             string
-	BirthDate            sql.NullTime
+	BirthDate            []byte
 	Parents, OlderOnSide map[string]bool
 }
 
@@ -44,7 +44,11 @@ func (s *Service) CheckNameEdit(ctx context.Context, tx *sql.Tx, author Particip
 			needsApproval = true
 		}
 	}
-	if card.BirthDate.Valid && now.Before(card.BirthDate.Time.AddDate(14, 0, 0)) && registeredParent {
+	minor, err := knownChild(card.BirthDate, now)
+	if err != nil {
+		return err
+	}
+	if minor && registeredParent {
 		if card.Parents[author.PersonID] {
 			return nil
 		}

@@ -508,13 +508,157 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["readPersonProfile"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch: operations["updatePersonName"];
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/private-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPrivatePhotos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/private-photos/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startPrivatePhotoUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/private-photos/uploads/{uploadId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmPrivatePhotoUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/private-photos/{materialId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readPrivatePhotoOriginal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/portrait/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startPortraitUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/portrait/uploads/{uploadId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmPortraitUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/portrait": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readPortrait"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/portrait/original": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readPortraitOriginal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/cards/{cardId}/portrait/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["clearPortrait"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -619,6 +763,84 @@ export interface components {
             variants: string[];
             /** Format: int32 */
             revision: number;
+            portrait?: components["schemas"]["CardPortrait"];
+        };
+        CardPortrait: {
+            /** @enum {string} */
+            state: "manual" | "cleared";
+            materialId?: string;
+            thumbnailUrl?: string;
+        };
+        PersonProfile: {
+            card: components["schemas"]["FamilyCard"];
+            /** @enum {string} */
+            gender?: "female" | "male";
+            firstName?: string;
+            middleName?: string;
+            lastName?: string;
+            nickname?: string;
+            maidenName?: string;
+            birthPlace?: string;
+            deathPlace?: string;
+            biography?: string;
+            birthDate?: components["schemas"]["ProfileDate"];
+            deathDate?: components["schemas"]["ProfileDate"];
+            education?: components["schemas"]["ProfileEntry"][];
+            work?: components["schemas"]["ProfileEntry"][];
+            residence?: components["schemas"]["ProfileEntry"][];
+            interests?: components["schemas"]["ProfileEntry"][];
+            socialLinks?: components["schemas"]["ProfileEntry"][];
+        };
+        /** @description Только поля соответствующего раздела */
+        ProfileEntry: {
+            id: string;
+            institution?: string;
+            specialty?: string;
+            organization?: string;
+            position?: string;
+            country?: string;
+            city?: string;
+            village?: string;
+            name?: string;
+            url?: string;
+            startDate?: components["schemas"]["ProfileDate"];
+            endDate?: components["schemas"]["ProfileDate"];
+        };
+        /** @description При добавлении id не передаётся; при изменении обязателен. Пропуск сохраняет поле, null очищает. */
+        ProfileEntryChange: {
+            id?: string;
+            institution?: string | null;
+            specialty?: string | null;
+            organization?: string | null;
+            position?: string | null;
+            country?: string | null;
+            city?: string | null;
+            village?: string | null;
+            name?: string | null;
+            url?: string | null;
+            startDate?: components["schemas"]["ProfileDate"] | null;
+            endDate?: components["schemas"]["ProfileDate"] | null;
+        };
+        ProfileEntryOperations: {
+            add?: components["schemas"]["ProfileEntryChange"][];
+            update?: components["schemas"]["ProfileEntryChange"][];
+            remove?: string[];
+            /** @description Полная перестановка оставшихся и добавляемых записей. Если отсутствует, новые записи добавляются в конец. */
+            order?: components["schemas"]["ProfileEntryPosition"][];
+        };
+        /** @description Ровно одно из id существующей записи или added (индекс новой записи в add с нуля) */
+        ProfileEntryPosition: {
+            id?: string;
+            /** Format: int32 */
+            added?: number;
+        };
+        ProfileDate: {
+            /** @enum {string} */
+            precision: "day" | "month" | "year" | "approximateYear" | "range";
+            /** @description YYYY-MM-DD для дня; YYYY-MM для месяца; YYYY для года/около; начало диапазона любой из этих точностей */
+            value: string;
+            /** @description Конец диапазона (YYYY-MM-DD */
+            end?: string;
         };
         ParentLink: {
             parentId: string;
@@ -2573,6 +2795,59 @@ export interface operations {
             };
         };
     };
+    readPersonProfile: {
+        parameters: {
+            query: {
+                treeId: string;
+                viewerPersonId: string;
+            };
+            header?: never;
+            path: {
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Доступная карточка человека */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonProfile"];
+                };
+            };
+            /** @description Проверьте адрес */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Доступ запрещён */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось прочитать карточку */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     updatePersonName: {
         parameters: {
             query?: never;
@@ -2589,8 +2864,29 @@ export interface operations {
                 "application/json": {
                     /** Format: int32 */
                     revision: number;
+                    /** @description Обязателен для нового клиента вместе с viewerPersonId */
+                    treeId?: string;
+                    /** @description Ожидаемый участник текущего сеанса */
+                    viewerPersonId?: string;
                     name?: string;
                     variants?: string[];
+                    /** @enum {string|null} */
+                    gender?: "female" | "male" | null;
+                    firstName?: string | null;
+                    middleName?: string | null;
+                    lastName?: string | null;
+                    nickname?: string | null;
+                    maidenName?: string | null;
+                    birthPlace?: string | null;
+                    deathPlace?: string | null;
+                    biography?: string | null;
+                    birthDate?: components["schemas"]["ProfileDate"] | null;
+                    deathDate?: components["schemas"]["ProfileDate"] | null;
+                    education?: components["schemas"]["ProfileEntryOperations"];
+                    work?: components["schemas"]["ProfileEntryOperations"];
+                    residence?: components["schemas"]["ProfileEntryOperations"];
+                    interests?: components["schemas"]["ProfileEntryOperations"];
+                    socialLinks?: components["schemas"]["ProfileEntryOperations"];
                 };
             };
         };
@@ -2604,10 +2900,12 @@ export interface operations {
                     "application/json": {
                         /** Format: int32 */
                         revision: number;
+                        card?: components["schemas"]["FamilyCard"];
+                        profile?: components["schemas"]["PersonProfile"];
                     };
                 };
             };
-            /** @description Проверьте имя */
+            /** @description Проверьте поля карточки и исходную ревизию */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -2641,6 +2939,640 @@ export interface operations {
                 content?: never;
             };
             /** @description Не удалось подтвердить сохранение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPrivatePhotos: {
+        parameters: {
+            query: {
+                treeId: string;
+                viewerPersonId: string;
+            };
+            header?: never;
+            path: {
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Только собственные скрытые фото, закрытые ссылки на миниатюры */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        photos: {
+                            id: string;
+                            thumbnailUrl: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_invalid";
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось прочитать фото */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startPrivatePhotoUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path: {
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    viewerPersonId: string;
+                    uploadId: string;
+                    /** Format: int64 */
+                    size: number;
+                    sha256: string;
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/gif";
+                };
+            };
+        };
+        responses: {
+            /** @description Подписанная отправка тех же байтов или ранее сохранённый материал */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        uploadId: string;
+                        uploadUrl?: string;
+                        headers?: {
+                            [key: string]: string;
+                        };
+                        materialId?: string;
+                    };
+                };
+            };
+            /** @description Неверные параметры файла */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_invalid";
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Отправка ожидает подтверждения или параметры не совпали */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_pending" | "photo_conflict";
+                    };
+                };
+            };
+            /** @description Не удалось выдать разрешение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmPrivatePhotoUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path: {
+                cardId: string;
+                uploadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    viewerPersonId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Сохранённый материал, без повторного применения */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        materialId: string;
+                    };
+                };
+            };
+            /** @description Оригинал не соответствует отправке */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_invalid";
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Отправка ещё не завершена или отменена */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_pending" | "photo_conflict";
+                    };
+                };
+            };
+            /** @description Не удалось подтвердить отправку */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readPrivatePhotoOriginal: {
+        parameters: {
+            query: {
+                treeId: string;
+                viewerPersonId: string;
+            };
+            header?: never;
+            path: {
+                cardId: string;
+                materialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Пятиминутная ссылка на один оригинал */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                    };
+                };
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_invalid";
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось выдать ссылку */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startPortraitUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path: {
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    viewerPersonId: string;
+                    uploadId: string;
+                    /** Format: int32 */
+                    revision: number;
+                    /** Format: int64 */
+                    size: number;
+                    sha256: string;
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/gif";
+                };
+            };
+        };
+        responses: {
+            /** @description Подписанная отправка тех же байтов или ранее сохранённый материал */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        uploadId: string;
+                        uploadUrl?: string;
+                        headers?: {
+                            [key: string]: string;
+                        };
+                        materialId?: string;
+                        /** Format: int32 */
+                        appliedRevision?: number;
+                        card?: components["schemas"]["FamilyCard"];
+                    };
+                };
+            };
+            /** @description Неверные параметры файла */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_invalid";
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Отправка ожидает подтверждения или параметры не совпали */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_pending" | "photo_conflict";
+                    };
+                };
+            };
+            /** @description Не удалось выдать разрешение */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmPortraitUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path: {
+                cardId: string;
+                uploadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    viewerPersonId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Сохранённый материал, без повторного применения */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        materialId: string;
+                        /** Format: int32 */
+                        appliedRevision: number;
+                        card: components["schemas"]["FamilyCard"];
+                    };
+                };
+            };
+            /** @description Оригинал не соответствует отправке */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_invalid";
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Отправка ещё не завершена или отменена */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_pending" | "photo_conflict";
+                    };
+                };
+            };
+            /** @description Не удалось подтвердить отправку */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readPortrait: {
+        parameters: {
+            query: {
+                treeId: string;
+                viewerPersonId: string;
+            };
+            header?: never;
+            path: {
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Текущий ручной выбор и ревизия карточки */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: int32 */
+                        revision: number;
+                        portrait?: components["schemas"]["CardPortrait"];
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось прочитать портрет */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readPortraitOriginal: {
+        parameters: {
+            query: {
+                treeId: string;
+                viewerPersonId: string;
+            };
+            header?: never;
+            path: {
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Одно разрешение чтения текущего оригинала */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа или нет подтверждённого текущего оригинала */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось выдать ссылку */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    clearPortrait: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Rodnik": components["parameters"]["Rodnik"];
+            };
+            path: {
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    treeId: string;
+                    viewerPersonId: string;
+                    /** Format: int32 */
+                    revision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Текущая карточка с подтверждённой ревизией */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        card: components["schemas"]["FamilyCard"];
+                    };
+                };
+            };
+            /** @description Требуется вход на сайте */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа или требуется согласование */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Конфликт ревизии */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "photo_pending" | "photo_conflict";
+                    };
+                };
+            };
+            /** @description Не удалось снять портрет */
             503: {
                 headers: {
                     [name: string]: unknown;

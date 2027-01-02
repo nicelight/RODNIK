@@ -19,6 +19,12 @@ async function open(page: Page, admin = false) {
     const path = url.pathname
     if (!path.startsWith('/api/')) return route.fulfill({ path: 'dist-stage' + (['/', '/admin'].includes(path) ? '/index.html' : path) })
     if (path === '/api/tree') return route.fulfill({ json: { tree } })
+    if (path.endsWith('/private-photos')) return route.fulfill({json:{photos:[]}})
+    if (path.startsWith('/api/tree/cards/') && route.request().method() === 'GET') {
+      if (url.searchParams.get('viewerPersonId') !== tree.personId || url.searchParams.get('treeId') !== tree.treeId) return route.fulfill({ status: 403 })
+      const found = tree.cards.find(c => c.id === path.split('/').at(-1))
+      return found ? route.fulfill({ json: { card: found } }) : route.fulfill({ status: 404 })
+    }
     if (path === '/api/tree/kinship') return route.fulfill({ json: { kind: 'unknown', nodes: [], steps: [] } })
     if (path === '/api/access/palette') return route.fulfill({ json: { palette: 'honey' } })
     if (path === '/api/tree/invitations') return route.fulfill({ status: 201, json: { id: '10', token: 'example' } })
@@ -39,6 +45,15 @@ function hold(page: Page, path: string) {
   })
 }
 
+const closeCard = async (page: Page) => {
+  const panel = page.getByRole('region', { name: 'Карточка человека' })
+  await panel.getByRole('button', { name: 'Закрыть', exact: true }).click()
+  await expect(panel).toHaveCount(0)
+}
+async function reopenCard(page: Page) {
+  await button(page, 'Карточка').click()
+  await expect(page.getByRole('region', { name: 'Карточка человека' })).toBeVisible()
+}
 async function edit(page: Page) {
   await portrait(page, 'A').click()
   const opened = page.waitForResponse('**/api/tree?treeId=family')
@@ -96,13 +111,14 @@ for (const source of ['форма', 'редактор']) {
   test('Другой участник того же дерева · ' + source, async ({ page }) => {
     const tree = await open(page)
     await edit(page)
+    await closeCard(page)
     await portrait(page, 'C').click()
     tree.personId = 'B'
     if (source === 'форма') {
       await page.route('**/api/tree/cards', r => r.abort())
       await button(page, 'Добавить родителя').click()
       await button(page, 'Попробовать ещё раз').click()
-    } else await portrait(page, 'A').click()
+    } else { await portrait(page, 'A').click(); await button(page, 'Карточка').click() }
     await expect(page.getByText('Сеанс изменился или завершён.')).toBeVisible()
     await expect(page.locator('html')).not.toHaveAttribute('data-palette')
     await button(page, 'Попробовать ещё раз').click()
@@ -171,6 +187,7 @@ test('Поздний GET при сверке потерянного добавл
   await edit(page)
   const patch = hold(page, '/api/tree/cards/cA')
   await button(page, 'Сохранить имя').click()
+  await closeCard(page)
   await portrait(page, 'C').click()
   const saved = card('D', 'Кирилл'), edge = link('D', 'C')
   tree.cards.push(saved)
@@ -181,7 +198,7 @@ test('Поздний GET при сверке потерянного добавл
   await button(page, 'Добавить родителя').click()
   await button(page, 'Попробовать ещё раз').click()
   const stale = await read
-  await (await patch).fulfill({ json: { revision: 2 } })
+  await (await patch).fulfill({ json: { revision: 2, card: { ...tree.cards[0], name: 'Валерия', revision: 2 } } })
   const label = page.locator('h2[data-person=A]')
   await expect(label).toHaveText('Валерия')
   await stale.fulfill({ json: { tree } })
@@ -390,6 +407,7 @@ test('Переход к приглашению сохраняет редакто
   await open(page)
   await edit(page)
   await page.locator('#edit-variants').fill('Лера')
+  await closeCard(page)
   await portrait(page, 'C').click()
   await page.locator('#name').fill('Роза')
   await page.route('**/api/tree/cards', route => route.abort())
@@ -400,9 +418,11 @@ test('Переход к приглашению сохраняет редакто
   await expect(button(page, 'Добавить родителя')).toBeDisabled()
   await expect(page.getByRole('alert')).toContainText('Не удалось подтвердить добавление')
   await portrait(page, 'A').click()
+  await reopenCard(page)
   await expect(page.locator('#edit-name')).toHaveValue('Валерия')
   await expect(page.locator('#edit-variants')).toHaveValue('Лера')
-  await button(page, 'Отмена').click()
+  await page.getByRole('region',{name:'Карточка человека'}).getByRole('button',{name:'Отмена',exact:true}).click()
+  await closeCard(page)
   await expect(page.locator('#name')).toHaveValue('')
   await portrait(page, 'C').click()
   await expect(page.locator('#name')).toHaveValue('Роза')
@@ -521,14 +541,19 @@ test('Поиск · запоздалое совпадение не возвра�
   const result = page.getByRole('search').getByRole('button')
   await search.fill('Вера')
   const stale = await delayed
-  await page.route('**/api/tree/search?*', r => r.fulfill({ json: [tree.cards[0]] }))
-  await page.route('**/api/tree/cards/cA', r => r.fulfill({ json: { revision: 2 } }))
+  const oldCard = { ...tree.cards[0] }
+  await page.route('**/api/tree/search?*', r => r.fulfill({ json: [oldCard] }))
+  await page.route('**/api/tree/cards/cA', r => {
+    tree.cards[0] = { ...oldCard, name: 'Валерия', revision: 2 }
+    return r.fulfill({ json: { revision: 2, card: tree.cards[0] } })
+  })
   await button(page, 'Сохранить имя').click()
   await expect(portrait(page, 'A')).toHaveAccessibleName('Валерия')
-  await stale.fulfill({ json: [tree.cards[0]] })
+  await stale.fulfill({ json: [oldCard] })
   await expect(page.getByRole('search')).toContainText('Совпадений нет')
   await expect(result).toHaveCount(0)
   const next = { ...tree.cards[0], revision: 3, name: 'Валя', variants: ['Лера'] }
+  tree.cards[0] = next
   await page.route('**/api/tree/search?*', r => r.fulfill({ json: [next] }))
   await search.fill('Лера')
   await expect(result).toContainText('Валя')
@@ -548,9 +573,11 @@ test('Повторное открытие редактора убирает ош
   await expect(page.getByRole('alert')).toContainText('Не удалось открыть дерево')
   await page.locator('#edit-name').fill('Валерия')
   const reopen = async () => {
+    await closeCard(page)
     await portrait(page, 'C').click()
     const success = page.waitForResponse('**/api/tree?treeId=family')
     await portrait(page, 'A').click()
+    await reopenCard(page)
     await (await success).finished()
     await expect(page.locator('#edit-name')).toHaveValue('Валерия')
   }
@@ -646,9 +673,10 @@ test('Сохранение вариантов заново проверяет у
   await expect(page.getByRole('search').getByRole('button')).toContainText('Веруня')
   await page.locator('#edit-variants').fill('')
   await page.route('**/api/tree/cards/cA', r => {
-    expect(r.request().postDataJSON()).toEqual({ revision: 2, variants: [] })
+    expect(r.request().postDataJSON()).toEqual({ revision: 2, variants: [], treeId: 'family', viewerPersonId: 'A' })
     tree.cards[0].variants = []
-    return r.fulfill({ json: { revision: 3 } })
+    tree.cards[0].revision = 3
+    return r.fulfill({ json: { revision: 3, card: { ...tree.cards[0], revision: 3 } } })
   })
   await button(page, 'Сохранить имя').click()
   await expect(page.getByRole('search')).toContainText('Совпадений нет')

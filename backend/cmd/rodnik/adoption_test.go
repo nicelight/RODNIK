@@ -53,8 +53,19 @@ FROM account_devices JOIN accounts a ON a.id=account_id WHERE telegram_id=8333;
 		if err != nil {
 			return err
 		}
+		var oldBirth string
+		if err = db.QueryRow(`SELECT to_char(birth_date,'YYYY-MM-DD') FROM cards WHERE person_id='minor'`).Scan(&oldBirth); err != nil {
+			return err
+		}
 		if err = migrateStage(db, "../../migrations"); err != nil {
 			return err
+		}
+		// The fixture above is intentionally written on schema v13, where
+		// birth_date is still DATE. A subsequent migration must retain the
+		// exact calendar day in the structured v16 JSONB representation.
+		var birthPreserved bool
+		if err := db.QueryRow(`SELECT birth_date = jsonb_build_object('precision','day','value',$1::text) FROM cards WHERE person_id='minor'`, oldBirth).Scan(&birthPreserved); err != nil || !birthPreserved {
+			t.Fatalf("minor birth date migration: %v, %v", birthPreserved, err)
 		}
 		after, err := q.FamilyLinks(t.Context(), "home")
 		if err != nil {

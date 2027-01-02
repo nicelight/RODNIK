@@ -8,7 +8,7 @@ import InvitationFeedback from './InvitationFeedback.vue'
 import { captureInvitation, takeInvitation } from './invitationToken'
 import { invitationProblemKey, reportInvitationIssue } from './invitationIssues'
 import { usePresenceHeartbeat } from './presenceHeartbeat'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { t } from 'i18next'
 import type { operations, paths } from '../record-api'
 
@@ -20,7 +20,7 @@ type Login = {
        callback: (result?: { id_token?: string }) => void): void
 }
 declare global {
-  interface Window { Telegram?: { Login?: Login; WebApp?: { BackButton?: TelegramBackButton } } }
+  interface Window { Telegram?: { Login?: Login; WebApp?: { BackButton?: TelegramBackButton; initData?: string } } }
 }
 
 const props = defineProps<{ stage?: boolean }>()
@@ -34,7 +34,18 @@ function beginAction(preserveFeedback=false) {
   if(!preserveFeedback) feedbackKey.value=''
   return ++loginRevision
 }
-function discardInvitation() { invitationToken.value = '';beginAction() }
+function discardInvitation() {
+  invitationToken.value = ''
+  if(history.state?.invitationLayer) history.replaceState({...history.state,invitationLayer:false},'')
+  beginAction()
+}
+function closeInvitation() {
+  if(history.state?.invitationLayer) history.back()
+  else discardInvitation()
+}
+watch([screen,invitationToken],([current,token])=>{
+  if(current==='account'&&token&&!history.state?.invitationLayer)history.pushState({...history.state,invitationLayer:true},'')
+})
 onBeforeUnmount(()=>{active=false;discardInvitation()})
 async function failedLogin(revision:number,response?:Response){
   if(!current(revision))return false
@@ -48,7 +59,14 @@ async function failedLogin(revision:number,response?:Response){
 async function showLoginFailure(revision:number,response?:Response){
   if(await failedLogin(revision,response)&&current(revision))screen.value='retry'
 }
+function clearProfileAddress() {
+  const url = new URL(location.href)
+  url.searchParams.delete('treeId')
+  url.searchParams.delete('cardId')
+  history.replaceState({ ...history.state, profileHistory: false }, '', url.pathname + url.search + url.hash)
+}
 function sessionChanged(feedback?: Promise<string>) {
+  clearProfileAddress()
   discardInvitation()
   message.value = ''
   screen.value = 'changed'
@@ -176,6 +194,7 @@ async function login() {
 }
 
 async function logout() {
+  clearProfileAddress()
   discardInvitation()
   const revision=loginRevision
   message.value = ''
@@ -202,7 +221,12 @@ async function invitationExpired(key?:string) {
 function reopenInvitation() {
   captureInvitation()
   const token = takeInvitation()
-  if (!token) return
+  if (!token) {
+    if(invitationToken.value && screen.value==='account' && !history.state?.invitationLayer)discardInvitation()
+    return
+  }
+  // The newly entered same-document fragment already created a Back entry.
+  if(screen.value==='account')history.replaceState({...history.state,invitationLayer:true},'')
   // A fresh preview checks the session itself. Keep the active heartbeat.
   const signedIn = screen.value === 'account'
   invitationToken.value = token
@@ -234,7 +258,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', reopenInvitation, t
       <button class="secondary" @click="cancel">{{ t('cancel') }}</button>
     </template>
     <template v-else-if="screen === 'account'">
-      <TreeInvitation v-if="invitationToken" :key="invitationToken" :token="invitationToken" @close="discardInvitation" @accepted="discardInvitation" @expired="invitationExpired" />
+      <TreeInvitation v-if="invitationToken" :key="invitationToken" :token="invitationToken" @close="closeInvitation" @accepted="discardInvitation" @expired="invitationExpired" />
       <FamilyTree :suspended="!!invitationToken" @changed="sessionChanged" />
       <UserSettings @logout="logout" @expired="invitationExpired" />
     </template>

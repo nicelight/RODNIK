@@ -49,3 +49,29 @@ test.each([200, 503])('FT-001-AC-002 · поздний ответ %i для А �
     vi.unstubAllGlobals()
   }
 })
+
+test.each([503, 200])('FT-005 W1 · %i с неизвестным исходом сверяет отправленный набор и не повторяет PATCH', async status => {
+  const card = { id: 'a', personId: 'first', revision: 1, name: 'А', variants: [] }
+  const family = ref({ treeId: 'tree', personId: 'first', links: [], marriages: [], cards: [card] })
+  const editor = useNameEditor(family, computed(() => family.value.cards[0]), vi.fn(), vi.fn())
+  let requests = 0
+  vi.stubGlobal('fetch', async (_url: string, options?: RequestInit) => {
+    if (options?.method === 'PATCH') {
+      requests++
+      expect(JSON.parse(options.body as string)).toMatchObject({ treeId: 'tree', viewerPersonId: 'first', revision: 1, name: 'Б' })
+      return status === 503 ? new Response(null,{status}) : Response.json({revision:2})
+    }
+    return Response.json({tree:{ ...family.value, cards:[{...card,revision: requests ? 2 : 1,name: requests ? 'Б' : 'А'}] }})
+  })
+  try {
+    editor.openEditor()
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    editor.draft.value!.name = 'Б'
+    await editor.saveName()
+    expect(requests).toBe(1)
+    expect(family.value.cards[0].name).toBe('Б')
+    expect(editor.draft.value!.state).toBe('idle')
+    expect(editor.changed.value).toBe(false)
+  } finally { vi.unstubAllGlobals() }
+})

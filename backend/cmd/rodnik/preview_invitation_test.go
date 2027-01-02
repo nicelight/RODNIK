@@ -61,8 +61,8 @@ func TestPreviewInvitationFT002AC006(t *testing.T) {
 						return err
 					}
 				}
-				if _, err = db.Exec(`UPDATE cards SET gender='female',thumbnail_key='sender-thumb' WHERE id='l';
-   UPDATE cards SET gender='male',thumbnail_key='target-thumb' WHERE id='g';
+				if _, err = db.Exec(`UPDATE cards SET gender='female',thumbnail_key='sender-thumb',portrait_manual=true WHERE id='l';
+   UPDATE cards SET gender='male',thumbnail_key='target-thumb',portrait_manual=true WHERE id='g';
    INSERT INTO invitations(id,purpose,tree_id,card_id,person_id,sender_id,token_hash) VALUES
     ('valid','tree','f','g','grand',1,sha256('fixture-token'::bytea)),
     ('interview','interview','f','g','grand',1,sha256('fixture-interview'::bytea));`); err != nil {

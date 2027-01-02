@@ -112,4 +112,5 @@ main:has(.family-tree) h1 { display: flex; align-items: center; font-size: 24px 
 main:has(.family-tree)::after { background: linear-gradient(#021321d9, transparent 20%, transparent 76%, #02111cb8) }
 main:has(.family-tree) > section { align-self: center; margin-bottom: 0 }
 main:has(.family-tree) footer { margin-bottom: max(8px, env(safe-area-inset-bottom)) }
+@media (min-width:900px) { main:has(.person-profile.is-open) { padding-right:38vw; } }
 </style>

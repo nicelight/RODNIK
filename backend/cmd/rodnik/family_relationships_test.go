@@ -185,7 +185,7 @@ INSERT INTO people VALUES ('claimant'),('confirmed'),('child');
 INSERT INTO cards(id,tree_id,person_id,name,birth_date) VALUES
  ('a','home','claimant','Участник',NULL),
  ('b','home','confirmed','Мать',NULL),
- ('c','home','child','Ребёнок',current_date - interval '5 years');
+ ('c','home','child','Ребёнок',jsonb_build_object('precision','day','value',to_char(current_date - interval '5 years','YYYY-MM-DD')));
 INSERT INTO parent_links(tree_id,parent_id,child_id) VALUES ('home','confirmed','child');
 INSERT INTO tree_memberships VALUES (1,'home'),(2,'home');
 INSERT INTO tree_bindings VALUES (1,'home','claimant'),(2,'home','confirmed');

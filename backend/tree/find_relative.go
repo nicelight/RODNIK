@@ -27,7 +27,8 @@ func (s Service) FindRelative(ctx context.Context, key, treeID, name string) ([]
 	}
 	cards := make([]FamilyCard, len(rows))
 	for i, row := range rows {
-		cards[i] = FamilyCard{Id: row.ID, PersonId: row.PersonID, Name: row.Name, Revision: row.Revision}
+		cards[i] = FamilyCard{Id: row.ID, PersonId: row.PersonID, Name: row.Name, Revision: row.Revision, Portrait: portraitDescriptor(row.PortraitManual, row.PortraitMaterialID, row.ThumbnailKey)}
+		s.signCardPortrait(ctx, &cards[i], row.ThumbnailKey)
 		if err := json.Unmarshal(row.Variants, &cards[i].Variants); err != nil {
 			return nil, err
 		}

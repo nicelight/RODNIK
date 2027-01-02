@@ -1,0 +1,8 @@
+package: tree
+output: tree_http.gen.go
+generate:
+  models: true
+  std-http-server: true
+output-options:
+  include-tags: [tree]
+  nullable-type: true

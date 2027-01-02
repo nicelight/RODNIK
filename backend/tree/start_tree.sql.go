@@ -51,15 +51,18 @@ func (q *Queries) CreateTree(ctx context.Context) (string, error) {
 }
 
 const familyCards = `-- name: FamilyCards :many
-SELECT id, person_id, name, to_json(variants) AS variants, revision FROM cards WHERE tree_id=$1 ORDER BY id
+SELECT id, person_id, name, to_json(variants) AS variants, revision, portrait_manual,portrait_material_id,thumbnail_key FROM cards WHERE tree_id=$1 ORDER BY id
 `
 
 type FamilyCardsRow struct {
-	ID       string
-	PersonID string
-	Name     string
-	Variants json.RawMessage
-	Revision int32
+	ID                 string
+	PersonID           string
+	Name               string
+	Variants           json.RawMessage
+	Revision           int32
+	PortraitManual     bool
+	PortraitMaterialID sql.NullString
+	ThumbnailKey       sql.NullString
 }
 
 func (q *Queries) FamilyCards(ctx context.Context, treeID string) ([]FamilyCardsRow, error) {
@@ -77,6 +80,9 @@ func (q *Queries) FamilyCards(ctx context.Context, treeID string) ([]FamilyCards
 			&i.Name,
 			&i.Variants,
 			&i.Revision,
+			&i.PortraitManual,
+			&i.PortraitMaterialID,
+			&i.ThumbnailKey,
 		); err != nil {
 			return nil, err
 		}

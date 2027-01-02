@@ -10,11 +10,18 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/oapi-codegen/nullable"
 	"github.com/oapi-codegen/runtime"
 )
 
 const (
 	SiteSessionScopes = "siteSession.Scopes"
+)
+
+// Defines values for CardPortraitState.
+const (
+	Cleared CardPortraitState = "cleared"
+	Manual  CardPortraitState = "manual"
 )
 
 // Defines values for InvitationProblemCode.
@@ -85,6 +92,21 @@ const (
 	Primary              ParentRole = "primary"
 )
 
+// Defines values for PersonProfileGender.
+const (
+	PersonProfileGenderFemale PersonProfileGender = "female"
+	PersonProfileGenderMale   PersonProfileGender = "male"
+)
+
+// Defines values for ProfileDatePrecision.
+const (
+	ApproximateYear ProfileDatePrecision = "approximateYear"
+	Day             ProfileDatePrecision = "day"
+	Month           ProfileDatePrecision = "month"
+	Range           ProfileDatePrecision = "range"
+	Year            ProfileDatePrecision = "year"
+)
+
 // Defines values for RelativeRoleRole.
 const (
 	RelativeRoleRoleBiologicalChild    RelativeRoleRole = "biologicalChild"
@@ -127,13 +149,58 @@ const (
 
 // Defines values for AddRelativeJSONBodyGender.
 const (
-	Female AddRelativeJSONBodyGender = "female"
-	Male   AddRelativeJSONBodyGender = "male"
+	AddRelativeJSONBodyGenderFemale AddRelativeJSONBodyGender = "female"
+	AddRelativeJSONBodyGenderMale   AddRelativeJSONBodyGender = "male"
 )
 
 // Defines values for UpdatePersonNameParamsXRodnik.
 const (
 	UpdatePersonNameParamsXRodnikN1 UpdatePersonNameParamsXRodnik = "1"
+)
+
+// Defines values for UpdatePersonNameJSONBodyGender.
+const (
+	Female UpdatePersonNameJSONBodyGender = "female"
+	Male   UpdatePersonNameJSONBodyGender = "male"
+)
+
+// Defines values for ClearPortraitParamsXRodnik.
+const (
+	ClearPortraitParamsXRodnikN1 ClearPortraitParamsXRodnik = "1"
+)
+
+// Defines values for StartPortraitUploadParamsXRodnik.
+const (
+	StartPortraitUploadParamsXRodnikN1 StartPortraitUploadParamsXRodnik = "1"
+)
+
+// Defines values for StartPortraitUploadJSONBodyContentType.
+const (
+	StartPortraitUploadJSONBodyContentTypeImagegif  StartPortraitUploadJSONBodyContentType = "image/gif"
+	StartPortraitUploadJSONBodyContentTypeImagejpeg StartPortraitUploadJSONBodyContentType = "image/jpeg"
+	StartPortraitUploadJSONBodyContentTypeImagepng  StartPortraitUploadJSONBodyContentType = "image/png"
+)
+
+// Defines values for ConfirmPortraitUploadParamsXRodnik.
+const (
+	ConfirmPortraitUploadParamsXRodnikN1 ConfirmPortraitUploadParamsXRodnik = "1"
+)
+
+// Defines values for StartPrivatePhotoUploadParamsXRodnik.
+const (
+	StartPrivatePhotoUploadParamsXRodnikN1 StartPrivatePhotoUploadParamsXRodnik = "1"
+)
+
+// Defines values for StartPrivatePhotoUploadJSONBodyContentType.
+const (
+	StartPrivatePhotoUploadJSONBodyContentTypeImagegif  StartPrivatePhotoUploadJSONBodyContentType = "image/gif"
+	StartPrivatePhotoUploadJSONBodyContentTypeImagejpeg StartPrivatePhotoUploadJSONBodyContentType = "image/jpeg"
+	StartPrivatePhotoUploadJSONBodyContentTypeImagepng  StartPrivatePhotoUploadJSONBodyContentType = "image/png"
+)
+
+// Defines values for ConfirmPrivatePhotoUploadParamsXRodnik.
+const (
+	ConfirmPrivatePhotoUploadParamsXRodnikN1 ConfirmPrivatePhotoUploadParamsXRodnik = "1"
 )
 
 // Defines values for CreateInvitationParamsXRodnik.
@@ -173,18 +240,29 @@ const (
 
 // Defines values for AddParentParamsXRodnik.
 const (
-	N1 AddParentParamsXRodnik = "1"
+	AddParentParamsXRodnikN1 AddParentParamsXRodnik = "1"
 )
+
+// CardPortrait defines model for CardPortrait.
+type CardPortrait struct {
+	MaterialId   *string           `json:"materialId,omitempty"`
+	State        CardPortraitState `json:"state"`
+	ThumbnailUrl *string           `json:"thumbnailUrl,omitempty"`
+}
+
+// CardPortraitState defines model for CardPortrait.State.
+type CardPortraitState string
 
 // FamilyCard defines model for FamilyCard.
 type FamilyCard struct {
 	Id string `json:"id"`
 
 	// Name Пустая строка для неизвестного имени
-	Name     string   `json:"name"`
-	PersonId string   `json:"personId"`
-	Revision int32    `json:"revision"`
-	Variants []string `json:"variants"`
+	Name     string        `json:"name"`
+	PersonId string        `json:"personId"`
+	Portrait *CardPortrait `json:"portrait,omitempty"`
+	Revision int32         `json:"revision"`
+	Variants []string      `json:"variants"`
 }
 
 // FamilyTree defines model for FamilyTree.
@@ -296,6 +374,91 @@ type ParentLink struct {
 // ParentRole defines model for ParentRole.
 type ParentRole string
 
+// PersonProfile defines model for PersonProfile.
+type PersonProfile struct {
+	Biography   *string              `json:"biography,omitempty"`
+	BirthDate   *ProfileDate         `json:"birthDate,omitempty"`
+	BirthPlace  *string              `json:"birthPlace,omitempty"`
+	Card        FamilyCard           `json:"card"`
+	DeathDate   *ProfileDate         `json:"deathDate,omitempty"`
+	DeathPlace  *string              `json:"deathPlace,omitempty"`
+	Education   *[]ProfileEntry      `json:"education,omitempty"`
+	FirstName   *string              `json:"firstName,omitempty"`
+	Gender      *PersonProfileGender `json:"gender,omitempty"`
+	Interests   *[]ProfileEntry      `json:"interests,omitempty"`
+	LastName    *string              `json:"lastName,omitempty"`
+	MaidenName  *string              `json:"maidenName,omitempty"`
+	MiddleName  *string              `json:"middleName,omitempty"`
+	Nickname    *string              `json:"nickname,omitempty"`
+	Residence   *[]ProfileEntry      `json:"residence,omitempty"`
+	SocialLinks *[]ProfileEntry      `json:"socialLinks,omitempty"`
+	Work        *[]ProfileEntry      `json:"work,omitempty"`
+}
+
+// PersonProfileGender defines model for PersonProfile.Gender.
+type PersonProfileGender string
+
+// ProfileDate defines model for ProfileDate.
+type ProfileDate struct {
+	// End Конец диапазона (YYYY-MM-DD
+	End       *string              `json:"end,omitempty"`
+	Precision ProfileDatePrecision `json:"precision"`
+
+	// Value YYYY-MM-DD для дня; YYYY-MM для месяца; YYYY для года/около; начало диапазона любой из этих точностей
+	Value string `json:"value"`
+}
+
+// ProfileDatePrecision defines model for ProfileDate.Precision.
+type ProfileDatePrecision string
+
+// ProfileEntry Только поля соответствующего раздела
+type ProfileEntry struct {
+	City         *string      `json:"city,omitempty"`
+	Country      *string      `json:"country,omitempty"`
+	EndDate      *ProfileDate `json:"endDate,omitempty"`
+	Id           string       `json:"id"`
+	Institution  *string      `json:"institution,omitempty"`
+	Name         *string      `json:"name,omitempty"`
+	Organization *string      `json:"organization,omitempty"`
+	Position     *string      `json:"position,omitempty"`
+	Specialty    *string      `json:"specialty,omitempty"`
+	StartDate    *ProfileDate `json:"startDate,omitempty"`
+	Url          *string      `json:"url,omitempty"`
+	Village      *string      `json:"village,omitempty"`
+}
+
+// ProfileEntryChange При добавлении id не передаётся; при изменении обязателен. Пропуск сохраняет поле, null очищает.
+type ProfileEntryChange struct {
+	City         nullable.Nullable[string]      `json:"city,omitempty"`
+	Country      nullable.Nullable[string]      `json:"country,omitempty"`
+	EndDate      nullable.Nullable[ProfileDate] `json:"endDate,omitempty"`
+	Id           *string                        `json:"id,omitempty"`
+	Institution  nullable.Nullable[string]      `json:"institution,omitempty"`
+	Name         nullable.Nullable[string]      `json:"name,omitempty"`
+	Organization nullable.Nullable[string]      `json:"organization,omitempty"`
+	Position     nullable.Nullable[string]      `json:"position,omitempty"`
+	Specialty    nullable.Nullable[string]      `json:"specialty,omitempty"`
+	StartDate    nullable.Nullable[ProfileDate] `json:"startDate,omitempty"`
+	Url          nullable.Nullable[string]      `json:"url,omitempty"`
+	Village      nullable.Nullable[string]      `json:"village,omitempty"`
+}
+
+// ProfileEntryOperations defines model for ProfileEntryOperations.
+type ProfileEntryOperations struct {
+	Add *[]ProfileEntryChange `json:"add,omitempty"`
+
+	// Order Полная перестановка оставшихся и добавляемых записей. Если отсутствует, новые записи добавляются в конец.
+	Order  *[]ProfileEntryPosition `json:"order,omitempty"`
+	Remove *[]string               `json:"remove,omitempty"`
+	Update *[]ProfileEntryChange   `json:"update,omitempty"`
+}
+
+// ProfileEntryPosition Ровно одно из id существующей записи или added (индекс новой записи в add с нуля)
+type ProfileEntryPosition struct {
+	Added *int32  `json:"added,omitempty"`
+	Id    *string `json:"id,omitempty"`
+}
+
 // RelativeAdded defines model for RelativeAdded.
 type RelativeAdded struct {
 	Card FamilyCard  `json:"card"`
@@ -366,11 +529,39 @@ type AddRelativeParamsXRodnik string
 // AddRelativeJSONBodyGender defines parameters for AddRelative.
 type AddRelativeJSONBodyGender string
 
+// ReadPersonProfileParams defines parameters for ReadPersonProfile.
+type ReadPersonProfileParams struct {
+	TreeId         string `form:"treeId" json:"treeId"`
+	ViewerPersonId string `form:"viewerPersonId" json:"viewerPersonId"`
+}
+
 // UpdatePersonNameJSONBody defines parameters for UpdatePersonName.
 type UpdatePersonNameJSONBody struct {
-	Name     *string   `json:"name,omitempty"`
-	Revision int32     `json:"revision"`
+	Biography   nullable.Nullable[string]                         `json:"biography,omitempty"`
+	BirthDate   nullable.Nullable[ProfileDate]                    `json:"birthDate,omitempty"`
+	BirthPlace  nullable.Nullable[string]                         `json:"birthPlace,omitempty"`
+	DeathDate   nullable.Nullable[ProfileDate]                    `json:"deathDate,omitempty"`
+	DeathPlace  nullable.Nullable[string]                         `json:"deathPlace,omitempty"`
+	Education   *ProfileEntryOperations                           `json:"education,omitempty"`
+	FirstName   nullable.Nullable[string]                         `json:"firstName,omitempty"`
+	Gender      nullable.Nullable[UpdatePersonNameJSONBodyGender] `json:"gender,omitempty"`
+	Interests   *ProfileEntryOperations                           `json:"interests,omitempty"`
+	LastName    nullable.Nullable[string]                         `json:"lastName,omitempty"`
+	MaidenName  nullable.Nullable[string]                         `json:"maidenName,omitempty"`
+	MiddleName  nullable.Nullable[string]                         `json:"middleName,omitempty"`
+	Name        *string                                           `json:"name,omitempty"`
+	Nickname    nullable.Nullable[string]                         `json:"nickname,omitempty"`
+	Residence   *ProfileEntryOperations                           `json:"residence,omitempty"`
+	Revision    int32                                             `json:"revision"`
+	SocialLinks *ProfileEntryOperations                           `json:"socialLinks,omitempty"`
+
+	// TreeId Обязателен для нового клиента вместе с viewerPersonId
+	TreeId   *string   `json:"treeId,omitempty"`
 	Variants *[]string `json:"variants,omitempty"`
+
+	// ViewerPersonId Ожидаемый участник текущего сеанса
+	ViewerPersonId *string                 `json:"viewerPersonId,omitempty"`
+	Work           *ProfileEntryOperations `json:"work,omitempty"`
 }
 
 // UpdatePersonNameParams defines parameters for UpdatePersonName.
@@ -380,6 +571,119 @@ type UpdatePersonNameParams struct {
 
 // UpdatePersonNameParamsXRodnik defines parameters for UpdatePersonName.
 type UpdatePersonNameParamsXRodnik string
+
+// UpdatePersonNameJSONBodyGender defines parameters for UpdatePersonName.
+type UpdatePersonNameJSONBodyGender string
+
+// ReadPortraitParams defines parameters for ReadPortrait.
+type ReadPortraitParams struct {
+	TreeId         string `form:"treeId" json:"treeId"`
+	ViewerPersonId string `form:"viewerPersonId" json:"viewerPersonId"`
+}
+
+// ClearPortraitJSONBody defines parameters for ClearPortrait.
+type ClearPortraitJSONBody struct {
+	Revision       int32  `json:"revision"`
+	TreeId         string `json:"treeId"`
+	ViewerPersonId string `json:"viewerPersonId"`
+}
+
+// ClearPortraitParams defines parameters for ClearPortrait.
+type ClearPortraitParams struct {
+	XRodnik ClearPortraitParamsXRodnik `json:"X-Rodnik"`
+}
+
+// ClearPortraitParamsXRodnik defines parameters for ClearPortrait.
+type ClearPortraitParamsXRodnik string
+
+// ReadPortraitOriginalParams defines parameters for ReadPortraitOriginal.
+type ReadPortraitOriginalParams struct {
+	TreeId         string `form:"treeId" json:"treeId"`
+	ViewerPersonId string `form:"viewerPersonId" json:"viewerPersonId"`
+}
+
+// StartPortraitUploadJSONBody defines parameters for StartPortraitUpload.
+type StartPortraitUploadJSONBody struct {
+	ContentType    StartPortraitUploadJSONBodyContentType `json:"contentType"`
+	Revision       int32                                  `json:"revision"`
+	Sha256         string                                 `json:"sha256"`
+	Size           int64                                  `json:"size"`
+	TreeId         string                                 `json:"treeId"`
+	UploadId       string                                 `json:"uploadId"`
+	ViewerPersonId string                                 `json:"viewerPersonId"`
+}
+
+// StartPortraitUploadParams defines parameters for StartPortraitUpload.
+type StartPortraitUploadParams struct {
+	XRodnik StartPortraitUploadParamsXRodnik `json:"X-Rodnik"`
+}
+
+// StartPortraitUploadParamsXRodnik defines parameters for StartPortraitUpload.
+type StartPortraitUploadParamsXRodnik string
+
+// StartPortraitUploadJSONBodyContentType defines parameters for StartPortraitUpload.
+type StartPortraitUploadJSONBodyContentType string
+
+// ConfirmPortraitUploadJSONBody defines parameters for ConfirmPortraitUpload.
+type ConfirmPortraitUploadJSONBody struct {
+	TreeId         string `json:"treeId"`
+	ViewerPersonId string `json:"viewerPersonId"`
+}
+
+// ConfirmPortraitUploadParams defines parameters for ConfirmPortraitUpload.
+type ConfirmPortraitUploadParams struct {
+	XRodnik ConfirmPortraitUploadParamsXRodnik `json:"X-Rodnik"`
+}
+
+// ConfirmPortraitUploadParamsXRodnik defines parameters for ConfirmPortraitUpload.
+type ConfirmPortraitUploadParamsXRodnik string
+
+// ListPrivatePhotosParams defines parameters for ListPrivatePhotos.
+type ListPrivatePhotosParams struct {
+	TreeId         string `form:"treeId" json:"treeId"`
+	ViewerPersonId string `form:"viewerPersonId" json:"viewerPersonId"`
+}
+
+// StartPrivatePhotoUploadJSONBody defines parameters for StartPrivatePhotoUpload.
+type StartPrivatePhotoUploadJSONBody struct {
+	ContentType    StartPrivatePhotoUploadJSONBodyContentType `json:"contentType"`
+	Sha256         string                                     `json:"sha256"`
+	Size           int64                                      `json:"size"`
+	TreeId         string                                     `json:"treeId"`
+	UploadId       string                                     `json:"uploadId"`
+	ViewerPersonId string                                     `json:"viewerPersonId"`
+}
+
+// StartPrivatePhotoUploadParams defines parameters for StartPrivatePhotoUpload.
+type StartPrivatePhotoUploadParams struct {
+	XRodnik StartPrivatePhotoUploadParamsXRodnik `json:"X-Rodnik"`
+}
+
+// StartPrivatePhotoUploadParamsXRodnik defines parameters for StartPrivatePhotoUpload.
+type StartPrivatePhotoUploadParamsXRodnik string
+
+// StartPrivatePhotoUploadJSONBodyContentType defines parameters for StartPrivatePhotoUpload.
+type StartPrivatePhotoUploadJSONBodyContentType string
+
+// ConfirmPrivatePhotoUploadJSONBody defines parameters for ConfirmPrivatePhotoUpload.
+type ConfirmPrivatePhotoUploadJSONBody struct {
+	TreeId         string `json:"treeId"`
+	ViewerPersonId string `json:"viewerPersonId"`
+}
+
+// ConfirmPrivatePhotoUploadParams defines parameters for ConfirmPrivatePhotoUpload.
+type ConfirmPrivatePhotoUploadParams struct {
+	XRodnik ConfirmPrivatePhotoUploadParamsXRodnik `json:"X-Rodnik"`
+}
+
+// ConfirmPrivatePhotoUploadParamsXRodnik defines parameters for ConfirmPrivatePhotoUpload.
+type ConfirmPrivatePhotoUploadParamsXRodnik string
+
+// ReadPrivatePhotoOriginalParams defines parameters for ReadPrivatePhotoOriginal.
+type ReadPrivatePhotoOriginalParams struct {
+	TreeId         string `form:"treeId" json:"treeId"`
+	ViewerPersonId string `form:"viewerPersonId" json:"viewerPersonId"`
+}
 
 // CreateInvitationJSONBody defines parameters for CreateInvitation.
 type CreateInvitationJSONBody struct {
@@ -520,6 +824,21 @@ type AddRelativeJSONRequestBody AddRelativeJSONBody
 // UpdatePersonNameJSONRequestBody defines body for UpdatePersonName for application/json ContentType.
 type UpdatePersonNameJSONRequestBody UpdatePersonNameJSONBody
 
+// ClearPortraitJSONRequestBody defines body for ClearPortrait for application/json ContentType.
+type ClearPortraitJSONRequestBody ClearPortraitJSONBody
+
+// StartPortraitUploadJSONRequestBody defines body for StartPortraitUpload for application/json ContentType.
+type StartPortraitUploadJSONRequestBody StartPortraitUploadJSONBody
+
+// ConfirmPortraitUploadJSONRequestBody defines body for ConfirmPortraitUpload for application/json ContentType.
+type ConfirmPortraitUploadJSONRequestBody ConfirmPortraitUploadJSONBody
+
+// StartPrivatePhotoUploadJSONRequestBody defines body for StartPrivatePhotoUpload for application/json ContentType.
+type StartPrivatePhotoUploadJSONRequestBody StartPrivatePhotoUploadJSONBody
+
+// ConfirmPrivatePhotoUploadJSONRequestBody defines body for ConfirmPrivatePhotoUpload for application/json ContentType.
+type ConfirmPrivatePhotoUploadJSONRequestBody ConfirmPrivatePhotoUploadJSONBody
+
 // CreateInvitationJSONRequestBody defines body for CreateInvitation for application/json ContentType.
 type CreateInvitationJSONRequestBody CreateInvitationJSONBody
 
@@ -553,8 +872,38 @@ type ServerInterface interface {
 	// (POST /api/tree/cards)
 	AddRelative(w http.ResponseWriter, r *http.Request, params AddRelativeParams)
 
+	// (GET /api/tree/cards/{cardId})
+	ReadPersonProfile(w http.ResponseWriter, r *http.Request, cardId string, params ReadPersonProfileParams)
+
 	// (PATCH /api/tree/cards/{cardId})
 	UpdatePersonName(w http.ResponseWriter, r *http.Request, cardId string, params UpdatePersonNameParams)
+
+	// (GET /api/tree/cards/{cardId}/portrait)
+	ReadPortrait(w http.ResponseWriter, r *http.Request, cardId string, params ReadPortraitParams)
+
+	// (POST /api/tree/cards/{cardId}/portrait/clear)
+	ClearPortrait(w http.ResponseWriter, r *http.Request, cardId string, params ClearPortraitParams)
+
+	// (GET /api/tree/cards/{cardId}/portrait/original)
+	ReadPortraitOriginal(w http.ResponseWriter, r *http.Request, cardId string, params ReadPortraitOriginalParams)
+
+	// (POST /api/tree/cards/{cardId}/portrait/uploads)
+	StartPortraitUpload(w http.ResponseWriter, r *http.Request, cardId string, params StartPortraitUploadParams)
+
+	// (POST /api/tree/cards/{cardId}/portrait/uploads/{uploadId}/confirm)
+	ConfirmPortraitUpload(w http.ResponseWriter, r *http.Request, cardId string, uploadId string, params ConfirmPortraitUploadParams)
+
+	// (GET /api/tree/cards/{cardId}/private-photos)
+	ListPrivatePhotos(w http.ResponseWriter, r *http.Request, cardId string, params ListPrivatePhotosParams)
+
+	// (POST /api/tree/cards/{cardId}/private-photos/uploads)
+	StartPrivatePhotoUpload(w http.ResponseWriter, r *http.Request, cardId string, params StartPrivatePhotoUploadParams)
+
+	// (POST /api/tree/cards/{cardId}/private-photos/uploads/{uploadId}/confirm)
+	ConfirmPrivatePhotoUpload(w http.ResponseWriter, r *http.Request, cardId string, uploadId string, params ConfirmPrivatePhotoUploadParams)
+
+	// (GET /api/tree/cards/{cardId}/private-photos/{materialId})
+	ReadPrivatePhotoOriginal(w http.ResponseWriter, r *http.Request, cardId string, materialId string, params ReadPrivatePhotoOriginalParams)
 
 	// (POST /api/tree/invitations)
 	CreateInvitation(w http.ResponseWriter, r *http.Request, params CreateInvitationParams)
@@ -729,6 +1078,70 @@ func (siw *ServerInterfaceWrapper) AddRelative(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// ReadPersonProfile operation middleware
+func (siw *ServerInterfaceWrapper) ReadPersonProfile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReadPersonProfileParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "viewerPersonId" -------------
+
+	if paramValue := r.URL.Query().Get("viewerPersonId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "viewerPersonId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "viewerPersonId", r.URL.Query(), &params.ViewerPersonId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "viewerPersonId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadPersonProfile(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // UpdatePersonName operation middleware
 func (siw *ServerInterfaceWrapper) UpdatePersonName(w http.ResponseWriter, r *http.Request) {
 
@@ -779,6 +1192,584 @@ func (siw *ServerInterfaceWrapper) UpdatePersonName(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UpdatePersonName(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadPortrait operation middleware
+func (siw *ServerInterfaceWrapper) ReadPortrait(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReadPortraitParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "viewerPersonId" -------------
+
+	if paramValue := r.URL.Query().Get("viewerPersonId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "viewerPersonId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "viewerPersonId", r.URL.Query(), &params.ViewerPersonId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "viewerPersonId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadPortrait(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ClearPortrait operation middleware
+func (siw *ServerInterfaceWrapper) ClearPortrait(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ClearPortraitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik ClearPortraitParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ClearPortrait(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadPortraitOriginal operation middleware
+func (siw *ServerInterfaceWrapper) ReadPortraitOriginal(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReadPortraitOriginalParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "viewerPersonId" -------------
+
+	if paramValue := r.URL.Query().Get("viewerPersonId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "viewerPersonId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "viewerPersonId", r.URL.Query(), &params.ViewerPersonId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "viewerPersonId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadPortraitOriginal(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartPortraitUpload operation middleware
+func (siw *ServerInterfaceWrapper) StartPortraitUpload(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartPortraitUploadParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik StartPortraitUploadParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartPortraitUpload(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ConfirmPortraitUpload operation middleware
+func (siw *ServerInterfaceWrapper) ConfirmPortraitUpload(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "uploadId" -------------
+	var uploadId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "uploadId", r.PathValue("uploadId"), &uploadId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "uploadId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ConfirmPortraitUploadParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik ConfirmPortraitUploadParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ConfirmPortraitUpload(w, r, cardId, uploadId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListPrivatePhotos operation middleware
+func (siw *ServerInterfaceWrapper) ListPrivatePhotos(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPrivatePhotosParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "viewerPersonId" -------------
+
+	if paramValue := r.URL.Query().Get("viewerPersonId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "viewerPersonId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "viewerPersonId", r.URL.Query(), &params.ViewerPersonId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "viewerPersonId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPrivatePhotos(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartPrivatePhotoUpload operation middleware
+func (siw *ServerInterfaceWrapper) StartPrivatePhotoUpload(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartPrivatePhotoUploadParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik StartPrivatePhotoUploadParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartPrivatePhotoUpload(w, r, cardId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ConfirmPrivatePhotoUpload operation middleware
+func (siw *ServerInterfaceWrapper) ConfirmPrivatePhotoUpload(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "uploadId" -------------
+	var uploadId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "uploadId", r.PathValue("uploadId"), &uploadId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "uploadId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ConfirmPrivatePhotoUploadParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Rodnik" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Rodnik")]; found {
+		var XRodnik ConfirmPrivatePhotoUploadParamsXRodnik
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Rodnik", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Rodnik", valueList[0], &XRodnik, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Rodnik", Err: err})
+			return
+		}
+
+		params.XRodnik = XRodnik
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Rodnik is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Rodnik", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ConfirmPrivatePhotoUpload(w, r, cardId, uploadId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadPrivatePhotoOriginal operation middleware
+func (siw *ServerInterfaceWrapper) ReadPrivatePhotoOriginal(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "cardId" -------------
+	var cardId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cardId", r.PathValue("cardId"), &cardId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cardId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "materialId" -------------
+	var materialId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "materialId", r.PathValue("materialId"), &materialId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "materialId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReadPrivatePhotoOriginalParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "viewerPersonId" -------------
+
+	if paramValue := r.URL.Query().Get("viewerPersonId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "viewerPersonId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "viewerPersonId", r.URL.Query(), &params.ViewerPersonId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "viewerPersonId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadPrivatePhotoOriginal(w, r, cardId, materialId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1450,7 +2441,17 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("GET "+options.BaseURL+"/api/tree", wrapper.ReadTree)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree", wrapper.StartTree)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/cards", wrapper.AddRelative)
+	m.HandleFunc("GET "+options.BaseURL+"/api/tree/cards/{cardId}", wrapper.ReadPersonProfile)
 	m.HandleFunc("PATCH "+options.BaseURL+"/api/tree/cards/{cardId}", wrapper.UpdatePersonName)
+	m.HandleFunc("GET "+options.BaseURL+"/api/tree/cards/{cardId}/portrait", wrapper.ReadPortrait)
+	m.HandleFunc("POST "+options.BaseURL+"/api/tree/cards/{cardId}/portrait/clear", wrapper.ClearPortrait)
+	m.HandleFunc("GET "+options.BaseURL+"/api/tree/cards/{cardId}/portrait/original", wrapper.ReadPortraitOriginal)
+	m.HandleFunc("POST "+options.BaseURL+"/api/tree/cards/{cardId}/portrait/uploads", wrapper.StartPortraitUpload)
+	m.HandleFunc("POST "+options.BaseURL+"/api/tree/cards/{cardId}/portrait/uploads/{uploadId}/confirm", wrapper.ConfirmPortraitUpload)
+	m.HandleFunc("GET "+options.BaseURL+"/api/tree/cards/{cardId}/private-photos", wrapper.ListPrivatePhotos)
+	m.HandleFunc("POST "+options.BaseURL+"/api/tree/cards/{cardId}/private-photos/uploads", wrapper.StartPrivatePhotoUpload)
+	m.HandleFunc("POST "+options.BaseURL+"/api/tree/cards/{cardId}/private-photos/uploads/{uploadId}/confirm", wrapper.ConfirmPrivatePhotoUpload)
+	m.HandleFunc("GET "+options.BaseURL+"/api/tree/cards/{cardId}/private-photos/{materialId}", wrapper.ReadPrivatePhotoOriginal)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations", wrapper.CreateInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations/accept", wrapper.AcceptInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations/preview", wrapper.PreviewInvitation)

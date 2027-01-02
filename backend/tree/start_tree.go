@@ -92,10 +92,11 @@ func (s Service) Read(ctx context.Context, key, requested string) (*FamilyTree, 
 	family := &FamilyTree{TreeId: owner.TreeID, PersonId: owner.PersonID,
 		Links: make([]ParentLink, len(links)), Marriages: make([]Marriage, len(marriages))}
 	for _, c := range cards {
-		card := FamilyCard{Id: c.ID, PersonId: c.PersonID, Name: c.Name, Revision: c.Revision}
+		card := FamilyCard{Id: c.ID, PersonId: c.PersonID, Name: c.Name, Revision: c.Revision, Portrait: portraitDescriptor(c.PortraitManual, c.PortraitMaterialID, c.ThumbnailKey)}
 		if err := json.Unmarshal(c.Variants, &card.Variants); err != nil {
 			return nil, err
 		}
+		s.signCardPortrait(ctx, &card, c.ThumbnailKey)
 		family.Cards = append(family.Cards, card)
 	}
 	for i, l := range links {

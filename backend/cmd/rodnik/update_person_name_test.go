@@ -80,7 +80,7 @@ func TestPersonNameFT001AC002(t *testing.T) {
 				t.Fatal(cards, err)
 			}
 			var count int32
-			if err = fresh.QueryRow("SELECT count(*) FROM card_name_history").Scan(&count); err != nil || count != revision-1 {
+			if err = fresh.QueryRow("SELECT count(DISTINCT revision) FROM card_change_history").Scan(&count); err != nil || count != revision-1 {
 				t.Fatal(count, err)
 			}
 			for _, c := range cards {
@@ -105,9 +105,9 @@ func TestPersonNameFT001AC002(t *testing.T) {
 		const variants = `["Zuhro","Зуҳроҷон"]`
 		check(2, "Зуҳро", variants)
 		var recorded bool
-		if err = fresh.QueryRow(`SELECT EXISTS(SELECT 1 FROM card_name_history WHERE card_id='c-middle' AND revision=2
- AND changed_at IS NOT NULL AND author_id='author' AND old_name='' AND old_variants='{}'
- AND new_name='Зуҳро' AND new_variants=ARRAY['Zuhro','Зуҳроҷон'])`).Scan(&recorded); err != nil || !recorded {
+		if err = fresh.QueryRow(`SELECT EXISTS(SELECT 1 FROM card_change_history WHERE card_id='c-middle' AND revision=2
+ AND changed_at IS NOT NULL AND author_id='author' AND field_id='name' AND old_value='""'::jsonb AND new_value='"Зуҳро"'::jsonb)
+ AND EXISTS(SELECT 1 FROM card_change_history WHERE card_id='c-middle' AND revision=2 AND changed_at IS NOT NULL AND author_id='author' AND field_id='variants' AND old_value='[]'::jsonb AND new_value='["Zuhro","Зуҳроҷон"]'::jsonb)`).Scan(&recorded); err != nil || !recorded {
 			t.Fatal(err, recorded)
 		}
 		if err = migrateStage(db, "../../migrations"); err != nil {
@@ -120,7 +120,7 @@ func TestPersonNameFT001AC002(t *testing.T) {
 		exec(`INSERT INTO accounts(telegram_id) VALUES(8444);
  INSERT INTO tree_memberships VALUES (4,'home');
  INSERT INTO tree_bindings VALUES (4,'home','parent');
- UPDATE cards SET birth_date=current_date-interval '13 years' WHERE person_id='child'`)
+ UPDATE cards SET birth_date=jsonb_build_object('precision','day','value',to_char(current_date-interval '13 years','YYYY-MM-DD')) WHERE person_id='child'`)
 		before = snapshot()
 		const next = `{"revision":2,"name":"Лола"}`
 		if got := treeRequest(t, h, "desktop", "PATCH", path, next, 403); strings.TrimSpace(got) != `{"code":"approval_required"}` {
@@ -141,13 +141,13 @@ func TestPersonNameFT001AC002(t *testing.T) {
 		check(2, "Зуҳро", variants)
 		exec(`UPDATE accounts SET last_heartbeat_at=now()-interval '61 days' WHERE id=3;
  CREATE FUNCTION fail_history() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'abort'; END $$;
- CREATE TRIGGER abort_history BEFORE INSERT ON card_name_history FOR EACH ROW EXECUTE FUNCTION fail_history()`)
+ CREATE TRIGGER abort_history BEFORE INSERT ON card_change_history FOR EACH ROW EXECUTE FUNCTION fail_history()`)
 		treeRequest(t, h, "desktop", "PATCH", path, next, 503)
 		if snapshot() != before {
 			t.Fatal("rollback failed")
 		}
 		check(2, "Зуҳро", variants)
-		exec("DROP TRIGGER abort_history ON card_name_history")
+		exec("DROP TRIGGER abort_history ON card_change_history")
 		results := make(chan int, 2)
 		for _, key := range []string{"mobile", "desktop"} {
 			go func() {
