@@ -11,46 +11,39 @@ import (
 	"encoding/json"
 )
 
-const applyPersonName = `-- name: ApplyPersonName :one
-WITH previous AS (
-    SELECT id, name, variants FROM cards WHERE cards.id=$2
-), updated AS (
-    UPDATE cards SET revision=cards.revision+1,
-        name=coalesce($3::text, cards.name),
-        variants=CASE WHEN NOT $4::boolean THEN cards.variants
-            ELSE ARRAY(SELECT jsonb_array_elements_text($5::jsonb)) END
-    WHERE cards.id=$2
-    RETURNING cards.id, cards.revision, cards.name, cards.variants
-)
-INSERT INTO card_name_history (card_id, revision, author_id, old_name, new_name, old_variants, new_variants)
-SELECT u.id, u.revision, $1::text, p.name, u.name, p.variants, u.variants
-FROM updated u JOIN previous p USING(id)
-RETURNING revision
+const applyPersonProfile = `-- name: ApplyPersonProfile :exec
+UPDATE cards SET revision=cards.revision+1,
+    name=$1,
+    variants=ARRAY(SELECT jsonb_array_elements_text($2::jsonb)),
+    gender=$3,
+    birth_date=NULLIF($4::jsonb, 'null'::jsonb),
+    profile_details=$5::jsonb
+WHERE cards.id=$6
 `
 
-type ApplyPersonNameParams struct {
-	AuthorID       string
+type ApplyPersonProfileParams struct {
+	Name           string
+	Variants       json.RawMessage
+	Gender         sql.NullString
+	BirthDate      json.RawMessage
+	ProfileDetails json.RawMessage
 	CardID         string
-	NewName        sql.NullString
-	ChangeVariants bool
-	NewVariants    json.RawMessage
 }
 
-func (q *Queries) ApplyPersonName(ctx context.Context, arg ApplyPersonNameParams) (int32, error) {
-	row := q.db.QueryRowContext(ctx, applyPersonName,
-		arg.AuthorID,
+func (q *Queries) ApplyPersonProfile(ctx context.Context, arg ApplyPersonProfileParams) error {
+	_, err := q.db.ExecContext(ctx, applyPersonProfile,
+		arg.Name,
+		arg.Variants,
+		arg.Gender,
+		arg.BirthDate,
+		arg.ProfileDetails,
 		arg.CardID,
-		arg.NewName,
-		arg.ChangeVariants,
-		arg.NewVariants,
 	)
-	var revision int32
-	err := row.Scan(&revision)
-	return revision, err
+	return err
 }
 
 const lockNameCard = `-- name: LockNameCard :one
-SELECT person_id, birth_date, revision FROM cards WHERE tree_id=$1 AND id=$2 FOR UPDATE
+SELECT person_id, coalesce(birth_date, 'null'::jsonb)::jsonb AS birth_date, revision FROM cards WHERE tree_id=$1 AND id=$2 FOR UPDATE
 `
 
 type LockNameCardParams struct {
@@ -60,7 +53,7 @@ type LockNameCardParams struct {
 
 type LockNameCardRow struct {
 	PersonID  string
-	BirthDate sql.NullTime
+	BirthDate json.RawMessage
 	Revision  int32
 }
 
@@ -69,4 +62,30 @@ func (q *Queries) LockNameCard(ctx context.Context, arg LockNameCardParams) (Loc
 	var i LockNameCardRow
 	err := row.Scan(&i.PersonID, &i.BirthDate, &i.Revision)
 	return i, err
+}
+
+const recordProfileChange = `-- name: RecordProfileChange :exec
+INSERT INTO card_change_history(card_id,revision,field_id,author_id,old_value,new_value)
+VALUES ($1,$2,$3,$4,$5,$6)
+`
+
+type RecordProfileChangeParams struct {
+	CardID   string
+	Revision int32
+	FieldID  string
+	AuthorID string
+	OldValue json.RawMessage
+	NewValue json.RawMessage
+}
+
+func (q *Queries) RecordProfileChange(ctx context.Context, arg RecordProfileChangeParams) error {
+	_, err := q.db.ExecContext(ctx, recordProfileChange,
+		arg.CardID,
+		arg.Revision,
+		arg.FieldID,
+		arg.AuthorID,
+		arg.OldValue,
+		arg.NewValue,
+	)
+	return err
 }

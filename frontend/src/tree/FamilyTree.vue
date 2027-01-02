@@ -6,6 +6,14 @@ import { mergeFamily } from './mergeFamily'
 import type { CardInvitations } from '../access/invitationIssues'
 import { readFamily } from './readFamily'
 import { useNameEditor } from './useNameEditor'
+import { usePersonProfile } from '../profile/usePersonProfile'
+import ProfileFields from '../profile/ProfileFields.vue'
+import ProfileEntries from '../profile/ProfileEntries.vue'
+import PrivatePhotos from '../profile/PrivatePhotos.vue'
+import ProfilePortrait from '../profile/ProfilePortrait.vue'
+import PortraitThumbnail from '../profile/PortraitThumbnail.vue'
+import { sections,sectionLabels,sectionKeys,entryLabels,entryDateKeys,entryTextKeys } from '../profile/profileEntries'
+import { textFields, dateFields, dateLabel, fieldLabels } from '../profile/profileFields'
 import { useKinshipPath, type KinshipPair } from './useKinshipPath'
 import { bindTelegramBack } from '../access/telegramBack'
 import RelativeSearch from './RelativeSearch.vue'
@@ -78,10 +86,10 @@ watch(kinship, () => { revealKinship.value = false }, { flush: 'sync' })
 
 let releaseCompareBack: (() => void) | undefined
 function bindCompareBack() {
-  if (!comparison.value || lifetime.signal.aborted || props.suspended) return
+  if (!comparison.value || lifetime.signal.aborted || props.suspended || profileId.value) return
   releaseCompareBack?.()
   releaseCompareBack = bindTelegramBack(() => {
-    if (!props.suspended && !document.querySelector('dialog[open]')) finishComparison()
+    if (!props.suspended && !history.state?.settings && !document.querySelector('dialog[open]')) finishComparison()
   })
 }
 function beginComparison() {
@@ -134,8 +142,137 @@ function resetComparison() {
 }
 
 
+const website = !window.Telegram?.WebApp?.initData
+function confirmPortrait(card: components['schemas']['FamilyCard'], treeId:string, viewerPersonId:string) {
+  if (lifetime.signal.aborted || family.value?.treeId!==treeId || family.value?.personId!==viewerPersonId) return
+  mergeFamily(family.value,{cards:[card]})
+}
+type PortraitCard=components['schemas']['FamilyCard']
+const thumbnailReads=new Map<string,AbortController>()
+const thumbnailAttempts=new Map<string,{identity:string,at:number}>()
+function clearThumbnailReads() {
+  for(const controller of thumbnailReads.values())controller.abort()
+  thumbnailReads.clear()
+  // Keep the retry bound across a temporary access verification; otherwise
+  // a forbidden card can repeatedly hide and reopen the same tree.
+}
+watch(visibleTree, shown=>{if(!shown)clearThumbnailReads()},{flush:'sync'})
+onBeforeUnmount(clearThumbnailReads)
+async function refreshTreePortrait(card:PortraitCard) {
+  const tree=family.value
+  if(!website||!visibleTree.value||lifetime.signal.aborted||!tree||card.portrait?.state!=='manual')return
+  const {id:cardId,personId,revision}=card
+  const {materialId,thumbnailUrl}=card.portrait
+  const current=tree.cards.find(c=>c.id===cardId)
+  if(current?.revision!==revision||current.portrait?.materialId!==materialId||
+     current.portrait?.thumbnailUrl!==thumbnailUrl||thumbnailReads.has(cardId))return
+  const identity=JSON.stringify([revision,materialId])
+  const last=thumbnailAttempts.get(card.id)
+  if(last?.identity===identity&&Date.now()-last.at<30000)return
+  thumbnailAttempts.set(card.id,{identity,at:Date.now()})
+  const controller=new AbortController()
+  thumbnailReads.set(card.id,controller)
+  const active=()=>!controller.signal.aborted&&!lifetime.signal.aborted&&visibleTree.value&&
+    family.value?.treeId===tree.treeId&&family.value?.personId===tree.personId
+  try {
+    const q=new URLSearchParams({treeId:tree.treeId,viewerPersonId:tree.personId})
+    const result=await fetch('/api/tree/cards/'+encodeURIComponent(card.id)+'?'+q,{signal:controller.signal,cache:'no-store'})
+    if(!active())return
+    if(result.status===401){changeSession();return}
+    if(result.status===403){verifyAccess();return}
+    if(!result.ok)return
+    const data:components['schemas']['PersonProfile']=await result.json()
+    if(!active()||data.card?.id!==cardId||data.card.personId!==personId||
+      !Number.isSafeInteger(data.card.revision)||data.card.revision<revision)return
+    // If another response has already refreshed or replaced this card, do not
+    // overwrite its newer descriptor with the response for the failed URL.
+    const latest=family.value!.cards.find(c=>c.id===cardId)
+    if(latest?.revision!==revision||latest.portrait?.materialId!==materialId||
+      latest.portrait?.thumbnailUrl!==thumbnailUrl)return
+    mergeFamily(family.value!,{cards:[data.card]})
+  } catch { /* fallback remains; a later view can retry */ }
+  finally {if(thumbnailReads.get(card.id)===controller)thumbnailReads.delete(card.id)}
+}
+const profileId = ref<string>()
+const profileExpanded=ref(false)
+watch(profileId,id=>{if(!id)profileExpanded.value=false})
+const profileTreeId = ref<string>()
+const profileTarget = computed(() => visibleTree.value && profileId.value && profileTreeId.value === family.value?.treeId
+  ? family.value?.cards.find(card => card.id === profileId.value) : undefined)
+const profileReadId = computed(() => profileTreeId.value === family.value?.treeId
+  ? profileId.value : undefined)
+const { result: profile, state: profileState, retry: retryProfile } =
+  usePersonProfile(family, profileReadId, visibleTree, lifetime.signal, changeSession, () => {
+    verifyAccess()
+  })
 const { draft, openingError, changed, conflict, openEditor, saveName, cancelEdit, reconcile } =
-  useNameEditor(family, computed(() => visibleTree.value ? target.value : undefined), changeSession, verifyAccess)
+  useNameEditor(family, profileTarget, changeSession, verifyAccess, profile)
+function profileUrl(id?: string) {
+  const url = new URL(location.href)
+  if (id && family.value) {
+    url.searchParams.set('treeId', family.value.treeId)
+    url.searchParams.set('cardId', id)
+  } else {
+    url.searchParams.delete('treeId')
+    url.searchParams.delete('cardId')
+  }
+  return url.pathname + url.search + url.hash
+}
+let releaseProfileBack: (() => void) | undefined
+function bindProfileBack() {
+  releaseProfileBack?.()
+  releaseProfileBack = undefined
+  if (!profileId.value || !visibleTree.value || history.state?.settings) return
+  releaseProfileBack = bindTelegramBack(() => {
+    if (!history.state?.settings && !document.querySelector('dialog[open]')) closeProfile()
+  })
+}
+function openProfile(id: string, edit = false) {
+  if (!family.value || !visibleTree.value) return
+  if (id !== profileId.value) history.pushState({ ...history.state, profileHistory: true }, '', profileUrl(id))
+  profileTreeId.value = family.value.treeId
+  profileId.value = id
+  if (edit) openEditor()
+  releaseCompareBack?.()
+  releaseCompareBack = undefined
+  bindProfileBack()
+  void nextTick(() => document.querySelector<HTMLButtonElement>('.person-profile header button')?.focus({ preventScroll: true }))
+}
+function closeProfile() {
+  if (history.state?.profileHistory) history.back()
+  else {
+    history.replaceState({ ...history.state, profileHistory: false }, '', profileUrl())
+    profileId.value = undefined
+    bindProfileBack()
+    bindCompareBack()
+  }
+}
+function profilePop() {
+  const q = new URLSearchParams(location.search)
+  profileTreeId.value = q.get('treeId') || undefined
+  profileId.value = q.get('cardId') || undefined
+  bindProfileBack()
+  if (!profileId.value) bindCompareBack()
+}
+function profileEscape(event: KeyboardEvent) {
+  if (event.key === 'Escape' && profileId.value && visibleTree.value && !document.querySelector('dialog[open]')) {
+    event.preventDefault()
+    closeProfile()
+  }
+}
+watch([visibleTree, () => family.value?.treeId], ([shown, treeId]) => {
+  if (shown && treeId) profilePop()
+  else bindProfileBack()
+})
+onMounted(() => {
+  window.addEventListener('popstate', profilePop)
+  window.addEventListener('keydown', profileEscape)
+})
+onBeforeUnmount(() => {
+  releaseProfileBack?.()
+  window.removeEventListener('popstate', profilePop)
+  window.removeEventListener('keydown', profileEscape)
+})
 type Addition = {
   role: 'parent' | 'child' | 'spouse' | 'separate'
   certainty: components['schemas']['ParentLink']['certainty']
@@ -178,9 +315,11 @@ function chooseResult(card: components['schemas']['FamilyCard']) {
   }
   // Результат поиска открывает карточку самостоятельно, не продолжая
   // дополнительную ветвь от предыдущего выбранного человека.
-  if (!anchor.value) openPrimaryContext(card.personId)
+  const openingProfile = !anchor.value
+  if (openingProfile) openPrimaryContext(card.personId)
   revealPerson(card.personId)
   choose(card.personId)
+  if (openingProfile) openProfile(card.id)
 }
 let opening = 0
 function choose(id: string) {
@@ -283,6 +422,17 @@ const nearby = computed(() => {
   return family.value?.cards.filter(c => ids.has(c.personId)) ?? []
 })
 const viewport = ref<HTMLElement>()
+watch(() => !!profileId.value, async () => {
+  const el = viewport.value
+  if (!el) return
+  const centerX = el.scrollLeft + el.clientWidth / 2
+  const centerY = el.scrollTop + el.clientHeight / 2
+  await nextTick()
+  if (viewport.value === el) {
+    el.scrollTo(centerX-el.clientWidth/2,centerY-el.clientHeight/2)
+    readWindow()
+  }
+}, {flush:'sync'})
 const scale = ref(1)
 const sizes = ref(new Map<string, number>())
 let frame = 0
@@ -403,7 +553,7 @@ function clearGroup() {
   picking.value = false
 }
 function escape(event: KeyboardEvent) {
-  if (event.key !== 'Escape') return
+  if (event.key !== 'Escape' || event.defaultPrevented || !visibleTree.value || document.querySelector('dialog[open]')) return
   if (picking.value) clearGroup()
   else if (comparison.value) finishComparison()
   else if (revealKinship.value) revealKinship.value = false
@@ -627,7 +777,7 @@ type RelativeRole = components['schemas']['RelativeRole']
 function useRelativeRoles(personId: () => string | undefined) {
   const roles = ref<RelativeRole[]>([])
   const failed = ref(false)
-  watch([family, personId, () => props.suspended, () => family.value?.links.length], async ([tree, id, hidden], _, cleanup) => {
+  watch([family, personId, () => props.suspended, () => family.value?.links.length, () => family.value?.cards], async ([tree, id, hidden], _, cleanup) => {
     roles.value = []
     failed.value = false
     if (hidden || !tree || !id) return
@@ -649,7 +799,7 @@ function useRelativeRoles(personId: () => string | undefined) {
     } catch {
       if (!signal.aborted) failed.value = true
     }
-  })
+  }, { flush: 'sync' })
   return { roles, failed }
 }
 const ownerRelations = useRelativeRoles(() => family.value?.personId)
@@ -990,6 +1140,16 @@ async function openTree(checkAccess = false) {
   }
 }
 onBeforeUnmount(() => openingTree?.abort())
+let hiddenScroll: ScrollToOptions | undefined
+watch(visibleTree, async shown => {
+  if (!shown && viewport.value) hiddenScroll = { left: viewport.value.scrollLeft, top: viewport.value.scrollTop }
+  if (shown && hiddenScroll) {
+    await nextTick()
+    viewport.value?.scrollTo(hiddenScroll)
+    hiddenScroll = undefined
+    readWindow()
+  }
+}, { flush: 'sync' })
 watch(() => props.suspended, (hidden, previous) => {
   opening++
   if (hidden) {
@@ -1007,7 +1167,7 @@ watch(() => props.suspended, (hidden, previous) => {
   <template v-else-if="visibleTree">
   <RelativeSearch v-if="family" :key="family.treeId" :tree="family"
                   @choose="chooseResult" @expired="changeSession()" @denied="verifyAccess()" />
-  <section v-if="layout && visible && fragment && onScreen && owner" class="family-tree" ref="viewport" @scroll="readWindow" @wheel="wheel" :aria-label="t('familyTree')"
+  <section v-if="layout && visible && fragment && onScreen && owner" class="family-tree" :class="{'with-profile': !!profileId}" ref="viewport" @scroll="readWindow" @wheel="wheel" :aria-label="t('familyTree')"
            :style="{ height: visible.height * scale + 'px', '--glow': glow / 100, '--cut': overlap / 2 + '%' }">
     <div v-canvas class="canvas" @pointerdown="startBox" @pointermove="trackBox"
          @pointerup="endBox" @pointercancel="endBox" @lostpointercapture="endBox"
@@ -1030,7 +1190,11 @@ watch(() => props.suspended, (hidden, previous) => {
                   :data-kinship-marriages="marriageEndpoints.get(person.card.personId)?.join(' ')"
                   :aria-description="!person.central && group.has(person.card.personId) ? t('inGroup') : undefined"
                   @click="activate($event, person.card.personId, person.central)">
-            <span aria-hidden="true">{{ initial(person.card.name) || '?' }}</span>
+            <PortraitThumbnail :url="website ? person.card.portrait?.thumbnailUrl : undefined"
+              :identity="family!.treeId+':'+family!.personId+':'+person.card.id+':'+person.card.revision"
+              @unavailable="refreshTreePortrait(person.card)">
+              <span aria-hidden="true">{{ initial(person.card.name) || '?' }}</span>
+            </PortraitThumbnail>
           </button>
           <small v-if="divorceView.markers.has(person.card.personId)" class="divorce-marker"
                  :data-divorce-marriage-id="divorceView.markers.get(person.card.personId)!.id"
@@ -1061,6 +1225,7 @@ watch(() => props.suspended, (hidden, previous) => {
   </nav>
   <p v-if="target && selected && !anchor && !targetCanExpand" class="branch-context">{{ t('terminalBranchContext') }}</p>
   <p v-else-if="target && selected && !anchor && independentTarget" class="branch-context">{{ t('independentBranchContext') }}</p>
+  <button v-if="target && !anchor && !comparison" type="button" @click="openProfile(target.id)">{{ t('openProfile') }}</button>
   <button v-if="owner && !anchor && !comparison" type="button" @click="beginComparison">{{ t('kinshipCompare') }}</button>
   <section v-if="comparison" class="kinship-comparison" :aria-label="t('kinshipPairTitle')">
     <strong>{{ t('kinshipPairTitle') }}</strong>
@@ -1104,7 +1269,7 @@ watch(() => props.suspended, (hidden, previous) => {
       </template>
     </template>
   </section>
-  <aside v-if="target && selected && !anchor && !draft && (selectedRoles.length || selectedRolesFailed)" class="relative-roles" :aria-label="t('relativeRoles')">
+  <aside v-if="target && selected && !anchor && (selectedRoles.length || selectedRolesFailed)" class="relative-roles" :aria-label="t('relativeRoles')">
     <strong>{{ t('relativeRolesFor', { name: target.name || t('unknownName') }) }}</strong>
     <p v-if="selectedRolesFailed">{{ t('relationsUnavailable') }}</p>
     <ul v-else-if="selectedRoles.length">
@@ -1120,7 +1285,7 @@ watch(() => props.suspended, (hidden, previous) => {
       </li>
     </ul>
   </aside>
-  <aside v-if="target && selected && !anchor && !draft && selectedMarriages.length" class="marriage-history" :aria-label="t('marriageHistory')">
+  <aside v-if="target && selected && !anchor && selectedMarriages.length" class="marriage-history" :aria-label="t('marriageHistory')">
     <details :key="target.personId">
       <summary>{{ t('marriageHistory') }} ({{ selectedMarriages.length }})</summary>
       <ul>
@@ -1150,19 +1315,7 @@ watch(() => props.suspended, (hidden, previous) => {
     </details>
   </aside>
   <p v-if="marriageNotice" role="status">{{ marriageNotice }}</p>
-  <form v-if="draft && target && !anchor" @submit.prevent="saveName">
-    <strong>{{ target.name || t('unknownName') }}</strong>
-    <label for="edit-name">{{ t('cardName') }}</label>
-    <input id="edit-name" v-model="draft.name" :disabled="draft.state !== 'idle'" autocomplete="off">
-    <label for="edit-variants">{{ t('variants') }} · {{ t('onePerLine') }}</label>
-    <textarea id="edit-variants" v-model="draft.variants" :disabled="draft.state !== 'idle'" />
-    <strong v-if="conflict" role="alert">{{ t('nameConflict') }} {{ target.name || t('unknownName') }} {{ target.variants.join(', ') }}</strong>
-    <strong v-else-if="draft.error || openingError" role="alert">{{ draft.error || openingError }}</strong>
-    <button v-if="draft.state === 'unknown'" type="button" @click="reconcile(draft)">{{ t('retry') }}</button>
-    <button v-if="changed && !conflict" :disabled="draft.state !== 'idle'">{{ t('saveName') }}</button>
-    <button type="button" :disabled="draft.state !== 'idle'" @click="cancelEdit">{{ t('cancel') }}</button>
-  </form>
-  <form v-else-if="anchor && family" @submit.prevent="saveLink">
+  <form v-if="anchor && family" @submit.prevent="saveLink">
     <template v-if="marriagePair">
       <strong>{{ marriagePair.first.name || t('unknownName') }}</strong>
       <strong>{{ marriagePair.second.name || t('unknownName') }}</strong>
@@ -1192,7 +1345,7 @@ watch(() => props.suspended, (hidden, previous) => {
   <form v-else-if="family === null || (target && (selected || !hasParent))" @submit.prevent="save">
     <template v-if="target">
       <strong v-if="selected">{{ target.name || t('unknownName') }}</strong>
-      <button v-if="selected" type="button" @click="openEditor">{{ t('editName') }}</button>
+      <button v-if="selected && !profileId" type="button" @click="openProfile(target.id, true)">{{ t('editName') }}</button>
       <select v-model="form.role" :aria-label="t('newRelation')" :disabled="additionLocked">
         <option value="parent">{{ t('parent') }}</option>
         <option value="child">{{ t('child') }}</option>
@@ -1239,7 +1392,7 @@ watch(() => props.suspended, (hidden, previous) => {
     </template>
   </form>
   <button v-else-if="owner" @click="choose(owner.personId)">{{ t('addPerson') }}</button>
-  <InviteRelative v-if="family && invitationCard && !draft && !anchor" :key="invitationCard.id"
+  <InviteRelative v-if="family && invitationCard && !anchor && !profileId" :key="invitationCard.id"
     :tree-id="family.treeId" :card-id="invitationCard.id" :card-name="invitationCard.name || t('unknownName')"
     :invitations="invitations" :session="lifetime.signal" :verify-access="verifyAccess" :session-ended="changeSession" />
   <div v-if="readError" role="alert">
@@ -1266,9 +1419,105 @@ watch(() => props.suspended, (hidden, previous) => {
   </div>
   <div v-else-if="form.pending || reading">{{ t('waiting') }}</div>
   </template>
+  <section v-show="visibleTree && profileId" class="person-profile" :class="{'is-open':visibleTree&&!!profileId,'profile-expanded':profileExpanded}" :aria-label="t('personCard')" @wheel.stop>
+    <template v-if="visibleTree && profileId">
+    <header><strong>{{ profileState === 'ready' && profileTarget?.name || t('personCard') }}</strong>
+      <div class="profile-header-controls">
+        <button class="profile-expand" type="button" :aria-expanded="profileExpanded" @click="profileExpanded=!profileExpanded">
+          {{ t(profileExpanded?'profileCollapse':'profileExpand') }}
+        </button>
+        <button type="button" @click="closeProfile">{{ t('closeSettings') }}</button>
+      </div>
+    </header>
+    <p v-if="profileReadId && profileState === 'waiting'">{{ t('waiting') }}</p>
+    <p v-else-if="!profileReadId || profileState === 'error'" role="alert">{{ t('treeUnavailable') }}
+      <button v-if="profileReadId" type="button" @click="retryProfile">{{ t('retry') }}</button>
+    </p>
+    <template v-else-if="profile && profileTarget">
+      <p v-if="profileTarget.variants.length">{{ t('variants') }}: {{ profileTarget.variants.join(', ') }}</p>
+      <p v-if="profile.gender">{{ t('personGender') }}: {{ t(profile.gender) }}</p>
+      <template v-for="key in textFields" :key="key">
+        <p v-if="profile[key]">{{ t(fieldLabels[key]) }}: {{ profile[key] }}</p>
+      </template>
+      <template v-for="key in dateFields" :key="key">
+        <p v-if="profile[key]">{{ t(fieldLabels[key]) }}: {{ dateLabel(profile[key]!) }}</p>
+      </template>
+      <template v-for="section in sections" :key="section">
+        <section v-if="profile[section]?.length">
+          <h3>{{t(sectionLabels[section])}}</h3>
+          <div v-for="entry in profile[section]" :key="entry.id" class="profile-entry-read">
+            <template v-for="key in sectionKeys[section]" :key="key">
+              <p v-if="entryDateKeys.includes(key as typeof entryDateKeys[number]) && entry[key as typeof entryDateKeys[number]]">
+                {{t(entryLabels[key])}}: {{dateLabel(entry[key as typeof entryDateKeys[number]]!)}}
+              </p>
+              <p v-else-if="entryTextKeys.includes(key as typeof entryTextKeys[number]) && entry[key as typeof entryTextKeys[number]]">
+                {{t(entryLabels[key])}}: <a v-if="key==='url' && /^https?:\/\//i.test(entry.url??'')" :href="entry.url" target="_blank" rel="noopener noreferrer">{{entry.url}}</a>
+                <template v-else>{{entry[key as typeof entryTextKeys[number]]}}</template>
+              </p>
+            </template>
+          </div>
+        </section>
+      </template>
+      <button v-if="!draft" type="button" @click="openEditor">{{ t('editName') }}</button>
+  <form v-if="draft && profileTarget" @submit.prevent="saveName">
+    <strong>{{ profileTarget.name || t('unknownName') }}</strong>
+    <label for="edit-name">{{ t('cardName') }}</label>
+    <input id="edit-name" v-model="draft.name" :disabled="draft.state !== 'idle'" autocomplete="off">
+    <label for="edit-variants">{{ t('variants') }} · {{ t('onePerLine') }}</label>
+    <textarea id="edit-variants" v-model="draft.variants" :disabled="draft.state !== 'idle'" />
+    <ProfileFields v-if="draft.fields" :fields="draft.fields" :disabled="draft.state !== 'idle'" />
+    <ProfileEntries v-if="draft.entries" :entries="draft.entries" :disabled="draft.state !== 'idle'" />
+    <strong v-if="conflict" role="alert">{{ t('nameConflict') }} {{ profileTarget.name || t('unknownName') }} {{ profileTarget.variants.join(', ') }}</strong>
+    <strong v-else-if="draft.error || openingError" role="alert">{{ draft.error || openingError }}</strong>
+    <button v-if="draft.state === 'unknown'" type="button" @click="reconcile(draft)">{{ t('retry') }}</button>
+    <button v-if="changed && !conflict" :disabled="draft.state !== 'idle'">{{ t('saveName') }}</button>
+    <button type="button" :disabled="draft.state !== 'idle'" @click="cancelEdit">{{ t('cancel') }}</button>
+  </form>
+      <nav v-if="family">
+        <button v-for="relative in family.cards.filter(c => family!.links.some(l =>
+          (l.parentId === profileTarget!.personId && l.childId === c.personId) ||
+          (l.childId === profileTarget!.personId && l.parentId === c.personId)) ||
+          family!.marriages.some(m => m.active && ((m.firstId === profileTarget!.personId && m.secondId === c.personId) ||
+          (m.secondId === profileTarget!.personId && m.firstId === c.personId))))" :key="relative.id"
+          type="button" @click="openProfile(relative.id)">{{ relative.name || t('unknownName') }}</button>
+      </nav>
+      <InviteRelative v-if="family" :key="profileTarget.id"
+        :tree-id="family.treeId" :card-id="profileTarget.id" :card-name="profileTarget.name || t('unknownName')"
+        :invitations="invitations" :session="lifetime.signal" :verify-access="verifyAccess" :session-ended="changeSession" />
+    </template>
+    </template>
+    <ProfilePortrait :tree-id="family?.treeId" :viewer-person-id="family?.personId"
+      :card="profileTarget" :visible="!!(visibleTree && profileId && profileState === 'ready' && profileTarget)"
+      :website="website" :lifetime="lifetime.signal" @confirmed="confirmPortrait"
+      @expired="changeSession()" @denied="verifyAccess()" @refresh="retryProfile()" />
+    <PrivatePhotos :tree-id="family?.treeId" :viewer-person-id="family?.personId"
+      :card-id="profileTarget?.id" :card-person-id="profileTarget?.personId"
+      :visible="!!(visibleTree && profileId && profileState === 'ready' && profileTarget)"
+      :website="website" :lifetime="lifetime.signal" @expired="changeSession()" @denied="verifyAccess()" />
+  </section>
 </template>
 
 <style scoped>
+.person-profile { position: fixed; z-index: 20; right: 0; top: 0; bottom: 0; width: 38vw;
+  box-sizing: border-box; background: #071925; padding: 0 1.3em 1.3em; overflow: auto;
+  overscroll-behavior: contain; touch-action: pan-y; text-align: left; max-height:none; margin:0; scrollbar-width:auto; }
+.person-profile header { position: sticky; top: 0; background: #071925; display: flex;
+  justify-content: space-between; align-items: center; padding: .8em 48px .8em 0; gap: 1em; z-index: 1; }
+.profile-header-controls {display:flex;align-items:center;gap:.38em;flex-shrink:0}
+.profile-expand {display:none}
+.person-profile form { width: 100%; }
+.person-profile section { width:auto; margin:0; max-height:none; overflow:visible; }
+@media(min-width:900px) { .family-tree.with-profile { width:62vw; } }
+@media(max-width:899px) { .family-tree.with-profile { max-height:calc(38dvh - 4rem); } }
+@media(max-width: 899px) {
+  .person-profile { top: auto; height: 62dvh; width: 100vw; }
+  .person-profile header { padding-right: 0; }
+  .profile-expand {display:inline-block}
+  .person-profile.profile-expanded {top:0;height:100dvh}
+  .person-profile.profile-expanded header {padding-right:48px}
+}
+@media(max-height: 420px) { .person-profile { top: 0; height: 100dvh; width: 100vw; } .person-profile header { padding-right: 48px; } .profile-expand {display:none} }
+
 .kinship-explanation { width: min(32em, 92vw); text-align: left; overflow-wrap: anywhere; }
 .kinship-explanation p { margin: .38em 0; }
 .kinship-explanation ol { margin: .38em 0; padding-inline-start: 1.6em; }

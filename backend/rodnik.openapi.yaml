@@ -1003,6 +1003,24 @@ paths:
                 $ref: '#/components/schemas/InvitationProblem'
 
   /api/tree/cards/{cardId}:
+    get:
+      tags: [tree]
+      operationId: readPersonProfile
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - {in: query, name: treeId, required: true, schema: {type: string}}
+        - {in: query, name: viewerPersonId, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Доступная карточка человека
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PersonProfile'}
+        '400': {description: Проверьте адрес}
+        '401': {description: Требуется вход}
+        '403': {description: Доступ запрещён}
+        '503': {description: Не удалось прочитать карточку}
     patch:
       tags: [tree]
       operationId: updatePersonName
@@ -1021,10 +1039,32 @@ paths:
               minProperties: 2
               properties:
                 revision: {type: integer, format: int32, minimum: 1}
+                treeId: {type: string, description: Обязателен для нового клиента вместе с viewerPersonId}
+                viewerPersonId: {type: string, description: Ожидаемый участник текущего сеанса}
                 name: {type: string, minLength: 1, maxLength: 8192}
                 variants:
                   type: array
                   items: {type: string, minLength: 1, maxLength: 8192}
+                gender: {type: string, enum: [female, male], nullable: true}
+                firstName: {type: string, nullable: true}
+                middleName: {type: string, nullable: true}
+                lastName: {type: string, nullable: true}
+                nickname: {type: string, nullable: true}
+                maidenName: {type: string, nullable: true}
+                birthPlace: {type: string, nullable: true}
+                deathPlace: {type: string, nullable: true}
+                biography: {type: string, nullable: true}
+                birthDate:
+                  allOf: [{$ref: '#/components/schemas/ProfileDate'}]
+                  nullable: true
+                deathDate:
+                  allOf: [{$ref: '#/components/schemas/ProfileDate'}]
+                  nullable: true
+                education: {$ref: '#/components/schemas/ProfileEntryOperations'}
+                work: {$ref: '#/components/schemas/ProfileEntryOperations'}
+                residence: {$ref: '#/components/schemas/ProfileEntryOperations'}
+                interests: {$ref: '#/components/schemas/ProfileEntryOperations'}
+                socialLinks: {$ref: '#/components/schemas/ProfileEntryOperations'}
       responses:
         '200':
           description: Правка применена
@@ -1035,7 +1075,9 @@ paths:
                 required: [revision]
                 properties:
                   revision: {type: integer, format: int32}
-        '400': {description: Проверьте имя, варианты и исходную ревизию}
+                  card: {$ref: '#/components/schemas/FamilyCard'}
+                  profile: {$ref: '#/components/schemas/PersonProfile'}
+        '400': {description: Проверьте поля карточки и исходную ревизию}
         '401': {description: Требуется вход}
         '403':
           description: Пустой ответ при отказе в доступе. Код только для участника, которому нужно одобрение.
@@ -1048,6 +1090,385 @@ paths:
                   code: {type: string, enum: [approval_required]}
         '409': {description: Карточка уже изменилась}
         '503': {description: Не удалось подтвердить сохранение}
+  /api/tree/cards/{cardId}/private-photos:
+    get:
+      tags: [tree]
+      operationId: listPrivatePhotos
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - {in: query, name: treeId, required: true, schema: {type: string, minLength: 1}}
+        - {in: query, name: viewerPersonId, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        '200':
+          description: Только собственные скрытые фото, закрытые ссылки на миниатюры
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [photos]
+                properties:
+                  photos:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, thumbnailUrl]
+                      properties:
+                        id: {type: string}
+                        thumbnailUrl: {type: string}
+        '400':
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_invalid]}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа, без сведений о фото}
+        '503': {description: Не удалось прочитать фото}
+  /api/tree/cards/{cardId}/private-photos/uploads:
+    post:
+      tags: [tree]
+      operationId: startPrivatePhotoUpload
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, viewerPersonId, uploadId, size, sha256, contentType]
+              properties:
+                treeId: {type: string, minLength: 1}
+                viewerPersonId: {type: string, minLength: 1}
+                uploadId: {type: string, minLength: 1, maxLength: 128}
+                size: {type: integer, format: int64, minimum: 1}
+                sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+                contentType: {type: string, enum: [image/jpeg, image/png, image/gif]}
+      responses:
+        '200':
+          description: Подписанная отправка тех же байтов или ранее сохранённый материал
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uploadId]
+                properties:
+                  uploadId: {type: string}
+                  uploadUrl: {type: string}
+                  headers: {type: object, additionalProperties: {type: string}}
+                  materialId: {type: string}
+        '400':
+          description: Неверные параметры файла
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_invalid]}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа}
+        '409':
+          description: Отправка ожидает подтверждения или параметры не совпали
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_pending, photo_conflict]}
+        '503': {description: Не удалось выдать разрешение}
+  /api/tree/cards/{cardId}/private-photos/uploads/{uploadId}/confirm:
+    post:
+      tags: [tree]
+      operationId: confirmPrivatePhotoUpload
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - {in: path, name: uploadId, required: true, schema: {type: string}}
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, viewerPersonId]
+              properties:
+                treeId: {type: string, minLength: 1}
+                viewerPersonId: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: Сохранённый материал, без повторного применения
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [materialId]
+                properties:
+                  materialId: {type: string}
+        '400':
+          description: Оригинал не соответствует отправке
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_invalid]}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа}
+        '409':
+          description: Отправка ещё не завершена или отменена
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_pending, photo_conflict]}
+        '503': {description: Не удалось подтвердить отправку}
+  /api/tree/cards/{cardId}/private-photos/{materialId}:
+    get:
+      tags: [tree]
+      operationId: readPrivatePhotoOriginal
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - {in: path, name: materialId, required: true, schema: {type: string}}
+        - {in: query, name: treeId, required: true, schema: {type: string, minLength: 1}}
+        - {in: query, name: viewerPersonId, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        '200':
+          description: Пятиминутная ссылка на один оригинал
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: {type: string}
+        '400':
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_invalid]}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа}
+        '503': {description: Не удалось выдать ссылку}
+  /api/tree/cards/{cardId}/portrait/uploads:
+    post:
+      tags: [tree]
+      operationId: startPortraitUpload
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, viewerPersonId, uploadId, size, sha256, contentType, revision]
+              properties:
+                treeId: {type: string, minLength: 1}
+                viewerPersonId: {type: string, minLength: 1}
+                uploadId: {type: string, minLength: 1, maxLength: 128}
+                revision: {type: integer, format: int32, minimum: 1}
+                size: {type: integer, format: int64, minimum: 1}
+                sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+                contentType: {type: string, enum: [image/jpeg, image/png, image/gif]}
+      responses:
+        '200':
+          description: Подписанная отправка тех же байтов или ранее сохранённый материал
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uploadId]
+                properties:
+                  uploadId: {type: string}
+                  uploadUrl: {type: string}
+                  headers: {type: object, additionalProperties: {type: string}}
+                  materialId: {type: string}
+                  appliedRevision: {type: integer, format: int32}
+                  card: {$ref: '#/components/schemas/FamilyCard'}
+        '400':
+          description: Неверные параметры файла
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_invalid]}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа}
+        '409':
+          description: Отправка ожидает подтверждения или параметры не совпали
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_pending, photo_conflict]}
+        '503': {description: Не удалось выдать разрешение}
+  /api/tree/cards/{cardId}/portrait/uploads/{uploadId}/confirm:
+    post:
+      tags: [tree]
+      operationId: confirmPortraitUpload
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - {in: path, name: uploadId, required: true, schema: {type: string}}
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, viewerPersonId]
+              properties:
+                treeId: {type: string, minLength: 1}
+                viewerPersonId: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: Сохранённый материал, без повторного применения
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [materialId, appliedRevision, card]
+                properties:
+                  materialId: {type: string}
+                  appliedRevision: {type: integer, format: int32}
+                  card: {$ref: '#/components/schemas/FamilyCard'}
+        '400':
+          description: Оригинал не соответствует отправке
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_invalid]}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа}
+        '409':
+          description: Отправка ещё не завершена или отменена
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_pending, photo_conflict]}
+        '503': {description: Не удалось подтвердить отправку}
+  /api/tree/cards/{cardId}/portrait:
+    get:
+      tags: [tree]
+      operationId: readPortrait
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - {in: query, name: treeId, required: true, schema: {type: string}}
+        - {in: query, name: viewerPersonId, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Текущий ручной выбор и ревизия карточки
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revision]
+                properties:
+                  revision: {type: integer, format: int32}
+                  portrait: {$ref: '#/components/schemas/CardPortrait'}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа}
+        '503': {description: Не удалось прочитать портрет}
+  /api/tree/cards/{cardId}/portrait/original:
+    get:
+      tags: [tree]
+      operationId: readPortraitOriginal
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - {in: query, name: treeId, required: true, schema: {type: string}}
+        - {in: query, name: viewerPersonId, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Одно разрешение чтения текущего оригинала
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: {type: string}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа или нет подтверждённого текущего оригинала}
+        '503': {description: Не удалось выдать ссылку}
+  /api/tree/cards/{cardId}/portrait/clear:
+    post:
+      tags: [tree]
+      operationId: clearPortrait
+      security: [{siteSession: []}]
+      parameters:
+        - {in: path, name: cardId, required: true, schema: {type: string}}
+        - $ref: '#/components/parameters/Rodnik'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [treeId, viewerPersonId, revision]
+              properties:
+                treeId: {type: string}
+                viewerPersonId: {type: string}
+                revision: {type: integer, format: int32, minimum: 1}
+      responses:
+        '200':
+          description: Текущая карточка с подтверждённой ревизией
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [card]
+                properties:
+                  card: {$ref: '#/components/schemas/FamilyCard'}
+        '401': {description: Требуется вход на сайте}
+        '403': {description: Нет доступа или требуется согласование}
+        '409':
+          description: Конфликт ревизии
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [photo_pending, photo_conflict]}
+        '503': {description: Не удалось снять портрет}
+
 components:
   securitySchemes:
     siteSession: {type: apiKey, in: cookie, name: __Host-rodnik-session}
@@ -1235,6 +1656,100 @@ components:
         name: {type: string, description: Пустая строка для неизвестного имени}
         variants: {type: array, items: {type: string}}
         revision: {type: integer, format: int32}
+        portrait: {$ref: '#/components/schemas/CardPortrait'}
+    CardPortrait:
+      type: object
+      required: [state]
+      properties:
+        state: {type: string, enum: [manual, cleared]}
+        materialId: {type: string}
+        thumbnailUrl: {type: string}
+    PersonProfile:
+      type: object
+      required: [card]
+      properties:
+        card: {$ref: '#/components/schemas/FamilyCard'}
+        gender: {type: string, enum: [female, male]}
+        firstName: {type: string}
+        middleName: {type: string}
+        lastName: {type: string}
+        nickname: {type: string}
+        maidenName: {type: string}
+        birthPlace: {type: string}
+        deathPlace: {type: string}
+        biography: {type: string}
+        birthDate: {$ref: '#/components/schemas/ProfileDate'}
+        deathDate: {$ref: '#/components/schemas/ProfileDate'}
+        education: {type: array, items: {$ref: '#/components/schemas/ProfileEntry'}}
+        work: {type: array, items: {$ref: '#/components/schemas/ProfileEntry'}}
+        residence: {type: array, items: {$ref: '#/components/schemas/ProfileEntry'}}
+        interests: {type: array, items: {$ref: '#/components/schemas/ProfileEntry'}}
+        socialLinks: {type: array, items: {$ref: '#/components/schemas/ProfileEntry'}}
+    ProfileEntry:
+      type: object
+      additionalProperties: false
+      required: [id]
+      description: Только поля соответствующего раздела
+      properties:
+        id: {type: string}
+        institution: {type: string}
+        specialty: {type: string}
+        organization: {type: string}
+        position: {type: string}
+        country: {type: string}
+        city: {type: string}
+        village: {type: string}
+        name: {type: string}
+        url: {type: string}
+        startDate: {$ref: '#/components/schemas/ProfileDate'}
+        endDate: {$ref: '#/components/schemas/ProfileDate'}
+    ProfileEntryChange:
+      type: object
+      additionalProperties: false
+      description: При добавлении id не передаётся; при изменении обязателен. Пропуск сохраняет поле, null очищает.
+      properties:
+        id: {type: string}
+        institution: {type: string, nullable: true}
+        specialty: {type: string, nullable: true}
+        organization: {type: string, nullable: true}
+        position: {type: string, nullable: true}
+        country: {type: string, nullable: true}
+        city: {type: string, nullable: true}
+        village: {type: string, nullable: true}
+        name: {type: string, nullable: true}
+        url: {type: string, nullable: true}
+        startDate:
+          allOf: [{$ref: '#/components/schemas/ProfileDate'}]
+          nullable: true
+        endDate:
+          allOf: [{$ref: '#/components/schemas/ProfileDate'}]
+          nullable: true
+    ProfileEntryOperations:
+      type: object
+      additionalProperties: false
+      properties:
+        add: {type: array, items: {$ref: '#/components/schemas/ProfileEntryChange'}}
+        update: {type: array, items: {$ref: '#/components/schemas/ProfileEntryChange'}}
+        remove: {type: array, items: {type: string}}
+        order:
+          type: array
+          description: Полная перестановка оставшихся и добавляемых записей. Если отсутствует, новые записи добавляются в конец.
+          items: {$ref: '#/components/schemas/ProfileEntryPosition'}
+    ProfileEntryPosition:
+      type: object
+      additionalProperties: false
+      description: Ровно одно из id существующей записи или added (индекс новой записи в add с нуля)
+      properties:
+        id: {type: string}
+        added: {type: integer, minimum: 0, format: int32}
+    ProfileDate:
+      type: object
+      additionalProperties: false
+      required: [precision, value]
+      properties:
+        precision: {type: string, enum: [day, month, year, approximateYear, range]}
+        value: {type: string, description: YYYY-MM-DD для дня; YYYY-MM для месяца; YYYY для года/около; начало диапазона любой из этих точностей}
+        end: {type: string, description: Конец диапазона (YYYY-MM-DD, YYYY-MM или YYYY)}
     ParentLink:
       type: object
       required: [parentId, childId, certainty, role]

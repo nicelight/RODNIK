@@ -11,7 +11,7 @@ import (
 )
 
 const invitationPersonFacts = `-- name: InvitationPersonFacts :one
-SELECT name, gender, thumbnail_key FROM cards WHERE tree_id=$1 AND person_id=$2
+SELECT name, gender, portrait_manual, thumbnail_key FROM cards WHERE tree_id=$1 AND person_id=$2
 `
 
 type InvitationPersonFactsParams struct {
@@ -20,14 +20,20 @@ type InvitationPersonFactsParams struct {
 }
 
 type InvitationPersonFactsRow struct {
-	Name         string
-	Gender       sql.NullString
-	ThumbnailKey sql.NullString
+	Name           string
+	Gender         sql.NullString
+	PortraitManual bool
+	ThumbnailKey   sql.NullString
 }
 
 func (q *Queries) InvitationPersonFacts(ctx context.Context, arg InvitationPersonFactsParams) (InvitationPersonFactsRow, error) {
 	row := q.db.QueryRowContext(ctx, invitationPersonFacts, arg.TreeID, arg.PersonID)
 	var i InvitationPersonFactsRow
-	err := row.Scan(&i.Name, &i.Gender, &i.ThumbnailKey)
+	err := row.Scan(
+		&i.Name,
+		&i.Gender,
+		&i.PortraitManual,
+		&i.ThumbnailKey,
+	)
 	return i, err
 }

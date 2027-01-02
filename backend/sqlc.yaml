@@ -17,7 +17,7 @@ sql:
         omit_unused_structs: true
   - engine: postgresql
     schema: migrations
-    queries: [tree/start_tree.sql, tree/add_parent.sql, tree/update_person_name.sql, tree/find_relative.sql, tree/link_relatives.sql, tree/stage_families.sql, tree/create_invitation.sql, tree/preview_invitation.sql, tree/accept_invitation.sql, tree/marriages.sql]
+    queries: [tree/start_tree.sql, tree/add_parent.sql, tree/update_person_name.sql, tree/person_profile.sql, tree/profile_entries.sql, tree/profile_photos.sql, tree/profile_portrait.sql, tree/find_relative.sql, tree/link_relatives.sql, tree/stage_families.sql, tree/create_invitation.sql, tree/preview_invitation.sql, tree/accept_invitation.sql, tree/marriages.sql]
     gen:
       go:
         package: tree

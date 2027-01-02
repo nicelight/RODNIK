@@ -3,3 +3,28 @@
 //   sqlc v1.30.0
 
 package tree
+
+import (
+	"database/sql"
+	"time"
+)
+
+type ProfilePhotoUpload struct {
+	ID                string
+	TreeID            string
+	CardID            string
+	AuthorPersonID    string
+	Purpose           string
+	UploadID          string
+	GrantSessionHash  []byte
+	ObjectKey         string
+	ThumbnailKey      string
+	SizeBytes         int64
+	Sha256            []byte
+	ContentType       string
+	WriteUntil        time.Time
+	State             string
+	NextCheckAt       time.Time
+	RequestedRevision sql.NullInt32
+	AppliedRevision   sql.NullInt32
+}

@@ -95,9 +95,12 @@ test('FT-001-AC-016 · Имя и вариант в свёрнутой ветви
           }, `${spelling} → ${match.id} · ${elapsed.toFixed(1)} мс`)
           await result.tap()
           await expect(selected).toHaveAttribute('aria-pressed', 'true')
-          await expect(page.locator('form strong')).toHaveText('Ҷамшед')
+          const profile=page.getByRole('region',{name:'Карточка человека'})
+          await expect(profile).toContainText('Ҷамшед')
           await expect(page.getByText('Чужой')).toHaveCount(0)
           await page.locator('#measurement').evaluate(el => el.remove())
+          await profile.getByRole('button',{name:'Закрыть',exact:true}).click()
+          await expect(profile).toHaveCount(0)
           await page.getByText('К центру').click()
         }
         await search.fill('Чужой')

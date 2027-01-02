@@ -1,0 +1,18 @@
+# Progress — TASK-045-T3-FT-005-W3
+
+Attempt 1: selected dependency code available under explicit operator exception; mandatory local gates pending. W3 backend and frontend coordinated separately.
+
+## Backend implementation
+- Migration 00018 stores separate card-owned records, stable server UUID, section, position and payload. SQL operations scope updates/deletes by card and section. No foreign module data reads or provider edges.
+- Scoped GET/PATCH uses existing W2 profile/revision transaction. Explicit add/update/remove/order; existing IDs must be from the selected card and section, no repeated/conflicting IDs or incomplete permutation. Transient add indexes are never persisted. Omitted fields/sections preserve prior values; null clears an optional supplied field. Invalid/empty records, unsupported fields, invalid/non-HTTP(S) URLs and objectively reversed known periods are rejected. Date validation reuses the W2 bounds.
+- Single card revision for scalar and repeated edits; W2 ledger records stable section:ID old/new values and section:order ID arrays; no-op skips revision/history. The scalar history projection now deliberately includes only scalar fields; read-only media/repeatables cannot leak into profile_details.
+- Extracted the existing direct-rights evaluation into checkCardEdit, preserving lock/permission/revision/approval precedence, for W5 reuse; no new Access decisions.
+- Backend changes: backend/migrations/00018_profile_entries.sql, backend/tree/{profile_entries.go,profile_entries_http.go,profile_entries.sql,profile_entries.sql.go,profile_entries_test.go,card_edit.go,person_profile.go,tree_http.go,update_person_name.go,tree_http.gen.go}, backend/access/profile_date.go, backend/cmd/rodnik/profile_entries_test.go, backend/{sqlc.yaml,rodnik.openapi.yaml}; frontend/src/record-api.d.ts generated. Frontend implementation/test files owned by the frontend executor. No hard write boundary/forbidden scope populated in the selected card; no production operations.
+
+## Backend checks
+- Prospective RED command `go -C backend test ./cmd/rodnik -run '^TestProfileEntriesFT005AC002$' -count=1 -v` before production W3 changes: test compiled; exit 1 at pg_ctl startup, before the target claim. Not a behavioral RED. The isolated fixture asserts all five sections, same-text distinct stable IDs, order/update/remove, URL, cross-card/section IDs, stale revision, no-op and history.
+- `go -C backend generate ./...` and `npm --prefix frontend run generate:api`: exit 0 on W3 before W5 generation.
+- `go -C backend test ./tree -run 'TestProfileEntry' -count=1 -v`: exit 0, 3/3 pure tests passed (stable plan and scope/permutation validation, social URL, strict JSON); tests check period validation including impossible known order and ambiguous approximation.
+- Post-implementation targeted integration command (same as RED): exit 1 at pg_ctl startup before assertions. Previously reproduced exact disposable PostgreSQL log: could not create Unix socket, Operation not permitted, FATAL could not create any Unix-domain sockets. Concurrent W5 edits briefly produced a vet message s.authorizeMedia undefined; not a verified snapshot and not attributed to W3. Final integrated build required.
+- `go -C backend test . ./tree/kinship -count=1`: exit 0 (module import boundaries and kinship).
+- Full mandatory Go/PostgreSQL and Playwright verification not accepted; run on final integrated branch with real Go 1.24, sqlc, native PostgreSQL utilities and pinned Playwright browser. Frontend gate results belong to frontend executor and final integrated evidence, not claimed by this backend report.

@@ -36,7 +36,6 @@ func TestInvitationIssuesFT002AC011(t *testing.T) {
 				if _, err = db.Exec(`INSERT INTO family_trees VALUES('f');
  INSERT INTO people VALUES('owner'),('free'),('child');
  INSERT INTO cards(id,tree_id,person_id,name) VALUES('own','f','owner','Sender'),('fr','f','free','Recipient'),('ch','f','child','Child');
- UPDATE cards SET birth_date=current_date WHERE id='ch';
  INSERT INTO tree_memberships VALUES(1,'f');
  INSERT INTO tree_bindings VALUES(1,'f','owner');
  INSERT INTO invitations(id,purpose,tree_id,card_id,person_id,sender_id,token_hash,state)
@@ -48,6 +47,9 @@ func TestInvitationIssuesFT002AC011(t *testing.T) {
 					if err = migrateStage(db, "../../migrations"); err != nil {
 						return err
 					}
+				}
+				if _, err = db.Exec(`UPDATE cards SET birth_date=jsonb_build_object('precision','day','value',to_char(current_date,'YYYY-MM-DD')) WHERE id='ch'`); err != nil {
+					return err
 				}
 				h := stageRoutes(db, t.TempDir())
 				post := func(path, key, body string, want int, marked bool) *httptest.ResponseRecorder {

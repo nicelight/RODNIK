@@ -1,18 +1,15 @@
 -- name: LockNameCard :one
-SELECT person_id, birth_date, revision FROM cards WHERE tree_id=$1 AND id=$2 FOR UPDATE;
+SELECT person_id, coalesce(birth_date, 'null'::jsonb)::jsonb AS birth_date, revision FROM cards WHERE tree_id=$1 AND id=$2 FOR UPDATE;
 
--- name: ApplyPersonName :one
-WITH previous AS (
-    SELECT id, name, variants FROM cards WHERE cards.id=sqlc.arg(card_id)
-), updated AS (
-    UPDATE cards SET revision=cards.revision+1,
-        name=coalesce(sqlc.narg(new_name)::text, cards.name),
-        variants=CASE WHEN NOT sqlc.arg(change_variants)::boolean THEN cards.variants
-            ELSE ARRAY(SELECT jsonb_array_elements_text(sqlc.arg(new_variants)::jsonb)) END
-    WHERE cards.id=sqlc.arg(card_id)
-    RETURNING cards.id, cards.revision, cards.name, cards.variants
-)
-INSERT INTO card_name_history (card_id, revision, author_id, old_name, new_name, old_variants, new_variants)
-SELECT u.id, u.revision, sqlc.arg(author_id)::text, p.name, u.name, p.variants, u.variants
-FROM updated u JOIN previous p USING(id)
-RETURNING revision;
+-- name: ApplyPersonProfile :exec
+UPDATE cards SET revision=cards.revision+1,
+    name=sqlc.arg(name),
+    variants=ARRAY(SELECT jsonb_array_elements_text(sqlc.arg(variants)::jsonb)),
+    gender=sqlc.narg(gender),
+    birth_date=NULLIF(sqlc.arg(birth_date)::jsonb, 'null'::jsonb),
+    profile_details=sqlc.arg(profile_details)::jsonb
+WHERE cards.id=sqlc.arg(card_id);
+
+-- name: RecordProfileChange :exec
+INSERT INTO card_change_history(card_id,revision,field_id,author_id,old_value,new_value)
+VALUES ($1,$2,$3,$4,$5,$6);

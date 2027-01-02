@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { bindTelegramBack } from './telegramBack'
 import { t } from 'i18next'
 import type { components, operations } from '../record-api'
 import { invitationProblemKey, reportInvitationIssue } from './invitationIssues'
@@ -111,8 +112,33 @@ async function expire(response:Response) {
   const key=await invitationProblemKey(response)
   if(active) emit('expired',key)
 }
-function close() { void reportInvitationIssue('close','closed'); emit('close') }
-onMounted(load)
+function close() { if(busy.value&&preview.value)return; void reportInvitationIssue('close','closed'); emit('close') }
+let releaseBack:(()=>void)|undefined
+function bindBack() {
+  releaseBack?.()
+  releaseBack=undefined
+  if(active&&!document.querySelector('dialog[open]')) releaseBack=bindTelegramBack(()=>{
+    if(!history.state?.settings&&!document.querySelector('dialog[open]'))close()
+  })
+}
+function invitationPop(){void nextTick(bindBack)}
+function invitationEscape(event:KeyboardEvent){
+  if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open]')){
+    event.preventDefault()
+    close()
+  }
+}
+onMounted(()=>{
+  void load()
+  void nextTick(bindBack)
+  window.addEventListener('keydown',invitationEscape)
+  window.addEventListener('popstate',invitationPop)
+})
+onBeforeUnmount(()=>{
+  releaseBack?.()
+  window.removeEventListener('keydown',invitationEscape)
+  window.removeEventListener('popstate',invitationPop)
+})
 </script>
 <template>
   <article :aria-label="t('invitationHeading')" class="invitation-preview">

@@ -60,6 +60,11 @@ async function open(page: Page, extended = false) {
     const path = url.pathname
     if (!path.startsWith('/api/')) return route.fulfill({ path: 'dist-stage' + (path === '/' ? '/index.html' : path) })
     if (path === '/api/tree') return route.fulfill({ json: { tree } })
+    if (path.startsWith('/api/tree/cards/') && path.endsWith('/private-photos')) return route.fulfill({json:{photos:[]}})
+    if (path.startsWith('/api/tree/cards/')) {
+      const card=tree.cards.find(c=>c.id===path.split('/').at(-1))
+      return card?route.fulfill({json:{card}}):route.fulfill({status:404})
+    }
     if (path === '/api/tree/kinship') {
       return route.fulfill({ json: pathFor(url.searchParams.get('firstId'), url.searchParams.get('secondId')) })
     }

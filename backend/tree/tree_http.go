@@ -1,8 +1,9 @@
 package tree
 
-//go:generate go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1 -generate types,std-http-server -include-tags tree -package tree -o tree_http.gen.go ../rodnik.openapi.yaml
+//go:generate go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1 -config openapi-codegen.yaml ../rodnik.openapi.yaml
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -13,18 +14,31 @@ import (
 	"rodnik/access"
 )
 
-type site struct{ service Service }
+type site struct {
+	service Service
+	photos  *ProfilePhotos
+}
 
 func Register(mux *http.ServeMux, db *sql.DB, accounts *access.Service) {
 	RegisterWithThumbnailSigner(mux, db, accounts, nil)
 }
 
 func RegisterWithThumbnailSigner(mux *http.ServeMux, db *sql.DB, accounts *access.Service, signer ThumbnailSigner) {
-	HandlerWithOptions(site{Service{db: db, access: accounts, thumbnailSigner: signer}}, StdHTTPServerOptions{
+	registerTree(mux, db, accounts, signer, nil)
+}
+
+func RegisterWithProfilePhotos(mux *http.ServeMux, db *sql.DB, accounts *access.Service, storage ProfilePhotoStorage) *ProfilePhotos {
+	return registerTree(mux, db, accounts, storage, storage)
+}
+
+func registerTree(mux *http.ServeMux, db *sql.DB, accounts *access.Service, signer ThumbnailSigner, storage ProfilePhotoStorage) *ProfilePhotos {
+	photos := NewProfilePhotos(db, accounts, storage)
+	handler := site{service: Service{db: db, access: accounts, thumbnailSigner: signer}, photos: photos}
+	HandlerWithOptions(handler, StdHTTPServerOptions{
 		BaseRouter: mux,
 		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, _ error) {
 			if step := treeInvitationStep(r); step != "" {
-				site{Service{db: db, access: accounts, thumbnailSigner: signer}}.writeInvitationFailure(w, r, step, access.ErrTreeAccess)
+				handler.writeInvitationFailure(w, r, step, access.ErrTreeAccess)
 				return
 			}
 			if r.Method == http.MethodPost || r.Method == http.MethodPatch {
@@ -34,6 +48,7 @@ func RegisterWithThumbnailSigner(mux *http.ServeMux, db *sql.DB, accounts *acces
 			}
 		},
 	})
+	return photos
 }
 
 func session(r *http.Request) string {
@@ -147,13 +162,34 @@ func readFields(w http.ResponseWriter, r *http.Request, required bool, fields ma
 		field, _ := token.(string)
 		dest := fields[field]
 		var raw json.RawMessage
-		if dest == nil || d.Decode(&raw) != nil || string(raw) == "null" || json.Unmarshal(raw, dest) != nil {
+		_, nullableField := dest.(interface{ IsSpecified() bool })
+		if dest == nil || d.Decode(&raw) != nil || (string(raw) == "null" && !nullableField) || json.Unmarshal(raw, dest) != nil {
 			return false
+		}
+		if isEntrySection(field) && !validEntryOperationsJSON(raw) {
+			return false
+		}
+		if field == "birthDate" || field == "deathDate" {
+			decoder := json.NewDecoder(bytes.NewReader(raw))
+			decoder.DisallowUnknownFields()
+			if err := decoder.Decode(new(*ProfileDate)); err != nil {
+				return false
+			}
 		}
 		delete(fields, field)
 	}
 	end, _ := d.Token()
 	return (!required || len(fields) == 0) && end == json.Delim('}') && d.Decode(new(any)) == io.EOF
+}
+
+func (h site) ReadPersonProfile(w http.ResponseWriter, r *http.Request, id string, p ReadPersonProfileParams) {
+	query := r.URL.Query()
+	if len(query["treeId"]) != 1 || len(query["viewerPersonId"]) != 1 || !validName(p.TreeId) || !validName(p.ViewerPersonId) {
+		reply(w, nil, invalidName)
+		return
+	}
+	profile, err := h.service.ReadPersonProfile(r.Context(), session(r), p.TreeId, p.ViewerPersonId, id)
+	reply(w, profile, err)
 }
 
 func (h site) UpdatePersonName(w http.ResponseWriter, r *http.Request, id string, p UpdatePersonNameParams) {
@@ -162,12 +198,16 @@ func (h site) UpdatePersonName(w http.ResponseWriter, r *http.Request, id string
 		return
 	}
 	var body UpdatePersonNameJSONRequestBody
-	if !readFields(w, r, false, map[string]any{"revision": &body.Revision, "name": &body.Name, "variants": &body.Variants}) {
+	if !readFields(w, r, false, map[string]any{"revision": &body.Revision, "name": &body.Name, "variants": &body.Variants, "treeId": &body.TreeId, "viewerPersonId": &body.ViewerPersonId, "biography": &body.Biography, "birthDate": &body.BirthDate, "birthPlace": &body.BirthPlace, "deathDate": &body.DeathDate, "deathPlace": &body.DeathPlace, "firstName": &body.FirstName, "gender": &body.Gender, "lastName": &body.LastName, "maidenName": &body.MaidenName, "middleName": &body.MiddleName, "nickname": &body.Nickname, "education": &body.Education, "work": &body.Work, "residence": &body.Residence, "interests": &body.Interests, "socialLinks": &body.SocialLinks}) {
 		w.WriteHeader(400)
 		return
 	}
-	revision, err := h.service.UpdatePersonName(r.Context(), session(r), id, body)
-	reply(w, map[string]int32{"revision": revision}, err)
+	profile, err := h.service.UpdatePersonName(r.Context(), session(r), id, body)
+	if body.TreeId == nil && body.ViewerPersonId == nil {
+		reply(w, map[string]int32{"revision": profile.Card.Revision}, err)
+		return
+	}
+	reply(w, map[string]any{"revision": profile.Card.Revision, "card": profile.Card, "profile": profile}, err)
 }
 
 func (h site) FindRelative(w http.ResponseWriter, r *http.Request, p FindRelativeParams) {

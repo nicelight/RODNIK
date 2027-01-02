@@ -1,0 +1,372 @@
+package tree
+
+import (
+	"context"
+	"encoding/json"
+	"net/url"
+	"reflect"
+	"slices"
+	"strings"
+
+	"github.com/oapi-codegen/nullable"
+)
+
+type sectionOperations struct {
+	section string
+	ops     *ProfileEntryOperations
+}
+
+func entryOperations(input UpdatePersonNameJSONRequestBody) []sectionOperations {
+	return []sectionOperations{{"education", input.Education}, {"work", input.Work}, {"residence", input.Residence}, {"interests", input.Interests}, {"socialLinks", input.SocialLinks}}
+}
+
+func hasEntryOperations(input UpdatePersonNameJSONRequestBody) bool {
+	for _, section := range entryOperations(input) {
+		if section.ops != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func readProfileEntries(ctx context.Context, q *Queries, cardID string) (map[string][]ProfileEntry, error) {
+	rows, err := q.ProfileEntries(ctx, cardID)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[string][]ProfileEntry)
+	for _, row := range rows {
+		var item ProfileEntry
+		if err := json.Unmarshal(row.Payload, &item); err != nil {
+			return nil, err
+		}
+		item.Id = row.ID
+		result[row.Section] = append(result[row.Section], item)
+	}
+	return result, nil
+}
+
+func attachProfileEntries(profile *PersonProfile, entries map[string][]ProfileEntry) {
+	section := func(kind string) *[]ProfileEntry {
+		if len(entries[kind]) == 0 {
+			return nil
+		}
+		result := entries[kind]
+		return &result
+	}
+	profile.Education = section("education")
+	profile.Work = section("work")
+	profile.Residence = section("residence")
+	profile.Interests = section("interests")
+	profile.SocialLinks = section("socialLinks")
+}
+
+func readProfileWithEntries(ctx context.Context, q *Queries, row PersonProfileCardRow) (PersonProfile, error) {
+	profile, err := profileFromRow(row)
+	if err != nil {
+		return PersonProfile{}, err
+	}
+	entries, err := readProfileEntries(ctx, q, row.ID)
+	if err != nil {
+		return PersonProfile{}, err
+	}
+	attachProfileEntries(&profile, entries)
+	return profile, nil
+}
+
+func entryList[T any](items *[]T) []T {
+	if items == nil {
+		return nil
+	}
+	return *items
+}
+
+func validProfileURL(value string) bool {
+	u, err := url.Parse(value)
+	return validName(value) && err == nil && u.Opaque == "" && u.User == nil && u.Hostname() != "" &&
+		(strings.EqualFold(u.Scheme, "https") || strings.EqualFold(u.Scheme, "http"))
+}
+
+func (s Service) applyEntryChange(section string, item ProfileEntry, input ProfileEntryChange) (ProfileEntry, error) {
+	allowed := func(field string) bool {
+		switch section {
+		case "education":
+			return field == "institution" || field == "specialty"
+		case "work":
+			return field == "organization" || field == "position"
+		case "residence":
+			return field == "country" || field == "city" || field == "village"
+		case "interests":
+			return field == "name"
+		case "socialLinks":
+			return field == "url"
+		}
+		return false
+	}
+	fields := []struct {
+		name   string
+		target **string
+		value  nullable.Nullable[string]
+	}{
+		{"institution", &item.Institution, input.Institution}, {"specialty", &item.Specialty, input.Specialty},
+		{"organization", &item.Organization, input.Organization}, {"position", &item.Position, input.Position},
+		{"country", &item.Country, input.Country}, {"city", &item.City, input.City}, {"village", &item.Village, input.Village},
+		{"name", &item.Name, input.Name}, {"url", &item.Url, input.Url},
+	}
+	filled := false
+	for _, field := range fields {
+		if field.value.IsSpecified() {
+			if !allowed(field.name) {
+				return ProfileEntry{}, invalidName
+			}
+			applyNullable(field.target, field.value)
+		}
+		if *field.target != nil {
+			value := **field.target
+			if !allowed(field.name) || !validName(value) || (field.name == "url" && !validProfileURL(value)) {
+				return ProfileEntry{}, invalidName
+			}
+			filled = true
+		}
+	}
+	if section == "socialLinks" {
+		if input.StartDate.IsSpecified() || input.EndDate.IsSpecified() || item.Url == nil {
+			return ProfileEntry{}, invalidName
+		}
+	} else {
+		applyNullable(&item.StartDate, input.StartDate)
+		applyNullable(&item.EndDate, input.EndDate)
+		if item.StartDate != nil || item.EndDate != nil {
+			from, err := json.Marshal(item.StartDate)
+			if err != nil {
+				return ProfileEntry{}, err
+			}
+			to, err := json.Marshal(item.EndDate)
+			if err != nil {
+				return ProfileEntry{}, err
+			}
+			if err = s.access.ValidateProfilePeriod(from, to); err != nil {
+				return ProfileEntry{}, invalidName
+			}
+			filled = true
+		}
+	}
+	if !filled {
+		return ProfileEntry{}, invalidName
+	}
+	return item, nil
+}
+
+type entryPlan struct {
+	section       string
+	before, after []ProfileEntry
+}
+
+func (p entryPlan) changed() bool {
+	if len(p.before) != len(p.after) {
+		return true
+	}
+	for i := range p.before {
+		if !reflect.DeepEqual(p.before[i], p.after[i]) {
+			return true
+		}
+	}
+	return false
+}
+
+// Plan all scoped mutations before changing any rows. Empty IDs exist only
+// in this transient plan; new IDs are generated by the database on insertion.
+func (s Service) planEntrySection(section string, before []ProfileEntry, ops ProfileEntryOperations) (entryPlan, error) {
+	p := entryPlan{section: section, before: before}
+	existing := make(map[string]ProfileEntry, len(before))
+	for _, row := range before {
+		existing[row.Id] = row
+	}
+	changed := make(map[string]bool)
+	removed := make(map[string]bool)
+	for _, id := range entryList(ops.Remove) {
+		if _, ok := existing[id]; !ok || changed[id] {
+			return entryPlan{}, invalidName
+		}
+		changed[id] = true
+		removed[id] = true
+	}
+	for _, update := range entryList(ops.Update) {
+		if update.Id == nil {
+			return entryPlan{}, invalidName
+		}
+		old, ok := existing[*update.Id]
+		if !ok || changed[old.Id] {
+			return entryPlan{}, invalidName
+		}
+		next, err := s.applyEntryChange(section, old, update)
+		if err != nil {
+			return entryPlan{}, err
+		}
+		existing[old.Id] = next
+		changed[old.Id] = true
+	}
+	added := make([]ProfileEntry, 0)
+	for _, add := range entryList(ops.Add) {
+		if add.Id != nil {
+			return entryPlan{}, invalidName
+		}
+		next, err := s.applyEntryChange(section, ProfileEntry{}, add)
+		if err != nil {
+			return entryPlan{}, err
+		}
+		added = append(added, next)
+	}
+	if ops.Order == nil {
+		for _, old := range before {
+			if !removed[old.Id] {
+				p.after = append(p.after, existing[old.Id])
+			}
+		}
+		p.after = append(p.after, added...)
+		return p, nil
+	}
+	order := *ops.Order
+	if len(order) != len(before)-len(removed)+len(added) {
+		return entryPlan{}, invalidName
+	}
+	seenID := make(map[string]bool)
+	seenAdd := make(map[int]bool)
+	for _, position := range order {
+		if (position.Id == nil) == (position.Added == nil) {
+			return entryPlan{}, invalidName
+		}
+		if position.Id != nil {
+			id := *position.Id
+			item, ok := existing[id]
+			if !ok || removed[id] || seenID[id] {
+				return entryPlan{}, invalidName
+			}
+			seenID[id] = true
+			p.after = append(p.after, item)
+		} else {
+			i := int(*position.Added)
+			if i < 0 || i >= len(added) || seenAdd[i] {
+				return entryPlan{}, invalidName
+			}
+			seenAdd[i] = true
+			p.after = append(p.after, added[i])
+		}
+	}
+	return p, nil
+}
+
+func (s Service) planProfileEntries(current map[string][]ProfileEntry, input UpdatePersonNameJSONRequestBody) ([]entryPlan, error) {
+	var plans []entryPlan
+	for _, section := range entryOperations(input) {
+		if section.ops == nil {
+			continue
+		}
+		p, err := s.planEntrySection(section.section, current[section.section], *section.ops)
+		if err != nil {
+			return nil, err
+		}
+		if p.changed() {
+			plans = append(plans, p)
+		}
+	}
+	return plans, nil
+}
+
+func entryPayload(entry ProfileEntry) ([]byte, error) {
+	raw, err := json.Marshal(entry)
+	if err != nil {
+		return nil, err
+	}
+	// ID belongs to the row, not the mutable JSON payload.
+	var fields map[string]json.RawMessage
+	if err = json.Unmarshal(raw, &fields); err != nil {
+		return nil, err
+	}
+	delete(fields, "id")
+	return json.Marshal(fields)
+}
+
+func entryIDs(entries []ProfileEntry) []string {
+	ids := make([]string, len(entries))
+	for i, entry := range entries {
+		ids[i] = entry.Id
+	}
+	return ids
+}
+
+func applyEntryPlans(ctx context.Context, q *Queries, cardID string, plans []entryPlan) ([]profileChange, error) {
+	var changes []profileChange
+	for _, p := range plans {
+		old := make(map[string]ProfileEntry)
+		oldPosition := make(map[string]int)
+		for i, item := range p.before {
+			old[item.Id] = item
+			oldPosition[item.Id] = i
+		}
+		nextIDs := make(map[string]bool)
+		for i, item := range p.after {
+			if item.Id == "" {
+				payload, err := entryPayload(item)
+				if err != nil {
+					return nil, err
+				}
+				item.Id, err = q.InsertProfileEntry(ctx, InsertProfileEntryParams{CardID: cardID, Section: p.section, Position: int32(i), Payload: payload})
+				if err != nil {
+					return nil, err
+				}
+				p.after[i] = item
+			} else if !reflect.DeepEqual(item, old[item.Id]) || oldPosition[item.Id] != i {
+				payload, err := entryPayload(item)
+				if err != nil {
+					return nil, err
+				}
+				if err = q.UpdateProfileEntry(ctx, UpdateProfileEntryParams{CardID: cardID, Section: p.section, ID: item.Id, Position: int32(i), Payload: payload}); err != nil {
+					return nil, err
+				}
+			}
+			nextIDs[item.Id] = true
+			prior, exists := old[item.Id]
+			if !exists || !reflect.DeepEqual(prior, item) {
+				priorJSON := json.RawMessage("null")
+				var err error
+				if exists {
+					priorJSON, err = json.Marshal(prior)
+					if err != nil {
+						return nil, err
+					}
+				}
+				nextJSON, err := json.Marshal(item)
+				if err != nil {
+					return nil, err
+				}
+				changes = append(changes, profileChange{p.section + ":" + item.Id, priorJSON, nextJSON})
+			}
+		}
+		for _, item := range p.before {
+			if !nextIDs[item.Id] {
+				if err := q.RemoveProfileEntry(ctx, RemoveProfileEntryParams{CardID: cardID, Section: p.section, ID: item.Id}); err != nil {
+					return nil, err
+				}
+				priorJSON, err := json.Marshal(item)
+				if err != nil {
+					return nil, err
+				}
+				changes = append(changes, profileChange{p.section + ":" + item.Id, priorJSON, json.RawMessage("null")})
+			}
+		}
+		beforeIDs, afterIDs := entryIDs(p.before), entryIDs(p.after)
+		if !slices.Equal(beforeIDs, afterIDs) {
+			beforeJSON, err := json.Marshal(beforeIDs)
+			if err != nil {
+				return nil, err
+			}
+			afterJSON, err := json.Marshal(afterIDs)
+			if err != nil {
+				return nil, err
+			}
+			changes = append(changes, profileChange{p.section + ":order", beforeJSON, afterJSON})
+		}
+	}
+	return changes, nil
+}
