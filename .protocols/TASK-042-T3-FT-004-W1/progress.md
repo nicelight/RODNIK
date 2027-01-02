@@ -83,3 +83,13 @@ LOG: database system is shut down
 ```
 
 **FT-004-AC-002.** В изолированном экспорте `9df8373` с backend, frontend и docs/design повторены `go -C backend generate ./...` и `npm --prefix frontend run generate:api`. Отслеживаемые файлы backend и типы API совпали побайтно. `npm --prefix frontend run build:stage` прошла. Из frontend запущены `npx vitest run src/tree` (26/26) и `npx playwright test kinship-path.spec.ts frontend-state.spec.ts --reporter=list --workers=2` (54/54 за 22,7 с, включая 11 проверок W1). Chromium 151.0.7922.34, 1280 × 720, `https://family.test`, тестовые HTTP-ответы. Исходный [RED](../../.tasks/TASK-042-T3-FT-004-W1/frontend/red.md) восполнен наблюдаемым объяснением «Бабушка» с одной пометкой «Не подтверждено». При выборе Зары видна нехватка сведений без роли. Поздние 200/401/403/503 это состояние не изменили. Проверены сетевой отказ с повтором, закрытие при текущем 401, скрытие при 403 и возврат из приглашения с тем же и изменившимся участником.
+
+## Доказательства по критериям W1
+
+- accepted claim locator: FT-004-AC-001 — серверный путь и доступ.
+- RED observation and evidence: при [повторе на e2b88fe](#локальная-проверка-w1) с той же HTTP-фикстурой и PostgreSQL получен 404 вместо 200 для Али и Марьям.
+- GREEN observation and evidence: [TestKinshipPathFT004](../../backend/cmd/rodnik/kinship_path_test.go) подтвердил кратчайший путь через отца в обоих направлениях, 401 без сеанса и пустые 403 для чужого дерева и каждого чужого конца. [Независимая проверка](verification.md) прошла.
+
+- accepted claim locator: FT-004-AC-002 — объяснение, предположение и неизвестность.
+- RED observation and evidence: при выборе Марьям в [исходной сборке](../../.tasks/TASK-042-T3-FT-004-W1/frontend/red.md) отсутствовали область объяснения и название родства «Бабушка».
+- GREEN observation and evidence: [11 сценариев W1](../../.tasks/TASK-042-T3-FT-004-W1/frontend/kinship-final.log) прошли. У Марьям отмечен предположительный шаг, у Зары показана нехватка сведений. Запоздалый ответ не вернул прежнее объяснение.

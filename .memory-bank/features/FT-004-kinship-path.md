@@ -1,7 +1,7 @@
 ---
 description: "FT-004. Объяснение родства в RODNIK V1."
 status: draft
-lifecycle: planned
+lifecycle: verified
 spec_design_status: complete
 spec_design_links:
   - .memory-bank/architecture/system-architecture.md
@@ -53,4 +53,4 @@ spec_design_links:
 
 SEMANTIC_VERDICT: semantic-pass
 
-[Повторная проверка реализации на 5396314](../../.tasks/FT-004/FT-004-S-RED-VERIFY-final-report-docs-01.md) учитывает локальные результаты PostgreSQL, группового переноса и профилирования на телефоне. Закрытие задач и функции остаётся отдельным решением владельца исполнения.
+[Повторная проверка реализации на 5396314](../../.tasks/FT-004/FT-004-S-RED-VERIFY-final-report-docs-01.md) учитывает локальные результаты PostgreSQL, группового переноса и профилирования на телефоне. Критерии FT-004-AC-001 и FT-004-AC-002 подтверждены [проверкой пути и объяснения](../../.protocols/TASK-042-T3-FT-004-W1/verification.md) и [проверкой выбора пары и подсветки](../../.protocols/TASK-043-T2-FT-004-W2/verification.md).

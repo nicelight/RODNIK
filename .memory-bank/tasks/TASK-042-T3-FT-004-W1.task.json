@@ -1,7 +1,7 @@
 {
   "id": "TASK-042-T3-FT-004-W1",
   "title": "Объяснять связь владельца с выбранным человеком по допустимому кратчайшему пути",
-  "status": "in_progress",
+  "status": "done",
   "wave": "W1",
   "feature": "FT-004",
   "tier": "T3",
@@ -89,6 +89,7 @@
     }
   ],
   "verify": [
-    "VERDICT: PASS — 2027-01-02, W1. Изолированный PostgreSQL и HTTP RED/GREEN, доступ, путь, UI и замеры подтверждены. .protocols/TASK-042-T3-FT-004-W1/verification.md и .protocols/TASK-042-T3-FT-004-W1/progress.md#локальная-проверка-w1"
+    "VERDICT: PASS — 2027-01-02, W1. Изолированный PostgreSQL и HTTP RED/GREEN, доступ, путь, UI и замеры подтверждены. .protocols/TASK-042-T3-FT-004-W1/verification.md и .protocols/TASK-042-T3-FT-004-W1/progress.md#локальная-проверка-w1",
+    "SEMANTIC_VERDICT: semantic-pass — подтверждены кратчайший допустимый путь, проверка доступа к обоим концам и отсутствие данных чужого дерева. .protocols/TASK-042-T3-FT-004-W1/red-verification.md"
   ]
 }
