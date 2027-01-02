@@ -1,0 +1,110 @@
+{
+  "id": "TASK-054-T3-FT-005-W5",
+  "title": "Загружать, менять и снимать портрет человека в карточке",
+  "status": "planned",
+  "wave": "W5",
+  "feature": "FT-005",
+  "tier": "T3",
+  "reqs": [
+    "REQ-005",
+    "REQ-025",
+    "REQ-026",
+    "REQ-027"
+  ],
+  "depends_on": [
+    "TASK-051-T3-FT-005-W2",
+    "TASK-053-T3-FT-005-W4"
+  ],
+  "verify": [],
+  "purpose": "Дать редактору карточки возможность поставить отдельный портрет до появления альбомов и сохранить его при последующих изменениях.",
+  "success_outcome": "На сайте карточка и дерево показывают подтверждённый портрет. После замены или снятия прежние оригиналы и их авторы сохранены. По приглашению доступна только текущая разрешённая миниатюра отправителя.",
+  "source_artifacts": [
+    ".memory-bank/features/FT-005-person-profile.md#FT-005-AC-001"
+  ],
+  "normative_inputs": [
+    ".memory-bank/contracts/boundary-map.md#modules",
+    ".memory-bank/contracts/boundary-map.md#dependency-graph",
+    ".memory-bank/contracts/resource-access.md#полномочия-на-действие",
+    ".memory-bank/contracts/resource-access.md#аватарки-человека-и-семьи",
+    ".memory-bank/contracts/http-api.md#прямая-правка-имени",
+    ".memory-bank/contracts/http-api.md#чтение-полной-карточки-и-изменения",
+    ".memory-bank/contracts/http-api.md#отправка-и-одобрение",
+    ".memory-bank/domains/family-tree.md#содержимое-карточки",
+    ".memory-bank/architecture/frontend-architecture.md#самостоятельная-карточка",
+    ".memory-bank/guides/frontend-state.md#доступ-и-сохранность",
+    ".memory-bank/guides/design.md#эскиз-карточки-человека",
+    ".memory-bank/testing/postgresql-integration.md#изоляция",
+    ".memory-bank/domains/family-tree.md#фотографии-карточки",
+    ".memory-bank/contracts/http-api.md#фотографии-карточки",
+    ".memory-bank/contracts/archive-files.md#загрузка-с-сайта",
+    ".memory-bank/contracts/archive-files.md#повтор-и-очистка",
+    ".memory-bank/contracts/resource-access.md#выдача-файла",
+    ".memory-bank/architecture/system-architecture.md#приём-оригинала",
+    ".memory-bank/architecture/system-architecture.md#фоновая-обработка",
+    ".memory-bank/architecture/frontend-architecture.md#типовые-решения",
+    ".memory-bank/prd.md#фотографии-и-видео",
+    ".memory-bank/contracts/resource-access.md#скрытые-персональные-фотографии",
+    ".memory-bank/prd.md#аватарки-человека-и-семьи",
+    ".memory-bank/domains/family-tree.md#портрет-человека",
+    ".memory-bank/contracts/http-api.md#операции-с-приглашением",
+    ".memory-bank/domains/family-tree.md#проверка-хранения"
+  ],
+  "touched_files": [
+    "backend/migrations/",
+    "backend/tree/profile_portrait.go",
+    "backend/tree/thumbnail_signer.go",
+    "backend/access/card_permissions.go",
+    "backend/rodnik.openapi.yaml",
+    "backend/cmd/rodnik/",
+    "frontend/src/profile/",
+    "frontend/src/tree/",
+    "frontend/profile-portrait.spec.ts"
+  ],
+  "constraints": [
+    "Только вымышленные данные, изолированный PostgreSQL с проверкой data_directory и очисткой, без выкладки/реальных медиа. Владелец Дерево; права через Доступ. Не менять права или границу модулей.",
+    "TASK-051 даёт историю и ревизию, TASK-053 даёт передачу файла и реальное скрытое фото для проверки изоляции. Использовать эти механизмы с отдельным назначением profilePortrait. Нельзя назначить материал по чужому ключу, использовать скрытое фото или менять портрет через общий PATCH. Разрешение на правку проверять также при завершении и повторе. Автор определяется сервером.",
+    "Фиксировать назначение, автора, исходный файл и ручной выбор в PostgreSQL по контракту Дерева. Обновлять привязку, ревизию и историю атомарно. Проверить миграции с нуля и на предыдущих данных, чтение из нового подключения и откат. Файлы только в изолированном тестовом S3-совместимом хранилище, после прогона очистить данные.",
+    "Только ручной портрет на сайте. Не реализовывать общую галерею, аватарку семьи, автоматический выбор из события, согласование FT-009 или канал FT-029. Автовыбор с проверкой доступа к альбому и Mini App на действительном сеансе проверит итоговая интеграция FT-005."
+  ],
+  "verification_targets": [
+    "FT-005-AC-001 · Из карточки без портрета загрузить снимок, заменить и снять. Проверить карточку и дерево после повторного входа, имя, авторов и хеши оригиналов, историю, сохранённый факт ручного выбора. Повторить ту же отправку после потери ответа, отдельно закрыть сайт после PUT. Одна привязка и одна запись истории на применённое изменение. Позднее завершение со старой ревизией не заменяет новый портрет.",
+    "FT-005-AC-001 · Проверить прямую правку, approval_required, 401 без сеанса, пустой 403 постороннему, 409 для устаревшей ревизии у редактора. Подменить назначение, ID карточки и приватного материала TASK-053. Отозвать право между отправкой и подтверждением. Изменений и новых ссылок без права нет. В preview действующего приглашения только текущая миниатюра отправителя, после снятия или отзыва новая ссылка не выдаётся.",
+    "FT-005-AC-001 · С холодным кешем задержать миниатюру, проверить стабильность текста и загрузку оригинала только по запросу. На телефоне записать замеры или отметить недоступность устройства. Проверить А → Б → А, поздние GET, потерю ответа и конфликт при открытом черновике. Нет чужого фото, отката к старой миниатюре или потери ввода."
+  ],
+  "evidence_required": [
+    "FT-005-AC-001 RED: на сайте нельзя назначить отдельный портрет. GREEN: UI и API подтверждают загрузку, смену и снятие в дереве и карточке, корректный preview и устойчивость при сбоях. В progress.md зафиксировать проверки переходов и замеры.",
+    "FT-005-AC-001 RED: нет операции с отдельным назначением и проверкой полномочий. GREEN: на тех же данных сопоставить разрешённую правку и отказы, повтор, конфликт и отзыв. Сверить из нового подключения PostgreSQL ревизии, авторов, отсутствие дублей и ручной выбор после снятия, в хранилище целостность оригиналов. Отметить изоляцию и очистку."
+  ],
+  "gates": [
+    {
+      "name": "Go и sqlc",
+      "command": "go -C backend generate ./...",
+      "required": true
+    },
+    {
+      "name": "OpenAPI Vue",
+      "command": "npm --prefix frontend run generate:api",
+      "required": true
+    },
+    {
+      "name": "Go PostgreSQL",
+      "command": "go -C backend test -count=1 ./...",
+      "required": true
+    },
+    {
+      "name": "Vue",
+      "command": "npm --prefix frontend run build:stage",
+      "required": true
+    },
+    {
+      "name": "Vitest",
+      "command": "cd frontend && npx vitest run src",
+      "required": true
+    },
+    {
+      "name": "Портрет и приглашение",
+      "command": "cd frontend && npx playwright test frontend-state.spec.ts profile-portrait.spec.ts preview-invitation.spec.ts --reporter=list",
+      "required": true
+    }
+  ]
+}
