@@ -22,6 +22,57 @@ const (
 	AlreadyMember InvitationProblemCode = "already_member"
 )
 
+// Defines values for KinshipPathKind.
+const (
+	Found   KinshipPathKind = "found"
+	Unknown KinshipPathKind = "unknown"
+)
+
+// Defines values for KinshipRole.
+const (
+	KinshipRoleBiologicalChild    KinshipRole = "biologicalChild"
+	KinshipRoleBiologicalDaughter KinshipRole = "biologicalDaughter"
+	KinshipRoleBiologicalFather   KinshipRole = "biologicalFather"
+	KinshipRoleBiologicalMother   KinshipRole = "biologicalMother"
+	KinshipRoleBiologicalParent   KinshipRole = "biologicalParent"
+	KinshipRoleBiologicalSon      KinshipRole = "biologicalSon"
+	KinshipRoleBrother            KinshipRole = "brother"
+	KinshipRoleChain              KinshipRole = "chain"
+	KinshipRoleChild              KinshipRole = "child"
+	KinshipRoleDaughter           KinshipRole = "daughter"
+	KinshipRoleFather             KinshipRole = "father"
+	KinshipRoleFormerHusband      KinshipRole = "formerHusband"
+	KinshipRoleFormerSpouse       KinshipRole = "formerSpouse"
+	KinshipRoleFormerWife         KinshipRole = "formerWife"
+	KinshipRoleGrandchild         KinshipRole = "grandchild"
+	KinshipRoleGranddaughter      KinshipRole = "granddaughter"
+	KinshipRoleGrandfather        KinshipRole = "grandfather"
+	KinshipRoleGrandmother        KinshipRole = "grandmother"
+	KinshipRoleGrandparent        KinshipRole = "grandparent"
+	KinshipRoleGrandson           KinshipRole = "grandson"
+	KinshipRoleHusband            KinshipRole = "husband"
+	KinshipRoleMother             KinshipRole = "mother"
+	KinshipRoleParent             KinshipRole = "parent"
+	KinshipRoleSibling            KinshipRole = "sibling"
+	KinshipRoleSister             KinshipRole = "sister"
+	KinshipRoleSon                KinshipRole = "son"
+	KinshipRoleSpouse             KinshipRole = "spouse"
+	KinshipRoleWife               KinshipRole = "wife"
+)
+
+// Defines values for KinshipStepDirection.
+const (
+	KinshipStepDirectionChild  KinshipStepDirection = "child"
+	KinshipStepDirectionParent KinshipStepDirection = "parent"
+	KinshipStepDirectionSpouse KinshipStepDirection = "spouse"
+)
+
+// Defines values for KinshipStepType.
+const (
+	KinshipStepTypeMarriage KinshipStepType = "marriage"
+	KinshipStepTypeParent   KinshipStepType = "parent"
+)
+
 // Defines values for LinkCertainty.
 const (
 	Confirmed   LinkCertainty = "confirmed"
@@ -36,27 +87,27 @@ const (
 
 // Defines values for RelativeRoleRole.
 const (
-	BiologicalChild    RelativeRoleRole = "biologicalChild"
-	BiologicalDaughter RelativeRoleRole = "biologicalDaughter"
-	BiologicalFather   RelativeRoleRole = "biologicalFather"
-	BiologicalMother   RelativeRoleRole = "biologicalMother"
-	BiologicalParent   RelativeRoleRole = "biologicalParent"
-	BiologicalSon      RelativeRoleRole = "biologicalSon"
-	Brother            RelativeRoleRole = "brother"
-	Child              RelativeRoleRole = "child"
-	Daughter           RelativeRoleRole = "daughter"
-	Father             RelativeRoleRole = "father"
-	Grandchild         RelativeRoleRole = "grandchild"
-	Granddaughter      RelativeRoleRole = "granddaughter"
-	Grandfather        RelativeRoleRole = "grandfather"
-	Grandmother        RelativeRoleRole = "grandmother"
-	Grandparent        RelativeRoleRole = "grandparent"
-	Grandson           RelativeRoleRole = "grandson"
-	Mother             RelativeRoleRole = "mother"
-	Parent             RelativeRoleRole = "parent"
-	Sibling            RelativeRoleRole = "sibling"
-	Sister             RelativeRoleRole = "sister"
-	Son                RelativeRoleRole = "son"
+	RelativeRoleRoleBiologicalChild    RelativeRoleRole = "biologicalChild"
+	RelativeRoleRoleBiologicalDaughter RelativeRoleRole = "biologicalDaughter"
+	RelativeRoleRoleBiologicalFather   RelativeRoleRole = "biologicalFather"
+	RelativeRoleRoleBiologicalMother   RelativeRoleRole = "biologicalMother"
+	RelativeRoleRoleBiologicalParent   RelativeRoleRole = "biologicalParent"
+	RelativeRoleRoleBiologicalSon      RelativeRoleRole = "biologicalSon"
+	RelativeRoleRoleBrother            RelativeRoleRole = "brother"
+	RelativeRoleRoleChild              RelativeRoleRole = "child"
+	RelativeRoleRoleDaughter           RelativeRoleRole = "daughter"
+	RelativeRoleRoleFather             RelativeRoleRole = "father"
+	RelativeRoleRoleGrandchild         RelativeRoleRole = "grandchild"
+	RelativeRoleRoleGranddaughter      RelativeRoleRole = "granddaughter"
+	RelativeRoleRoleGrandfather        RelativeRoleRole = "grandfather"
+	RelativeRoleRoleGrandmother        RelativeRoleRole = "grandmother"
+	RelativeRoleRoleGrandparent        RelativeRoleRole = "grandparent"
+	RelativeRoleRoleGrandson           RelativeRoleRole = "grandson"
+	RelativeRoleRoleMother             RelativeRoleRole = "mother"
+	RelativeRoleRoleParent             RelativeRoleRole = "parent"
+	RelativeRoleRoleSibling            RelativeRoleRole = "sibling"
+	RelativeRoleRoleSister             RelativeRoleRole = "sister"
+	RelativeRoleRoleSon                RelativeRoleRole = "son"
 )
 
 // Defines values for Rodnik.
@@ -173,6 +224,49 @@ type InvitationProblem struct {
 
 // InvitationProblemCode defines model for InvitationProblem.Code.
 type InvitationProblemCode string
+
+// KinshipNode defines model for KinshipNode.
+type KinshipNode struct {
+	Name     string `json:"name"`
+	PersonId string `json:"personId"`
+}
+
+// KinshipPath defines model for KinshipPath.
+type KinshipPath struct {
+	Kind  KinshipPathKind `json:"kind"`
+	Nodes []KinshipNode   `json:"nodes"`
+
+	// RoleCode Роль второго человека относительно первого; chain означает пояснение последовательностью
+	RoleCode *KinshipRole  `json:"roleCode,omitempty"`
+	Steps    []KinshipStep `json:"steps"`
+}
+
+// KinshipPathKind defines model for KinshipPath.Kind.
+type KinshipPathKind string
+
+// KinshipRole Роль второго человека относительно первого; chain означает пояснение последовательностью
+type KinshipRole string
+
+// KinshipStep defines model for KinshipStep.
+type KinshipStep struct {
+	Active     *bool                `json:"active,omitempty"`
+	Certainty  LinkCertainty        `json:"certainty"`
+	Direction  KinshipStepDirection `json:"direction"`
+	FromId     string               `json:"fromId"`
+	MarriageId *string              `json:"marriageId,omitempty"`
+	Role       *ParentRole          `json:"role,omitempty"`
+
+	// RoleCode Роль второго человека относительно первого; chain означает пояснение последовательностью
+	RoleCode KinshipRole     `json:"roleCode"`
+	ToId     string          `json:"toId"`
+	Type     KinshipStepType `json:"type"`
+}
+
+// KinshipStepDirection defines model for KinshipStep.Direction.
+type KinshipStepDirection string
+
+// KinshipStepType defines model for KinshipStep.Type.
+type KinshipStepType string
 
 // LinkCertainty defines model for LinkCertainty.
 type LinkCertainty string
@@ -327,6 +421,13 @@ type PreviewInvitationParams struct {
 // PreviewInvitationParamsXRodnik defines parameters for PreviewInvitation.
 type PreviewInvitationParamsXRodnik string
 
+// ReadKinshipPathParams defines parameters for ReadKinshipPath.
+type ReadKinshipPathParams struct {
+	TreeId   string `form:"treeId" json:"treeId"`
+	FirstId  string `form:"firstId" json:"firstId"`
+	SecondId string `form:"secondId" json:"secondId"`
+}
+
 // LinkRelativesJSONBody defines parameters for LinkRelatives.
 type LinkRelativesJSONBody struct {
 	Certainty *LinkCertainty `json:"certainty,omitempty"`
@@ -463,6 +564,9 @@ type ServerInterface interface {
 
 	// (POST /api/tree/invitations/preview)
 	PreviewInvitation(w http.ResponseWriter, r *http.Request, params PreviewInvitationParams)
+
+	// (GET /api/tree/kinship)
+	ReadKinshipPath(w http.ResponseWriter, r *http.Request, params ReadKinshipPathParams)
 
 	// (POST /api/tree/links)
 	LinkRelatives(w http.ResponseWriter, r *http.Request, params LinkRelativesParams)
@@ -825,6 +929,76 @@ func (siw *ServerInterfaceWrapper) PreviewInvitation(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.PreviewInvitation(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadKinshipPath operation middleware
+func (siw *ServerInterfaceWrapper) ReadKinshipPath(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SiteSessionScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReadKinshipPathParams
+
+	// ------------- Required query parameter "treeId" -------------
+
+	if paramValue := r.URL.Query().Get("treeId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "treeId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "treeId", r.URL.Query(), &params.TreeId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treeId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "firstId" -------------
+
+	if paramValue := r.URL.Query().Get("firstId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "firstId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "firstId", r.URL.Query(), &params.FirstId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "firstId", Err: err})
+		return
+	}
+
+	// ------------- Required query parameter "secondId" -------------
+
+	if paramValue := r.URL.Query().Get("secondId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "secondId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "secondId", r.URL.Query(), &params.SecondId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "secondId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadKinshipPath(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1280,6 +1454,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations", wrapper.CreateInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations/accept", wrapper.AcceptInvitation)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/invitations/preview", wrapper.PreviewInvitation)
+	m.HandleFunc("GET "+options.BaseURL+"/api/tree/kinship", wrapper.ReadKinshipPath)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/links", wrapper.LinkRelatives)
 	m.HandleFunc("POST "+options.BaseURL+"/api/tree/marriages", wrapper.CreateMarriage)
 	m.HandleFunc("PATCH "+options.BaseURL+"/api/tree/marriages/{marriageId}", wrapper.DivorceMarriage)

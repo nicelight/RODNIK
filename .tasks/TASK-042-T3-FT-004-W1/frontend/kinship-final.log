@@ -1,0 +1,19 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Running 11 tests using 1 worker
+
+(node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 kinship-path.spec.ts:51:1 › FT-004 AC-002 · известный путь содержит конкретную предположительную связь; неизвестность без роли (918ms)
+  ✓   2 kinship-path.spec.ts:63:3 › FT-004 AC-002 · поздний ответ 200 не меняет свежую неизвестность (689ms)
+  ✓   3 kinship-path.spec.ts:63:3 › FT-004 AC-002 · поздний ответ 401 не меняет свежую неизвестность (755ms)
+  ✓   4 kinship-path.spec.ts:63:3 › FT-004 AC-002 · поздний ответ 403 не меняет свежую неизвестность (739ms)
+  ✓   5 kinship-path.spec.ts:63:3 › FT-004 AC-002 · поздний ответ 503 не меняет свежую неизвестность (899ms)
+  ✓   6 kinship-path.spec.ts:80:1 › FT-004 AC-002 · 403 скрывает прежнее дерево до сверки участника (1.7s)
+  ✓   7 kinship-path.spec.ts:97:1 › FT-004 AC-002 · сетевой отказ отделён от неизвестности, повтор работает (1.7s)
+  ✓   8 kinship-path.spec.ts:106:1 › FT-004 AC-002 · текущий 401 закрывает дерево (1.2s)
+  ✓   9 kinship-path.spec.ts:115:3 › FT-004 AC-002 · возврат из приглашения сверяет treeId/personId, смена=false (1.9s)
+  ✓  10 kinship-path.spec.ts:115:3 › FT-004 AC-002 · возврат из приглашения сверяет treeId/personId, смена=true (1.8s)
+  ✓  11 kinship-path.spec.ts:141:1 › FT-004 W1 · обычный портрет определяет пару участник → выбранный человек (1.3s)
+
+  11 passed (16.5s)

@@ -537,6 +537,26 @@ paths:
         '401': {description: Требуется вход}
         '403': {description: Нет доступа к дереву или человеку}
         '503': {description: Не удалось получить родство}
+  /api/tree/kinship:
+    get:
+      tags: [tree]
+      operationId: readKinshipPath
+      security: [{siteSession: []}]
+      parameters:
+        - {in: query, name: treeId, required: true, schema: {type: string, minLength: 1}}
+        - {in: query, name: firstId, required: true, schema: {type: string, minLength: 1}}
+        - {in: query, name: secondId, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        '200':
+          description: Один допустимый кратчайший путь от первого человека ко второму или неизвестная связь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KinshipPath'
+        '400': {description: Неверный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Нет доступа к дереву или одному из людей}
+        '503': {description: Не удалось получить родство}
   /api/tree/marriages:
     post:
       tags: [tree]
@@ -1236,6 +1256,41 @@ components:
         personId: {type: string}
         role: {type: string, enum: [parent, mother, father, child, daughter, son, sibling, sister, brother, grandparent, grandmother, grandfather, grandchild, granddaughter, grandson, biologicalParent, biologicalMother, biologicalFather, biologicalChild, biologicalDaughter, biologicalSon]}
         certainty: {$ref: '#/components/schemas/LinkCertainty'}
+    KinshipRole:
+      type: string
+      description: Роль второго человека относительно первого; chain означает пояснение последовательностью
+      enum: [parent, mother, father, child, daughter, son, sibling, sister, brother, grandparent, grandmother, grandfather, grandchild, granddaughter, grandson, biologicalParent, biologicalMother, biologicalFather, biologicalChild, biologicalDaughter, biologicalSon, spouse, wife, husband, formerSpouse, formerWife, formerHusband, chain]
+    KinshipNode:
+      type: object
+      required: [personId, name]
+      properties:
+        personId: {type: string}
+        name: {type: string}
+    KinshipStep:
+      type: object
+      required: [fromId, toId, direction, type, certainty, roleCode]
+      properties:
+        fromId: {type: string}
+        toId: {type: string}
+        direction: {type: string, enum: [parent, child, spouse]}
+        type: {type: string, enum: [parent, marriage]}
+        role: {$ref: '#/components/schemas/ParentRole'}
+        certainty: {$ref: '#/components/schemas/LinkCertainty'}
+        marriageId: {type: string}
+        active: {type: boolean}
+        roleCode: {$ref: '#/components/schemas/KinshipRole'}
+    KinshipPath:
+      type: object
+      required: [kind, nodes, steps]
+      properties:
+        kind: {type: string, enum: [found, unknown]}
+        nodes:
+          type: array
+          items: {$ref: '#/components/schemas/KinshipNode'}
+        steps:
+          type: array
+          items: {$ref: '#/components/schemas/KinshipStep'}
+        roleCode: {$ref: '#/components/schemas/KinshipRole'}
     Marriage:
       type: object
       required: [id, firstId, secondId, active]

@@ -293,6 +293,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tree/kinship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readKinshipPath"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tree/marriages": {
         parameters: {
             query?: never;
@@ -619,6 +635,35 @@ export interface components {
             /** @enum {string} */
             role: "parent" | "mother" | "father" | "child" | "daughter" | "son" | "sibling" | "sister" | "brother" | "grandparent" | "grandmother" | "grandfather" | "grandchild" | "granddaughter" | "grandson" | "biologicalParent" | "biologicalMother" | "biologicalFather" | "biologicalChild" | "biologicalDaughter" | "biologicalSon";
             certainty: components["schemas"]["LinkCertainty"];
+        };
+        /**
+         * @description Роль второго человека относительно первого; chain означает пояснение последовательностью
+         * @enum {string}
+         */
+        KinshipRole: "parent" | "mother" | "father" | "child" | "daughter" | "son" | "sibling" | "sister" | "brother" | "grandparent" | "grandmother" | "grandfather" | "grandchild" | "granddaughter" | "grandson" | "biologicalParent" | "biologicalMother" | "biologicalFather" | "biologicalChild" | "biologicalDaughter" | "biologicalSon" | "spouse" | "wife" | "husband" | "formerSpouse" | "formerWife" | "formerHusband" | "chain";
+        KinshipNode: {
+            personId: string;
+            name: string;
+        };
+        KinshipStep: {
+            fromId: string;
+            toId: string;
+            /** @enum {string} */
+            direction: "parent" | "child" | "spouse";
+            /** @enum {string} */
+            type: "parent" | "marriage";
+            role?: components["schemas"]["ParentRole"];
+            certainty: components["schemas"]["LinkCertainty"];
+            marriageId?: string;
+            active?: boolean;
+            roleCode: components["schemas"]["KinshipRole"];
+        };
+        KinshipPath: {
+            /** @enum {string} */
+            kind: "found" | "unknown";
+            nodes: components["schemas"]["KinshipNode"][];
+            steps: components["schemas"]["KinshipStep"][];
+            roleCode?: components["schemas"]["KinshipRole"];
         };
         Marriage: {
             id: string;
@@ -1680,6 +1725,58 @@ export interface operations {
                 content?: never;
             };
             /** @description Нет доступа к дереву или человеку */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Не удалось получить родство */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readKinshipPath: {
+        parameters: {
+            query: {
+                treeId: string;
+                firstId: string;
+                secondId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Один допустимый кратчайший путь от первого человека ко второму или неизвестная связь */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KinshipPath"];
+                };
+            };
+            /** @description Неверный запрос */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет доступа к дереву или одному из людей */
             403: {
                 headers: {
                     [name: string]: unknown;

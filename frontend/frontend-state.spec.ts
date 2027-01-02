@@ -19,6 +19,7 @@ async function open(page: Page, admin = false) {
     const path = url.pathname
     if (!path.startsWith('/api/')) return route.fulfill({ path: 'dist-stage' + (['/', '/admin'].includes(path) ? '/index.html' : path) })
     if (path === '/api/tree') return route.fulfill({ json: { tree } })
+    if (path === '/api/tree/kinship') return route.fulfill({ json: { kind: 'unknown', nodes: [], steps: [] } })
     if (path === '/api/access/palette') return route.fulfill({ json: { palette: 'honey' } })
     if (path === '/api/tree/invitations') return route.fulfill({ status: 201, json: { id: '10', token: 'example' } })
     if (path === '/api/access/admin/counts') return route.fulfill({ json: { online: 2, registered: 3 } })

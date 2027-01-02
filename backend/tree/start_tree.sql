@@ -18,3 +18,6 @@ SELECT id, first_id, second_id, active FROM marriages WHERE tree_id=$1 ORDER BY 
 
 -- name: OwnerCard :one
 SELECT id FROM cards WHERE tree_id=$1 AND person_id=$2;
+
+-- name: KinshipPeople :many
+SELECT person_id, name, gender FROM cards WHERE tree_id=$1 ORDER BY person_id;

@@ -190,6 +190,16 @@ func (h site) ReadRelatives(w http.ResponseWriter, r *http.Request, p ReadRelati
 	reply(w, result, err)
 }
 
+func (h site) ReadKinshipPath(w http.ResponseWriter, r *http.Request, p ReadKinshipPathParams) {
+	query := r.URL.Query()
+	if len(query["treeId"]) != 1 || len(query["firstId"]) != 1 || len(query["secondId"]) != 1 {
+		w.WriteHeader(400)
+		return
+	}
+	result, err := h.service.ReadKinshipPath(r.Context(), session(r), p.TreeId, p.FirstId, p.SecondId)
+	reply(w, result, err)
+}
+
 func (h site) CreateMarriage(w http.ResponseWriter, r *http.Request, p CreateMarriageParams) {
 	if p.XRodnik != "1" {
 		w.WriteHeader(403)

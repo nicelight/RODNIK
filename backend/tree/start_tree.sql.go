@@ -7,6 +7,7 @@ package tree
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 )
 
@@ -155,6 +156,39 @@ func (q *Queries) FamilyMarriages(ctx context.Context, treeID string) ([]FamilyM
 			&i.SecondID,
 			&i.Active,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const kinshipPeople = `-- name: KinshipPeople :many
+SELECT person_id, name, gender FROM cards WHERE tree_id=$1 ORDER BY person_id
+`
+
+type KinshipPeopleRow struct {
+	PersonID string
+	Name     string
+	Gender   sql.NullString
+}
+
+func (q *Queries) KinshipPeople(ctx context.Context, treeID string) ([]KinshipPeopleRow, error) {
+	rows, err := q.db.QueryContext(ctx, kinshipPeople, treeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []KinshipPeopleRow{}
+	for rows.Next() {
+		var i KinshipPeopleRow
+		if err := rows.Scan(&i.PersonID, &i.Name, &i.Gender); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

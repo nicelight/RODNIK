@@ -6,6 +6,7 @@ import { mergeFamily } from './mergeFamily'
 import type { CardInvitations } from '../access/invitationIssues'
 import { readFamily } from './readFamily'
 import { useNameEditor } from './useNameEditor'
+import { useKinshipPath } from './useKinshipPath'
 import RelativeSearch from './RelativeSearch.vue'
 import InviteRelative from './InviteRelative.vue'
 import TreePortrait from './TreePortrait.vue'
@@ -38,6 +39,11 @@ function changeSession(feedback?: Promise<string>) {
   if (!lifetime.signal.aborted) emit('changed', feedback)
 }
 const visibleTree = computed(() => !props.suspended && access.value === 'open')
+const kinshipPair = computed(() => family.value && selected.value && selected.value !== family.value.personId
+  ? { firstId: family.value.personId, secondId: selected.value } : undefined)
+const { state: kinship, retry: retryKinship } =
+  useKinshipPath(family, kinshipPair, visibleTree, lifetime.signal, changeSession, verifyAccess)
+
 const { draft, openingError, changed, conflict, openEditor, saveName, cancelEdit, reconcile } =
   useNameEditor(family, computed(() => visibleTree.value ? target.value : undefined), changeSession, verifyAccess)
 type Addition = {
@@ -870,8 +876,10 @@ async function openTree(checkAccess = false) {
 onBeforeUnmount(() => openingTree?.abort())
 watch(() => props.suspended, (hidden, previous) => {
   opening++
-  if (hidden) openingTree?.abort()
-  else void openTree(previous === true)
+  if (hidden) {
+    access.value = 'checking'
+    openingTree?.abort()
+  } else void openTree(previous === true)
 }, { immediate: true })
 </script>
 
@@ -934,6 +942,29 @@ watch(() => props.suspended, (hidden, previous) => {
   </nav>
   <p v-if="target && selected && !anchor && !targetCanExpand" class="branch-context">{{ t('terminalBranchContext') }}</p>
   <p v-else-if="target && selected && !anchor && independentTarget" class="branch-context">{{ t('independentBranchContext') }}</p>
+  <section v-if="kinshipPair && !anchor && kinship.kind !== 'idle'" class="kinship-explanation" :aria-label="t('kinshipExplanation')" aria-live="polite">
+    <strong>{{ t('kinshipExplanation') }}</strong>
+    <p v-if="kinship.kind === 'waiting'">{{ t('kinshipWaiting') }}</p>
+    <p v-else-if="kinship.kind === 'error'">
+      {{ t('kinshipFailed') }} <button type="button" @click="retryKinship">{{ t('retry') }}</button>
+    </p>
+    <template v-else-if="kinship.kind === 'ready'">
+      <p v-if="kinship.path.kind === 'unknown'">{{ t('kinshipUnknown') }}</p>
+      <template v-else>
+        <p v-if="kinship.path.roleCode && kinship.path.roleCode !== 'chain'">
+          {{ kinship.path.nodes.at(-1)?.name || t('unknownName') }} · {{ t(kinship.path.roleCode) }}
+        </p>
+        <ol>
+          <li v-for="(step, index) in kinship.path.steps" :key="index">
+            {{ kinship.path.nodes[index]?.name || t('unknownName') }} →
+            {{ t(step.roleCode) }} →
+            {{ kinship.path.nodes[index + 1]?.name || t('unknownName') }}
+            <small v-if="step.certainty === 'unconfirmed'"> · {{ t('unconfirmedRelation') }}</small>
+          </li>
+        </ol>
+      </template>
+    </template>
+  </section>
   <aside v-if="target && selected && !anchor && !draft && (selectedRoles.length || selectedRolesFailed)" class="relative-roles" :aria-label="t('relativeRoles')">
     <strong>{{ t('relativeRolesFor', { name: target.name || t('unknownName') }) }}</strong>
     <p v-if="selectedRolesFailed">{{ t('relationsUnavailable') }}</p>
@@ -1099,6 +1130,11 @@ watch(() => props.suspended, (hidden, previous) => {
 </template>
 
 <style scoped>
+.kinship-explanation { width: min(32em, 92vw); text-align: left; overflow-wrap: anywhere; }
+.kinship-explanation p { margin: .38em 0; }
+.kinship-explanation ol { margin: .38em 0; padding-inline-start: 1.6em; }
+.kinship-explanation li { margin-block: .24em; }
+
 @font-face {
   font-family: 'IBM Plex Sans';
   src: url('../../../docs/design/IBMPlexSans-Medium.woff2');
